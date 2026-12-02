@@ -256,6 +256,10 @@ pub(crate) fn cmd_import_kicad(
     if text.trim_start().starts_with("(kicad_sch") {
         return import_kicad_schematic(file, &text, name, output, out, err);
     }
+    let head = text.trim_start();
+    if head.starts_with("(footprint") || head.starts_with("(module") {
+        return import_kicad_footprint(file, &text, name, output, out, err);
+    }
     let imported = match circuito_kicad::pcb::import(&text, name) {
         Ok(i) => i,
         Err(e) => return fail(err, &format!("{file}: {e}")),
@@ -337,6 +341,56 @@ pub(crate) fn cmd_export_kicad(
         board.vias.len(),
         board.zones.len(),
         exported.warnings.len()
+    );
+    0
+}
+
+/// `import-kicad` on a `.kicad_mod` footprint: written as a board holding that one footprint, which
+/// the app opens and draws.
+fn import_kicad_footprint(
+    file: &str,
+    text: &str,
+    name: &str,
+    output: &str,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let imported = match circuito_kicad::pcb::import_footprint(text, name) {
+        Ok(i) => i,
+        Err(e) => return fail(err, &format!("{file}: {e}")),
+    };
+    let mut board = match Board::new(name, 2) {
+        Ok(b) => b,
+        Err(e) => return fail(err, &format!("{file}: {e}")),
+    };
+    board.footprints.push(imported.footprint);
+    let json = match board.to_json() {
+        Ok(j) => j,
+        Err(e) => return fail(err, &format!("{file}: {e}")),
+    };
+    for w in &imported.warnings {
+        let _ = writeln!(err, "circuito: warning: {file}: {w}");
+    }
+    let path = Path::new(output);
+    let (dir, fname) = match (path.parent(), path.file_name().and_then(|n| n.to_str())) {
+        (Some(d), Some(n)) => (
+            if d.as_os_str().is_empty() {
+                Path::new(".")
+            } else {
+                d
+            },
+            n,
+        ),
+        _ => return fail(err, &format!("{output} is not a file name")),
+    };
+    if let Err(e) = write_file(dir, fname, &json) {
+        return fail(err, &e);
+    }
+    let pads = board.footprints.first().map_or(0, |f| f.pads.len());
+    let _ = writeln!(
+        out,
+        "{output}: 1 footprint(s), {pads} pad(s), {} warning(s)",
+        imported.warnings.len()
     );
     0
 }

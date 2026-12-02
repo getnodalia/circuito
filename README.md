@@ -95,7 +95,8 @@ drawing and the code changes, edit the code and the drawing changes.
   footprints and pads, tracks and arcs, vias, zones, keepouts, outline and graphics) and lists what
   the file cannot hold: bottom-side footprints, net classes, tenting and fills with holes. The
   writer follows KiCad's public format and is tested by reading its own output back; KiCad has not
-  opened these files yet.
+  opened these files yet. `import-kicad` also reads a library footprint (`.kicad_mod`, KiCad 6 and
+  later) into a board holding just that footprint.
 - **A board view** (egui app): layers you can show, hide or see alone, nets you click to light up,
   footprints you can find and pick, copper pours, drill holes, the outline, and the design rules
   check listed with next and previous finding. It is read-only: you cannot move or route anything

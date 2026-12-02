@@ -33,6 +33,7 @@ USAGE
   circuito gerber <board.circuito-pcb> --out <dir>
   circuito import-kicad <board.kicad_pcb> --out <board.circuito-pcb>
   circuito import-kicad <schematic.kicad_sch> --out <schematic.circuito>
+  circuito import-kicad <footprint.kicad_mod> --out <board.circuito-pcb>
   circuito export-kicad <board.circuito-pcb> --out <board.kicad_pcb>
   circuito --help | --version
 
@@ -51,8 +52,9 @@ COMMANDS
            layer, Excellon drills, pick-and-place and bill of materials CSV.
 
   import-kicad  Convert a KiCad board (.kicad_pcb, KiCad 7 and 8) into a .circuito-pcb board, or
-           a KiCad schematic (.kicad_sch, KiCad 6 to 9) into a .circuito schematic; the kind is
-           read from the file. A schematic's sub-sheets are read from the folder of the file.
+           a KiCad schematic (.kicad_sch, KiCad 6 to 9) into a .circuito schematic, or a library
+           footprint (.kicad_mod) into a board holding just that footprint; the kind is read
+           from the file. A schematic's sub-sheets are read from the folder of the file.
            Whatever is not imported exactly is listed on standard error. The importers are
            experimental: they have not been checked against files made by KiCad itself.
 

@@ -865,3 +865,28 @@ fn export_kicad_needs_both_arguments() {
     assert_eq!(code(&run(&["export-kicad"])), 2);
     assert_eq!(code(&run(&["export-kicad", "board.circuito-pcb"])), 2);
 }
+
+#[test]
+fn a_kicad_footprint_file_becomes_a_board_with_that_footprint() {
+    let dir = scratch("kicad-mod");
+    std::fs::create_dir_all(&dir).unwrap();
+    let src = dir.join("r.kicad_mod");
+    let dst = dir.join("r.circuito-pcb");
+    std::fs::write(
+        &src,
+        r#"(footprint "R_0603" (version 20240108) (layer "F.Cu") (attr smd)
+  (pad "1" smd rect (at -0.8 0) (size 0.8 0.9) (layers "F.Cu" "F.Paste" "F.Mask"))
+  (pad "2" smd rect (at 0.8 0) (size 0.8 0.9) (layers "F.Cu" "F.Paste" "F.Mask")))"#,
+    )
+    .unwrap();
+    let o = run(&[
+        "import-kicad",
+        src.to_str().unwrap(),
+        "--out",
+        dst.to_str().unwrap(),
+    ]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(out(&o).contains("1 footprint(s), 2 pad(s)"), "{}", out(&o));
+    let o = run(&["drc", dst.to_str().unwrap()]);
+    assert!(matches!(code(&o), 0 | 1), "{}", errtext(&o));
+}

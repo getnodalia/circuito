@@ -261,7 +261,7 @@ pub fn import(text: &str, name: &str) -> Result<Import> {
         let Some(head) = item.head() else { continue };
         match head {
             "footprint" | "module" => {
-                if let Some(fp) = footprint(&mut cx, item)? {
+                if let Some(fp) = footprint(&mut cx, item, false)? {
                     board.footprints.push(fp);
                 }
             }
@@ -357,6 +357,65 @@ pub fn import(text: &str, name: &str) -> Result<Import> {
     })
 }
 
+/// What reading a `.kicad_mod` footprint library file produced.
+#[derive(Debug)]
+pub struct FootprintImport {
+    /// The footprint, at the origin, checked by the PCB engine.
+    pub footprint: Footprint,
+    /// Things in the file that were not imported exactly, one line each.
+    pub warnings: Vec<String>,
+    /// The file's `(version N)`, when it has one.
+    pub file_version: Option<u64>,
+}
+
+/// Import a `.kicad_mod` file (one footprint of a KiCad library, KiCad 6 and later syntax).
+/// `name` is used when the file does not name the footprint.
+pub fn import_footprint(text: &str, name: &str) -> Result<FootprintImport> {
+    let root = sexpr::parse(text)?;
+    if !matches!(root.head(), Some("footprint" | "module")) {
+        return Err(Error::WrongKind {
+            expected: "KiCad footprint (.kicad_mod)",
+            detail: format!("it starts with `{}`", root.head().unwrap_or("?")),
+        });
+    }
+    let file_version = root.arg_text("version").and_then(|v| v.parse().ok());
+    let mut cx = Ctx {
+        warnings: Vec::new(),
+        dropped: 0,
+        next_id: 0,
+        nets: Vec::new(),
+        by_num: HashMap::new(),
+        by_name: HashMap::new(),
+        skipped_layers: HashMap::new(),
+    };
+    let mut fp = footprint(&mut cx, &root, true)?
+        .ok_or_else(|| invalid("footprint", "a library footprint cannot be bottom-side"))?;
+    // KiCad's placeholder reference (`REF**`) is not a reference: the board gives the real one.
+    if fp.reference.ends_with("**") {
+        fp.reference.clear();
+    }
+    if fp.package.is_empty() {
+        fp.package = name.to_string();
+    }
+    for (layer, n) in sorted(std::mem::take(&mut cx.skipped_layers)) {
+        cx.warn(format!(
+            "{n} item(s) on layer `{layer}` were skipped: this model has no such layer"
+        ));
+    }
+    let mut check = Board::new("library", 2).map_err(|e| Error::Board(e.to_string()))?;
+    check.footprints.push(fp.clone());
+    check.validate().map_err(|e| Error::Board(e.to_string()))?;
+    if cx.dropped > 0 {
+        let msg = format!("{} more warning(s) not shown", cx.dropped);
+        cx.warnings.push(msg);
+    }
+    Ok(FootprintImport {
+        footprint: fp,
+        warnings: cx.warnings,
+        file_version,
+    })
+}
+
 fn sorted(m: HashMap<String, usize>) -> Vec<(String, usize)> {
     let mut v: Vec<_> = m.into_iter().collect();
     v.sort();
@@ -399,7 +458,7 @@ fn via(cx: &mut Ctx, item: &Node) -> Result<Via> {
     })
 }
 
-fn footprint(cx: &mut Ctx, item: &Node) -> Result<Option<Footprint>> {
+fn footprint(cx: &mut Ctx, item: &Node, in_library: bool) -> Result<Option<Footprint>> {
     let full = item
         .args()
         .first()
@@ -408,7 +467,12 @@ fn footprint(cx: &mut Ctx, item: &Node) -> Result<Option<Footprint>> {
         .to_string();
     let package = full.rsplit(':').next().unwrap_or("").to_string();
     let layer = item.arg_text("layer").unwrap_or("F.Cu");
-    let (position, angle) = at(item, "footprint")?;
+    // A footprint in a library has no placement: it sits at the origin, unrotated.
+    let (position, angle) = if in_library && item.child("at").is_none() {
+        (Point::new(0, 0), 0.0)
+    } else {
+        at(item, "footprint")?
+    };
     let mut reference = String::new();
     let mut value = String::new();
     for p in item.children("property") {

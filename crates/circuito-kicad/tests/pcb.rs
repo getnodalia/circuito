@@ -238,3 +238,42 @@ fn net_names_work_without_a_net_table() {
     assert_eq!(imp.board.nets.len(), 1);
     assert_eq!(imp.board.tracks[0].net, imp.board.footprints[0].pads[0].net);
 }
+
+const KICAD_MOD: &str = r#"(footprint "R_0603_1608Metric" (version 20240108) (generator "pcbnew")
+  (layer "F.Cu")
+  (descr "Resistor SMD 0603")
+  (attr smd)
+  (fp_text reference "REF**" (at 0 -1.43) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+  (fp_text value "R_0603_1608Metric" (at 0 1.43) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+  (fp_line (start -0.237258 -0.5225) (end 0.237258 -0.5225) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
+  (fp_rect (start -1.48 -0.73) (end 1.48 0.73) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
+  (pad "1" smd roundrect (at -0.825 0) (size 0.8 0.95) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25))
+  (pad "2" smd roundrect (at 0.825 0) (size 0.8 0.95) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25)))
+"#;
+
+#[test]
+fn a_footprint_library_file_is_read_at_the_origin() {
+    use circuito_kicad::pcb::import_footprint;
+    let imp = import_footprint(KICAD_MOD, "x").unwrap();
+    let fp = &imp.footprint;
+    assert_eq!(fp.package, "R_0603_1608Metric");
+    assert_eq!(fp.reference, "", "the REF** placeholder is not a reference");
+    assert_eq!(fp.pads.len(), 2);
+    assert_eq!(fp.pads[0].number, "1");
+    assert_eq!(fp.position.x, 0);
+    assert_eq!(imp.file_version, Some(20_240_108));
+    assert!(
+        fp.courtyard.is_some(),
+        "the F.CrtYd rectangle is the courtyard"
+    );
+    assert!(imp.warnings.is_empty(), "{:?}", imp.warnings);
+}
+
+#[test]
+fn a_footprint_import_refuses_other_files_and_reads_old_module_files() {
+    use circuito_kicad::pcb::import_footprint;
+    assert!(import_footprint("(kicad_pcb (version 1))", "x").is_err());
+    assert!(import_footprint("(footprint", "x").is_err());
+    let old = KICAD_MOD.replacen("(footprint", "(module", 1);
+    assert_eq!(import_footprint(&old, "x").unwrap().footprint.pads.len(), 2);
+}
