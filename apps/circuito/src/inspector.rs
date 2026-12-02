@@ -221,7 +221,7 @@ fn part(
         return;
     };
     let def = Library::builtin().get(&p.lib_id);
-    let name = def.map_or_else(|| p.lib_id.clone(), |d| d.name.to_owned());
+    let name = def.map_or_else(|| p.lib_id.clone(), |d| d.name.to_string());
     eng_ui::panel_header(ui, look, &p.refdes, |ui| {
         ui.label(caption(look, name));
     });

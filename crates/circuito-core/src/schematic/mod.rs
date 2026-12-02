@@ -15,8 +15,10 @@ mod nets;
 
 pub use nets::{resolve_nets, LabelRef, Net, NetResolution, NetWarning, PinRef, PortRef};
 
+use crate::library::{Library, PartDef, Shape};
 use crate::netlist::{Analysis, Model};
 use serde::{Deserialize, Serialize};
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use thiserror::Error;
 
@@ -36,6 +38,10 @@ pub const MAX_WIRE_VERTICES: usize = 10_000;
 pub const MAX_MARKS: usize = 500_000;
 /// Longest text field in characters.
 pub const MAX_TEXT: usize = 1024;
+/// Most symbols a schematic carries itself.
+pub const MAX_SYMBOLS: usize = 20_000;
+/// Most pins or shapes in one symbol.
+pub const MAX_SYMBOL_ITEMS: usize = 4096;
 /// Largest absolute coordinate.
 pub const MAX_COORD: i32 = 10_000_000;
 
@@ -255,6 +261,10 @@ pub struct Schematic {
     pub title: String,
     /// Sheets (at least one).
     pub sheets: Vec<Sheet>,
+    /// Symbols this schematic carries itself, for parts the built-in library does not have (an
+    /// imported design's integrated circuits and connectors). Ids never repeat a built-in id.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub symbols: Vec<PartDef>,
     /// Model cards used by the parts.
     #[serde(default)]
     pub models: Vec<Model>,
@@ -280,8 +290,20 @@ impl Schematic {
                 name: "Sheet1".into(),
                 ..Sheet::default()
             }],
+            symbols: Vec::new(),
             models: Vec::new(),
             analyses: Vec::new(),
+        }
+    }
+
+    /// The symbols the parts can use: the built-in library plus [`Schematic::symbols`]. Borrowed
+    /// when the schematic has none of its own.
+    #[must_use]
+    pub fn library(&self) -> Cow<'static, Library> {
+        if self.symbols.is_empty() {
+            Cow::Borrowed(Library::builtin())
+        } else {
+            Cow::Owned(Library::builtin().with_symbols(&self.symbols))
         }
     }
 
@@ -332,6 +354,61 @@ impl Schematic {
         Ok(s)
     }
 
+    fn check_symbols(
+        &self,
+        text: &dyn Fn(&str, &str) -> Result<(), SchematicError>,
+    ) -> Result<(), SchematicError> {
+        let lim = |m: String| Err(SchematicError::Limit(m));
+        if self.symbols.len() > MAX_SYMBOLS {
+            return lim(format!("more than {MAX_SYMBOLS} symbols"));
+        }
+        let builtin = Library::builtin();
+        let mut seen = std::collections::HashSet::new();
+        for d in &self.symbols {
+            text("symbol id", &d.id)?;
+            text("symbol name", &d.name)?;
+            text("symbol prefix", &d.prefix)?;
+            text("symbol description", &d.description)?;
+            text("symbol default value", &d.default_value)?;
+            if builtin.get(&d.id).is_some() {
+                return lim(format!(
+                    "symbol `{}` has the id of a built-in symbol; built-ins cannot be replaced",
+                    d.id
+                ));
+            }
+            if !seen.insert(d.id.as_ref()) {
+                return lim(format!("symbol `{}` is defined more than once", d.id));
+            }
+            if d.pins.len() > MAX_SYMBOL_ITEMS || d.shapes.len() > MAX_SYMBOL_ITEMS {
+                return lim(format!(
+                    "symbol `{}` has more than {MAX_SYMBOL_ITEMS} pins or shapes",
+                    d.id
+                ));
+            }
+            for p in &d.pins {
+                text("pin number", &p.number)?;
+                text("pin name", &p.name)?;
+                if p.position.x.abs() > MAX_COORD || p.position.y.abs() > MAX_COORD {
+                    return lim(format!(
+                        "pin {} of symbol `{}` is outside the +/-{MAX_COORD} coordinate range",
+                        p.number, d.id
+                    ));
+                }
+            }
+            for sh in &d.shapes {
+                if let Shape::Polyline { points, .. } = sh {
+                    if points.len() > MAX_SYMBOL_ITEMS {
+                        return lim(format!(
+                            "a polyline of symbol `{}` has more than {MAX_SYMBOL_ITEMS} vertices",
+                            d.id
+                        ));
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Check counts, text lengths and coordinates against the `MAX_*` limits.
     ///
     /// # Errors
@@ -364,6 +441,7 @@ impl Schematic {
             }
         };
         text("title", &self.title)?;
+        self.check_symbols(&text)?;
         for m in &self.models {
             text("model name", &m.name)?;
             if m.params.len() > 1000 {

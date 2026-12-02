@@ -225,7 +225,8 @@ fn pin_type(s: &Schematic, lib: &Library, r: PinRef) -> PinType {
 /// with that finding.
 #[must_use]
 pub fn check(s: &Schematic) -> ErcReport {
-    let lib = Library::builtin();
+    let library = s.library();
+    let lib: &Library = &library;
     let mut sink = Sink { s, out: Vec::new() };
     // Unknown symbols stop connectivity: report them and stop.
     let mut unknown = false;
@@ -317,10 +318,15 @@ fn duplicates(sink: &mut Sink<'_>, lib: &Library) {
     let s = sink.s;
     for (si, sh) in s.sheets.iter().enumerate() {
         for p in &sh.parts {
-            let key = p.refdes.to_uppercase();
-            if key.is_empty() {
+            if p.refdes.is_empty() {
                 continue;
             }
+            // The units of one multi-unit part (an imported quad op-amp) share a reference.
+            let key = format!(
+                "{}\u{0}{}",
+                p.refdes.to_uppercase(),
+                p.fields.get("unit").map_or("", String::as_str)
+            );
             if let Some((fs, fp)) = seen.get(&key) {
                 let first_sheet = s.sheets.get(*fs).map_or("?", |x| x.name.as_str());
                 sink.push(

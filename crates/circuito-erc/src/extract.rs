@@ -162,8 +162,8 @@ impl Ctx<'_> {
 /// # Errors
 /// A schematic that cannot be resolved at all (unknown library symbol, limits exceeded).
 pub fn extract(s: &Schematic) -> Result<Extraction, SchematicError> {
-    let lib = Library::builtin();
-    let res = resolve_nets(s, lib)?;
+    let lib = s.library();
+    let res = resolve_nets(s, &lib)?;
     let names = name_nets(s, &res);
     let mut cx = Ctx {
         res: &res,
@@ -260,7 +260,7 @@ fn ensure_model(
     let name = part
         .model
         .clone()
-        .or_else(|| def.default_model.map(str::to_string))
+        .or_else(|| def.default_model.as_deref().map(str::to_string))
         .ok_or_else(|| {
             (
                 IssueKind::UnknownModel,
@@ -293,6 +293,8 @@ fn convert(
     let r = part.refdes.as_str();
     let node = |i: usize| n.get(i).copied().unwrap_or(NodeId::GROUND);
     match def.device {
+        // Parts with no simulation behaviour take part in connectivity and rules only.
+        Device::Generic => Ok(()),
         Device::Resistor => {
             let value = value_of(part, "resistance")?;
             add(

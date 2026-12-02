@@ -156,7 +156,11 @@ mod tests {
             .flat_map(|g| g.entries.iter().map(|e| e.id))
             .collect();
         for def in Library::builtin().parts() {
-            assert!(offered.contains(def.id), "{} is not in the palette", def.id);
+            assert!(
+                offered.contains(&*def.id),
+                "{} is not in the palette",
+                def.id
+            );
         }
     }
 

@@ -729,7 +729,7 @@ fn import_kicad_refuses_other_files_and_missing_arguments() {
     let dir = scratch("kicad-bad");
     std::fs::create_dir_all(&dir).unwrap();
     let src = dir.join("x.kicad_pcb");
-    std::fs::write(&src, "(kicad_sch (version 1))").unwrap();
+    std::fs::write(&src, "(kicad_symbol_lib (version 1))").unwrap();
     let o = run(&[
         "import-kicad",
         src.to_str().unwrap(),
@@ -739,4 +739,78 @@ fn import_kicad_refuses_other_files_and_missing_arguments() {
     assert_eq!(code(&o), 1);
     assert!(errtext(&o).contains("not a KiCad board"), "{}", errtext(&o));
     assert_eq!(code(&run(&["import-kicad", src.to_str().unwrap()])), 2);
+}
+
+/// A KiCad divider whose supply comes from a sub-sheet: R1 and R2 are in the root file, the
+/// `+5V` port is in `supply.kicad_sch`, joined to the root through the sheet pin `V`.
+const KICAD_SCHEMATIC: &str = r##"(kicad_sch (version 20231120) (generator "eeschema")
+  (title_block (title "Divider"))
+  (lib_symbols
+    (symbol "Device:R" (property "Reference" "R" (at 0 0 0)) (property "Value" "R" (at 0 0 0))
+      (symbol "R_1_1"
+        (pin passive line (at 0 3.81 270) (length 1.27) (name "~") (number "1"))
+        (pin passive line (at 0 -3.81 90) (length 1.27) (name "~") (number "2"))))
+    (symbol "power:GND" (power) (property "Reference" "#PWR" (at 0 0 0)) (property "Value" "GND" (at 0 0 0))
+      (symbol "GND_1_1" (pin power_in line (at 0 0 270) (length 0) hide (name "GND") (number "1")))))
+  (symbol (lib_id "Device:R") (at 101.6 101.6 0) (unit 1) (uuid "a")
+    (property "Reference" "R1" (at 0 0 0)) (property "Value" "10k" (at 0 0 0)))
+  (symbol (lib_id "Device:R") (at 101.6 114.3 0) (unit 1) (uuid "b")
+    (property "Reference" "R2" (at 0 0 0)) (property "Value" "4k7" (at 0 0 0)))
+  (symbol (lib_id "power:GND") (at 101.6 118.11 0) (unit 1) (uuid "c")
+    (property "Reference" "#PWR02" (at 0 0 0)) (property "Value" "GND" (at 0 0 0)))
+  (wire (pts (xy 101.6 105.41) (xy 101.6 110.49)) (uuid "w"))
+  (label "mid" (at 101.6 105.41 0) (uuid "l"))
+  (sheet (at 88.9 80.01) (size 25.4 12.7) (uuid "s")
+    (property "Sheetname" "Supply" (at 0 0 0)) (property "Sheetfile" "supply.kicad_sch" (at 0 0 0))
+    (pin "V" output (at 101.6 97.79 270) (uuid "p"))))
+"##;
+
+const KICAD_SUPPLY: &str = r##"(kicad_sch (version 20231120) (generator "eeschema")
+  (lib_symbols
+    (symbol "power:+5V" (power) (property "Reference" "#PWR" (at 0 0 0)) (property "Value" "+5V" (at 0 0 0))
+      (symbol "+5V_1_1" (pin power_in line (at 0 0 90) (length 0) hide (name "+5V") (number "1")))))
+  (symbol (lib_id "power:+5V") (at 25.4 25.4 0) (unit 1) (uuid "d")
+    (property "Reference" "#PWR01" (at 0 0 0)) (property "Value" "+5V" (at 0 0 0)))
+  (hierarchical_label "V" (shape output) (at 25.4 25.4 0) (uuid "h")))
+"##;
+
+#[test]
+fn a_kicad_schematic_with_a_sub_sheet_is_converted_and_the_engine_runs_on_it() {
+    let dir = scratch("kicad-sch");
+    std::fs::create_dir_all(&dir).unwrap();
+    let src = dir.join("divider.kicad_sch");
+    let dst = dir.join("divider.circuito");
+    std::fs::write(&src, KICAD_SCHEMATIC).unwrap();
+    std::fs::write(dir.join("supply.kicad_sch"), KICAD_SUPPLY).unwrap();
+    let o = run(&[
+        "import-kicad",
+        src.to_str().unwrap(),
+        "--out",
+        dst.to_str().unwrap(),
+    ]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(out(&o).contains("2 sheet(s), 2 part(s)"), "{}", out(&o));
+    // The +5V port on the sub-sheet reaches R1 through the sheet pin and the hierarchical label.
+    let o = run(&["netlist", dst.to_str().unwrap()]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    let net = out(&o);
+    // A net that crosses a sheet boundary is named after the sheet pin (a label wins over a port).
+    assert!(net.lines().any(|l| l == "R1 Supply/V mid 10k"), "{net}");
+    assert!(net.lines().any(|l| l == "R2 mid 0 4.7k"), "{net}");
+    let o = run(&["erc", dst.to_str().unwrap()]);
+    assert_eq!(code(&o), 0, "{}{}", out(&o), errtext(&o));
+}
+
+#[test]
+fn a_kicad_schematic_from_stdin_reports_sub_sheets_it_cannot_read() {
+    let dir = scratch("kicad-sch-stdin");
+    std::fs::create_dir_all(&dir).unwrap();
+    let dst = dir.join("divider.circuito");
+    let o = run_stdin(
+        &["import-kicad", "-", "--out", dst.to_str().unwrap()],
+        KICAD_SCHEMATIC.as_bytes(),
+    );
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(errtext(&o).contains("standard input"), "{}", errtext(&o));
+    assert!(dst.exists());
 }

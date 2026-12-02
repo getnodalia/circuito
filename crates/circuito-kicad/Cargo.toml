@@ -1,6 +1,6 @@
 [package]
 name = "circuito-kicad"
-description = "KiCad file formats for Circuito: an S-expression reader and the .kicad_pcb importer"
+description = "KiCad file formats for Circuito: an S-expression reader and the .kicad_pcb and .kicad_sch importers"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,8 +9,12 @@ repository.workspace = true
 authors.workspace = true
 
 [dependencies]
+circuito-core = { path = "../circuito-core" }
 circuito-pcb = { path = "../circuito-pcb" }
 thiserror.workspace = true
+
+[dev-dependencies]
+circuito-erc = { path = "../circuito-erc" }
 
 [lints]
 workspace = true

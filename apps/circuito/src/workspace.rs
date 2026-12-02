@@ -217,8 +217,8 @@ impl Open {
                     .iter()
                     .enumerate()
                     .map(|(i, pin)| PinInfo {
-                        number: pin.number.to_owned(),
-                        name: pin.name.to_owned(),
+                        number: pin.number.to_string(),
+                        name: pin.name.to_string(),
                         net: self.circuit.net_of_pin(sheet, part, i).map(str::to_owned),
                     })
                     .collect()
@@ -226,7 +226,7 @@ impl Open {
             .unwrap_or_default();
         Some(PartInfo {
             refdes: p.refdes.clone(),
-            name: def.map_or_else(|| p.lib_id.clone(), |d| d.name.to_owned()),
+            name: def.map_or_else(|| p.lib_id.clone(), |d| d.name.to_string()),
             value: p.value.clone(),
             position: (p.position.x, p.position.y),
             rotation: match p.rotation {

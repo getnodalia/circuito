@@ -253,6 +253,9 @@ pub(crate) fn cmd_import_kicad(
         .and_then(|s| s.to_str())
         .filter(|s| *s != "-")
         .unwrap_or("board");
+    if text.trim_start().starts_with("(kicad_sch") {
+        return import_kicad_schematic(file, &text, name, output, out, err);
+    }
     let imported = match circuito_kicad::pcb::import(&text, name) {
         Ok(i) => i,
         Err(e) => return fail(err, &format!("{file}: {e}")),
@@ -288,6 +291,66 @@ pub(crate) fn cmd_import_kicad(
         b.vias.len(),
         b.zones.len(),
         b.nets.len(),
+        imported.warnings.len()
+    );
+    0
+}
+
+/// `import-kicad` on a schematic: sub-sheets are read from the folder of the input file.
+fn import_kicad_schematic(
+    file: &str,
+    text: &str,
+    name: &str,
+    output: &str,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let folder = (file != "-").then(|| Path::new(file).parent().map(Path::to_path_buf));
+    let mut no_stdin = io::empty();
+    let mut loader = |relative: &str| -> Result<String, String> {
+        let Some(Some(dir)) = folder.as_ref() else {
+            return Err("sub-sheets cannot be read from standard input".into());
+        };
+        let path = dir.join(relative);
+        load::read_text(&path.to_string_lossy(), &mut no_stdin)
+    };
+    let imported = match circuito_kicad::sch::import_with(text, name, Some(&mut loader)) {
+        Ok(i) => i,
+        Err(e) => return fail(err, &format!("{file}: {e}")),
+    };
+    let json = match imported.schematic.to_json() {
+        Ok(j) => j,
+        Err(e) => return fail(err, &format!("{file}: {e}")),
+    };
+    for w in &imported.warnings {
+        let _ = writeln!(err, "circuito: warning: {file}: {w}");
+    }
+    let path = Path::new(output);
+    let (dir, leaf) = match (path.parent(), path.file_name().and_then(|n| n.to_str())) {
+        (Some(d), Some(n)) => (
+            if d.as_os_str().is_empty() {
+                Path::new(".")
+            } else {
+                d
+            },
+            n,
+        ),
+        _ => return fail(err, &format!("{output} is not a file name")),
+    };
+    if let Err(e) = write_file(dir, leaf, &json) {
+        return fail(err, &e);
+    }
+    let s = &imported.schematic;
+    let count =
+        |f: fn(&circuito_core::schematic::Sheet) -> usize| s.sheets.iter().map(f).sum::<usize>();
+    let _ = writeln!(
+        out,
+        "{output}: {} sheet(s), {} part(s), {} wire(s), {} label(s), {} symbol(s), {} warning(s)",
+        s.sheets.len(),
+        count(|x| x.parts.len()),
+        count(|x| x.wires.len()),
+        count(|x| x.labels.len() + x.power_ports.len()),
+        s.symbols.len(),
         imported.warnings.len()
     );
     0

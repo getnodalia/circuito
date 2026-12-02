@@ -245,7 +245,7 @@ impl Open {
             if sheet >= s.sheets.len() {
                 return false;
             }
-            let refdes = edit::next_refdes(s, def.prefix);
+            let refdes = edit::next_refdes(s, &def.prefix);
             let mut part = edit::new_part(def, &refdes, at);
             part.rotation = rotation;
             part.mirror = mirror;

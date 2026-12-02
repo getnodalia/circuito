@@ -9,11 +9,17 @@
 
 use crate::netlist::{Model, ModelKind};
 use crate::schematic::{PinType, Point, PowerStyle, Rotation};
+use serde::{Deserialize, Serialize};
+use std::borrow::Cow;
 use std::sync::OnceLock;
 
 /// What the part is, which decides how it becomes a netlist element.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Device {
+    /// A part with no simulation behaviour (an integrated circuit, a connector, a flag): it takes
+    /// part in the connectivity and the rules check, and is left out of the netlist.
+    Generic,
     /// Resistor.
     Resistor,
     /// Capacitor (polarised or not).
@@ -47,7 +53,8 @@ pub enum Device {
 }
 
 /// A symbol shape in the part's own coordinates.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Shape {
     /// A polyline, optionally closed and filled.
     Polyline {
@@ -86,12 +93,12 @@ pub enum Shape {
 }
 
 /// A pin of a symbol.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PinDef {
     /// Pin number as printed.
-    pub number: &'static str,
+    pub number: Cow<'static, str>,
     /// Pin name.
-    pub name: &'static str,
+    pub name: Cow<'static, str>,
     /// Position relative to the symbol origin, before mirroring and rotation.
     pub position: Point,
     /// Electrical type.
@@ -99,16 +106,16 @@ pub struct PinDef {
 }
 
 /// A library symbol.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PartDef {
     /// Library id used in `Part::lib_id`.
-    pub id: &'static str,
+    pub id: Cow<'static, str>,
     /// Human name.
-    pub name: &'static str,
+    pub name: Cow<'static, str>,
     /// Reference designator prefix (`R`, `C`, `Q`...).
-    pub prefix: &'static str,
+    pub prefix: Cow<'static, str>,
     /// One-line description.
-    pub description: &'static str,
+    pub description: Cow<'static, str>,
     /// What the part is.
     pub device: Device,
     /// Pins.
@@ -116,9 +123,9 @@ pub struct PartDef {
     /// Symbol shapes.
     pub shapes: Vec<Shape>,
     /// Default value text for a newly placed part.
-    pub default_value: &'static str,
+    pub default_value: Cow<'static, str>,
     /// Default model name, for parts that need one.
-    pub default_model: Option<&'static str>,
+    pub default_model: Option<Cow<'static, str>>,
 }
 
 /// A power symbol: a net name drawn in a style.
@@ -163,8 +170,8 @@ fn poly(pts: &[(i32, i32)], filled: bool) -> Shape {
 
 fn pin(number: &'static str, name: &'static str, x: i32, y: i32, pin_type: PinType) -> PinDef {
     PinDef {
-        number,
-        name,
+        number: Cow::Borrowed(number),
+        name: Cow::Borrowed(name),
         position: p(x, y),
         pin_type,
     }
@@ -183,15 +190,15 @@ fn def(
     default_model: Option<&'static str>,
 ) -> PartDef {
     PartDef {
-        id,
-        name,
-        prefix,
-        description,
+        id: Cow::Borrowed(id),
+        name: Cow::Borrowed(name),
+        prefix: Cow::Borrowed(prefix),
+        description: Cow::Borrowed(description),
         device,
         pins,
         shapes,
-        default_value,
-        default_model,
+        default_value: Cow::Borrowed(default_value),
+        default_model: default_model.map(Cow::Borrowed),
     }
 }
 
@@ -622,6 +629,22 @@ impl Library {
         LIB.get_or_init(build)
     }
 
+    /// This library plus symbols a schematic carries itself. A symbol whose id a built-in one
+    /// already has is ignored: built-ins cannot be shadowed.
+    #[must_use]
+    pub fn with_symbols(&self, user: &[PartDef]) -> Library {
+        let mut parts = self.parts.clone();
+        for d in user {
+            if !parts.iter().any(|p| p.id == d.id) {
+                parts.push(d.clone());
+            }
+        }
+        Library {
+            parts,
+            power: self.power.clone(),
+        }
+    }
+
     /// A symbol by id (exact match).
     #[must_use]
     pub fn get(&self, id: &str) -> Option<&PartDef> {
@@ -727,7 +750,7 @@ mod tests {
     fn library_has_about_twenty_parts() {
         let lib = Library::builtin();
         assert!(lib.parts().len() + lib.power_symbols().len() >= 20);
-        let ids: HashSet<_> = lib.parts().iter().map(|d| d.id).collect();
+        let ids: HashSet<_> = lib.parts().iter().map(|d| d.id.as_ref()).collect();
         assert_eq!(ids.len(), lib.parts().len(), "ids are unique");
         for need in [
             "R",
@@ -759,7 +782,7 @@ mod tests {
         for d in Library::builtin().parts() {
             let pts: HashSet<_> = d.pins.iter().map(|p| p.position).collect();
             assert_eq!(pts.len(), d.pins.len(), "{}: pins overlap", d.id);
-            let nums: HashSet<_> = d.pins.iter().map(|p| p.number).collect();
+            let nums: HashSet<_> = d.pins.iter().map(|p| p.number.as_ref()).collect();
             assert_eq!(nums.len(), d.pins.len(), "{}: pin numbers repeat", d.id);
             assert!(!d.shapes.is_empty());
             // Every pin's tip touches a shape end or lies on a shape (leads are drawn to the pin).
@@ -804,7 +827,7 @@ mod tests {
     #[test]
     fn default_models_exist_for_every_model_name() {
         for d in Library::builtin().parts() {
-            if let Some(m) = d.default_model {
+            if let Some(m) = d.default_model.as_deref() {
                 assert!(Library::default_model(m).is_some(), "{m}");
             }
         }

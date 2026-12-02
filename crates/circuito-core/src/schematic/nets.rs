@@ -354,6 +354,17 @@ pub fn resolve_nets(s: &Schematic, lib: &Library) -> Result<NetResolution, Schem
                 });
             }
         }
+        // Labels and power ports that sit on the same point join each other: that is how a label
+        // is put on a power symbol, or a sheet's pin on the supply it carries.
+        let mut named_at: HashMap<Point, Vec<usize>> = HashMap::new();
+        for (item, q) in it.labels.iter().chain(it.ports.iter()) {
+            named_at.entry(*q).or_default().push(*item);
+        }
+        for group in named_at.values() {
+            for pair in group.windows(2) {
+                dsu.union(pair[0], pair[1]);
+            }
+        }
         // Labels and power ports.
         let attach = |q: &Point, dsu: &mut Dsu, item: usize| -> Attach {
             let e = ends.get(q).unwrap_or(&empty);
@@ -371,6 +382,7 @@ pub fn resolve_nets(s: &Schematic, lib: &Library) -> Result<NetResolution, Schem
                 }
             }
             match i.len() {
+                0 if named_at.get(q).is_some_and(|g| g.len() > 1) => Attach::Done,
                 0 => Attach::Floating,
                 1 => {
                     dsu.union(item, i[0]);
@@ -786,6 +798,29 @@ mod tests {
         });
         let r = resolve(&schem(sh));
         assert_eq!(r.warnings.len(), 4, "{:?}", r.warnings);
+    }
+
+    #[test]
+    fn a_label_and_a_power_port_on_one_point_are_one_net_and_not_floating() {
+        let mut sh = Sheet::default();
+        sh.labels.push(Label {
+            name: "SUPPLY".into(),
+            position: pt(5, 5),
+            scope: LabelScope::Global,
+        });
+        sh.power_ports.push(PowerPort {
+            name: "VCC".into(),
+            position: pt(5, 5),
+            style: PowerStyle::Supply,
+        });
+        let r = resolve(&schem(sh));
+        assert!(r.warnings.is_empty(), "{:?}", r.warnings);
+        let joined = r
+            .nets
+            .iter()
+            .filter(|n| !n.labels.is_empty() && !n.power_ports.is_empty())
+            .count();
+        assert_eq!(joined, 1, "the label and the port are one net");
     }
 
     #[test]
