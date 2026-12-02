@@ -122,6 +122,7 @@ impl Circuit {
         }
         match self.sample {
             Some(s) => tr(s.label()).to_owned(),
+            None if self.board.is_some() && !self.title.is_empty() => self.title.clone(),
             None => tr("Untitled").to_owned(),
         }
     }
@@ -190,6 +191,16 @@ impl Circuit {
             circuit.path = Some(path.to_path_buf());
             Ok(circuit)
         }
+    }
+
+    /// The board that ships with the app, to look at without a file.
+    ///
+    /// # Errors
+    /// Never in a build that passes its tests: the text is checked by one.
+    pub fn sample_board() -> Result<Circuit, String> {
+        const TEXT: &str = include_str!("../../../examples/sample-board.circuito-pcb");
+        let board = Board::from_json(TEXT).map_err(|e| e.to_string())?;
+        Ok(Circuit::from_board(board))
     }
 
     /// A board: what it draws and what the design rules check finds.
@@ -794,5 +805,23 @@ mod tests {
         let path = dir.path().join("bad.kicad_sch");
         std::fs::write(&path, "(kicad_sch (version 1").unwrap();
         assert!(Circuit::open(&path).is_err());
+    }
+}
+
+#[cfg(test)]
+mod sample_board_tests {
+    use super::*;
+
+    #[test]
+    fn the_sample_board_opens_as_a_board_with_a_drawing_to_show() {
+        let c = Circuit::sample_board().unwrap();
+        assert!(c.board.is_some());
+        assert!(c.scene.is_some());
+        assert!(c.schematic.is_none());
+        assert_eq!(
+            c.name(),
+            "rc-lowpass",
+            "the tab says which board it is, not Untitled"
+        );
     }
 }

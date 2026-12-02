@@ -761,6 +761,7 @@ pub fn status(
 pub enum HomeAction {
     New,
     Sample(Sample),
+    SampleBoard,
     Open,
     Recent(PathBuf),
 }
@@ -801,6 +802,11 @@ pub fn home(
                 detail: tr(s.detail()),
             }));
             cards.push(StartCard {
+                icon: "layers",
+                name: tr("Sample board"),
+                detail: tr("A board to look at: layers, nets and rules-check findings"),
+            });
+            cards.push(StartCard {
                 icon: "open",
                 name: tr("Open…"),
                 detail: tr("A circuit or SPICE deck from your computer"),
@@ -812,6 +818,7 @@ pub fn home(
                         action = Some(HomeAction::Sample(*s));
                     }
                 }
+                Some(i) if i == Sample::ALL.len() + 1 => action = Some(HomeAction::SampleBoard),
                 Some(_) => action = Some(HomeAction::Open),
                 None => {}
             }

@@ -329,6 +329,16 @@ impl App {
         self.opened();
     }
 
+    pub fn open_sample_board(&mut self) {
+        match Circuit::sample_board() {
+            Ok(c) => {
+                self.ws.open(c);
+                self.opened();
+            }
+            Err(e) => self.toast(&e),
+        }
+    }
+
     /// What follows a circuit coming up as the shown one.
     fn opened(&mut self) {
         self.home = false;

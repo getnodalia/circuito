@@ -3,6 +3,7 @@
 
 pub const SPANISH: &[(&str, &str)] = &[
     ("A SPICE deck has no drawing to edit.", "Una descripción SPICE no tiene dibujo que editar."),
+    ("A board to look at: layers, nets and rules-check findings", "Una placa para explorar: capas, redes y avisos de la revisión de reglas"),
     ("A circuit or SPICE deck from your computer", "Un circuito o una descripción SPICE de tu equipo"),
     ("A name cannot be empty", "El nombre no puede estar vacío"),
     ("A parenthesis or quote is not closed", "Hay un paréntesis o unas comillas sin cerrar"),
@@ -243,6 +244,7 @@ pub const SPANISH: &[(&str, &str)] = &[
     ("Run the analyses when a circuit opens or changes", "Ejecutar los análisis al abrir o cambiar un circuito"),
     ("Run the analysis", "Ejecutar el análisis"),
     ("SPICE deck", "Descripción SPICE"),
+    ("Sample board", "Placa de ejemplo"),
     ("Save", "Guardar"),
     ("Save as…", "Guardar como…"),
     ("Save the changes to {}?", "¿Guardar los cambios de {}?"),
