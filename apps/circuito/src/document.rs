@@ -13,8 +13,11 @@ use circuito_core::netlist::{Analysis, Netlist, Sweep};
 use circuito_core::schematic::builder::{Builder, PartId};
 use circuito_core::schematic::{PinRef, Point, Rotation, Schematic, MAX_FILE_BYTES};
 use circuito_erc::{ErcReport, ExtractIssue, Extraction};
+use circuito_pcb::board::Board;
+use circuito_pcb::drc::{self, CapabilityProfile, DrcReport};
 
 use crate::i18n::tr;
+use crate::pcbview::Scene;
 
 /// The extension of a schematic.
 pub const SCHEMATIC_EXTENSIONS: [&str; 1] = ["circuito"];
@@ -22,6 +25,10 @@ pub const SCHEMATIC_EXTENSIONS: [&str; 1] = ["circuito"];
 pub const SCRIPT_EXTENSIONS: [&str; 1] = ["circ"];
 /// The extension of a KiCad schematic, which Circuito reads but does not write.
 pub const KICAD_EXTENSIONS: [&str; 1] = ["kicad_sch"];
+/// The extension of a board in Circuito's own format.
+pub const BOARD_EXTENSIONS: [&str; 1] = ["circuito-pcb"];
+/// The extension of a KiCad board, which Circuito reads but does not write.
+pub const KICAD_BOARD_EXTENSIONS: [&str; 1] = ["kicad_pcb"];
 /// The extensions of a SPICE deck.
 pub const SPICE_EXTENSIONS: [&str; 5] = ["cir", "sp", "spice", "net", "ckt"];
 /// The most lines of a netlist the Netlist tab keeps (a longer one is cut, and says so).
@@ -34,6 +41,8 @@ pub enum Kind {
     Schematic,
     /// A SPICE deck: only its netlist.
     Spice,
+    /// A printed circuit board: copper, silkscreen and a design rules check.
+    Board,
 }
 
 /// The circuits that come with the app.
@@ -95,8 +104,14 @@ pub struct Circuit {
     pub report: Option<ErcReport>,
     /// Why a simulation cannot run, when it cannot. In the engines' words.
     pub blocked: Option<String>,
-    /// What the reader said on the way (SPICE decks), in the engines' words.
+    /// What the reader said on the way (SPICE decks, imports), in the engines' words.
     pub warnings: Vec<String>,
+    /// The board (boards only).
+    pub board: Option<Arc<Board>>,
+    /// The board as it is drawn (boards only).
+    pub scene: Option<Arc<Scene>>,
+    /// The design rules check of the board (boards only).
+    pub drc: Option<Arc<DrcReport>>,
 }
 
 impl Circuit {
@@ -121,14 +136,29 @@ impl Circuit {
     /// # Errors
     /// The file cannot be read, is not text, or is not a valid schematic or deck.
     pub fn open(path: &Path) -> Result<Circuit, String> {
+        let extension = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .map(str::to_ascii_lowercase)
+            .unwrap_or_default();
+        let board = BOARD_EXTENSIONS.contains(&extension.as_str())
+            || KICAD_BOARD_EXTENSIONS.contains(&extension.as_str());
+        let limit = if board {
+            circuito_pcb::io::MAX_FILE_BYTES
+        } else {
+            MAX_FILE_BYTES
+        };
         let mut buf = Vec::new();
         std::fs::File::open(path)
-            .and_then(|f| f.take(MAX_FILE_BYTES as u64 + 1).read_to_end(&mut buf))
+            .and_then(|f| f.take(limit as u64 + 1).read_to_end(&mut buf))
             .map_err(|e| e.to_string())?;
-        if buf.len() > MAX_FILE_BYTES {
-            return Err(format!("the file is larger than {MAX_FILE_BYTES} bytes"));
+        if buf.len() > limit {
+            return Err(format!("the file is larger than {limit} bytes"));
         }
         let text = String::from_utf8(buf).map_err(|_| "the file is not UTF-8 text".to_owned())?;
+        if board {
+            return Circuit::open_board(path, &text, &extension);
+        }
         let kicad = path
             .extension()
             .and_then(|e| e.to_str())
@@ -137,6 +167,71 @@ impl Circuit {
             return Circuit::from_kicad(path, &text);
         }
         Circuit::from_text(Some(path), &text)
+    }
+
+    /// Read a board: a `.circuito-pcb` file, or a KiCad `.kicad_pcb` (which has no path of its
+    /// own afterwards, so saving never overwrites it).
+    ///
+    /// # Errors
+    /// The text is not a valid board.
+    fn open_board(path: &Path, text: &str, extension: &str) -> Result<Circuit, String> {
+        if KICAD_BOARD_EXTENSIONS.contains(&extension) {
+            let name = path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("KiCad board");
+            let imported = circuito_kicad::pcb::import(text, name).map_err(|e| e.to_string())?;
+            let mut circuit = Circuit::from_board(imported.board);
+            circuit.warnings = imported.warnings;
+            Ok(circuit)
+        } else {
+            let board = Board::from_json(text).map_err(|e| e.to_string())?;
+            let mut circuit = Circuit::from_board(board);
+            circuit.path = Some(path.to_path_buf());
+            Ok(circuit)
+        }
+    }
+
+    /// A board: what it draws and what the design rules check finds.
+    pub fn from_board(board: Board) -> Circuit {
+        let profile = if board.copper_layers <= 2 {
+            CapabilityProfile::generic_2layer()
+        } else {
+            CapabilityProfile::generic_4layer()
+        };
+        let mut warnings = Vec::new();
+        let report = match drc::run_drc(&board, &profile.rules()) {
+            Ok(mut r) => {
+                match drc::check_profile(&board, &profile) {
+                    Ok(extra) => r.violations.extend(extra),
+                    Err(e) => warnings.push(e.to_string()),
+                }
+                Some(Arc::new(r))
+            }
+            Err(e) => {
+                warnings.push(e.to_string());
+                None
+            }
+        };
+        let scene = Scene::build(&board);
+        warnings.extend(scene.notes.iter().cloned());
+        Circuit {
+            path: None,
+            sample: None,
+            kind: Kind::Board,
+            title: board.name.clone(),
+            schematic: None,
+            extraction: None,
+            netlist: None,
+            netlist_lines: Vec::new(),
+            netlist_cut: false,
+            report: None,
+            blocked: None,
+            warnings,
+            board: Some(Arc::new(board)),
+            scene: Some(Arc::new(scene)),
+            drc: report,
+        }
     }
 
     /// Read a KiCad schematic. Sub-sheets are read from the folder of `path`. The result has no
@@ -222,6 +317,9 @@ impl Circuit {
                 report: None,
                 blocked: None,
                 warnings,
+                board: None,
+                scene: None,
+                drc: None,
             })
         }
     }
@@ -252,6 +350,9 @@ impl Circuit {
             report: Some(report),
             blocked,
             warnings: Vec::new(),
+            board: None,
+            scene: None,
+            drc: None,
         }
     }
 
@@ -506,6 +607,39 @@ mod tests {
             seen += 1;
         }
         assert!(seen >= 3, "found {seen} examples");
+    }
+
+    #[test]
+    fn the_sample_board_opens_as_a_board_with_its_scene_and_rules_check() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../examples/sample-board.circuito-pcb");
+        let circuit = Circuit::open(&path).expect("the sample board opens");
+        assert_eq!(circuit.kind, Kind::Board);
+        let board = circuit.board.as_ref().expect("a board");
+        let scene = circuit.scene.as_ref().expect("a scene");
+        assert!(!board.footprints.is_empty());
+        assert_eq!(scene.places.len(), board.footprints.len());
+        assert!(circuit.drc.is_some(), "the rules check runs on open");
+        assert!(circuit.schematic.is_none());
+        assert!(
+            circuit.analyses().is_empty(),
+            "a board has nothing to simulate"
+        );
+    }
+
+    #[test]
+    fn a_board_file_that_is_not_a_board_is_an_error_not_a_panic() {
+        let dir = std::env::temp_dir().join(format!("circuito-bad-board-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for (name, body) in [
+            ("a.circuito-pcb", "{not json"),
+            ("b.kicad_pcb", "(kicad_pcb ("),
+        ] {
+            let path = dir.join(name);
+            std::fs::write(&path, body).unwrap();
+            assert!(Circuit::open(&path).is_err(), "{name}");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

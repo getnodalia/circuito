@@ -18,6 +18,8 @@
 )]
 
 mod app;
+mod boardcanvas;
+mod boardpanels;
 mod canvas;
 mod chrome;
 mod codepane;
@@ -30,6 +32,7 @@ mod palette;
 mod panels;
 mod plotview;
 mod ui;
+mod updates;
 mod widgets;
 
 use std::path::PathBuf;

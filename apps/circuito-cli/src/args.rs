@@ -48,6 +48,8 @@ pub enum Command {
     Gerber { file: String, out_dir: String },
     /// `import-kicad`.
     ImportKicad { file: String, output: String },
+    /// `export-kicad`.
+    ExportKicad { file: String, output: String },
 }
 
 /// What was wrong with the command line.
@@ -76,8 +78,9 @@ pub fn parse(args: &[String]) -> Result<Command, UsageError> {
         "drc" => parse_drc(rest),
         "gerber" => parse_gerber(rest),
         "import-kicad" => parse_import_kicad(rest),
+        "export-kicad" => parse_export_kicad(rest),
         other => usage(format!(
-            "unknown command `{other}` (commands: sim, erc, netlist, drc, gerber, import-kicad; try `circuito --help`)"
+            "unknown command `{other}` (commands: sim, erc, netlist, drc, gerber, import-kicad, export-kicad; try `circuito --help`)"
         )),
     }
 }
@@ -262,6 +265,30 @@ fn parse_import_kicad(args: &[String]) -> Result<Command, UsageError> {
         UsageError("`import-kicad` needs --out <file> for the converted board (.circuito-pcb) or schematic (.circuito)".into())
     })?;
     Ok(Command::ImportKicad { file, output })
+}
+
+fn parse_export_kicad(args: &[String]) -> Result<Command, UsageError> {
+    let mut c = Cursor { args, i: 0 };
+    let (mut file, mut output) = (None, None);
+    while let Some(a) = c.next() {
+        let (name, inline) = split_eq(a);
+        match name {
+            "--out" | "-o" => {
+                let v = c.value(name, inline)?;
+                set_once(&mut output, "--out", v.to_string())?;
+            }
+            _ if name.starts_with('-') && name != "-" => {
+                return usage(format!("unknown option `{name}` for `export-kicad`"));
+            }
+            _ => set_once(&mut file, "the input file", a.to_string())?,
+        }
+    }
+    let file = file.ok_or_else(|| {
+        UsageError("`export-kicad` needs a .circuito-pcb board (or `-` for stdin)".into())
+    })?;
+    let output =
+        output.ok_or_else(|| UsageError("`export-kicad` needs --out <board.kicad_pcb>".into()))?;
+    Ok(Command::ExportKicad { file, output })
 }
 
 fn parse_gerber(args: &[String]) -> Result<Command, UsageError> {

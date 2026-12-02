@@ -666,7 +666,13 @@ pub fn status(
                 ui.label(RichText::new(tr("No circuit")).color(color(p.text_secondary)));
                 return;
             };
-            if let Some(s) = &doc.circuit.schematic {
+            if let Some(board) = &doc.circuit.board {
+                eng_ui::status_value(
+                    ui,
+                    look,
+                    &trf("{} footprints", &[&board.footprints.len().to_string()]),
+                );
+            } else if let Some(s) = &doc.circuit.schematic {
                 let parts: usize = s.sheets.iter().map(|sh| sh.parts.len()).sum();
                 let text = if parts == 1 {
                     trf("{} part", &["1"])
@@ -683,7 +689,7 @@ pub fn status(
             }
             ui.label(RichText::new("·").color(color(p.text_tertiary)));
             let (e, w, _) = doc.counts();
-            if doc.circuit.report.is_none() {
+            if doc.circuit.report.is_none() && doc.circuit.drc.is_none() {
                 ui.label(RichText::new(tr("Not a schematic")).color(color(p.text_secondary)));
             } else if e > 0 {
                 ui.label(
@@ -697,6 +703,9 @@ pub fn status(
                 );
             } else {
                 ui.label(RichText::new(tr("Rules check passed")).color(color(p.status_success_fg)));
+            }
+            if doc.circuit.board.is_some() {
+                return;
             }
             ui.label(RichText::new("·").color(color(p.text_tertiary)));
             if lost {
@@ -719,7 +728,13 @@ pub fn status(
                 cmds.push(Cmd::ToggleGrid);
             }
             if let Some(doc) = doc {
-                if doc.circuit.schematic.is_some() {
+                if doc.circuit.board.is_some() {
+                    eng_ui::status_value(
+                        ui,
+                        look,
+                        &format!("{:.0}%", doc.view.zoom / 10.0 * 100.0),
+                    );
+                } else if doc.circuit.schematic.is_some() {
                     eng_ui::status_value(
                         ui,
                         look,
@@ -728,8 +743,13 @@ pub fn status(
                 }
             }
             if let Some((x, y)) = hover {
-                // A grid unit is 1.27 mm (0.05 inch).
-                eng_ui::status_value(ui, look, &format!("{:.2}, {:.2} mm", x * 1.27, y * 1.27));
+                // A grid unit is 1.27 mm (0.05 inch); a board's coordinates are millimetres.
+                let k = if doc.is_some_and(|d| d.circuit.board.is_some()) {
+                    1.0
+                } else {
+                    1.27
+                };
+                eng_ui::status_value(ui, look, &format!("{:.2}, {:.2} mm", x * k, y * k));
             }
         },
     );

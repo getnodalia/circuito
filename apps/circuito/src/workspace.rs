@@ -16,6 +16,7 @@ use circuito_sim::AnalysisResult;
 use crate::document::{Circuit, Kind};
 use crate::editing::{Gesture, Ghost, Tool};
 use crate::geometry::{self, Selection, View};
+use crate::pcbview;
 use crate::plot::{self, Plot};
 use crate::script::Script;
 use crate::sim::{Outcome, Reply, Runner};
@@ -34,6 +35,8 @@ pub enum Side {
 pub enum Tab {
     Schematic,
     Netlist,
+    /// A printed circuit board.
+    Board,
 }
 
 /// What the bottom panel shows.
@@ -114,6 +117,8 @@ pub struct Open {
     pub script: Script,
     /// What the pointer is in the middle of on the drawing.
     pub gesture: Gesture,
+    /// What is shown of a board: layers, the lit net, the picked footprint and finding.
+    pub pcb: pcbview::State,
 }
 
 /// A part, as the properties panel lists it.
@@ -160,11 +165,15 @@ impl Open {
             run_pending: false,
             script: Script::new(),
             gesture: Gesture::Idle,
+            pcb: pcbview::State::default(),
         }
     }
 
     /// Errors, warnings and notes the rules check found.
     pub fn counts(&self) -> (usize, usize, usize) {
+        if let Some(drc) = &self.circuit.drc {
+            return (drc.errors(), drc.warnings(), 0);
+        }
         match &self.circuit.report {
             Some(r) => (
                 r.count(Severity::Error),
@@ -310,6 +319,7 @@ impl Workspace {
     pub fn tab(&self) -> Tab {
         match self.active() {
             Some(d) if d.circuit.kind == Kind::Spice => Tab::Netlist,
+            Some(d) if d.circuit.kind == Kind::Board => Tab::Board,
             _ => self.tab,
         }
     }
@@ -415,6 +425,20 @@ impl Workspace {
         let Some(doc) = self.active_mut() else {
             return;
         };
+        if let Some(drc) = doc.circuit.drc.clone() {
+            // A board: look at where the finding is, at a scale the marks can be told apart at.
+            let Some(v) = drc.violations.get(index) else {
+                return;
+            };
+            doc.pcb.finding = Some(index);
+            if let Some(at) = pcbview::finding_at(v) {
+                doc.view = View {
+                    centre: at,
+                    zoom: doc.view.zoom.max(24.0),
+                };
+            }
+            return;
+        }
         let Some(schematic) = doc.circuit.schematic.as_ref() else {
             return;
         };
@@ -450,15 +474,20 @@ impl Workspace {
         let Some(doc) = self.active() else {
             return;
         };
-        let n = doc
-            .circuit
-            .report
-            .as_ref()
-            .map_or(0, |r| r.violations.len());
+        let board = doc.circuit.drc.is_some();
+        let n = match &doc.circuit.drc {
+            Some(d) => d.violations.len(),
+            None => doc
+                .circuit
+                .report
+                .as_ref()
+                .map_or(0, |r| r.violations.len()),
+        };
         if n == 0 {
             return;
         }
-        let next = match (doc.finding, forward) {
+        let current = if board { doc.pcb.finding } else { doc.finding };
+        let next = match (current, forward) {
             (None, true) => 0,
             (None, false) => n - 1,
             (Some(i), true) => (i + 1) % n,

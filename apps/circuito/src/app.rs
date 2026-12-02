@@ -107,6 +107,7 @@ pub struct App {
     menu: Option<crate::linux_menu::GlobalMenu>,
     ctx: egui::Context,
     icon: Option<egui::TextureHandle>,
+    updates: crate::updates::Runtime,
 }
 
 pub fn mode_for(dark: bool, high_contrast: bool) -> Mode {
@@ -151,7 +152,11 @@ impl App {
             ),
             ctx,
             icon: None,
+            updates: crate::updates::Runtime::default(),
         };
+        if app.settings.check_updates {
+            app.updates.start(false);
+        }
         let ctx = app.ctx.clone();
         app.apply_appearance(&ctx);
         app.start(open);
@@ -286,11 +291,13 @@ impl App {
         let tx = self.tx.clone();
         let ctx = self.ctx.clone();
         let title = tr("Open a circuit");
-        let filter = tr("Circuits, KiCad schematics and SPICE decks");
+        let filter = tr("Circuits, boards, KiCad files and SPICE decks");
         let extensions: Vec<&str> = document::SCHEMATIC_EXTENSIONS
             .iter()
             .chain(document::SCRIPT_EXTENSIONS.iter())
             .chain(document::KICAD_EXTENSIONS.iter())
+            .chain(document::BOARD_EXTENSIONS.iter())
+            .chain(document::KICAD_BOARD_EXTENSIONS.iter())
             .chain(document::SPICE_EXTENSIONS.iter())
             .copied()
             .collect();
@@ -329,13 +336,16 @@ impl App {
             .ws
             .active()
             .is_some_and(|d| d.circuit.schematic.is_some());
-        self.ws.tab = if has_drawing {
+        let board = self.ws.active().is_some_and(|d| d.circuit.board.is_some());
+        self.ws.tab = if board {
+            Tab::Board
+        } else if has_drawing {
             Tab::Schematic
         } else {
             Tab::Netlist
         };
         // A circuit the rules check refuses opens on what it found, not on a plot it cannot make.
-        let failed = self.ws.active().is_some_and(|d| d.counts().0 > 0);
+        let failed = board || self.ws.active().is_some_and(|d| d.counts().0 > 0);
         self.ws.bottom = if failed {
             Bottom::Rules
         } else {
@@ -821,6 +831,7 @@ impl App {
             Cmd::CommandSearch => self.overlay = Overlay::Search(String::new()),
             Cmd::Preferences => self.overlay = Overlay::Preferences,
             Cmd::KeyboardShortcuts => self.overlay = Overlay::Shortcuts(String::new()),
+            Cmd::CheckForUpdates => self.updates.start(true),
             Cmd::About => self.overlay = Overlay::About,
             Cmd::Quit => self.request_quit(),
         }
@@ -920,6 +931,7 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.apply_appearance(&ctx);
+        self.updates.tick(&ctx);
         self.poll();
 
         let decorated = !self.ndl_controls();
@@ -942,6 +954,8 @@ impl eframe::App for App {
         self.shortcuts(&ctx);
         self.sync(&ctx);
         ui::show(ui, self);
+        let idle = !self.ws.docs().iter().any(|d| d.dirty());
+        self.updates.show(&ctx, idle);
 
         #[cfg(target_os = "linux")]
         if let Some(menu) = &self.menu {

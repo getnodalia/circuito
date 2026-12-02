@@ -235,6 +235,14 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
                     }
                 });
 
+                section(ui, look, tr("Updates"));
+                changed |= ui
+                    .checkbox(
+                        &mut s.check_updates,
+                        tr("Check for updates when Circuito starts"),
+                    )
+                    .changed();
+
                 section(ui, look, tr("Simulation"));
                 changed |= ui
                     .checkbox(

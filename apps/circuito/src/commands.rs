@@ -90,6 +90,7 @@ pub enum Cmd {
     CommandSearch,
     Preferences,
     KeyboardShortcuts,
+    CheckForUpdates,
     About,
     Quit,
 }
@@ -110,7 +111,7 @@ const CMD_SHIFT: Modifiers = Modifiers {
 };
 
 impl Cmd {
-    pub const ALL: [Cmd; 48] = [
+    pub const ALL: [Cmd; 49] = [
         Cmd::New,
         Cmd::Open,
         Cmd::Save,
@@ -157,6 +158,7 @@ impl Cmd {
         Cmd::CommandSearch,
         Cmd::Preferences,
         Cmd::KeyboardShortcuts,
+        Cmd::CheckForUpdates,
         Cmd::About,
         Cmd::Quit,
     ];
@@ -210,6 +212,7 @@ impl Cmd {
             Cmd::CommandSearch => "app.search",
             Cmd::Preferences => "app.preferences",
             Cmd::KeyboardShortcuts => "app.shortcuts",
+            Cmd::CheckForUpdates => "app.updates",
             Cmd::About => "app.about",
             Cmd::Quit => "app.quit",
         }
@@ -268,6 +271,7 @@ impl Cmd {
             Cmd::CommandSearch => "Search commands…",
             Cmd::Preferences => "Preferences",
             Cmd::KeyboardShortcuts => "Keyboard shortcuts",
+            Cmd::CheckForUpdates => "Check for updates…",
             Cmd::About => "About Circuito",
             Cmd::Quit => "Quit",
         }
@@ -316,6 +320,7 @@ impl Cmd {
             Cmd::CommandSearch
             | Cmd::Preferences
             | Cmd::KeyboardShortcuts
+            | Cmd::CheckForUpdates
             | Cmd::About
             | Cmd::Quit => Category::App,
         }
@@ -371,6 +376,7 @@ impl Cmd {
             Cmd::CommandSearch => s(CMD, Key::K),
             Cmd::Preferences => s(CMD, Key::Comma),
             Cmd::KeyboardShortcuts => s(CMD, Key::Slash),
+            Cmd::CheckForUpdates => None,
             Cmd::About => None,
             Cmd::Quit => s(CMD, Key::Q),
         }
@@ -430,6 +436,7 @@ impl Cmd {
             Cmd::CommandSearch => "search",
             Cmd::Preferences => "settings",
             Cmd::KeyboardShortcuts => "keyboard",
+            Cmd::CheckForUpdates => "refresh",
             Cmd::About => "info",
             Cmd::Quit => "log-out",
         })
@@ -575,6 +582,6 @@ mod tests {
     #[test]
     fn the_command_list_is_complete() {
         // Adding a command without listing it in ALL would leave it with no menu entry.
-        assert_eq!(Cmd::ALL.len(), 48);
+        assert_eq!(Cmd::ALL.len(), 49);
     }
 }
