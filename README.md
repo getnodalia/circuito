@@ -91,7 +91,11 @@ drawing and the code changes, edit the code and the drawing changes.
   dropped silently. Both importers were written from KiCad's public file-format documentation and
   tested on files written by hand, not yet on files made by KiCad. The app opens a `.kicad_sch`
   directly and draws and edits its symbols, and opens a `.kicad_pcb` or a `.circuito-pcb` board to
-  look at it.
+  look at it. A board also goes the other way: `export-kicad` writes a KiCad 8 `.kicad_pcb` (nets,
+  footprints and pads, tracks and arcs, vias, zones, keepouts, outline and graphics) and lists what
+  the file cannot hold: bottom-side footprints, net classes, tenting and fills with holes. The
+  writer follows KiCad's public format and is tested by reading its own output back; KiCad has not
+  opened these files yet.
 - **A board view** (egui app): layers you can show, hide or see alone, nets you click to light up,
   footprints you can find and pick, copper pours, drill holes, the outline, and the design rules
   check listed with next and previous finding. It is read-only: you cannot move or route anything
@@ -103,7 +107,7 @@ What the engines were checked against is written in each crate's README. Simulat
 compared with analytic solutions and the published model equations, not with another simulator, and
 the Gerber and Excellon files were read back by our own readers, not opened in an external viewer.
 What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): editing and routing a board, hierarchical sheets in
-the editor, editing the symbols an import brings, a library of your own parts, KiCad export, `.noise`, `.step` and Monte Carlo, zone fill, autorouting, a
+the editor, editing the symbols an import brings, a library of your own parts, KiCad schematic export, `.noise`, `.step` and Monte Carlo, zone fill, autorouting, a
 3D board, and PLC and FPGA tools.
 
 ## Download
@@ -148,7 +152,7 @@ cargo fmt --all -- --check && cargo clippy --workspace --all-targets --locked --
 ## Command line
 
 `circuito` runs the same engines without the interface: `sim`, `erc`, `netlist`, `drc`,
-`gerber` and `import-kicad`, with table, CSV or JSON output.
+`gerber`, `import-kicad` and `export-kicad`, with table, CSV or JSON output.
 
 ```console
 $ circuito sim examples/divider.circuito

@@ -476,7 +476,13 @@ fn footprint(cx: &mut Ctx, item: &Node) -> Result<Option<Footprint>> {
                 let text = match kind {
                     "reference" => Some("${REF}".to_string()),
                     "value" => Some("${VALUE}".to_string()),
-                    _ => c.args().get(1).and_then(Node::text).map(str::to_string),
+                    // KiCad spells the text variable `${REFERENCE}`; the model calls it `${REF}`.
+                    _ => c
+                        .args()
+                        .get(1)
+                        .and_then(Node::text)
+                        .map(|t| if t == "${REFERENCE}" { "${REF}" } else { t })
+                        .map(str::to_string),
                 };
                 if let Some(mut t) = text_item(cx, c, text)? {
                     t.rotation = mdeg(f64::from(t.rotation) / 1000.0 - angle);

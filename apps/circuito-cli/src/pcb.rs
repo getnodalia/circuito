@@ -296,6 +296,51 @@ pub(crate) fn cmd_import_kicad(
     0
 }
 
+pub(crate) fn cmd_export_kicad(
+    file: &str,
+    output: &str,
+    stdin: &mut dyn Read,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let board = match load_board(file, stdin) {
+        Ok(b) => b,
+        Err(e) => return fail(err, &e),
+    };
+    let exported = match circuito_kicad::write_pcb::export(&board) {
+        Ok(x) => x,
+        Err(e) => return fail(err, &format!("{file}: {e}")),
+    };
+    for w in &exported.warnings {
+        let _ = writeln!(err, "circuito: warning: {file}: {w}");
+    }
+    let path = Path::new(output);
+    let (dir, name) = match (path.parent(), path.file_name().and_then(|n| n.to_str())) {
+        (Some(d), Some(n)) => (
+            if d.as_os_str().is_empty() {
+                Path::new(".")
+            } else {
+                d
+            },
+            n,
+        ),
+        _ => return fail(err, &format!("{output} is not a file name")),
+    };
+    if let Err(e) = write_file(dir, name, &exported.text) {
+        return fail(err, &e);
+    }
+    let _ = writeln!(
+        out,
+        "{output}: {} footprint(s), {} track(s), {} via(s), {} zone(s), {} warning(s)",
+        board.footprints.len(),
+        board.tracks.len(),
+        board.vias.len(),
+        board.zones.len(),
+        exported.warnings.len()
+    );
+    0
+}
+
 /// `import-kicad` on a schematic: sub-sheets are read from the folder of the input file.
 fn import_kicad_schematic(
     file: &str,

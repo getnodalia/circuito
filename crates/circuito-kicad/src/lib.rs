@@ -18,5 +18,6 @@ pub mod error;
 pub mod pcb;
 pub mod sch;
 pub mod sexpr;
+pub mod write_pcb;
 
 pub use error::{Error, Result};

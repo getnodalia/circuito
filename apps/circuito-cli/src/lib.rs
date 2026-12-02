@@ -33,6 +33,7 @@ USAGE
   circuito gerber <board.circuito-pcb> --out <dir>
   circuito import-kicad <board.kicad_pcb> --out <board.circuito-pcb>
   circuito import-kicad <schematic.kicad_sch> --out <schematic.circuito>
+  circuito export-kicad <board.circuito-pcb> --out <board.kicad_pcb>
   circuito --help | --version
 
 COMMANDS
@@ -54,6 +55,11 @@ COMMANDS
            read from the file. A schematic's sub-sheets are read from the folder of the file.
            Whatever is not imported exactly is listed on standard error. The importers are
            experimental: they have not been checked against files made by KiCad itself.
+
+  export-kicad  Write a .circuito-pcb board as a KiCad 8 .kicad_pcb file. What KiCad cannot hold
+           (bottom-side footprints, net classes, filled zones with holes) is listed on standard
+           error. The writer follows KiCad's published file format and has not been checked by
+           opening its output in KiCad.
 
 A file name of - reads standard input. Exit codes: 0 ok, 1 failed, 2 bad command line.
 ";
@@ -120,6 +126,9 @@ pub fn run_with_stdin(
         Command::Gerber { file, out_dir } => pcb::cmd_gerber(&file, &out_dir, stdin, out, err),
         Command::ImportKicad { file, output } => {
             pcb::cmd_import_kicad(&file, &output, stdin, out, err)
+        }
+        Command::ExportKicad { file, output } => {
+            pcb::cmd_export_kicad(&file, &output, stdin, out, err)
         }
     }
 }

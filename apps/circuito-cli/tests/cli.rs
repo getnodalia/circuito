@@ -814,3 +814,54 @@ fn a_kicad_schematic_from_stdin_reports_sub_sheets_it_cannot_read() {
     assert!(errtext(&o).contains("standard input"), "{}", errtext(&o));
     assert!(dst.exists());
 }
+
+#[test]
+fn a_board_is_written_as_kicad_and_read_back() {
+    let dir = scratch("kicad-export");
+    std::fs::create_dir_all(&dir).unwrap();
+    let src = dir.join("demo.kicad_pcb");
+    let board = dir.join("demo.circuito-pcb");
+    let back = dir.join("again.kicad_pcb");
+    let second = dir.join("again.circuito-pcb");
+    std::fs::write(&src, KICAD_BOARD).unwrap();
+    let o = run(&[
+        "import-kicad",
+        src.to_str().unwrap(),
+        "--out",
+        board.to_str().unwrap(),
+    ]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    let o = run(&[
+        "export-kicad",
+        board.to_str().unwrap(),
+        "--out",
+        back.to_str().unwrap(),
+    ]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(
+        out(&o).contains("1 footprint(s), 1 track(s)"),
+        "{}",
+        out(&o)
+    );
+    assert!(std::fs::read_to_string(&back)
+        .unwrap()
+        .starts_with("(kicad_pcb"));
+    let o = run(&[
+        "import-kicad",
+        back.to_str().unwrap(),
+        "--out",
+        second.to_str().unwrap(),
+    ]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(
+        out(&o).contains("1 footprint(s), 1 track(s)"),
+        "{}",
+        out(&o)
+    );
+}
+
+#[test]
+fn export_kicad_needs_both_arguments() {
+    assert_eq!(code(&run(&["export-kicad"])), 2);
+    assert_eq!(code(&run(&["export-kicad", "board.circuito-pcb"])), 2);
+}
