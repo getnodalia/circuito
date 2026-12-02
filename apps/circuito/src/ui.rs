@@ -214,6 +214,7 @@ fn centre_content(
         match panels::home(ui, look, icon, &app.settings) {
             Some(HomeAction::New) => cmds.push(Cmd::New),
             Some(HomeAction::Sample(s)) => app.open_sample(s),
+            Some(HomeAction::SampleBoard) => app.open_sample_board(),
             Some(HomeAction::Open) => cmds.push(Cmd::Open),
             Some(HomeAction::Recent(path)) => app.open_path(path),
             None => {}
@@ -275,7 +276,7 @@ fn centre_content(
                 keys,
             };
             if show_code {
-                let width = (ui.available_width() * 0.36).clamp(280.0, 460.0);
+                let width = (ui.available_width() * 0.30).clamp(260.0, 400.0);
                 let full = ui.available_rect_before_wrap();
                 let (left, right) = (
                     Rect::from_min_max(full.min, pos2(full.right() - width - 8.0, full.bottom())),
@@ -406,8 +407,11 @@ fn ribbon_tools(ui: &mut Ui, look: &Look, app: &App, cmds: &mut Vec<Cmd>) {
             cmds.push(cmd);
         }
     };
-    egui::ScrollArea::horizontal()
+    let offset_id = ui.scope_id().with("ribbon-offset");
+    let offset: f32 = ui.ctx().data(|d| d.get_temp(offset_id)).unwrap_or(0.0);
+    let scrolled = egui::ScrollArea::horizontal()
         .id_salt("ribbon-scroll")
+        .horizontal_scroll_offset(offset)
         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
         .show(ui, |ui| {
             ui.horizontal_top(|ui| {
@@ -458,6 +462,60 @@ fn ribbon_tools(ui: &mut Ui, look: &Look, app: &App, cmds: &mut Vec<Cmd>) {
                 });
             });
         });
+    ribbon_arrows(ui, look, offset_id, &scrolled);
+}
+
+/// When the ribbon is wider than the window, an arrow at each end that has more to show, so a
+/// tool is never cut off with no way to know there is another one behind it.
+fn ribbon_arrows(
+    ui: &mut Ui,
+    look: &Look,
+    offset_id: egui::Id,
+    scrolled: &egui::scroll_area::ScrollAreaOutput<()>,
+) {
+    let view = scrolled.inner_rect;
+    let max = (scrolled.content_size.x - view.width()).max(0.0);
+    let at = scrolled.state.clamped_offset().x.clamp(0.0, max);
+    ui.ctx().data_mut(|d| d.insert_temp(offset_id, at));
+    if max < 1.0 {
+        return;
+    }
+    for (side, enabled) in [(-1.0_f32, at > 1.0), (1.0, at < max - 1.0)] {
+        if !enabled {
+            continue;
+        }
+        let w = 22.0;
+        let rect = if side < 0.0 {
+            Rect::from_min_size(view.left_top(), vec2(w, view.height()))
+        } else {
+            Rect::from_min_size(pos2(view.right() - w, view.top()), vec2(w, view.height()))
+        };
+        let response = ui
+            .interact(rect, offset_id.with(side as i32), Sense::click())
+            .on_hover_cursor(egui::CursorIcon::PointingHand);
+        let fill = if response.hovered() {
+            color(look.palette.control_bg_hover)
+        } else {
+            color(look.palette.surface_panel)
+        };
+        let painter = ui.painter();
+        painter.rect_filled(rect, 8.0, fill);
+        let c = rect.center();
+        let (dx, dy) = (3.0 * -side, 5.5);
+        painter.line_segment(
+            [pos2(c.x + dx, c.y - dy), pos2(c.x - dx, c.y)],
+            egui::Stroke::new(1.8, color(look.palette.text_primary)),
+        );
+        painter.line_segment(
+            [pos2(c.x - dx, c.y), pos2(c.x + dx, c.y + dy)],
+            egui::Stroke::new(1.8, color(look.palette.text_primary)),
+        );
+        if response.clicked() {
+            let next = (at + side * 260.0).clamp(0.0, max);
+            ui.ctx().data_mut(|d| d.insert_temp(offset_id, next));
+            ui.ctx().request_repaint();
+        }
+    }
 }
 
 /// A command's label as it fits under a ribbon icon.
