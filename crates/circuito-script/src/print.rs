@@ -75,7 +75,7 @@ fn net_text(pin: &PinNet) -> String {
 fn pin_key(def: &PartDef, k: usize) -> String {
     def.pins
         .get(k)
-        .map(|p| if p.name == "~" { p.number } else { p.name })
+        .map(|p| if p.name == "~" { &*p.number } else { &*p.name })
         .unwrap_or("?")
         .to_lowercase()
 }

@@ -76,11 +76,16 @@ drawing and the code changes, edit the code and the drawing changes.
   available as JSON.
 - **PCB outputs** (`circuito-pcb`): a board model, an exact-geometry design-rules check, Gerber
   RS-274X/X2, Excellon drill, pick-and-place and BOM CSV.
-- **KiCad boards** (`circuito-kicad`, experimental): imports a `.kicad_pcb` (KiCad 7 and 8
+- **KiCad files** (`circuito-kicad`, experimental): imports a `.kicad_pcb` (KiCad 7 and 8
   syntax) into a board: nets, top-side footprints and pads, tracks, vias, zones, outline and
-  graphics. What is not imported is listed, never dropped silently. The importer was written from
-  KiCad's public file-format documentation and tested on boards written by hand, not yet on boards
-  made by KiCad.
+  graphics; and a `.kicad_sch` (KiCad 6 to 9) into a schematic: every placed symbol with its pins
+  and outline, wires, junctions, labels, power ports, no-connect flags and hierarchical sheets.
+  The wiring is rebuilt from KiCad's own geometry, so the imported design checks and extracts like
+  a drawn one; KiCad's plain resistors, capacitors, inductors, diodes, LEDs, zeners, bipolar
+  transistors and MOSFETs also simulate, and every other part takes part in the rules check only.
+  What is not imported (buses, text, graphics, symbol libraries outside the file) is listed, never
+  dropped silently. Both importers were written from KiCad's public file-format documentation and
+  tested on files written by hand, not yet on files made by KiCad.
 - **Engineering values** such as `4.7k` and `100n`, source waveforms and a 19-part library
   (`circuito-core`).
 
@@ -88,7 +93,7 @@ What the engines were checked against is written in each crate's README. Simulat
 compared with analytic solutions and the published model equations, not with another simulator, and
 the Gerber and Excellon files were read back by our own readers, not opened in an external viewer.
 What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): the PCB editor, hierarchical sheets in
-the app, a library of your own parts, `.noise`, `.step` and Monte Carlo, zone fill, autorouting, a
+the editor, editing the symbols an import brings, a library of your own parts, KiCad export, `.noise`, `.step` and Monte Carlo, zone fill, autorouting, a
 3D board, and PLC and FPGA tools.
 
 ## Download

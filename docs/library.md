@@ -16,3 +16,21 @@ with a `.model` card for the real device.
 
 The part list in the editor (`apps/circuito/src/parts.rs`) groups these by use; a test checks that
 every part of the library is offered and every entry exists.
+
+## Symbols a schematic carries itself
+
+A schematic can hold symbols of its own (`Schematic::symbols`, saved in the `.circuito` file under
+`symbols`) for parts the built-in list does not have. `Schematic::library()` is the built-in list
+plus those, and every consumer that resolves connectivity (`resolve_nets`, the netlist extractor,
+the rules check) uses it. A symbol id may not repeat a built-in id or another symbol's id; pins,
+shapes and text are bounded like the rest of the file.
+
+A symbol's `device` says how it simulates. `generic` (an integrated circuit, a connector, a flag)
+takes part in connectivity and the rules check and is left out of the netlist; the other devices
+use the pin order of the built-in part of the same kind (a diode is anode then cathode, a
+bipolar transistor collector, base, emitter, a MOSFET drain, gate, source). Parts that share a
+reference (the units of a quad op-amp) carry a `unit` field so the duplicate-reference rule lets
+them be.
+
+The `.kicad_sch` importer fills this section; see `crates/circuito-kicad`. The editor does not yet
+draw or edit these symbols.

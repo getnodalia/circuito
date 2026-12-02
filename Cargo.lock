@@ -672,6 +672,8 @@ dependencies = [
 name = "circuito-kicad"
 version = "0.2.0"
 dependencies = [
+ "circuito-core",
+ "circuito-erc",
  "circuito-pcb",
  "thiserror 2.0.21",
 ]

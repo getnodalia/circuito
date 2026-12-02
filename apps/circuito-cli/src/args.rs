@@ -256,10 +256,10 @@ fn parse_import_kicad(args: &[String]) -> Result<Command, UsageError> {
         }
     }
     let file = file.ok_or_else(|| {
-        UsageError("`import-kicad` needs a .kicad_pcb file (or `-` for stdin)".into())
+        UsageError("`import-kicad` needs a .kicad_pcb or .kicad_sch file (or `-` for stdin)".into())
     })?;
     let output = output.ok_or_else(|| {
-        UsageError("`import-kicad` needs --out <file.circuito-pcb> for the board".into())
+        UsageError("`import-kicad` needs --out <file> for the converted board (.circuito-pcb) or schematic (.circuito)".into())
     })?;
     Ok(Command::ImportKicad { file, output })
 }

@@ -617,7 +617,7 @@ fn draw_ghost(
             let Some(def) = Library::builtin().get(id) else {
                 return;
             };
-            let mut part = edit::new_part(def, def.prefix, at);
+            let mut part = edit::new_part(def, &def.prefix, at);
             part.rotation = ghost.rotation();
             part.mirror = ghost.mirror;
             draw_part(painter, frame, &part, def, &ink, line, zoom >= 4.0, &font);
@@ -664,7 +664,7 @@ pub fn thumbnail(painter: &egui::Painter, rect: Rect, lib_id: &str, ink: Color32
     let Some(def) = Library::builtin().get(lib_id) else {
         return;
     };
-    let part = edit::new_part(def, def.prefix, Point::new(0, 0));
+    let part = edit::new_part(def, &def.prefix, Point::new(0, 0));
     let Some(bounds) = geometry::part_bounds(&part) else {
         return;
     };

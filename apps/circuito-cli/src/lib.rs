@@ -32,6 +32,7 @@ USAGE
   circuito drc <board.circuito-pcb> [--profile <name>] [--json] [--deny-warnings]
   circuito gerber <board.circuito-pcb> --out <dir>
   circuito import-kicad <board.kicad_pcb> --out <board.circuito-pcb>
+  circuito import-kicad <schematic.kicad_sch> --out <schematic.circuito>
   circuito --help | --version
 
 COMMANDS
@@ -48,9 +49,11 @@ COMMANDS
   gerber   Write the manufacturing files of a board into <dir>: Gerber RS-274X/X2 for every
            layer, Excellon drills, pick-and-place and bill of materials CSV.
 
-  import-kicad  Convert a KiCad board (.kicad_pcb, KiCad 7 and 8) into a .circuito-pcb board.
-           Whatever is not imported exactly is listed on standard error. The importer is
-           experimental: it has not been checked against boards made by KiCad itself.
+  import-kicad  Convert a KiCad board (.kicad_pcb, KiCad 7 and 8) into a .circuito-pcb board, or
+           a KiCad schematic (.kicad_sch, KiCad 6 to 9) into a .circuito schematic; the kind is
+           read from the file. A schematic's sub-sheets are read from the folder of the file.
+           Whatever is not imported exactly is listed on standard error. The importers are
+           experimental: they have not been checked against files made by KiCad itself.
 
 A file name of - reads standard input. Exit codes: 0 ok, 1 failed, 2 bad command line.
 ";

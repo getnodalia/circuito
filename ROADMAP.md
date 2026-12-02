@@ -19,7 +19,8 @@ functional, validated (against analytic or published references), production-mat
 | Circuit code (`.circ`): text to drawing and back | Functional; round-trips and simulates like the drawn circuit in tests, random text never panics |
 | Schematic editor: place, wire, move, rotate, mirror, edit, copy/paste, undo, save | Partially functional; the editing steps are unit-tested, the mouse interactions were checked by hand under a virtual display on Linux only; one sheet at a time |
 | KiCad: `.kicad_pcb` import (`import-kicad`) | Experimental: tested on boards written by hand from the public format; not yet on boards made by KiCad; bottom-side footprints, footprint arcs and net classes are not imported |
-| KiCad: schematics (`.kicad_sch`), symbol libraries, export | Planned |
+| KiCad: `.kicad_sch` import (`import-kicad`) | Experimental: tested on schematics written by hand from the public format; not yet on files made by KiCad. Symbols travel inside the schematic and wiring is rebuilt from their pin geometry; the egui app opens and checks the result but does not yet draw or edit imported symbols; buses, text and graphics are not imported; off-grid points are moved to the 1.27 mm grid |
+| KiCad: symbol and footprint libraries (`.kicad_sym`, `.kicad_mod`), export, other EDA formats (LTspice `.asc`, Eagle, EasyEDA, Altium) | Planned |
 | PCB editor | Planned |
 | `.noise`, `.step`, Monte Carlo, `.ic`/`.nodeset` | Planned |
 | Zone fill, autorouting, differential-pair rules | Planned |
