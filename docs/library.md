@@ -32,5 +32,7 @@ bipolar transistor collector, base, emitter, a MOSFET drain, gate, source). Part
 reference (the units of a quad op-amp) carry a `unit` field so the duplicate-reference rule lets
 them be.
 
-The `.kicad_sch` importer fills this section; see `crates/circuito-kicad`. The editor does not yet
-draw or edit these symbols.
+The `.kicad_sch` importer fills this section; see `crates/circuito-kicad`. The app draws these
+symbols and lets you select, move, rotate, mirror and wire them. It does not list them in the
+parts palette, and the code pane is turned off for a drawing that carries them, because the text
+form cannot describe them.

@@ -69,8 +69,8 @@ impl Remap {
 /// The absolute position of each pin of a part, in the symbol's pin order. Empty for a symbol the
 /// library does not have.
 #[must_use]
-pub fn pin_points(part: &Part) -> Vec<Point> {
-    let Some(def) = Library::builtin().get(&part.lib_id) else {
+pub fn pin_points(lib: &Library, part: &Part) -> Vec<Point> {
+    let Some(def) = lib.get(&part.lib_id) else {
         return Vec::new();
     };
     def.pins
@@ -248,7 +248,7 @@ fn simplify(points: &mut Vec<Point>) {
 /// junctions that join nothing.
 ///
 /// Returns where wires and junctions went, so a selection can follow them.
-pub fn normalize(sheet: &mut Sheet) -> Remap {
+pub fn normalize(lib: &Library, sheet: &mut Sheet) -> Remap {
     let mut remap = Remap::default();
     // Wires.
     let mut seen: Vec<Vec<Point>> = Vec::new();
@@ -272,7 +272,7 @@ pub fn normalize(sheet: &mut Sheet) -> Remap {
     }
     sheet.wires = kept;
     // Junctions.
-    let needed = junction_points(sheet);
+    let needed = junction_points(lib, sheet);
     let mut kept_j: Vec<Junction> = Vec::new();
     let mut have: BTreeSet<Point> = BTreeSet::new();
     for j in std::mem::take(&mut sheet.junctions) {
@@ -310,7 +310,7 @@ impl Contacts {
     }
 }
 
-fn junction_points(sheet: &Sheet) -> BTreeMap<Point, Contacts> {
+fn junction_points(lib: &Library, sheet: &Sheet) -> BTreeMap<Point, Contacts> {
     let mut at: BTreeMap<Point, Contacts> = BTreeMap::new();
     for w in &sheet.wires {
         if let (Some(f), Some(l)) = (w.points.first(), w.points.last()) {
@@ -321,7 +321,7 @@ fn junction_points(sheet: &Sheet) -> BTreeMap<Point, Contacts> {
         }
     }
     for part in &sheet.parts {
-        for p in pin_points(part) {
+        for p in pin_points(lib, part) {
             at.entry(p).or_default().ends_and_pins += 1;
         }
     }
@@ -392,6 +392,7 @@ fn selected_parts(items: &Items) -> BTreeSet<usize> {
 
 /// Apply `f` to every point of the selected items, and drag along what is attached to them.
 fn transform_items(
+    lib: &Library,
     sheet: &mut Sheet,
     items: &Items,
     f: &dyn Fn(Point) -> Point,
@@ -412,10 +413,10 @@ fn transform_items(
         match *it {
             Item::Part(k) => {
                 if let Some(p) = sheet.parts.get_mut(k) {
-                    let old = pin_points(p);
+                    let old = pin_points(lib, p);
                     p.position = f(p.position);
                     part_op(p);
-                    for (o, n) in old.into_iter().zip(pin_points(p)) {
+                    for (o, n) in old.into_iter().zip(pin_points(lib, p)) {
                         map.entry(o).or_insert(n);
                     }
                 }
@@ -551,11 +552,11 @@ fn move_end(points: &mut Vec<Point>, at_end: bool, new: Point) {
 }
 
 /// Move the selected items by `(dx, dy)`; wires, labels and ports attached to the parts follow.
-pub fn translate(sheet: &mut Sheet, items: &Items, dx: i32, dy: i32) {
+pub fn translate(lib: &Library, sheet: &mut Sheet, items: &Items, dx: i32, dy: i32) {
     if items.is_empty() || (dx == 0 && dy == 0) {
         return;
     }
-    transform_items(sheet, items, &|p| shifted(p, dx, dy), &|_| {});
+    transform_items(lib, sheet, items, &|p| shifted(p, dx, dy), &|_| {});
 }
 
 /// The middle of the selected items, rounded to the grid: what turning and flipping pivot on.
@@ -610,7 +611,7 @@ fn turn_rotation(r: Rotation, counter_clockwise: bool) -> Rotation {
 
 /// Turn the selection a quarter turn about its middle. Counter-clockwise on screen when
 /// `counter_clockwise` is set.
-pub fn rotate(sheet: &mut Sheet, items: &Items, counter_clockwise: bool) {
+pub fn rotate(lib: &Library, sheet: &mut Sheet, items: &Items, counter_clockwise: bool) {
     if items.is_empty() {
         return;
     }
@@ -625,13 +626,13 @@ pub fn rotate(sheet: &mut Sheet, items: &Items, counter_clockwise: bool) {
         };
         shifted(c, rx, ry)
     };
-    transform_items(sheet, items, &f, &|p| {
+    transform_items(lib, sheet, items, &f, &|p| {
         p.rotation = turn_rotation(p.rotation, counter_clockwise);
     });
 }
 
 /// Flip the selection left to right (`horizontal`) or top to bottom about its middle.
-pub fn flip(sheet: &mut Sheet, items: &Items, horizontal: bool) {
+pub fn flip(lib: &Library, sheet: &mut Sheet, items: &Items, horizontal: bool) {
     if items.is_empty() {
         return;
     }
@@ -643,7 +644,7 @@ pub fn flip(sheet: &mut Sheet, items: &Items, horizontal: bool) {
             Point::new(p.x, 2 * c.y - p.y)
         }
     };
-    transform_items(sheet, items, &f, &|p| {
+    transform_items(lib, sheet, items, &f, &|p| {
         // A flip on screen is a mirror of the symbol with the turn undone: see the module tests.
         p.mirror = !p.mirror;
         p.rotation = match (p.rotation, horizontal) {
@@ -660,17 +661,17 @@ pub fn flip(sheet: &mut Sheet, items: &Items, horizontal: bool) {
 
 /// Draw a wire through `points` (made square by the caller) and tidy the sheet. Returns the new
 /// wire's index after tidying, or `None` when it was too short to keep.
-pub fn add_wire(sheet: &mut Sheet, points: &[Point]) -> (Option<usize>, Remap) {
+pub fn add_wire(lib: &Library, sheet: &mut Sheet, points: &[Point]) -> (Option<usize>, Remap) {
     sheet.wires.push(Wire {
         points: points.to_vec(),
     });
     let new = sheet.wires.len() - 1;
-    let remap = normalize(sheet);
+    let remap = normalize(lib, sheet);
     (remap.wires.get(new).copied().flatten(), remap)
 }
 
 /// Remove the selected items.
-pub fn delete(sheet: &mut Sheet, items: &Items) -> Remap {
+pub fn delete(lib: &Library, sheet: &mut Sheet, items: &Items) -> Remap {
     for kind in 0..6 {
         let mut idx: Vec<usize> = items
             .iter()
@@ -709,7 +710,7 @@ pub fn delete(sheet: &mut Sheet, items: &Items) -> Remap {
             }
         }
     }
-    normalize(sheet)
+    normalize(lib, sheet)
 }
 
 /// A copy of some items, for pasting somewhere else.
@@ -762,6 +763,8 @@ pub fn copy(sheet: &Sheet, items: &Items) -> Clip {
 /// Paste a copy of `clip` moved by `(dx, dy)` onto sheet `sheet_index`. Pasted parts get fresh
 /// reference designators. Returns the pasted items, to select them.
 pub fn paste(s: &mut Schematic, sheet_index: usize, clip: &Clip, dx: i32, dy: i32) -> Items {
+    let lib = s.library();
+    let lib: &Library = &lib;
     let mut out = Items::new();
     if sheet_index >= s.sheets.len() {
         return out;
@@ -814,7 +817,7 @@ pub fn paste(s: &mut Schematic, sheet_index: usize, clip: &Clip, dx: i32, dy: i3
     }
     // Pasting changes wire counts only by appending, so the new indexes stay valid unless tidying
     // removed some; map them through.
-    let remap = normalize(sheet);
+    let remap = normalize(lib, sheet);
     remap.apply(&out)
 }
 
@@ -997,8 +1000,8 @@ mod tests {
         let sheet = &mut s.sheets[0];
         let mut sel = Items::new();
         sel.insert(Item::Part(1));
-        translate(sheet, &sel, 6, 3);
-        normalize(sheet);
+        translate(Library::builtin(), sheet, &sel, 6, 3);
+        normalize(Library::builtin(), sheet);
         assert_eq!(nets_of(&s), before);
         // Every wire is still made of horizontal and vertical segments.
         for w in &s.sheets[0].wires {
@@ -1014,7 +1017,7 @@ mod tests {
         let mut s = divider();
         let sel = all(&s.sheets[0]);
         let wires = s.sheets[0].wires.clone();
-        translate(&mut s.sheets[0], &sel, 5, -2);
+        translate(Library::builtin(), &mut s.sheets[0], &sel, 5, -2);
         for (a, b) in wires.iter().zip(&s.sheets[0].wires) {
             assert_eq!(a.points.len(), b.points.len());
             for (p, q) in a.points.iter().zip(&b.points) {
@@ -1032,7 +1035,7 @@ mod tests {
         let mut s = b.build();
         let mut sel = Items::new();
         sel.insert(Item::Part(0));
-        translate(&mut s.sheets[0], &sel, 4, 4);
+        translate(Library::builtin(), &mut s.sheets[0], &sel, 4, 4);
         assert_eq!(s.sheets[0].labels[0].position, Point::new(4, 0));
         assert_eq!(s.sheets[0].power_ports[0].position, Point::new(4, 8));
     }
@@ -1043,8 +1046,8 @@ mod tests {
         let before = nets_of(&s);
         let mut sel = Items::new();
         sel.insert(Item::Part(1));
-        rotate(&mut s.sheets[0], &sel, true);
-        normalize(&mut s.sheets[0]);
+        rotate(Library::builtin(), &mut s.sheets[0], &sel, true);
+        normalize(Library::builtin(), &mut s.sheets[0]);
         assert_eq!(s.sheets[0].parts[1].rotation, Rotation::R90);
         assert_eq!(nets_of(&s), before);
         for w in &s.sheets[0].wires {
@@ -1054,7 +1057,7 @@ mod tests {
         }
         // Four quarter turns come back to where it started.
         for _ in 0..3 {
-            rotate(&mut s.sheets[0], &sel, true);
+            rotate(Library::builtin(), &mut s.sheets[0], &sel, true);
         }
         assert_eq!(s.sheets[0].parts[1].rotation, Rotation::R0);
         assert_eq!(s.sheets[0].parts[1].position, Point::new(0, 12));
@@ -1068,8 +1071,8 @@ mod tests {
         sel.insert(Item::Part(0));
         sel.insert(Item::Part(1));
         let start = s.clone();
-        rotate(&mut s.sheets[0], &sel, true);
-        rotate(&mut s.sheets[0], &sel, false);
+        rotate(Library::builtin(), &mut s.sheets[0], &sel, true);
+        rotate(Library::builtin(), &mut s.sheets[0], &sel, false);
         assert_eq!(s.sheets[0].parts, start.sheets[0].parts);
     }
 
@@ -1081,11 +1084,11 @@ mod tests {
                 let q = b.place("NPN", "Q1", "", 10, 10);
                 let mut s = b.build();
                 s.sheets[0].parts[q.0].rotation = rotation;
-                let before = pin_points(&s.sheets[0].parts[0]);
+                let before = pin_points(Library::builtin(), &s.sheets[0].parts[0]);
                 let mut sel = Items::new();
                 sel.insert(Item::Part(0));
-                flip(&mut s.sheets[0], &sel, horizontal);
-                let after = pin_points(&s.sheets[0].parts[0]);
+                flip(Library::builtin(), &mut s.sheets[0], &sel, horizontal);
+                let after = pin_points(Library::builtin(), &s.sheets[0].parts[0]);
                 for (a, b) in before.iter().zip(&after) {
                     let expect = if horizontal {
                         Point::new(20 - a.x, a.y)
@@ -1104,7 +1107,11 @@ mod tests {
         let sheet = &mut s.sheets[0];
         let n = sheet.wires.len();
         // The divider's wire runs (0,4) to (0,8). End a new one at (0,6).
-        let (idx, _) = add_wire(sheet, &[Point::new(6, 6), Point::new(0, 6)]);
+        let (idx, _) = add_wire(
+            Library::builtin(),
+            sheet,
+            &[Point::new(6, 6), Point::new(0, 6)],
+        );
         assert!(idx.is_some());
         assert_eq!(sheet.wires.len(), n + 1);
         assert_eq!(sheet.junctions.len(), 1);
@@ -1117,7 +1124,7 @@ mod tests {
         s.sheets[0].junctions.push(Junction {
             position: Point::new(40, 40),
         });
-        let remap = normalize(&mut s.sheets[0]);
+        let remap = normalize(Library::builtin(), &mut s.sheets[0]);
         assert!(s.sheets[0].junctions.is_empty());
         assert_eq!(remap.junctions, vec![None]);
     }
@@ -1158,7 +1165,7 @@ mod tests {
             w((5, 0), (0, 0)),
             w((0, 1), (5, 1)),
         ];
-        let remap = normalize(&mut sheet);
+        let remap = normalize(Library::builtin(), &mut sheet);
         assert_eq!(sheet.wires.len(), 2);
         assert_eq!(remap.wires, vec![Some(0), None, None, Some(1)]);
         let mut sel = Items::new();
@@ -1173,14 +1180,14 @@ mod tests {
         let mut s = divider();
         let mut sel = Items::new();
         sel.insert(Item::Part(0));
-        delete(&mut s.sheets[0], &sel);
+        delete(Library::builtin(), &mut s.sheets[0], &sel);
         assert_eq!(s.sheets[0].parts.len(), 1);
         assert_eq!(s.sheets[0].parts[0].refdes, "R2");
         // An index that does not exist is ignored.
         let mut bad = Items::new();
         bad.insert(Item::Part(40));
         bad.insert(Item::Wire(40));
-        delete(&mut s.sheets[0], &bad);
+        delete(Library::builtin(), &mut s.sheets[0], &bad);
         assert_eq!(s.sheets[0].parts.len(), 1);
     }
 
@@ -1216,15 +1223,21 @@ mod tests {
         let mut s = divider();
         s.sheets[0].parts[0].position = Point::new(i32::MAX, i32::MIN);
         let sel = all(&s.sheets[0]);
-        translate(&mut s.sheets[0], &sel, i32::MAX, i32::MIN);
-        rotate(&mut s.sheets[0], &sel, true);
-        flip(&mut s.sheets[0], &sel, true);
-        flip(&mut s.sheets[0], &sel, false);
-        normalize(&mut s.sheets[0]);
+        translate(
+            Library::builtin(),
+            &mut s.sheets[0],
+            &sel,
+            i32::MAX,
+            i32::MIN,
+        );
+        rotate(Library::builtin(), &mut s.sheets[0], &sel, true);
+        flip(Library::builtin(), &mut s.sheets[0], &sel, true);
+        flip(Library::builtin(), &mut s.sheets[0], &sel, false);
+        normalize(Library::builtin(), &mut s.sheets[0]);
         // And an empty sheet and an empty selection are fine.
         let mut empty = Sheet::default();
-        translate(&mut empty, &Items::new(), 1, 1);
-        rotate(&mut empty, &Items::new(), true);
+        translate(Library::builtin(), &mut empty, &Items::new(), 1, 1);
+        rotate(Library::builtin(), &mut empty, &Items::new(), true);
         assert_eq!(pivot(&empty, &Items::new()), Point::new(0, 0));
     }
 
@@ -1232,10 +1245,10 @@ mod tests {
     fn unknown_symbols_have_no_pins_and_do_not_break_edits() {
         let mut s = divider();
         s.sheets[0].parts[0].lib_id = "NOPE".into();
-        assert!(pin_points(&s.sheets[0].parts[0]).is_empty());
+        assert!(pin_points(Library::builtin(), &s.sheets[0].parts[0]).is_empty());
         let sel = all(&s.sheets[0]);
-        translate(&mut s.sheets[0], &sel, 1, 1);
-        normalize(&mut s.sheets[0]);
+        translate(Library::builtin(), &mut s.sheets[0], &sel, 1, 1);
+        normalize(Library::builtin(), &mut s.sheets[0]);
     }
 
     #[test]

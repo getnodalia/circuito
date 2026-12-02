@@ -8,7 +8,6 @@ use circuito_app::editing::Action;
 use circuito_app::i18n::{tr, trf};
 use circuito_app::workspace::Open;
 use circuito_core::edit::Item;
-use circuito_core::library::Library;
 use circuito_core::schematic::LabelScope;
 use egui::{Id, Key, RichText, Ui};
 use nodalia_theme::engineering::{self as eng_ui, Look};
@@ -220,7 +219,8 @@ fn part(
     let Some(p) = doc.current_sheet().and_then(|s| s.parts.get(k)) else {
         return;
     };
-    let def = Library::builtin().get(&p.lib_id);
+    let lib = doc.library();
+    let def = lib.get(&p.lib_id);
     let name = def.map_or_else(|| p.lib_id.clone(), |d| d.name.to_string());
     eng_ui::panel_header(ui, look, &p.refdes, |ui| {
         ui.label(caption(look, name));

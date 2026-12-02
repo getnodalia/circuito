@@ -3,6 +3,7 @@
 //! the item a click picks and the items inside a rubber band. All in grid units, with no window.
 
 use circuito_core::edit::{on_segment, pin_points, Item, Items};
+use circuito_core::library::Library;
 use circuito_core::schematic::{Point, Sheet};
 
 use crate::geometry::{hit_part, part_bounds, Bounds};
@@ -49,10 +50,10 @@ fn pf(p: Point) -> (f32, f32) {
 
 /// The pin of a part nearest to `at`, when one is within `slack`.
 #[must_use]
-pub fn pin_at(sheet: &Sheet, at: (f32, f32), slack: f32) -> Option<Point> {
+pub fn pin_at(lib: &Library, sheet: &Sheet, at: (f32, f32), slack: f32) -> Option<Point> {
     let mut best: Option<(f32, Point)> = None;
     for part in &sheet.parts {
-        for pin in pin_points(part) {
+        for pin in pin_points(lib, part) {
             let d = dist(at, pf(pin));
             if d <= slack && best.is_none_or(|(b, _)| d < b) {
                 best = Some((d, pin));
@@ -90,7 +91,7 @@ fn label_bounds(l: &circuito_core::schematic::Label) -> Bounds {
 /// The box that stands for an item: what is drawn around it when it is selected. `None` for a
 /// wire (which is highlighted along its length) and for an index that is out of range.
 #[must_use]
-pub fn item_bounds(sheet: &Sheet, item: Item) -> Option<Bounds> {
+pub fn item_bounds(lib: &Library, sheet: &Sheet, item: Item) -> Option<Bounds> {
     let around = |p: Point, r: f32| {
         let a = pf(p);
         Bounds {
@@ -99,7 +100,7 @@ pub fn item_bounds(sheet: &Sheet, item: Item) -> Option<Bounds> {
         }
     };
     match item {
-        Item::Part(i) => part_bounds(sheet.parts.get(i)?),
+        Item::Part(i) => part_bounds(lib, sheet.parts.get(i)?),
         Item::Label(i) => Some(label_bounds(sheet.labels.get(i)?)),
         Item::Port(i) => Some(port_bounds(sheet.power_ports.get(i)?.position)),
         Item::NoConnect(i) => Some(around(sheet.no_connects.get(i)?.position, 0.7)),
@@ -111,8 +112,11 @@ pub fn item_bounds(sheet: &Sheet, item: Item) -> Option<Bounds> {
 /// Whether `p` is a place where a wire can end: a pin, the end or the middle of a wire, a label
 /// or a power port.
 #[must_use]
-pub fn is_connection(sheet: &Sheet, p: Point) -> bool {
-    sheet.parts.iter().any(|part| pin_points(part).contains(&p))
+pub fn is_connection(lib: &Library, sheet: &Sheet, p: Point) -> bool {
+    sheet
+        .parts
+        .iter()
+        .any(|part| pin_points(lib, part).contains(&p))
         || sheet.wires.iter().any(|w| {
             w.points
                 .windows(2)
@@ -125,7 +129,7 @@ pub fn is_connection(sheet: &Sheet, p: Point) -> bool {
 /// The item a click at `at` picks: labels, ports and flags first, then parts (the smallest of
 /// those that overlap), then wires.
 #[must_use]
-pub fn item_at(sheet: &Sheet, at: (f32, f32)) -> Option<Item> {
+pub fn item_at(lib: &Library, sheet: &Sheet, at: (f32, f32)) -> Option<Item> {
     for (i, l) in sheet.labels.iter().enumerate() {
         if label_bounds(l).contains(at) {
             return Some(Item::Label(i));
@@ -141,7 +145,7 @@ pub fn item_at(sheet: &Sheet, at: (f32, f32)) -> Option<Item> {
             return Some(Item::NoConnect(i));
         }
     }
-    if let Some(i) = hit_part(sheet, at, PART_SLACK) {
+    if let Some(i) = hit_part(lib, sheet, at, PART_SLACK) {
         return Some(Item::Part(i));
     }
     let mut best: Option<(f32, usize)> = None;
@@ -169,14 +173,14 @@ pub fn item_at(sheet: &Sheet, at: (f32, f32)) -> Option<Item> {
 /// The items inside the rectangle between two corners: parts whose symbol lies inside it, wires
 /// with every point inside, and labels, ports, flags and junctions whose anchor is inside.
 #[must_use]
-pub fn items_in(sheet: &Sheet, a: (f32, f32), b: (f32, f32)) -> Items {
+pub fn items_in(lib: &Library, sheet: &Sheet, a: (f32, f32), b: (f32, f32)) -> Items {
     let r = Bounds {
         min: (a.0.min(b.0), a.1.min(b.1)),
         max: (a.0.max(b.0), a.1.max(b.1)),
     };
     let mut out = Items::new();
     for (i, p) in sheet.parts.iter().enumerate() {
-        if part_bounds(p).is_some_and(|pb| r.contains(pb.min) && r.contains(pb.max)) {
+        if part_bounds(lib, p).is_some_and(|pb| r.contains(pb.min) && r.contains(pb.max)) {
             out.insert(Item::Part(i));
         }
     }
@@ -232,46 +236,61 @@ mod tests {
     #[test]
     fn a_pin_is_found_near_its_position_only() {
         let s = sheet();
-        assert_eq!(pin_at(&s, (0.3, 4.2), PIN_SLACK), Some(Point::new(0, 4)));
-        assert_eq!(pin_at(&s, (5.0, 5.0), PIN_SLACK), None);
+        assert_eq!(
+            pin_at(Library::builtin(), &s, (0.3, 4.2), PIN_SLACK),
+            Some(Point::new(0, 4))
+        );
+        assert_eq!(pin_at(Library::builtin(), &s, (5.0, 5.0), PIN_SLACK), None);
     }
 
     #[test]
     fn clicks_pick_parts_wires_and_labels() {
         let s = sheet();
-        assert_eq!(item_at(&s, (0.0, 0.0)), Some(Item::Part(0)));
-        assert_eq!(item_at(&s, (10.0, 4.0)), Some(Item::Wire(0)));
-        assert_eq!(item_at(&s, (1.0, -4.5)), Some(Item::Label(0)));
-        assert_eq!(item_at(&s, (20.0, 6.0)), Some(Item::Port(0)));
-        assert_eq!(item_at(&s, (50.0, 50.0)), None);
+        assert_eq!(
+            item_at(Library::builtin(), &s, (0.0, 0.0)),
+            Some(Item::Part(0))
+        );
+        assert_eq!(
+            item_at(Library::builtin(), &s, (10.0, 4.0)),
+            Some(Item::Wire(0))
+        );
+        assert_eq!(
+            item_at(Library::builtin(), &s, (1.0, -4.5)),
+            Some(Item::Label(0))
+        );
+        assert_eq!(
+            item_at(Library::builtin(), &s, (20.0, 6.0)),
+            Some(Item::Port(0))
+        );
+        assert_eq!(item_at(Library::builtin(), &s, (50.0, 50.0)), None);
     }
 
     #[test]
     fn a_rubber_band_takes_what_is_inside_it() {
         let s = sheet();
-        let first = items_in(&s, (-4.0, -8.0), (4.0, 10.0));
+        let first = items_in(Library::builtin(), &s, (-4.0, -8.0), (4.0, 10.0));
         assert!(first.contains(&Item::Part(0)));
         assert!(!first.contains(&Item::Part(1)));
-        let all = items_in(&s, (-50.0, -50.0), (50.0, 50.0));
+        let all = items_in(Library::builtin(), &s, (-50.0, -50.0), (50.0, 50.0));
         assert!(all.contains(&Item::Part(1)) && all.contains(&Item::Wire(0)));
     }
 
     #[test]
     fn wires_end_on_pins_and_on_other_wires() {
         let s = sheet();
-        assert!(is_connection(&s, Point::new(0, 4)));
-        assert!(is_connection(&s, Point::new(10, 4)));
-        assert!(!is_connection(&s, Point::new(10, 9)));
+        assert!(is_connection(Library::builtin(), &s, Point::new(0, 4)));
+        assert!(is_connection(Library::builtin(), &s, Point::new(10, 4)));
+        assert!(!is_connection(Library::builtin(), &s, Point::new(10, 9)));
     }
 
     #[test]
     fn selected_items_have_a_box_except_wires() {
         let s = sheet();
-        assert!(item_bounds(&s, Item::Part(0)).is_some());
-        assert!(item_bounds(&s, Item::Label(0)).is_some());
-        assert!(item_bounds(&s, Item::Port(0)).is_some());
-        assert!(item_bounds(&s, Item::Wire(0)).is_none());
-        assert!(item_bounds(&s, Item::Part(9)).is_none());
+        assert!(item_bounds(Library::builtin(), &s, Item::Part(0)).is_some());
+        assert!(item_bounds(Library::builtin(), &s, Item::Label(0)).is_some());
+        assert!(item_bounds(Library::builtin(), &s, Item::Port(0)).is_some());
+        assert!(item_bounds(Library::builtin(), &s, Item::Wire(0)).is_none());
+        assert!(item_bounds(Library::builtin(), &s, Item::Part(9)).is_none());
     }
 
     #[test]

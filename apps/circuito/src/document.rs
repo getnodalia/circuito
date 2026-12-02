@@ -20,6 +20,8 @@ use crate::i18n::tr;
 pub const SCHEMATIC_EXTENSIONS: [&str; 1] = ["circuito"];
 /// The extension of a circuit written in Circuito's text form.
 pub const SCRIPT_EXTENSIONS: [&str; 1] = ["circ"];
+/// The extension of a KiCad schematic, which Circuito reads but does not write.
+pub const KICAD_EXTENSIONS: [&str; 1] = ["kicad_sch"];
 /// The extensions of a SPICE deck.
 pub const SPICE_EXTENSIONS: [&str; 5] = ["cir", "sp", "spice", "net", "ckt"];
 /// The most lines of a netlist the Netlist tab keeps (a longer one is cut, and says so).
@@ -127,7 +129,44 @@ impl Circuit {
             return Err(format!("the file is larger than {MAX_FILE_BYTES} bytes"));
         }
         let text = String::from_utf8(buf).map_err(|_| "the file is not UTF-8 text".to_owned())?;
+        let kicad = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| KICAD_EXTENSIONS.contains(&e.to_ascii_lowercase().as_str()));
+        if kicad {
+            return Circuit::from_kicad(path, &text);
+        }
         Circuit::from_text(Some(path), &text)
+    }
+
+    /// Read a KiCad schematic. Sub-sheets are read from the folder of `path`. The result has no
+    /// path of its own, so saving asks for a name instead of overwriting the KiCad file, and what
+    /// the import could not carry over is listed as notices.
+    ///
+    /// # Errors
+    /// The text is not a KiCad schematic.
+    pub fn from_kicad(path: &Path, text: &str) -> Result<Circuit, String> {
+        let dir = path.parent().map(Path::to_path_buf);
+        let mut loader = |relative: &str| -> Result<String, String> {
+            let dir = dir.as_ref().ok_or("the file has no folder")?;
+            let mut buf = Vec::new();
+            std::fs::File::open(dir.join(relative))
+                .and_then(|f| f.take(MAX_FILE_BYTES as u64 + 1).read_to_end(&mut buf))
+                .map_err(|e| e.to_string())?;
+            if buf.len() > MAX_FILE_BYTES {
+                return Err(format!("larger than {MAX_FILE_BYTES} bytes"));
+            }
+            String::from_utf8(buf).map_err(|_| "not UTF-8 text".to_owned())
+        };
+        let name = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("KiCad schematic");
+        let imported = circuito_kicad::sch::import_with(text, name, Some(&mut loader))
+            .map_err(|e| e.to_string())?;
+        let mut circuit = Circuit::from_schematic(imported.schematic);
+        circuit.warnings = imported.warnings;
+        Ok(circuit)
     }
 
     /// Read `text` as a schematic or a SPICE deck.
@@ -558,5 +597,68 @@ mod tests {
         let (lines, cut) = lines_of(&text);
         assert!(cut);
         assert_eq!(lines.len(), MAX_NETLIST_LINES);
+    }
+    /// Two KiCad resistors in series between a label and ground, with the symbol embedded.
+    const KICAD_DIVIDER: &str = r##"(kicad_sch (version 20231120) (generator "eeschema") (uuid "root") (paper "A4")
+  (lib_symbols
+    (symbol "Device:R" (pin_numbers hide) (pin_names (offset 0))
+      (property "Reference" "R" (at 0 0 90) (effects (font (size 1.27 1.27))))
+      (property "Value" "R" (at 0 0 90) (effects (font (size 1.27 1.27))))
+      (symbol "R_0_1" (rectangle (start -1.016 -2.54) (end 1.016 2.54) (stroke (width 0.254) (type default)) (fill (type none))))
+      (symbol "R_1_1"
+        (pin passive line (at 0 3.81 270) (length 1.27) (name "~" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+        (pin passive line (at 0 -3.81 90) (length 1.27) (name "~" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))))
+    (symbol "power:GND" (power) (pin_numbers hide) (pin_names (offset 0) hide)
+      (property "Reference" "#PWR" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+      (property "Value" "GND" (at 0 0 0) (effects (font (size 1.27 1.27))))
+      (symbol "GND_1_1" (pin power_in line (at 0 0 270) (length 0) hide (name "GND" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))))))
+  (symbol (lib_id "Device:R") (at 101.6 101.6 0) (unit 1) (uuid "r1")
+    (property "Reference" "R1" (at 0 0 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "10k" (at 0 0 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "a")) (pin "2" (uuid "b")))
+  (symbol (lib_id "Device:R") (at 101.6 114.3 0) (unit 1) (uuid "r2")
+    (property "Reference" "R2" (at 0 0 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "4k7" (at 0 0 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "c")) (pin "2" (uuid "d")))
+  (symbol (lib_id "power:GND") (at 101.6 118.11 0) (unit 1) (uuid "g")
+    (property "Reference" "#PWR01" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Value" "GND" (at 0 0 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "p")))
+  (wire (pts (xy 101.6 105.41) (xy 101.6 110.49)) (stroke (width 0) (type default)) (uuid "w1"))
+  (label "mid" (at 101.6 105.41 0) (effects (font (size 1.27 1.27))) (uuid "l1")))"##;
+
+    #[test]
+    fn a_kicad_schematic_opens_with_its_own_symbols_and_does_not_overwrite_the_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("divider.kicad_sch");
+        std::fs::write(&path, KICAD_DIVIDER).unwrap();
+        let c = Circuit::open(&path).unwrap();
+        assert_eq!(c.kind, Kind::Schematic);
+        assert!(c.path.is_none(), "saving must ask for a name");
+        let s = c.schematic.as_ref().unwrap();
+        assert_eq!(
+            s.symbols.len(),
+            1,
+            "the KiCad resistor travels with the drawing"
+        );
+        let sheet = &s.sheets[0];
+        assert_eq!(sheet.parts.len(), 2);
+        // The drawing can be measured, so it is drawn and can be picked and fitted.
+        let lib = s.library();
+        assert!(crate::geometry::sheet_bounds(&lib, sheet).is_some());
+        for part in &sheet.parts {
+            assert!(crate::geometry::part_bounds(&lib, part).is_some());
+        }
+        // R1 and R2 are in series, with `mid` between them.
+        assert!(
+            c.netlist_lines.iter().any(|l| l.contains("mid")),
+            "{:?}",
+            c.netlist_lines
+        );
+    }
+
+    #[test]
+    fn a_broken_kicad_file_is_an_error_and_not_a_crash() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("bad.kicad_sch");
+        std::fs::write(&path, "(kicad_sch (version 1").unwrap();
+        assert!(Circuit::open(&path).is_err());
     }
 }

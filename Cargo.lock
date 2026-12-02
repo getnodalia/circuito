@@ -616,6 +616,7 @@ version = "0.2.0"
 dependencies = [
  "circuito-core",
  "circuito-erc",
+ "circuito-kicad",
  "circuito-script",
  "circuito-sim",
  "circuito-spice",
