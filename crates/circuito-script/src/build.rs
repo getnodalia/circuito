@@ -863,7 +863,7 @@ fn assemble(cx: &Ctx<'_>, geos: &[Geo], mode: Mode, previous: Option<&Schematic>
         sheet.labels = r.labels;
         sheet.power_ports = r.ports;
         sheet.no_connects = no_connects;
-        edit::normalize(sheet);
+        edit::normalize(Library::builtin(), sheet);
     }
     s
 }

@@ -85,7 +85,8 @@ drawing and the code changes, edit the code and the drawing changes.
   transistors and MOSFETs also simulate, and every other part takes part in the rules check only.
   What is not imported (buses, text, graphics, symbol libraries outside the file) is listed, never
   dropped silently. Both importers were written from KiCad's public file-format documentation and
-  tested on files written by hand, not yet on files made by KiCad.
+  tested on files written by hand, not yet on files made by KiCad. The app opens a `.kicad_sch`
+  directly and draws and edits its symbols.
 - **Engineering values** such as `4.7k` and `100n`, source waveforms and a 19-part library
   (`circuito-core`).
 

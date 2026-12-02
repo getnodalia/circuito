@@ -286,10 +286,11 @@ impl App {
         let tx = self.tx.clone();
         let ctx = self.ctx.clone();
         let title = tr("Open a circuit");
-        let filter = tr("Circuits and SPICE decks");
+        let filter = tr("Circuits, KiCad schematics and SPICE decks");
         let extensions: Vec<&str> = document::SCHEMATIC_EXTENSIONS
             .iter()
             .chain(document::SCRIPT_EXTENSIONS.iter())
+            .chain(document::KICAD_EXTENSIONS.iter())
             .chain(document::SPICE_EXTENSIONS.iter())
             .copied()
             .collect();

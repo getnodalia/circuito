@@ -88,7 +88,10 @@ fn place(doc: &mut Open, tool: &Tool, ghost: Ghost, at: Point) -> bool {
 
 /// Pick what is under a click: shift adds it to or takes it from the selection.
 fn pick(doc: &mut Open, world: (f32, f32), shift: bool) {
-    let hit = doc.current_sheet().and_then(|s| hit::item_at(s, world));
+    let lib = doc.library();
+    let hit = doc
+        .current_sheet()
+        .and_then(|s| hit::item_at(&lib, s, world));
     let mut items = if shift {
         doc.items.clone()
     } else {
@@ -104,10 +107,11 @@ fn pick(doc: &mut Open, world: (f32, f32), shift: bool) {
 
 /// The pointer started dragging at `origin`: what that grabs.
 fn begin_drag(doc: &mut Open, tool: &Tool, origin: (f32, f32), shift: bool) {
+    let lib = doc.library();
     doc.end_gesture();
     let pin = doc
         .current_sheet()
-        .and_then(|s| hit::pin_at(s, origin, hit::PIN_SLACK));
+        .and_then(|s| hit::pin_at(&lib, s, origin, hit::PIN_SLACK));
     match tool {
         Tool::Wire => {
             doc.gesture = Gesture::Wire {
@@ -125,7 +129,9 @@ fn begin_drag(doc: &mut Open, tool: &Tool, origin: (f32, f32), shift: bool) {
                 };
                 return;
             }
-            let hit = doc.current_sheet().and_then(|s| hit::item_at(s, origin));
+            let hit = doc
+                .current_sheet()
+                .and_then(|s| hit::item_at(&lib, s, origin));
             match hit {
                 Some(item) => {
                     if !doc.items.contains(&item) {
@@ -155,12 +161,13 @@ fn begin_drag(doc: &mut Open, tool: &Tool, origin: (f32, f32), shift: bool) {
 
 /// The pointer was released after a drag: finish what it was doing.
 fn end_drag(doc: &mut Open, at: (f32, f32), shift: bool) {
+    let lib = doc.library();
     match std::mem::take(&mut doc.gesture) {
         Gesture::Move { .. } => doc.end_gesture(),
         Gesture::Band { from } => {
             let inside = doc
                 .current_sheet()
-                .map(|s| hit::items_in(s, from, at))
+                .map(|s| hit::items_in(&lib, s, from, at))
                 .unwrap_or_default();
             let mut items = if shift {
                 doc.items.clone()
@@ -184,6 +191,7 @@ fn end_drag(doc: &mut Open, at: (f32, f32), shift: bool) {
 
 /// A click while drawing wires: start a run, or add to it.
 fn wire_click(doc: &mut Open, at: Point) {
+    let lib = doc.library();
     match doc.gesture.clone() {
         Gesture::Wire { from, flip, .. } => {
             if at == from {
@@ -193,7 +201,7 @@ fn wire_click(doc: &mut Open, at: Point) {
             // Ending on something that connects finishes the run; ending in the open goes on.
             let lands = doc
                 .current_sheet()
-                .is_some_and(|s| hit::is_connection(s, at));
+                .is_some_and(|s| hit::is_connection(&lib, s, at));
             doc.add_wire(&edit::route(from, at, !flip));
             doc.gesture = if lands {
                 Gesture::Idle
@@ -216,6 +224,7 @@ fn wire_click(doc: &mut Open, at: Point) {
 }
 
 pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, pen: &Pen) -> Out {
+    let lib = doc.library();
     let p = &look.palette;
     let mut out = Out::default();
     let rect = ui.available_rect_before_wrap();
@@ -228,7 +237,10 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, pen: &Pen) -> 
     }
 
     if doc.fit_pending {
-        if let Some(bounds) = doc.current_sheet().and_then(geometry::sheet_bounds) {
+        if let Some(bounds) = doc
+            .current_sheet()
+            .and_then(|s| geometry::sheet_bounds(&lib, s))
+        {
             doc.view = View::fit(bounds, size, 56.0);
         }
         doc.fit_pending = false;
@@ -321,7 +333,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, pen: &Pen) -> 
             if let Some(at) = pointer {
                 let under = doc
                     .current_sheet()
-                    .and_then(|sh| hit::item_at(sh, frame.world(at)));
+                    .and_then(|sh| hit::item_at(&lib, sh, frame.world(at)));
                 match under {
                     Some(item) if !doc.items.contains(&item) => {
                         doc.set_items(std::iter::once(item).collect());
@@ -339,7 +351,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, pen: &Pen) -> 
     // The cursor says what a press would do here.
     let pin_here = hover_world.and_then(|w| {
         doc.current_sheet()
-            .and_then(|s| hit::pin_at(s, w, hit::PIN_SLACK))
+            .and_then(|s| hit::pin_at(&lib, s, w, hit::PIN_SLACK))
     });
     if hover_world.is_some() && !dragged_in.is_some() {
         let icon = if panning {
@@ -352,7 +364,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, pen: &Pen) -> 
         } else if pin_here.is_some() || *pen.tool != Tool::Select {
             egui::CursorIcon::Crosshair
         } else if hover_world
-            .and_then(|w| doc.current_sheet().and_then(|s| hit::item_at(s, w)))
+            .and_then(|w| doc.current_sheet().and_then(|s| hit::item_at(&lib, s, w)))
             .is_some()
         {
             egui::CursorIcon::PointingHand
@@ -380,6 +392,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, pen: &Pen) -> 
     };
     draw_selection(
         &painter,
+        &lib,
         &frame,
         sheet_data,
         &doc.items,
@@ -387,9 +400,9 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, pen: &Pen) -> 
         doc.finding.is_some(),
         look,
     );
-    draw_sheet(&painter, &frame, sheet_data, &ink);
+    draw_sheet(&painter, &lib, &frame, sheet_data, &ink);
 
-    if geometry::sheet_bounds(sheet_data).is_none() && doc.gesture == Gesture::Idle {
+    if geometry::sheet_bounds(&lib, sheet_data).is_none() && doc.gesture == Gesture::Idle {
         painter.text(
             rect.center(),
             Align2::CENTER_CENTER,
@@ -423,7 +436,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, pen: &Pen) -> 
         _ => None,
     };
     if let (Some(tool), Some(at), true) = (placing, snapped, hover_world.is_some()) {
-        draw_ghost(&painter, &frame, &tool, pen.ghost, at, &ink, look);
+        draw_ghost(&painter, &lib, &frame, &tool, pen.ghost, at, &ink, look);
     }
     // The wire being drawn.
     if let Gesture::Wire { from, flip, .. } = &doc.gesture {
@@ -590,8 +603,10 @@ fn view_bar(ui: &mut Ui, look: &Look, rect: Rect, grid: bool, out: &mut Out) {
 }
 
 /// What a tool would place, drawn faintly at `at`.
+#[allow(clippy::too_many_arguments)]
 fn draw_ghost(
     painter: &egui::Painter,
+    lib: &Library,
     frame: &Frame,
     tool: &Tool,
     ghost: Ghost,
@@ -614,14 +629,14 @@ fn draw_ghost(
     let font = FontId::new((zoom * 0.8).clamp(8.0, 15.0), FontFamily::Monospace);
     match tool {
         Tool::Part(id) => {
-            let Some(def) = Library::builtin().get(id) else {
+            let Some(def) = lib.get(id) else {
                 return;
             };
             let mut part = edit::new_part(def, &def.prefix, at);
             part.rotation = ghost.rotation();
             part.mirror = ghost.mirror;
             draw_part(painter, frame, &part, def, &ink, line, zoom >= 4.0, &font);
-            for pin in edit::pin_points(&part) {
+            for pin in edit::pin_points(lib, &part) {
                 painter.circle_filled(
                     frame.at((pin.x as f32, pin.y as f32)),
                     (zoom * 0.2).clamp(2.0, 4.0),
@@ -665,7 +680,7 @@ pub fn thumbnail(painter: &egui::Painter, rect: Rect, lib_id: &str, ink: Color32
         return;
     };
     let part = edit::new_part(def, &def.prefix, Point::new(0, 0));
-    let Some(bounds) = geometry::part_bounds(&part) else {
+    let Some(bounds) = geometry::part_bounds(Library::builtin(), &part) else {
         return;
     };
     let size = (rect.width().max(1.0), rect.height().max(1.0));
@@ -747,8 +762,10 @@ fn draw_grid(painter: &egui::Painter, rect: Rect, frame: &Frame, ink: Color32) {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_selection(
     painter: &egui::Painter,
+    lib: &Library,
     frame: &Frame,
     sheet: &Sheet,
     items: &Items,
@@ -783,7 +800,7 @@ fn draw_selection(
                     Stroke::new(5.0, stroke.gamma_multiply(0.5)),
                 ));
             }
-        } else if let Some(b) = hit::item_bounds(sheet, *item) {
+        } else if let Some(b) = hit::item_bounds(lib, sheet, *item) {
             boxed(b);
         }
     }
@@ -796,7 +813,7 @@ fn draw_selection(
     }
 }
 
-fn draw_sheet(painter: &egui::Painter, frame: &Frame, sheet: &Sheet, ink: &Ink) {
+fn draw_sheet(painter: &egui::Painter, lib: &Library, frame: &Frame, sheet: &Sheet, ink: &Ink) {
     let zoom = frame.view.zoom;
     let line = (zoom * 0.13).clamp(1.1, 2.4);
     let text = zoom >= 4.0;
@@ -810,7 +827,7 @@ fn draw_sheet(painter: &egui::Painter, frame: &Frame, sheet: &Sheet, ink: &Ink) 
         }
     }
     for part in &sheet.parts {
-        if let Some(def) = Library::builtin().get(&part.lib_id) {
+        if let Some(def) = lib.get(&part.lib_id) {
             draw_part(painter, frame, part, def, ink, line, text, &font);
         } else {
             // A symbol the library does not have: a marked box, so it is not silently missing.
@@ -957,7 +974,7 @@ fn draw_part(
     if !text {
         return;
     }
-    let Some(b) = geometry::part_bounds(part) else {
+    let Some(b) = geometry::def_bounds(def, part) else {
         return;
     };
     let (cx, cy) = b.centre();

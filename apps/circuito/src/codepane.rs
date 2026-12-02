@@ -54,6 +54,24 @@ fn layout(look: &Look, text: &str, wrap: f32, ctx: &egui::Context) -> Arc<egui::
 
 pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, now: f64) {
     let p = look.palette;
+    // The text form cannot describe a symbol the drawing carries (an imported one), and editing
+    // it would rebuild the drawing without those parts. So there is no code to edit.
+    if doc
+        .circuit
+        .schematic
+        .as_ref()
+        .is_some_and(|s| !s.symbols.is_empty())
+    {
+        eng::panel_header(ui, look, tr("Code"), |_| {});
+        ui.label(
+            RichText::new(tr(
+                "This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.",
+            ))
+            .font(eng::caption())
+            .color(color(p.text_secondary)),
+        );
+        return;
+    }
     let problems = doc.script.problems.len() + usize::from(doc.script.error.is_some());
     eng::panel_header(ui, look, tr("Code"), |ui| {
         if icon_button(

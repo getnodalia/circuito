@@ -47,7 +47,7 @@ fn main() -> ExitCode {
             }
             "--help" | "-h" => {
                 println!(
-                    "Usage: circuito-app [FILE.circuito | FILE.circ | FILE.cir]...\n\nCIRCUITO_CONFIG_DIR=<folder> keeps the preferences in <folder>."
+                    "Usage: circuito-app [FILE.circuito | FILE.circ | FILE.kicad_sch | FILE.cir]...\n\nCIRCUITO_CONFIG_DIR=<folder> keeps the preferences in <folder>."
                 );
                 return ExitCode::SUCCESS;
             }

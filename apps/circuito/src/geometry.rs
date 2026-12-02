@@ -2,7 +2,7 @@
 //! Where things are on the drawing: the view (pan and zoom), the extent of parts, which part is
 //! under a point, and where a rules-check finding points. All in grid units, with no window.
 
-use circuito_core::library::{transform, Library, Shape};
+use circuito_core::library::{transform, Library, PartDef, Shape};
 use circuito_core::schematic::{Part, Point, Rotation, Schematic, Sheet};
 use circuito_erc::Violation;
 
@@ -91,8 +91,12 @@ pub fn place_f(part: &Part, at: (f32, f32)) -> (f32, f32) {
 
 /// The extent of a part's symbol and pins, in sheet coordinates. `None` for a symbol the library
 /// does not have.
-pub fn part_bounds(part: &Part) -> Option<Bounds> {
-    let def = Library::builtin().get(&part.lib_id)?;
+pub fn part_bounds(lib: &Library, part: &Part) -> Option<Bounds> {
+    def_bounds(lib.get(&part.lib_id)?, part)
+}
+
+/// The extent of `part` drawn with the symbol `def`, in sheet coordinates.
+pub fn def_bounds(def: &PartDef, part: &Part) -> Option<Bounds> {
     let mut bounds: Option<Bounds> = None;
     let mut add = |p: (f32, f32)| match bounds.as_mut() {
         Some(b) => b.include(p),
@@ -131,7 +135,7 @@ pub fn part_bounds(part: &Part) -> Option<Bounds> {
 }
 
 /// The extent of everything on a sheet.
-pub fn sheet_bounds(sheet: &Sheet) -> Option<Bounds> {
+pub fn sheet_bounds(lib: &Library, sheet: &Sheet) -> Option<Bounds> {
     let mut all: Option<Bounds> = None;
     let mut add = |b: Bounds| {
         all = Some(match all {
@@ -140,7 +144,7 @@ pub fn sheet_bounds(sheet: &Sheet) -> Option<Bounds> {
         });
     };
     for part in &sheet.parts {
-        if let Some(b) = part_bounds(part) {
+        if let Some(b) = part_bounds(lib, part) {
             add(b);
         }
     }
@@ -174,12 +178,12 @@ pub fn sheet_bounds(sheet: &Sheet) -> Option<Bounds> {
 }
 
 /// The part under `at` (grid units), the smallest one when several overlap.
-pub fn hit_part(sheet: &Sheet, at: (f32, f32), slack: f32) -> Option<usize> {
+pub fn hit_part(lib: &Library, sheet: &Sheet, at: (f32, f32), slack: f32) -> Option<usize> {
     sheet
         .parts
         .iter()
         .enumerate()
-        .filter_map(|(i, p)| part_bounds(p).map(|b| (i, b.expanded(slack))))
+        .filter_map(|(i, p)| part_bounds(lib, p).map(|b| (i, b.expanded(slack))))
         .filter(|(_, b)| b.contains(at))
         .min_by(|a, b| a.1.area().total_cmp(&b.1.area()))
         .map(|(i, _)| i)
@@ -247,13 +251,16 @@ pub fn target_of(schematic: &Schematic, v: &Violation) -> Option<Selection> {
 /// The centre of a selection, in grid units.
 pub fn centre_of(schematic: &Schematic, sel: Selection) -> Option<(f32, f32)> {
     match sel {
-        Selection::Part { sheet, part } => schematic
-            .sheets
-            .get(sheet)?
-            .parts
-            .get(part)
-            .and_then(part_bounds)
-            .map(|b| b.centre()),
+        Selection::Part { sheet, part } => {
+            let lib = schematic.library();
+            schematic
+                .sheets
+                .get(sheet)?
+                .parts
+                .get(part)
+                .and_then(|p| part_bounds(&lib, p))
+                .map(|b| b.centre())
+        }
         Selection::Spot { x, y, .. } => Some((x as f32, y as f32)),
     }
 }
@@ -427,7 +434,7 @@ mod tests {
     fn fit_shows_everything_with_a_margin() {
         let c = Circuit::sample(Sample::RcLowPass);
         let sheet = &c.schematic.as_ref().unwrap().sheets[0];
-        let b = sheet_bounds(sheet).unwrap();
+        let b = sheet_bounds(Library::builtin(), sheet).unwrap();
         let size = (900.0, 500.0);
         let v = View::fit(b, size, 40.0);
         let lo = v.to_screen(b.min, size);
@@ -444,12 +451,18 @@ mod tests {
         let c = Circuit::sample(Sample::RcLowPass);
         let sheet = &c.schematic.as_ref().unwrap().sheets[0];
         let c1 = sheet.parts.iter().position(|p| p.refdes == "C1").unwrap();
-        assert_eq!(hit_part(sheet, (26.0, 0.0), 0.5), Some(c1));
-        assert_eq!(hit_part(sheet, (26.0, 40.0), 0.5), None);
+        assert_eq!(
+            hit_part(Library::builtin(), sheet, (26.0, 0.0), 0.5),
+            Some(c1)
+        );
+        assert_eq!(hit_part(Library::builtin(), sheet, (26.0, 40.0), 0.5), None);
         // A rotated part: R1 is horizontal.
         let r1 = sheet.parts.iter().position(|p| p.refdes == "R1").unwrap();
-        assert_eq!(hit_part(sheet, (14.0, -4.0), 0.5), Some(r1));
-        assert_eq!(hit_part(sheet, (14.0, 0.0), 0.2), None);
+        assert_eq!(
+            hit_part(Library::builtin(), sheet, (14.0, -4.0), 0.5),
+            Some(r1)
+        );
+        assert_eq!(hit_part(Library::builtin(), sheet, (14.0, 0.0), 0.2), None);
     }
 
     #[test]
@@ -520,7 +533,7 @@ mod tests {
         let mut b = circuito_core::schematic::builder::Builder::new("x");
         b.place("NOPE", "U1", "", 0, 0);
         let s = b.build();
-        assert!(part_bounds(&s.sheets[0].parts[0]).is_none());
-        assert!(sheet_bounds(&Sheet::default()).is_none());
+        assert!(part_bounds(Library::builtin(), &s.sheets[0].parts[0]).is_none());
+        assert!(sheet_bounds(Library::builtin(), &Sheet::default()).is_none());
     }
 }

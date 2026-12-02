@@ -3,6 +3,8 @@
 //! circuit, with undo and redo, the selection, and the text form kept in step. No window is
 //! needed; the canvas and the panels only call these.
 
+use std::borrow::Cow;
+
 use circuito_core::edit::{self, Clip, Item, Items, RenameError};
 use circuito_core::library::Library;
 use circuito_core::netlist::Analysis;
@@ -132,6 +134,14 @@ impl Open {
         self.circuit.schematic.as_ref()?.sheets.get(self.sheet)
     }
 
+    /// The symbols this drawing can use: the built-in ones plus any it carries itself.
+    pub fn library(&self) -> Cow<'static, Library> {
+        self.circuit
+            .schematic
+            .as_ref()
+            .map_or(Cow::Borrowed(Library::builtin()), |s| s.library())
+    }
+
     /// A copy of the selected sheet, for what needs to look without holding the circuit.
     pub fn current_sheet(&self) -> Option<&Sheet> {
         self.sheet_ref()
@@ -238,13 +248,14 @@ impl Open {
         rotation: Rotation,
         mirror: bool,
     ) -> bool {
-        let Some(def) = Library::builtin().get(lib_id) else {
-            return false;
-        };
         self.edit("Place a part", None, |s, sheet, items| {
             if sheet >= s.sheets.len() {
                 return false;
             }
+            let lib = s.library();
+            let Some(def) = lib.get(lib_id) else {
+                return false;
+            };
             let refdes = edit::next_refdes(s, &def.prefix);
             let mut part = edit::new_part(def, &refdes, at);
             part.rotation = rotation;
@@ -254,7 +265,7 @@ impl Open {
             };
             sh.parts.push(part);
             let index = sh.parts.len() - 1;
-            edit::normalize(sh);
+            edit::normalize(&lib, sh);
             *items = Items::from([Item::Part(index)]);
             true
         })
@@ -264,12 +275,13 @@ impl Open {
     /// Place a power port (ground for `GND`) at `at`.
     pub fn place_power(&mut self, name: &str, at: Point) -> bool {
         self.edit("Place a power port", None, |s, sheet, items| {
+            let lib = s.library();
             let Some(sh) = s.sheets.get_mut(sheet) else {
                 return false;
             };
             sh.power_ports.push(edit::new_power_port(name, at));
             let index = sh.power_ports.len() - 1;
-            edit::normalize(sh);
+            edit::normalize(&lib, sh);
             *items = Items::from([Item::Port(index)]);
             true
         })
@@ -319,10 +331,11 @@ impl Open {
             return false;
         }
         self.edit("Draw a wire", None, |s, sheet, items| {
+            let lib = s.library();
             let Some(sh) = s.sheets.get_mut(sheet) else {
                 return false;
             };
-            let (index, _) = edit::add_wire(sh, points);
+            let (index, _) = edit::add_wire(&lib, sh, points);
             *items = index.map(Item::Wire).into_iter().collect();
             index.is_some()
         })
@@ -336,8 +349,9 @@ impl Open {
             return;
         }
         self.edit("Move", Some("move"), |s, sheet, items| {
+            let lib = s.library();
             if let Some(sh) = s.sheets.get_mut(sheet) {
-                edit::translate(sh, items, dx, dy);
+                edit::translate(&lib, sh, items, dx, dy);
             }
         });
     }
@@ -348,8 +362,9 @@ impl Open {
             return;
         }
         self.edit("Delete", None, |s, sheet, items| {
+            let lib = s.library();
             if let Some(sh) = s.sheets.get_mut(sheet) {
-                edit::delete(sh, items);
+                edit::delete(&lib, sh, items);
             }
             items.clear();
         });
@@ -361,8 +376,9 @@ impl Open {
             return;
         }
         self.edit("Rotate", None, |s, sheet, items| {
+            let lib = s.library();
             if let Some(sh) = s.sheets.get_mut(sheet) {
-                edit::rotate(sh, items, counter_clockwise);
+                edit::rotate(&lib, sh, items, counter_clockwise);
             }
         });
     }
@@ -373,8 +389,9 @@ impl Open {
             return;
         }
         self.edit("Mirror", None, |s, sheet, items| {
+            let lib = s.library();
             if let Some(sh) = s.sheets.get_mut(sheet) {
-                edit::flip(sh, items, horizontal);
+                edit::flip(&lib, sh, items, horizontal);
             }
         });
     }
@@ -578,7 +595,7 @@ impl Open {
                 .circuit
                 .schematic
                 .as_ref()
-                .filter(|s| s.sheets.len() == 1)
+                .filter(|s| s.sheets.len() == 1 && s.symbols.is_empty())
             {
                 self.script.text = print(&design_of(s), PrintOptions::default());
                 self.script.problems.clear();
@@ -830,7 +847,12 @@ mod tests {
             .circuit
             .schematic
             .as_ref()
-            .and_then(|s| s.sheets[0].parts.first().map(edit::pin_points))
+            .and_then(|s| {
+                s.sheets[0]
+                    .parts
+                    .first()
+                    .map(|p| edit::pin_points(Library::builtin(), p))
+            })
             .unwrap();
         o.place_power("GND", pins[1]);
         o.place_label(pins[0]);
@@ -917,5 +939,71 @@ mod tests {
         assert_eq!(parts(&o), 3);
         assert!(o.circuit.blocked.is_none(), "{:?}", o.circuit.blocked);
         assert_eq!(o.circuit.analyses().len(), 1);
+    }
+    /// A one-off symbol a drawing carries itself, as an imported KiCad one does.
+    fn carried_symbol() -> circuito_core::library::PartDef {
+        use circuito_core::library::{Device, PartDef, PinDef, Shape};
+        use circuito_core::schematic::PinType;
+        let pin = |n: &'static str, x: i32, y: i32| PinDef {
+            number: n.into(),
+            name: n.into(),
+            position: Point::new(x, y),
+            pin_type: PinType::Passive,
+        };
+        PartDef {
+            id: "Custom:MYIC".into(),
+            name: "My IC".into(),
+            prefix: "U".into(),
+            description: "".into(),
+            device: Device::Generic,
+            pins: vec![pin("1", -6, 0), pin("2", 6, 0), pin("3", 0, 4)],
+            shapes: vec![Shape::Rect {
+                min: Point::new(-4, -3),
+                max: Point::new(4, 3),
+            }],
+            default_value: "".into(),
+            default_model: None,
+        }
+    }
+
+    #[test]
+    fn a_symbol_the_drawing_carries_is_placed_found_and_measured() {
+        let mut o = open();
+        if let Some(s) = o.circuit.schematic.as_mut() {
+            s.symbols.push(carried_symbol());
+        }
+        assert!(o.place_part("Custom:MYIC", at(20, 20), Rotation::R0, false));
+        let lib = o.library();
+        let sheet = o.current_sheet().expect("a sheet");
+        let part = &sheet.parts[0];
+        assert_eq!(part.refdes, "U1");
+        // Its pins are where the symbol puts them, and the pointer finds them.
+        let pins = edit::pin_points(&lib, part);
+        assert_eq!(pins, vec![at(14, 20), at(26, 20), at(20, 24)]);
+        let found = crate::hit::pin_at(&lib, sheet, (26.2, 20.1), crate::hit::PIN_SLACK);
+        assert_eq!(found, Some(at(26, 20)));
+        // It has an extent, so it can be picked, boxed and fitted in the view.
+        assert!(crate::geometry::part_bounds(&lib, part).is_some());
+        assert!(crate::hit::item_at(&lib, sheet, (20.0, 20.0)).is_some());
+        // The built-in library alone does not know it: that is what the old code saw.
+        assert!(crate::geometry::part_bounds(Library::builtin(), part).is_none());
+    }
+
+    #[test]
+    fn a_carried_symbol_turns_and_moves_with_its_pins() {
+        let mut o = open();
+        if let Some(s) = o.circuit.schematic.as_mut() {
+            s.symbols.push(carried_symbol());
+        }
+        assert!(o.place_part("Custom:MYIC", at(20, 20), Rotation::R0, false));
+        o.set_items(Items::from([Item::Part(0)]));
+        o.rotate_selection(false);
+        o.move_selection(2, 0);
+        let lib = o.library();
+        let part = &o.current_sheet().expect("a sheet").parts[0];
+        // A quarter turn takes the pin at (-6, 0) to (0, 6); the part also moved by 2.
+        let pins = edit::pin_points(&lib, part);
+        assert_eq!(pins.len(), 3);
+        assert!(pins.contains(&at(22, 26)), "{pins:?}");
     }
 }

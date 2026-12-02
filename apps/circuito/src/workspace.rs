@@ -8,7 +8,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use circuito_core::edit::{History, Items};
-use circuito_core::library::Library;
 use circuito_core::netlist::Analysis;
 use circuito_core::schematic::{Rotation, Schematic};
 use circuito_erc::Severity;
@@ -210,7 +209,8 @@ impl Open {
             .get(sheet)?
             .parts
             .get(part)?;
-        let def = Library::builtin().get(&p.lib_id);
+        let lib = self.library();
+        let def = lib.get(&p.lib_id);
         let pins = def
             .map(|d| {
                 d.pins
