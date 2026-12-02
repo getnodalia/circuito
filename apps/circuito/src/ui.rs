@@ -174,6 +174,10 @@ fn island(ui: &mut Ui, look: &Look, rect: Rect, id: &str, add: impl FnOnce(&mut 
 
 /// The left panel: the parts to draw with, or the sheets and analyses of the circuit.
 fn left_panel(ui: &mut Ui, look: &Look, app: &mut App, cmds: &mut Vec<Cmd>) {
+    if let Some(doc) = app.ws.active_mut().filter(|d| d.circuit.board.is_some()) {
+        crate::boardpanels::side(ui, look, doc);
+        return;
+    }
     let drawable = app.ws.active().is_some_and(|d| d.editable());
     let side = if drawable {
         app.ws.side
@@ -214,6 +218,10 @@ fn centre_content(
             Some(HomeAction::Recent(path)) => app.open_path(path),
             None => {}
         }
+        return;
+    }
+    if app.ws.active().is_some_and(|d| d.circuit.board.is_some()) {
+        board_content(ui, look, app);
         return;
     }
     let has_drawing = app
@@ -297,24 +305,67 @@ fn centre_content(
                 panels::netlist(ui, look, doc);
             }
         }
+        // A board is drawn by `board_content`, before the tabs.
+        Tab::Board => {}
     }
 }
 
+/// The centre of the window for a board: a line on what it is, and the board.
+fn board_content(ui: &mut Ui, look: &Look, app: &mut App) {
+    let grid = app.settings.show_grid;
+    let Some(doc) = app.ws.active_mut() else {
+        return;
+    };
+    ui.horizontal(|ui| {
+        ui.label(
+            egui::RichText::new(&doc.circuit.title)
+                .font(eng::body())
+                .color(color(look.palette.text_primary)),
+        );
+        if let Some(board) = &doc.circuit.board {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(
+                    egui::RichText::new(trf(
+                        "{} copper layers · {} footprints",
+                        &[
+                            &board.copper_layers.to_string(),
+                            &board.footprints.len().to_string(),
+                        ],
+                    ))
+                    .font(eng::caption())
+                    .color(color(look.palette.text_secondary)),
+                );
+            });
+        }
+    });
+    ui.add_space(4.0);
+    let out = crate::boardcanvas::show(ui, look, doc, grid);
+    app.hover = out.hover;
+}
+
 fn results(ui: &mut Ui, look: &Look, app: &mut App, cmds: &mut Vec<Cmd>) {
+    let board = app.ws.active().is_some_and(|d| d.circuit.board.is_some());
     let (errors, warnings, _) = app.ws.active().map_or((0, 0, 0), |d| d.counts());
     let findings = errors + warnings;
     let bottom = app.ws.bottom;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
-        let rules = if findings > 0 {
-            trf("Rules check ({})", &[&findings.to_string()])
+        let title = if board {
+            tr("Design rules check")
         } else {
-            tr("Rules check").to_owned()
+            tr("Rules check")
         };
-        if eng::ribbon_tab(ui, look, &rules, bottom == Bottom::Rules).clicked() {
+        let rules = if findings > 0 {
+            format!("{title} ({findings})")
+        } else {
+            title.to_owned()
+        };
+        if eng::ribbon_tab(ui, look, &rules, board || bottom == Bottom::Rules).clicked() {
             cmds.push(Cmd::ShowProblems);
         }
-        if eng::ribbon_tab(ui, look, tr("Simulation"), bottom == Bottom::Simulation).clicked() {
+        if !board
+            && eng::ribbon_tab(ui, look, tr("Simulation"), bottom == Bottom::Simulation).clicked()
+        {
             cmds.push(Cmd::ShowSimulation);
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -325,6 +376,7 @@ fn results(ui: &mut Ui, look: &Look, app: &mut App, cmds: &mut Vec<Cmd>) {
     });
     ui.add_space(4.0);
     match bottom {
+        _ if board => crate::boardpanels::rules(ui, look, &mut app.ws, cmds),
         Bottom::Rules => panels::rules(ui, look, &mut app.ws, cmds),
         Bottom::Simulation => panels::simulation(ui, look, &mut app.ws, cmds),
     }
@@ -333,7 +385,8 @@ fn results(ui: &mut Ui, look: &Look, app: &mut App, cmds: &mut Vec<Cmd>) {
 fn ribbon_tools(ui: &mut Ui, look: &Look, app: &App, cmds: &mut Vec<Cmd>) {
     let doc = app.ws.active();
     let has = doc.is_some() && !app.home;
-    let drawing = doc.is_some_and(|d| d.circuit.schematic.is_some());
+    let board = doc.is_some_and(|d| d.circuit.board.is_some());
+    let drawing = doc.is_some_and(|d| d.circuit.schematic.is_some()) || board;
     let editing = has && doc.is_some_and(|d| d.editable()) && app.ws.tab() == Tab::Schematic;
     let can_run = doc.is_some_and(|d| d.circuit.blocked.is_none() && !d.runs.is_empty());
     let busy = app.ws.busy();

@@ -44,8 +44,8 @@ You draw and edit a circuit with the mouse, or write it as code. The two stay in
 drawing and the code changes, edit the code and the drawing changes.
 
 > [!IMPORTANT]
-> **Circuito is at an early stage.** There is no PCB editor yet, and nothing here is certified or
-> fit for safety-critical use. Keep a copy of circuits that matter.
+> **Circuito is at an early stage.** The app shows a board and its rules check, but there is no PCB
+> editor yet, and nothing here is certified or fit for safety-critical use. Keep a copy of circuits that matter.
 
 ## Screenshots
 
@@ -53,6 +53,10 @@ drawing and the code changes, edit the code and the drawing changes.
 <tr>
 <td width="50%" valign="top"><img src="docs/images/circuito-editor-light-es.png" alt="The same amplifier in the light theme, with the interface in Spanish" width="100%"><p align="center"><sub><b>Light theme, in Spanish.</b> English and Spanish, light and dark.</sub></p></td>
 <td width="50%" valign="top"><img src="docs/images/circuito-context-menu-es.png" alt="The schematic's context menu with cut, copy, paste, duplicate, delete, rotate, mirror, select all and fit to window" width="100%"><p align="center"><sub><b>The editor.</b> Select, move, rotate, mirror, copy and paste, with unlimited undo and redo.</sub></p></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/circuito-board-dark.png" alt="A two-layer board with one net lit up, the layers panel on the left and the net's properties on the right" width="100%"><p align="center"><sub><b>The board view.</b> Click copper to light up its net; read-only for now.</sub></p></td>
+<td width="50%"></td>
 </tr>
 </table>
 
@@ -86,14 +90,19 @@ drawing and the code changes, edit the code and the drawing changes.
   What is not imported (buses, text, graphics, symbol libraries outside the file) is listed, never
   dropped silently. Both importers were written from KiCad's public file-format documentation and
   tested on files written by hand, not yet on files made by KiCad. The app opens a `.kicad_sch`
-  directly and draws and edits its symbols.
+  directly and draws and edits its symbols, and opens a `.kicad_pcb` or a `.circuito-pcb` board to
+  look at it.
+- **A board view** (egui app): layers you can show, hide or see alone, nets you click to light up,
+  footprints you can find and pick, copper pours, drill holes, the outline, and the design rules
+  check listed with next and previous finding. It is read-only: you cannot move or route anything
+  yet.
 - **Engineering values** such as `4.7k` and `100n`, source waveforms and a 19-part library
   (`circuito-core`).
 
 What the engines were checked against is written in each crate's README. Simulation results were
 compared with analytic solutions and the published model equations, not with another simulator, and
 the Gerber and Excellon files were read back by our own readers, not opened in an external viewer.
-What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): the PCB editor, hierarchical sheets in
+What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): editing and routing a board, hierarchical sheets in
 the editor, editing the symbols an import brings, a library of your own parts, KiCad export, `.noise`, `.step` and Monte Carlo, zone fill, autorouting, a
 3D board, and PLC and FPGA tools.
 
@@ -157,7 +166,8 @@ $ circuito gerber examples/sample-board.circuito-pcb --out out/
 |---|---|
 | Engines (core, SPICE, simulator, rules check, PCB outputs) | Working, checked against analytic solutions and read back by our own readers |
 | Schematic editor and circuit code | Working: one sheet at a time |
-| PCB editor | Planned |
+| PCB view (layers, nets, footprints, rules check) | Working, read-only |
+| PCB editor (move, route, edit) | Planned |
 | App icon | Done: portrait of Gustav Kirchhoff |
 | Nodalia interface | Done: Nodalia theme and icons, rounded islands, main menu, Nodalia window controls on Linux |
 | Installable packages | Linux, macOS (DMG) and Windows, built by CI for every release |

@@ -15,6 +15,7 @@
 //!
 //! * [`document`]: a circuit read from a file, with its rules check and netlist;
 //! * [`geometry`]: the view, hit testing and where a finding points;
+//! * [`pcbview`]: a board turned into what the window draws, and the design rules findings;
 //! * [`sim`]: analyses on a worker thread, with progress and cancellation;
 //! * [`plot`]: results turned into the traces a plot draws;
 //! * [`workspace`]: the open circuits and what the person selected, with its reducer;
@@ -30,11 +31,13 @@ pub mod hit;
 pub mod i18n;
 pub mod icon;
 pub mod parts;
+pub mod pcbview;
 pub mod plot;
 pub mod script;
 pub mod settings;
 pub mod sim;
 mod spanish;
+pub mod triangulate;
 pub mod workspace;
 
 /// The name in the interface.

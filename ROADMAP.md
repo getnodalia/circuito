@@ -21,7 +21,8 @@ functional, validated (against analytic or published references), production-mat
 | KiCad: `.kicad_pcb` import (`import-kicad`) | Experimental: tested on boards written by hand from the public format; not yet on boards made by KiCad; bottom-side footprints, footprint arcs and net classes are not imported |
 | KiCad: `.kicad_sch` import (`import-kicad`) | Experimental: tested on schematics written by hand from the public format; not yet on files made by KiCad. Symbols travel inside the schematic and wiring is rebuilt from their pin geometry; the egui app opens `.kicad_sch` directly, draws the imported symbols and lets you select, move, rotate, mirror and wire them (the code pane is off for such drawings, and the parts palette does not list them yet); buses, text and graphics are not imported; off-grid points are moved to the 1.27 mm grid |
 | KiCad: symbol and footprint libraries (`.kicad_sym`, `.kicad_mod`), export, other EDA formats (LTspice `.asc`, Eagle, EasyEDA, Altium) | Planned |
-| PCB editor | Planned |
+| PCB view in the app: layers, nets, footprints, pours, rules-check findings | Partially functional; read-only; the scene builder and the pour triangulator are unit-tested, the interactions were checked by hand under a virtual display on Linux only |
+| PCB editor (move, route, edit) | Planned |
 | `.noise`, `.step`, Monte Carlo, `.ic`/`.nodeset` | Planned |
 | Zone fill, autorouting, differential-pair rules | Planned |
 | Comparison with another simulator's output | Not done |
@@ -29,7 +30,7 @@ functional, validated (against analytic or published references), production-mat
 
 ## Next
 
-1. A PCB view and editor; sheet management and hierarchy in the schematic editor, wire dragging
+1. A PCB editor (move, route, edit) on top of the view; sheet management and hierarchy in the schematic editor, wire dragging
    with live rerouting, and your own parts.
 2. Validate Gerber output with an external viewer and publish the result here.
 3. Simulation: `.step`, `.noise`, Gummel-Poon, temperature scaling.

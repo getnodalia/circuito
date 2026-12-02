@@ -18,6 +18,8 @@
 )]
 
 mod app;
+mod boardcanvas;
+mod boardpanels;
 mod canvas;
 mod chrome;
 mod codepane;

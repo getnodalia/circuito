@@ -81,6 +81,10 @@ pub fn show(ui: &mut Ui, look: &Look, doc: Option<&Open>) -> Asked {
         eng_ui::panel_header(ui, look, tr("Properties"), |_| {});
         return asked;
     };
+    if doc.circuit.kind == Kind::Board {
+        crate::boardpanels::inspector(ui, look, doc);
+        return asked;
+    }
     egui::ScrollArea::vertical()
         .id_salt("properties-scroll")
         .auto_shrink([false, false])
@@ -307,6 +311,7 @@ fn circuit(ui: &mut Ui, look: &Look, doc: &Open, key: &dyn Fn(&str) -> Id, asked
                 match c.kind {
                     Kind::Schematic => tr("Schematic"),
                     Kind::Spice => tr("SPICE deck"),
+                    Kind::Board => tr("Board"),
                 },
             );
         });

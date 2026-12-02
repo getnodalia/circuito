@@ -286,11 +286,13 @@ impl App {
         let tx = self.tx.clone();
         let ctx = self.ctx.clone();
         let title = tr("Open a circuit");
-        let filter = tr("Circuits, KiCad schematics and SPICE decks");
+        let filter = tr("Circuits, boards, KiCad files and SPICE decks");
         let extensions: Vec<&str> = document::SCHEMATIC_EXTENSIONS
             .iter()
             .chain(document::SCRIPT_EXTENSIONS.iter())
             .chain(document::KICAD_EXTENSIONS.iter())
+            .chain(document::BOARD_EXTENSIONS.iter())
+            .chain(document::KICAD_BOARD_EXTENSIONS.iter())
             .chain(document::SPICE_EXTENSIONS.iter())
             .copied()
             .collect();
@@ -329,13 +331,16 @@ impl App {
             .ws
             .active()
             .is_some_and(|d| d.circuit.schematic.is_some());
-        self.ws.tab = if has_drawing {
+        let board = self.ws.active().is_some_and(|d| d.circuit.board.is_some());
+        self.ws.tab = if board {
+            Tab::Board
+        } else if has_drawing {
             Tab::Schematic
         } else {
             Tab::Netlist
         };
         // A circuit the rules check refuses opens on what it found, not on a plot it cannot make.
-        let failed = self.ws.active().is_some_and(|d| d.counts().0 > 0);
+        let failed = board || self.ws.active().is_some_and(|d| d.counts().0 > 0);
         self.ws.bottom = if failed {
             Bottom::Rules
         } else {

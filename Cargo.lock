@@ -617,6 +617,7 @@ dependencies = [
  "circuito-core",
  "circuito-erc",
  "circuito-kicad",
+ "circuito-pcb",
  "circuito-script",
  "circuito-sim",
  "circuito-spice",
