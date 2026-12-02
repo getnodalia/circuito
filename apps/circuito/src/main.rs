@@ -32,6 +32,7 @@ mod palette;
 mod panels;
 mod plotview;
 mod ui;
+mod updates;
 mod widgets;
 
 use std::path::PathBuf;

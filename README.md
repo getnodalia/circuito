@@ -168,6 +168,7 @@ $ circuito gerber examples/sample-board.circuito-pcb --out out/
 | Schematic editor and circuit code | Working: one sheet at a time |
 | PCB view (layers, nets, footprints, rules check) | Working, read-only |
 | PCB editor (move, route, edit) | Planned |
+| In-app updates | Working: the shared Nodalia updater checks GitHub Releases at start (can be turned off in Preferences) and from the menu; checked by hand on Linux only, replacing a running AppImage or app bundle was not tried here |
 | App icon | Done: portrait of Gustav Kirchhoff |
 | Nodalia interface | Done: Nodalia theme and icons, rounded islands, main menu, Nodalia window controls on Linux |
 | Installable packages | Linux, macOS (DMG) and Windows, built by CI for every release |

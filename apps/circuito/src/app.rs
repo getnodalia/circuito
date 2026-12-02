@@ -107,6 +107,7 @@ pub struct App {
     menu: Option<crate::linux_menu::GlobalMenu>,
     ctx: egui::Context,
     icon: Option<egui::TextureHandle>,
+    updates: crate::updates::Runtime,
 }
 
 pub fn mode_for(dark: bool, high_contrast: bool) -> Mode {
@@ -151,7 +152,11 @@ impl App {
             ),
             ctx,
             icon: None,
+            updates: crate::updates::Runtime::default(),
         };
+        if app.settings.check_updates {
+            app.updates.start(false);
+        }
         let ctx = app.ctx.clone();
         app.apply_appearance(&ctx);
         app.start(open);
@@ -826,6 +831,7 @@ impl App {
             Cmd::CommandSearch => self.overlay = Overlay::Search(String::new()),
             Cmd::Preferences => self.overlay = Overlay::Preferences,
             Cmd::KeyboardShortcuts => self.overlay = Overlay::Shortcuts(String::new()),
+            Cmd::CheckForUpdates => self.updates.start(true),
             Cmd::About => self.overlay = Overlay::About,
             Cmd::Quit => self.request_quit(),
         }
@@ -925,6 +931,7 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.apply_appearance(&ctx);
+        self.updates.tick(&ctx);
         self.poll();
 
         let decorated = !self.ndl_controls();
@@ -947,6 +954,8 @@ impl eframe::App for App {
         self.shortcuts(&ctx);
         self.sync(&ctx);
         ui::show(ui, self);
+        let idle = !self.ws.docs().iter().any(|d| d.dirty());
+        self.updates.show(&ctx, idle);
 
         #[cfg(target_os = "linux")]
         if let Some(menu) = &self.menu {

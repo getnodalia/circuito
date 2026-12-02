@@ -42,6 +42,8 @@ pub struct Settings {
     pub show_results: bool,
     /// The circuit's text form beside the drawing.
     pub show_script: bool,
+    /// Look for a new release when the app starts.
+    pub check_updates: bool,
     /// The sample circuit was opened on the first launch.
     pub sample_shown: bool,
     pub recent: Vec<PathBuf>,
@@ -61,6 +63,7 @@ impl Default for Settings {
             show_properties: true,
             show_results: true,
             show_script: true,
+            check_updates: true,
             sample_shown: false,
             recent: Vec::new(),
         }
@@ -165,6 +168,23 @@ mod tests {
         std::fs::write(&path, r#"{"appearance":"purple"}"#).unwrap();
         assert!(Settings::read(&path).is_err());
         assert!(Settings::read(&dir.path().join("none.json")).is_err());
+    }
+
+    #[test]
+    fn updates_are_checked_by_default_and_the_choice_is_kept() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("s.json");
+        std::fs::write(&path, r#"{"appearance":"dark"}"#).unwrap();
+        assert!(
+            Settings::read(&path).unwrap().check_updates,
+            "old files keep checking"
+        );
+        let off = Settings {
+            check_updates: false,
+            ..Settings::default()
+        };
+        off.write(&path).unwrap();
+        assert!(!Settings::read(&path).unwrap().check_updates);
     }
 
     #[test]
