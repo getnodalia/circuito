@@ -19,6 +19,9 @@ proptest = "1"
 eframe = { version = "0.37", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "system_fonts", "wayland", "x11"] }
 egui = "0.37"
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "114848a2ff1a7c29c9a5432fb12e955fbe0aeef2", features = ["egui"] }
+# Files opened from the file manager: the command line, the macOS open-documents Apple event and
+# the hand-over to the Circuito already running.
+nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
 nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "46c7017e3555b0e21c58d0b248e5f7be4c59124e", features = ["egui", "engineering", "creator"] }
 
 [workspace.lints.rust]

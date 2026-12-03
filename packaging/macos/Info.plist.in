@@ -51,23 +51,96 @@
   <key>NSHumanReadableCopyright</key>
   <string>Copyright © the Circuito authors. MIT OR Apache-2.0.</string>
 
-  <!-- Circuito's schematic format. The icon and the type are what Finder shows; whether a
-       double-click also opens the file in a running app depends on the app handling the open
-       event, which this version of the app does not do yet (it opens files given on its command
-       line and dropped on its window). -->
+  <!-- Circuito's own formats (Owner) and the files it imports (Alternate: offered under Open With,
+       never taking the default). The open-documents Apple event is answered by nodalia-open. -->
   <key>CFBundleDocumentTypes</key>
   <array>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>Circuito Schematic</string>
+      <string>Circuito schematic</string>
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Owner</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>dev.danielmiguelt.Circuito.schematic</string>
+      </array>
       <key>CFBundleTypeIconFile</key>
       <string>Circuito</string>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Circuito circuit script</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Owner</string>
       <key>LSItemContentTypes</key>
-      <array><string>dev.danielmiguelt.Circuito.schematic</string></array>
+      <array>
+        <string>dev.danielmiguelt.Circuito.script</string>
+      </array>
+      <key>CFBundleTypeIconFile</key>
+      <string>Circuito</string>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Circuito board</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Owner</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>dev.danielmiguelt.Circuito.board</string>
+      </array>
+      <key>CFBundleTypeIconFile</key>
+      <string>Circuito</string>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>KiCad schematic</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>CFBundleTypeExtensions</key>
+      <array>
+        <string>kicad_sch</string>
+      </array>
+      <key>CFBundleTypeIconFile</key>
+      <string>Circuito</string>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>KiCad board</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>CFBundleTypeExtensions</key>
+      <array>
+        <string>kicad_pcb</string>
+      </array>
+      <key>CFBundleTypeIconFile</key>
+      <string>Circuito</string>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>SPICE netlist</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>CFBundleTypeExtensions</key>
+      <array>
+        <string>cir</string>
+        <string>sp</string>
+        <string>spice</string>
+        <string>ckt</string>
+      </array>
+      <key>CFBundleTypeIconFile</key>
+      <string>Circuito</string>
     </dict>
   </array>
   <key>UTExportedTypeDeclarations</key>
@@ -89,6 +162,44 @@
         <array><string>circuito</string></array>
         <key>public.mime-type</key>
         <array><string>application/x-circuito</string></array>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>dev.danielmiguelt.Circuito.script</string>
+      <key>UTTypeDescription</key>
+      <string>Circuito circuit script</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.plain-text</string>
+      </array>
+      <key>UTTypeIconFile</key>
+      <string>Circuito</string>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array><string>circ</string></array>
+        <key>public.mime-type</key>
+        <array><string>application/x-circuito-script</string></array>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>dev.danielmiguelt.Circuito.board</string>
+      <key>UTTypeDescription</key>
+      <string>Circuito board</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.json</string>
+      </array>
+      <key>UTTypeIconFile</key>
+      <string>Circuito</string>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array><string>circuito-pcb</string></array>
+        <key>public.mime-type</key>
+        <array><string>application/x-circuito-pcb</string></array>
       </dict>
     </dict>
   </array>

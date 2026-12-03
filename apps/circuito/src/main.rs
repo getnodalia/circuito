@@ -42,7 +42,6 @@ use std::process::ExitCode;
 use circuito_app::settings::Settings;
 
 fn main() -> ExitCode {
-    let mut open: Vec<PathBuf> = Vec::new();
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
             "--version" | "-V" => {
@@ -55,9 +54,20 @@ fn main() -> ExitCode {
                 );
                 return ExitCode::SUCCESS;
             }
-            path => open.push(path.into()),
+            _ => {}
         }
     }
+    // A launch that only names files goes to the Circuito already running, which opens them;
+    // macOS hands Finder's files over as an Apple event instead of arguments. Copies run side by
+    // side with their own `CIRCUITO_CONFIG_DIR` are apps of their own.
+    let opener = match nodalia_open::Config::new(circuito_app::APP_ID)
+        .hand_over(std::env::var_os("CIRCUITO_CONFIG_DIR").is_none())
+        .start(std::env::args_os().skip(1))
+    {
+        nodalia_open::Launch::Forwarded => return ExitCode::SUCCESS,
+        nodalia_open::Launch::Run(opener) => opener,
+    };
+    let open: Vec<PathBuf> = opener.initial_files().to_vec();
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -89,7 +99,9 @@ fn main() -> ExitCode {
     let result = eframe::run_native(
         circuito_app::NAME,
         options,
-        Box::new(move |cc| Ok(Box::new(app::App::new(cc, settings, open)) as Box<dyn eframe::App>)),
+        Box::new(move |cc| {
+            Ok(Box::new(app::App::new(cc, settings, open, opener)) as Box<dyn eframe::App>)
+        }),
     );
     match result {
         Ok(()) => ExitCode::SUCCESS,

@@ -10,5 +10,5 @@ Terminal=false
 StartupNotify=true
 StartupWMClass=dev.danielmiguelt.Circuito
 Categories=Science;Engineering;Electronics;
-MimeType=application/x-circuito;
+MimeType=application/x-circuito;application/x-circuito-script;application/x-circuito-pcb;application/x-kicad-schematic;application/x-kicad-pcb;text/x-spice;
 Keywords=circuit;schematic;spice;simulation;electronics;pcb;gerber;

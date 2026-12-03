@@ -117,6 +117,9 @@ pub struct App {
     ctx: egui::Context,
     icon: Option<egui::TextureHandle>,
     updates: crate::updates::Runtime,
+    /// Circuits that reach Circuito from the file manager after it started (Finder, Open With, a
+    /// second launch with a file).
+    opener: nodalia_open::Opener,
 }
 
 pub fn mode_for(dark: bool, high_contrast: bool) -> Mode {
@@ -129,9 +132,16 @@ pub fn mode_for(dark: bool, high_contrast: bool) -> Mode {
 }
 
 impl App {
-    pub fn new(cc: &eframe::CreationContext<'_>, settings: Settings, open: Vec<PathBuf>) -> App {
+    pub fn new(
+        cc: &eframe::CreationContext<'_>,
+        settings: Settings,
+        open: Vec<PathBuf>,
+        opener: nodalia_open::Opener,
+    ) -> App {
         i18n::set(Lang::from_setting(&settings.language));
         let ctx = cc.egui_ctx.clone();
+        let wake = ctx.clone();
+        opener.set_wake(move || wake.request_repaint());
         eng::install_fonts(&ctx);
         let (tx, rx) = channel();
         let wake = ctx.clone();
@@ -162,6 +172,7 @@ impl App {
             ctx,
             icon: None,
             updates: crate::updates::Runtime::default(),
+            opener,
         };
         if app.settings.check_updates {
             app.updates.start(false);
@@ -1083,6 +1094,21 @@ impl App {
     }
 
     /// Circuits dropped on the window open.
+    /// Opens what the file manager handed over since the last frame, each in its own tab, and
+    /// brings the window forward.
+    fn open_from_file_manager(&mut self, ctx: &egui::Context) {
+        let files = self.opener.take_files();
+        if files.is_empty() {
+            return;
+        }
+        // Focus alone is ignored while the window is minimized.
+        ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+        for path in files {
+            self.load(path, Target::New);
+        }
+    }
+
     fn dropped(&mut self, ctx: &egui::Context) {
         let files: Vec<PathBuf> = ctx.input(|i| {
             i.raw
@@ -1130,6 +1156,7 @@ impl eframe::App for App {
         }
 
         self.dropped(&ctx);
+        self.open_from_file_manager(&ctx);
         self.shortcuts(&ctx);
         self.sync(&ctx);
         ui::show(ui, self);

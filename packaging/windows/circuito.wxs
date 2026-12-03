@@ -48,16 +48,47 @@
             <Verb Id="open" Command="Open" TargetFile="CircuitoExe" Argument="&quot;%1&quot;" />
           </Extension>
         </ProgId>
-        <!-- SPICE decks (.cir): offered under "Open with", never forced as the default. -->
+        <!-- .circ (a circuit written as text) and .circuito-pcb (a board): also Circuito's own. -->
+        <ProgId Id="Circuito.Script" Description="Circuito Circuit Script" Icon="CircuitoIconFile" IconIndex="0">
+          <Extension Id="circ" ContentType="application/x-circuito-script">
+            <Verb Id="open" Command="Open" TargetFile="CircuitoExe" Argument="&quot;%1&quot;" />
+          </Extension>
+        </ProgId>
+        <ProgId Id="Circuito.Board" Description="Circuito Board" Icon="CircuitoIconFile" IconIndex="0">
+          <Extension Id="circuito-pcb" ContentType="application/x-circuito-pcb">
+            <Verb Id="open" Command="Open" TargetFile="CircuitoExe" Argument="&quot;%1&quot;" />
+          </Extension>
+        </ProgId>
+        <!-- SPICE decks and KiCad files: offered under "Open with", never forced as the default. -->
         <ProgId Id="Circuito.Spice" Description="SPICE Netlist" Icon="CircuitoIconFile" IconIndex="0" />
         <RegistryValue Root="HKMU" Key="Software\Classes\Circuito.Spice\shell\open\command" Value="&quot;[#CircuitoExe]&quot; &quot;%1&quot;" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\.cir\OpenWithProgids" Name="Circuito.Spice" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.sp\OpenWithProgids" Name="Circuito.Spice" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.spice\OpenWithProgids" Name="Circuito.Spice" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.ckt\OpenWithProgids" Name="Circuito.Spice" Value="" Type="string" />
+        <!-- .kicad_sch: KiCad schematic; offered under Open with, never made the default. -->
+        <RegistryValue Root="HKMU" Key="Software\Classes\Circuito.KicadSchematic" Value="KiCad schematic" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Circuito.KicadSchematic\DefaultIcon" Value="[#CircuitoIconFile]"  Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Circuito.KicadSchematic\shell\open\command" Value="&quot;[#CircuitoExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.kicad_sch\OpenWithProgids" Name="Circuito.KicadSchematic" Value="" Type="string" />
+        <!-- .kicad_pcb: KiCad board; offered under Open with, never made the default. -->
+        <RegistryValue Root="HKMU" Key="Software\Classes\Circuito.KicadBoard" Value="KiCad board" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Circuito.KicadBoard\DefaultIcon" Value="[#CircuitoIconFile]"  Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Circuito.KicadBoard\shell\open\command" Value="&quot;[#CircuitoExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.kicad_pcb\OpenWithProgids" Name="Circuito.KicadBoard" Value="" Type="string" />
 
         <!-- "Open with" app list and the Run dialog (Win+R "circuito-app"). -->
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\circuito-app.exe" Name="FriendlyAppName" Value="Circuito" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\circuito-app.exe\shell\open\command" Value="&quot;[#CircuitoExe]&quot; &quot;%1&quot;" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\circuito-app.exe\SupportedTypes" Name=".circuito" Value="" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\circuito-app.exe\SupportedTypes" Name=".cir" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\circuito-app.exe\SupportedTypes" Name=".circ" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\circuito-app.exe\SupportedTypes" Name=".circuito-pcb" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\circuito-app.exe\SupportedTypes" Name=".kicad_sch" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\circuito-app.exe\SupportedTypes" Name=".kicad_pcb" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\circuito-app.exe\SupportedTypes" Name=".sp" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\circuito-app.exe\SupportedTypes" Name=".spice" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\circuito-app.exe\SupportedTypes" Name=".ckt" Value="" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\circuito-app.exe" Value="[#CircuitoExe]" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Circuito" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
       </Component>
