@@ -277,3 +277,33 @@ fn a_footprint_import_refuses_other_files_and_reads_old_module_files() {
     let old = KICAD_MOD.replacen("(footprint", "(module", 1);
     assert_eq!(import_footprint(&old, "x").unwrap().footprint.pads.len(), 2);
 }
+
+#[test]
+fn a_default_width_and_a_multi_line_text_do_not_fail_the_import() {
+    // Real boards write `(width -1)` on some graphics and keep line breaks inside texts.
+    let board = BOARD.replace(
+        r#"(gr_text "Rev A""#,
+        r#"(gr_line (start 3 3) (end 9 3) (stroke (width -1) (type default)) (layer "F.SilkS"))
+  (gr_text "Rev A\nsecond line""#,
+    );
+    let imported = import(&board, "negative-width")
+        .expect("a board with a default width and a multi-line text imports");
+    assert!(imported
+        .board
+        .texts
+        .iter()
+        .any(|t| t.text == "Rev A second line"));
+    assert!(imported.board.graphics.iter().all(|g| g.width >= 0));
+}
+
+#[test]
+fn a_blind_via_from_top_to_bottom_is_a_through_via() {
+    let board = BOARD.replace(
+        r#"(gr_text "Rev A""#,
+        r#"(via blind (at 12 12) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net 1) (uuid "v1"))
+  (gr_text "Rev A""#,
+    );
+    let imported = import(&board, "blind-through").expect("a top-to-bottom blind via imports");
+    let via = imported.board.vias.last().expect("the via is imported");
+    assert_eq!(via.kind, ViaKind::Through);
+}
