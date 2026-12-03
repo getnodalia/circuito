@@ -17,7 +17,7 @@
     <!-- Shared native setup UI (installer-ui.wxs), including install/uninstall completion. -->
 
     <StandardDirectory Id="ProgramFiles6432Folder">
-      <Directory Id="CraftSuiteFolder" Name="Nodalia">
+      <Directory Id="NodaliaSuiteFolder" Name="Nodalia">
         <Directory Id="INSTALLFOLDER" Name="Circuito" />
       </Directory>
     </StandardDirectory>
@@ -25,10 +25,10 @@
 
     <Feature Id="Main" Title="Circuito" Level="1">
       <ComponentGroupRef Id="CircuitoFiles" />
-      <ComponentGroupRef Id="CraftInstallerSettings" />
+      <ComponentGroupRef Id="NodaliaInstallerSettings" />
     </Feature>
     <!-- Shared full UI; app installation policy remains below. -->
-    <UIRef Id="CraftInstallerUI" />
+    <UIRef Id="NodaliaInstallerUI" />
   </Package>
 
   <Fragment>
