@@ -22,6 +22,7 @@
 //! * [`findings`], [`format`], [`commands`], [`settings`], [`i18n`], [`icon`].
 
 pub mod boardedit;
+pub mod boardlook;
 pub mod commands;
 pub mod document;
 pub mod editing;
