@@ -44,7 +44,7 @@ You draw and edit a circuit with the mouse, or write it as code. The two stay in
 drawing and the code changes, edit the code and the drawing changes.
 
 > [!IMPORTANT]
-> **Circuito is at an early stage.** The board editor is new and basic (no push-and-shove routing, no
+> **Circuito is at an early stage.** The board editor is basic (no push-and-shove routing, no
 > autorouter, no zone fill), and nothing here is certified or fit for safety-critical use. Keep a copy of
 > circuits that matter.
 
@@ -73,10 +73,13 @@ drawing and the code changes, edit the code and the drawing changes.
   source stepping; DC operating point, AC small-signal and transient analysis. Models: R, C, L,
   mutual inductors, independent and controlled sources, diode, BJT, MOSFET level 1, switch and
   op-amp. Analyses run on a worker thread with progress and cancel, and the results are plotted
-  with engineering units.
+  with engineering units. `.step` repeats an analysis over a list or a sweep of one resistor,
+  capacitor, inductor, source value or the temperature and draws a family of curves; `.noise`
+  gives the output and input-referred noise density of resistors and diodes, with each source's
+  share. Transistor channel and flicker noise are not modelled (the result says so).
 - **SPICE files** (`circuito-spice`): reads and writes R, C, L, V, I, D, E, G, F, H, K, Q, M and S
-  cards, `.model`, `.op`, `.dc`, `.ac` and `.tran`. Unsupported cards and `.include` are errors,
-  never skipped.
+  cards, `.model`, `.op`, `.dc`, `.ac`, `.tran`, `.noise` and `.step`. Unsupported cards and
+  `.include` are errors, never skipped.
 - **An electrical rules check** (`circuito-erc`): 25 rules with stable codes, listed in the app and
   available as JSON.
 - **PCB outputs** (`circuito-pcb`): a board model, an exact-geometry design-rules check, Gerber
@@ -105,8 +108,11 @@ drawing and the code changes, edit the code and the drawing changes.
   from a pad, a via or a track end (click to lay a corner, double-click to finish, `/` flips the
   corner, `Shift+V` drops a via and changes layer), a grid you can change, airwires for what is
   still unconnected, undo and redo that merge a drag or a route into one step, the rules check
-  running in the background after each edit, and Save as `.circuito-pcb` or `.kicad_pcb`. Routing
-  does not push or walk around other copper (the rules check tells you when you hit it), footprints
+  running in the background after each edit, and Save as `.circuito-pcb` or `.kicad_pcb`. The Place
+  tool (`Shift+P`) drops a footprint from a small library of twelve packages (0402 to 1206 chips,
+  SOT-23, SOIC-8, DIP-8, pin headers) with a ghost under the pointer, and the panels create nets
+  and assign them to pads. The package dimensions are nominal, not checked against any datasheet.
+  Routing does not push or walk around other copper (the rules check tells you when you hit it), footprints
   cannot be flipped to the bottom side yet, and boards saved as `.kicad_pcb` lose what that file
   cannot hold (the app says how many items).
 - **Engineering values** such as `4.7k` and `100n`, source waveforms and a 19-part library
@@ -115,8 +121,8 @@ drawing and the code changes, edit the code and the drawing changes.
 What the engines were checked against is written in each crate's README. Simulation results were
 compared with analytic solutions and the published model equations, not with another simulator, and
 the Gerber and Excellon files were read back by our own readers, not opened in an external viewer.
-What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): push-and-shove routing, placing new footprints, hierarchical sheets in
-the editor, editing the symbols an import brings, a library of your own parts, KiCad schematic export, `.noise`, `.step` and Monte Carlo, zone fill, autorouting, a
+What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): push-and-shove routing, zone fill, hierarchical sheets in
+the editor, editing the symbols an import brings, a library of your own parts, KiCad schematic export, Monte Carlo, autorouting, a
 3D board, and PLC and FPGA tools.
 
 ## Download

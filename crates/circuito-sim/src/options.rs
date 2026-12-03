@@ -213,6 +213,21 @@ impl Control {
         self
     }
 
+    /// The same hooks for run `index` of `total` runs: progress is squeezed into that run's
+    /// share of the whole, so a bar over several runs advances once instead of restarting.
+    pub(crate) fn slice(&self, index: usize, total: usize) -> Control {
+        let total = total.max(1) as f64;
+        let base = index as f64;
+        Control {
+            cancel: self.cancel.clone(),
+            progress: self.progress.clone().map(|p| {
+                let f: Arc<dyn Fn(f64) + Send + Sync> =
+                    Arc::new(move |x: f64| p((base + x.clamp(0.0, 1.0)) / total));
+                f
+            }),
+        }
+    }
+
     pub(crate) fn check(&self) -> Result<(), SimError> {
         match &self.cancel {
             Some(f) if f.load(Ordering::Relaxed) => Err(SimError::Cancelled),

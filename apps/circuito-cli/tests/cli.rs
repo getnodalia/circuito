@@ -890,3 +890,64 @@ fn a_kicad_footprint_file_becomes_a_board_with_that_footprint() {
     let o = run(&["drc", dst.to_str().unwrap()]);
     assert!(matches!(code(&o), 0 | 1), "{}", errtext(&o));
 }
+
+#[test]
+fn a_step_card_runs_the_analysis_once_per_value_and_labels_each_run() {
+    let text = "divider\nV1 in 0 10\nR1 in out 1k\nR2 out 0 1k\n.step R2 list 1k 3k\n.op\n";
+    let o = run_stdin(&["sim", "-"], text.as_bytes());
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let out = String::from_utf8_lossy(&o.stdout);
+    assert!(out.contains("* step R2 = 1k"), "{out}");
+    assert!(out.contains("* step R2 = 3k"), "{out}");
+
+    let o = run_stdin(&["sim", "-", "--json"], text.as_bytes());
+    let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    let results = v["results"].as_array().unwrap();
+    assert_eq!(results.len(), 2);
+    assert_eq!(results[0]["step"]["target"], "R2");
+    assert_eq!(results[1]["step"]["value"], 3000.0);
+    // V(out) = 10 * 3k / 4k = 7.5 V in the second run.
+    let sig = results[1]["signals"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["name"] == "V(out)")
+        .unwrap();
+    let got = sig["values"][0].as_f64().unwrap();
+    assert!((got - 7.5).abs() < 1e-9, "{got}");
+}
+
+#[test]
+fn a_step_run_that_fails_is_reported_and_the_others_still_print() {
+    let text = "divider\nV1 in 0 10\nR1 in out 1k\nR2 out 0 1k\n.step R2 list 1k 0 3k\n.op\n";
+    let o = run_stdin(&["sim", "-", "--csv"], text.as_bytes());
+    assert_eq!(o.status.code(), Some(1));
+    let err = String::from_utf8_lossy(&o.stderr);
+    assert!(err.contains("R2 = 0"), "{err}");
+    let out = String::from_utf8_lossy(&o.stdout);
+    assert!(
+        out.contains("# step R2 = 1k") && out.contains("# step R2 = 3k"),
+        "{out}"
+    );
+}
+
+#[test]
+fn a_noise_card_prints_the_density_in_volts_per_root_hertz() {
+    let text =
+        "div\nV1 in 0 DC 0 AC 1\nR1 in out 10k\nR2 out 0 10k\n.noise V(out) V1 lin 1 1k 1k\n";
+    let o = run_stdin(&["sim", "-", "--json"], text.as_bytes());
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    let signals = v["results"][0]["signals"].as_array().unwrap();
+    let on = signals.iter().find(|s| s["name"] == "onoise").unwrap();
+    assert_eq!(on["unit"], "V/sqrt(Hz)");
+    // 4 k T (10k || 10k) = 9.12 nV/rtHz at 27 C.
+    let got = on["values"][0].as_f64().unwrap();
+    assert!((got - 9.1e-9).abs() < 0.1e-9, "{got}");
+    let o = run_stdin(&["sim", "-"], text.as_bytes());
+    let table = String::from_utf8_lossy(&o.stdout);
+    assert!(
+        table.contains(".noise V(out) V1") && table.contains("onoise"),
+        "{table}"
+    );
+}

@@ -68,6 +68,7 @@ pub enum Cmd {
     ToolPower,
     ToolNoConnect,
     ToolRoute,
+    ToolPlace,
     RouteVia,
     RouteFlip,
     Home,
@@ -114,7 +115,7 @@ const CMD_SHIFT: Modifiers = Modifiers {
 };
 
 impl Cmd {
-    pub const ALL: [Cmd; 52] = [
+    pub const ALL: [Cmd; 53] = [
         Cmd::New,
         Cmd::Open,
         Cmd::Save,
@@ -139,6 +140,7 @@ impl Cmd {
         Cmd::ToolPower,
         Cmd::ToolNoConnect,
         Cmd::ToolRoute,
+        Cmd::ToolPlace,
         Cmd::RouteVia,
         Cmd::RouteFlip,
         Cmd::Home,
@@ -194,6 +196,7 @@ impl Cmd {
             Cmd::ToolPower => "draw.power",
             Cmd::ToolNoConnect => "draw.no_connect",
             Cmd::ToolRoute => "draw.route",
+            Cmd::ToolPlace => "draw.place",
             Cmd::RouteVia => "draw.via",
             Cmd::RouteFlip => "draw.route_flip",
             Cmd::ToggleScript => "view.script",
@@ -256,6 +259,7 @@ impl Cmd {
             Cmd::ToolPower => "Place a ground or supply",
             Cmd::ToolNoConnect => "Place a no-connect flag",
             Cmd::ToolRoute => "Route tracks",
+            Cmd::ToolPlace => "Place a footprint",
             Cmd::RouteVia => "Change layer with a via",
             Cmd::RouteFlip => "Turn the track's elbow",
             Cmd::ToggleScript => "Show the code",
@@ -312,6 +316,7 @@ impl Cmd {
             | Cmd::ToolPower
             | Cmd::ToolNoConnect
             | Cmd::ToolRoute
+            | Cmd::ToolPlace
             | Cmd::RouteVia
             | Cmd::RouteFlip => Category::Draw,
             Cmd::FitView
@@ -367,6 +372,7 @@ impl Cmd {
             Cmd::ToolPower => s(NONE, Key::P),
             Cmd::ToolNoConnect => s(NONE, Key::Q),
             Cmd::ToolRoute => s(NONE, Key::T),
+            Cmd::ToolPlace => s(SHIFT, Key::P),
             Cmd::RouteVia => s(SHIFT, Key::V),
             Cmd::RouteFlip => s(NONE, Key::Slash),
             Cmd::ToggleScript => s(CMD, Key::E),
@@ -430,6 +436,7 @@ impl Cmd {
             Cmd::ToolPower => "power",
             Cmd::ToolNoConnect => "x-line",
             Cmd::ToolRoute => "connector-elbow",
+            Cmd::ToolPlace => "symbol",
             Cmd::RouteVia => "hole",
             Cmd::RouteFlip => "polyline",
             Cmd::ToggleScript => "code",
@@ -603,6 +610,6 @@ mod tests {
     #[test]
     fn the_command_list_is_complete() {
         // Adding a command without listing it in ALL would leave it with no menu entry.
-        assert_eq!(Cmd::ALL.len(), 52);
+        assert_eq!(Cmd::ALL.len(), 53);
     }
 }

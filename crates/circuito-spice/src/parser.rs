@@ -13,7 +13,7 @@
 
 use crate::expr;
 use circuito_core::netlist::{
-    Analysis, Element, Model, ModelKind, Netlist, NetlistError, Subckt, Sweep,
+    Analysis, Element, Model, ModelKind, Netlist, NetlistError, Step, Subckt, Sweep,
 };
 use circuito_core::source::Source;
 use circuito_core::value::parse_value;
@@ -625,6 +625,44 @@ impl Reader {
                     fstop: val(self, "fstop", &toks[4])?,
                 }
             }
+            ".noise" => {
+                const USAGE: &str =
+                    ".noise: expected `.noise V(out[,ref]) source dec|oct|lin points fstart fstop`";
+                if !toks.get(1).is_some_and(|t| t.eq_ignore_ascii_case("v")) {
+                    return err(line, USAGE);
+                }
+                // `V(out)` and `V(out,ref)` reach here as `V out` and `V out ref`.
+                let nodes = match toks.len() {
+                    8 => 1,
+                    9 => 2,
+                    _ => return err(line, USAGE),
+                };
+                let rest = &toks[2 + nodes..];
+                let sweep = match rest[1].to_lowercase().as_str() {
+                    "dec" => Sweep::Dec,
+                    "oct" => Sweep::Oct,
+                    "lin" => Sweep::Lin,
+                    other => {
+                        return err(
+                            line,
+                            format!(".noise: sweep type `{other}` is not dec, oct or lin"),
+                        )
+                    }
+                };
+                let p = val(self, "points", &rest[2])?;
+                if p.fract() != 0.0 || !(1.0..=4.0e9).contains(&p) {
+                    return err(line, format!(".noise: the number of points must be a whole number of at least 1 (got `{}`)", rest[2]));
+                }
+                Analysis::Noise {
+                    output: toks[2].clone(),
+                    reference: (nodes == 2).then(|| toks[3].clone()),
+                    source: rest[0].to_uppercase(),
+                    sweep,
+                    points: p as u32,
+                    fstart: val(self, "fstart", &rest[3])?,
+                    fstop: val(self, "fstop", &rest[4])?,
+                }
+            }
             ".tran" => {
                 let mut pos: Vec<&String> = Vec::new();
                 let mut uic = false;
@@ -662,6 +700,56 @@ impl Reader {
             message: e.to_string(),
         })?;
         self.nl.analyses.push(a);
+        Ok(())
+    }
+
+    /// `.step [lin|dec|oct] NAME start stop inc` and `.step NAME list v1 v2 ...`.
+    fn step(&mut self, line: usize, toks: &[String]) -> Result<(), ParseError> {
+        const USAGE: &str =
+            ".step: expected `.step [lin|dec|oct] NAME start stop inc` or `.step NAME list v1 v2 ...`";
+        if self.nl.step.is_some() {
+            return err(line, ".step: only one .step card is supported");
+        }
+        let mut rest: Vec<&String> = toks[1..].iter().collect();
+        let sweep = match rest.first().map(|t| t.to_lowercase()).as_deref() {
+            Some("lin") => Some(Sweep::Lin),
+            Some("dec") => Some(Sweep::Dec),
+            Some("oct") => Some(Sweep::Oct),
+            Some("param") => return err(
+                line,
+                ".step param is not supported: step an element by name (`.step R1 ...`) or `temp`",
+            ),
+            _ => None,
+        };
+        if sweep.is_some() {
+            rest.remove(0);
+        }
+        let Some(target) = rest.first().map(|t| t.to_uppercase()) else {
+            return err(line, USAGE);
+        };
+        let values: Vec<f64> = if rest.get(1).is_some_and(|t| t.eq_ignore_ascii_case("list")) {
+            if sweep.is_some() || rest.len() < 3 {
+                return err(line, USAGE);
+            }
+            let mut v = Vec::with_capacity(rest.len() - 2);
+            for t in &rest[2..] {
+                v.push(self.value(line, ".step", "value", t)?);
+            }
+            v
+        } else {
+            if rest.len() != 4 {
+                return err(line, USAGE);
+            }
+            let start = self.value(line, ".step", "start", rest[1])?;
+            let stop = self.value(line, ".step", "stop", rest[2])?;
+            let inc = self.value(line, ".step", "increment", rest[3])?;
+            Step::sweep(sweep.unwrap_or(Sweep::Lin), start, stop, inc).map_err(|m| ParseError {
+                line,
+                message: format!(".step {target}: {m}"),
+            })?
+        };
+        self.element_lines.insert(".STEP".to_string(), line);
+        self.nl.step = Some(Step { target, values });
         Ok(())
     }
 
@@ -743,7 +831,7 @@ impl Reader {
                 self.nl.options.insert("TEMP".into(), x);
                 Ok(())
             }
-            ".op" | ".dc" | ".ac" | ".tran" => {
+            ".op" | ".dc" | ".ac" | ".tran" | ".noise" => {
                 if self.current.is_some() {
                     return err(line, format!("{cmd} is not allowed inside .subckt"));
                 }
@@ -789,7 +877,13 @@ impl Reader {
                 line,
                 format!("{cmd} is not supported: a netlist never reads other files. Paste the contents into this file"),
             ),
-            ".global" | ".noise" | ".step" | ".tf" | ".four" | ".sens" | ".pz" | ".disto" | ".func" | ".if" | ".control" => err(
+            ".step" => {
+                if self.current.is_some() {
+                    return err(line, ".step is not allowed inside .subckt");
+                }
+                self.step(line, toks)
+            }
+            ".global" | ".tf" | ".four" | ".sens" | ".pz" | ".disto" | ".func" | ".if" | ".control" => err(
                 line,
                 format!("{cmd} is not supported by this version"),
             ),

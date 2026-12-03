@@ -18,8 +18,9 @@ pub mod output;
 mod pcb;
 
 use args::{Command, Format};
+use circuito_core::value::format_value;
 use circuito_erc::Severity;
-use circuito_sim::{simulate, AnalysisResult, Control, Options};
+use circuito_sim::{simulate, simulate_steps, AnalysisResult, Control, Options};
 use std::io::{self, Read, Write};
 
 const USAGE: &str = "\
@@ -203,11 +204,37 @@ fn cmd_sim(
         Err(e) => return fail(err, &format!("{file}: {e}")),
     };
     let control = Control::new();
-    let mut results: Vec<AnalysisResult> = Vec::new();
+    // Each result with the `.step` value it ran at, when the file has a `.step`.
+    let mut results: Vec<(Option<(String, f64)>, AnalysisResult)> = Vec::new();
     let mut failed = false;
     for a in selected {
+        if netlist.step.is_some() {
+            match simulate_steps(netlist, a, &control) {
+                Ok(runs) => {
+                    for run in runs {
+                        match run.result {
+                            Ok(r) => results.push((Some((run.target.clone(), run.value)), r)),
+                            Err(e) => {
+                                failed = true;
+                                let _ = writeln!(
+                                    err,
+                                    "circuito: {a} [{} = {}]: {e}",
+                                    run.target,
+                                    format_value(run.value)
+                                );
+                            }
+                        }
+                    }
+                }
+                Err(e) => {
+                    failed = true;
+                    let _ = writeln!(err, "circuito: {a}: {e}");
+                }
+            }
+            continue;
+        }
         match simulate(netlist, a, &opts, &control) {
-            Ok(r) => results.push(r),
+            Ok(r) => results.push((None, r)),
             Err(e) => {
                 failed = true;
                 let _ = writeln!(err, "circuito: {a}: {e}");
@@ -219,19 +246,21 @@ fn cmd_sim(
     }
     let written = with_output(output, out, &mut |w| match format {
         Format::Table => {
-            for (i, r) in results.iter().enumerate() {
+            for (i, (step, r)) in results.iter().enumerate() {
                 if i > 0 {
                     writeln!(w)?;
                 }
+                output::step_line(w, "*", step.as_ref())?;
                 output::table(w, r)?;
             }
             Ok(())
         }
         Format::Csv => {
-            for (i, r) in results.iter().enumerate() {
+            for (i, (step, r)) in results.iter().enumerate() {
                 if i > 0 {
                     writeln!(w)?;
                 }
+                output::step_line(w, "#", step.as_ref())?;
                 output::csv(w, r)?;
             }
             Ok(())
@@ -239,7 +268,10 @@ fn cmd_sim(
         Format::Json => {
             let doc = serde_json::json!({
                 "title": netlist.title,
-                "results": results.iter().map(output::result_json).collect::<Vec<_>>(),
+                "results": results
+                    .iter()
+                    .map(|(step, r)| output::result_json(r, step.as_ref()))
+                    .collect::<Vec<_>>(),
             });
             let text = serde_json::to_string_pretty(&doc).map_err(io::Error::other)?;
             writeln!(w, "{text}")

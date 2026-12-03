@@ -33,7 +33,9 @@ The entry points are `Board::new`, `Board::validate`, `Board::to_json` / `Board:
 `generic_4layer()`, `drc::check_profile`), `gerber::write_all` / `gerber::write_layer` /
 `gerber::read_gerber`, `excellon::write_drills` / `excellon::read_excellon`,
 `assembly::pick_and_place_csv` / `assembly::bom_csv` / `assembly::bom_lines`, and
-`route::connector_points` / `route::connect`. Errors are `PcbError`, which says what was wrong and
+`route::connector_points` / `route::connect`, and for editing `edit::*` (including `edit::place_footprint`,
+`add_net`, `set_pad_net`, `set_footprint_fields`) with the footprint library in `library` (`PACKAGES`,
+`package`, `build`: twelve nominal packages, not checked against datasheets). Errors are `PcbError`, which says what was wrong and
 where. All of these return `Result`; nothing in non-test code panics on input.
 
 ```text
@@ -198,6 +200,7 @@ no obstacle avoidance and no multi-layer routing.
 | `drc` | rules, profiles, spatial grid, checks, violations |
 | `gerber`, `excellon` | writers and readers |
 | `assembly`, `route` | CSV outputs and the connector helper |
+| `edit`, `library` | the all-or-nothing board editing steps; the footprint library |
 
 Tests are in `tests/` (model and file round trips, geometry properties, DRC boundaries, DRC at scale
 and on hostile input, Gerber, Excellon, golden files, assembly and routing, reader fuzzing) next to

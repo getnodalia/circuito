@@ -144,6 +144,11 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool) -> Out {
                         out.message = Some(e);
                     }
                 }
+                BoardTool::Place => {
+                    if let Err(e) = doc.place_press(world) {
+                        out.message = Some(e);
+                    }
+                }
             }
         }
     }
@@ -156,6 +161,8 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool) -> Out {
     if response.hovered() && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
         if doc.pcb.route.is_some() {
             doc.finish_route();
+        } else if tool == BoardTool::Place {
+            doc.set_board_tool(BoardTool::Select);
         } else {
             doc.pcb.net = None;
             doc.pcb.footprint = None;
@@ -167,7 +174,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool) -> Out {
         ui.ctx()
             .set_cursor_icon(if doc.pcb.drag.is_some() || response.dragged() {
                 egui::CursorIcon::Grabbing
-            } else if tool == BoardTool::Route {
+            } else if matches!(tool, BoardTool::Route | BoardTool::Place) {
                 egui::CursorIcon::Crosshair
             } else if over_footprint {
                 egui::CursorIcon::Grab
@@ -183,6 +190,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool) -> Out {
     draw_airwires(&painter, look, &frame, rect, doc);
     draw_picked(&painter, look, &frame, doc, &board);
     draw_route(&painter, look, &frame, doc, hover_world, slack_nm);
+    draw_place(&painter, look, &frame, doc, hover_world);
     draw_findings(&painter, look, &frame, rect, doc);
 
     if let Some(world) = hover_world {
@@ -479,6 +487,48 @@ fn draw_picked(painter: &egui::Painter, look: &Look, frame: &Frame, doc: &Open, 
 }
 
 /// The track being laid: the legs the next click would add, ringed where they would join copper.
+/// The footprint the place tool would put down, as its pads outlined at the pointer.
+fn draw_place(
+    painter: &egui::Painter,
+    look: &Look,
+    frame: &Frame,
+    doc: &Open,
+    hover: Option<(f32, f32)>,
+) {
+    if doc.pcb.tool != BoardTool::Place {
+        return;
+    }
+    let Some(fp) = hover.and_then(|w| doc.place_preview(w)) else {
+        return;
+    };
+    let ghost = ink(look, Layer::FCu).gamma_multiply(0.7);
+    for pad in &fp.pads {
+        let (hw, hh) = (pad.size.w / 2, pad.size.h / 2);
+        let a = board_at(
+            frame,
+            Point::new(
+                fp.position.x + pad.position.x - hw,
+                fp.position.y + pad.position.y - hh,
+            ),
+        );
+        let b = board_at(
+            frame,
+            Point::new(
+                fp.position.x + pad.position.x + hw,
+                fp.position.y + pad.position.y + hh,
+            ),
+        );
+        painter.rect_filled(egui::Rect::from_two_pos(a, b), 1.0, ghost);
+    }
+    for g in &fp.graphics {
+        if let circuito_pcb::board::GraphicKind::Line { a, b } = &g.kind {
+            let at =
+                |q: &Point| board_at(frame, Point::new(fp.position.x + q.x, fp.position.y + q.y));
+            painter.line_segment([at(a), at(b)], egui::Stroke::new(1.0, ghost));
+        }
+    }
+}
+
 fn draw_route(
     painter: &egui::Painter,
     look: &Look,

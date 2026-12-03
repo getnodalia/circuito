@@ -126,16 +126,22 @@ fn draw_panel(ui: &mut Ui, look: &Look, plot: &Plot, panel: &Panel, bounds: Rect
 
     // Title and legend.
     let unit = panel.y_unit();
-    painter.text(
+    let title = painter.text(
         pos2(bounds.left() + 6.0, bounds.top() + 4.0),
         Align2::LEFT_TOP,
         format!("{} ({unit})", tr(panel.title())),
         eng_ui::panel_title(),
         color(p.text_primary),
     );
+    // The legend fills the room right of the title and stops there: a family of curves has more
+    // entries than fit, and the Signals list beside the plot names every one of them.
+    let room = title.right() + 16.0;
     let mut legend_x = bounds.right() - RIGHT;
     for s in panel.series.iter().rev().take(10) {
         let galley = painter.layout_no_wrap(s.name.clone(), mono(11.0), color(p.text_secondary));
+        if legend_x - galley.size().x - 30.0 < room {
+            break;
+        }
         legend_x -= galley.size().x;
         painter.galley(
             pos2(legend_x, bounds.top() + 6.0),

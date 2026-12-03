@@ -21,7 +21,9 @@ mod error;
 mod options;
 mod result;
 
-pub use analysis::{ac_frequencies, simulate, simulate_all, MAX_SAMPLES};
+pub use analysis::{
+    ac_frequencies, combine_steps, simulate, simulate_all, simulate_steps, StepRun, MAX_SAMPLES,
+};
 pub use compile::MAX_UNKNOWNS;
 pub use error::SimError;
 pub use options::{Control, Integration, Options};

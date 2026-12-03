@@ -566,6 +566,8 @@ fn operating_point(ui: &mut Ui, look: &Look, result: &circuito_sim::AnalysisResu
             let unit = |u: Unit| match u {
                 Unit::Volt => "V",
                 Unit::Ampere => "A",
+                Unit::VoltPerRootHz => "V/√Hz",
+                Unit::AmpPerRootHz => "A/√Hz",
             };
             let half = rows.len().div_ceil(2).max(4);
             ui.columns(if rows.len() > 6 { 2 } else { 1 }, |cols| {

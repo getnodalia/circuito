@@ -13,7 +13,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use circuito_core::netlist::{Analysis, Netlist};
-use circuito_sim::{simulate, AnalysisResult, Control, Options, SimError};
+use circuito_sim::{
+    combine_steps, simulate, simulate_steps, AnalysisResult, Control, Options, SimError,
+};
 
 /// One analysis to run.
 struct Request {
@@ -256,6 +258,19 @@ fn execute(request: &Request, wake: Arc<dyn Fn() + Send + Sync>) -> Outcome {
     let control = Control::new()
         .with_cancel(request.cancel.clone())
         .with_progress(report);
+    if request.netlist.step.is_some() {
+        // A `.step` is one analysis per value; the window shows the family as one result.
+        return match simulate_steps(&request.netlist, &request.analysis, &control) {
+            Ok(_) if request.cancel.load(Ordering::Relaxed) => Outcome::Cancelled,
+            Ok(runs) => match combine_steps(&runs) {
+                Ok(result) => Outcome::Finished(Box::new(result)),
+                Err(SimError::Cancelled) => Outcome::Cancelled,
+                Err(e) => Outcome::Failed(e.to_string()),
+            },
+            Err(SimError::Cancelled) => Outcome::Cancelled,
+            Err(e) => Outcome::Failed(e.to_string()),
+        };
+    }
     match simulate(&request.netlist, &request.analysis, &options, &control) {
         Ok(result) => Outcome::Finished(Box::new(result)),
         Err(SimError::Cancelled) => Outcome::Cancelled,
@@ -291,6 +306,28 @@ mod tests {
             } => r,
             other => panic!("not finished: {other:?}"),
         }
+    }
+
+    #[test]
+    fn a_step_card_comes_back_as_one_family_of_curves() {
+        let text = "rc\nV1 in 0 DC 0 AC 1\nR1 in out 1k\nC1 out 0 1n\n.step C1 list 1n 100n\n.ac dec 5 100 100k\n";
+        let netlist = Arc::new(circuito_spice::parse(text).unwrap().netlist);
+        let mut runner = Runner::spawn(|| {}).unwrap();
+        runner
+            .submit(1, 0, netlist.clone(), netlist.analyses[0].clone())
+            .unwrap();
+        let replies = wait(&mut runner, 1);
+        let result = finished(&replies[0]);
+        let low = result.table.signal("V(out) [C1=1n]").unwrap();
+        let high = result.table.signal("V(out) [C1=100n]").unwrap();
+        // A larger capacitor rolls off sooner: at 10 kHz it passes less.
+        let i = result
+            .table
+            .axis
+            .iter()
+            .position(|f| (f - 1e4).abs() < 1.0)
+            .unwrap();
+        assert!(high.magnitude(i).unwrap() < low.magnitude(i).unwrap());
     }
 
     #[test]

@@ -19,6 +19,10 @@ pub enum Unit {
     Volt,
     /// Amperes.
     Ampere,
+    /// Volts per square root of hertz: a noise voltage density.
+    VoltPerRootHz,
+    /// Amperes per square root of hertz: a noise current density.
+    AmpPerRootHz,
 }
 
 /// One named trace, `V(out)` or `I(V1)`.
@@ -114,6 +118,8 @@ pub enum Kind {
     Ac,
     /// `.tran`.
     Tran,
+    /// `.noise`.
+    Noise,
 }
 
 /// How the numbers were produced: enough to reproduce or question them.

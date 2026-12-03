@@ -108,6 +108,9 @@ pub fn show(ui: &mut Ui, app: &mut App) {
         for action in asked.actions {
             app.apply(action);
         }
+        for action in asked.board {
+            app.apply_board(action);
+        }
         x1 = r.left() - gap;
     }
     let column = Rect::from_min_max(pos2(x0, body.top()), pos2(x1, body.bottom()));
@@ -176,7 +179,10 @@ fn island(ui: &mut Ui, look: &Look, rect: Rect, id: &str, add: impl FnOnce(&mut 
 /// The left panel: the parts to draw with, or the sheets and analyses of the circuit.
 fn left_panel(ui: &mut Ui, look: &Look, app: &mut App, cmds: &mut Vec<Cmd>) {
     if let Some(doc) = app.ws.active_mut().filter(|d| d.circuit.board.is_some()) {
-        crate::boardpanels::side(ui, look, doc);
+        let said = crate::boardpanels::side(ui, look, doc);
+        if let Some(text) = said {
+            app.toast(text);
+        }
         return;
     }
     let drawable = app.ws.active().is_some_and(|d| d.editable());
@@ -445,6 +451,13 @@ fn ribbon_tools(ui: &mut Ui, look: &Look, app: &App, cmds: &mut Vec<Cmd>) {
                         );
                         tool(
                             ui,
+                            Cmd::ToolPlace,
+                            board_editing,
+                            now == BoardTool::Place,
+                            cmds,
+                        );
+                        tool(
+                            ui,
                             Cmd::ToolRoute,
                             board_editing,
                             now == BoardTool::Route,
@@ -564,6 +577,7 @@ fn short_label(cmd: Cmd) -> &'static str {
         Cmd::ToolPower => tr("Ground"),
         Cmd::ToolNoConnect => tr("No-connect"),
         Cmd::ToolRoute => tr("Route"),
+        Cmd::ToolPlace => tr("Place"),
         Cmd::RouteVia => tr("Via"),
         Cmd::RouteFlip => tr("Elbow"),
         Cmd::RotateRight => tr("Rotate"),
