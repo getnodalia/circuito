@@ -23,20 +23,22 @@ functional, validated (against analytic or published references), production-mat
 | KiCad: `.kicad_pcb` export (`export-kicad`) | Experimental: written from the public format and read back by our own importer; KiCad has not opened the output. Bottom-side footprints, net classes, tenting and zone fills with holes are not written (listed as warnings); custom-shaped pads come back as rectangles |
 | KiCad: footprint files (`.kicad_mod`, `import-kicad`) | Experimental: one footprint becomes a board holding it; tested on a file written by hand; arcs in the drawing are not imported and there is no library browser or parts palette yet |
 | KiCad: symbol libraries (`.kicad_sym`), `.kicad_sch` export, other EDA formats (LTspice `.asc`, Eagle, EasyEDA, Altium) | Planned |
-| PCB view in the app: layers, nets, footprints, pours, rules-check findings | Partially functional; read-only; the scene builder and the pour triangulator are unit-tested, the interactions were checked by hand under a virtual display on Linux only |
-| PCB editor (move, route, edit) | Planned |
-| `.noise`, `.step`, Monte Carlo, `.ic`/`.nodeset` | Planned |
+| PCB view in the app: layers, nets, footprints, pours, rules-check findings | Partially functional; the scene builder and the pour triangulator are unit-tested, the interactions were checked by hand under a virtual display on Linux only |
+| PCB editing engine (`circuito_pcb::edit`): move, rotate, delete, tracks, routes, vias, snap, pick | Functional; every step validates and is all-or-nothing; 15 tests, including the checks that bad input changes nothing |
+| PCB editor in the app: select and drag, rotate, delete, route with corner flip and vias, grid, airwires, background rules check, undo/redo, save as `.circuito-pcb` or `.kicad_pcb` | Partially functional; the board-side logic has 10 tests, the mouse interactions were checked by hand under a virtual display on Linux only; no push-and-shove or walkaround, no placing new footprints, no bottom-side flip, the whole scene is rebuilt on every edit (not measured on a large board) |
+| `.ic V(node)=` and `.nodeset V(node)=` | Functional for node voltages: checked against the RC charge and discharge closed forms; `.nodeset` only seeds Newton and is not a way to choose a state of a bistable circuit |
+| `.noise`, `.step`, Monte Carlo | Planned |
 | Zone fill, autorouting, differential-pair rules | Planned |
 | Comparison with another simulator's output | Not done |
 | PLC, industrial electrical, FPGA, embedded | Planned |
 
 ## Next
 
-1. A PCB editor (move, route, edit) on top of the view; sheet management and hierarchy in the schematic editor, wire dragging
+1. PCB editor: placing footprints from a library, push-and-shove routing, bottom-side flip, zones; sheet management and hierarchy in the schematic editor, wire dragging
    with live rerouting, and your own parts.
 2. Validate Gerber output with an external viewer and publish the result here.
 3. Simulation: `.step`, `.noise`, Gummel-Poon, temperature scaling.
-4. PCB editor, zone fill, routing aids.
+4. Zone fill and routing aids.
 
 ## Known limitations
 

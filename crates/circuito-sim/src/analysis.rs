@@ -489,6 +489,7 @@ fn run_tran(
     if uic {
         let base = Ctx {
             mode: Mode::Uic,
+            pin_ic: true,
             ..Ctx::dc(opts.gmin)
         };
         s.dc_op(&mut st, &base, ".tran (initial conditions)")?;
@@ -511,7 +512,11 @@ fn run_tran(
             }
         }
     } else {
-        let base = Ctx::dc(opts.gmin);
+        // `.ic` holds its nodes while the starting point is solved, then lets go of them.
+        let base = Ctx {
+            pin_ic: true,
+            ..Ctx::dc(opts.gmin)
+        };
         s.dc_op(&mut st, &base, ".tran (operating point)")?;
         dc_method = dc_method_name(s.stats.dc_rank).into();
         ckt.load_charges(&mut s, &mut st, &base);

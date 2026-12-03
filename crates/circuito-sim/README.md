@@ -73,9 +73,20 @@ All tests run with no network or display; `cargo test -p circuito-sim` is 62 tes
   monotonic progress; forced fallbacks (ITL1=5 makes Newton fail and gmin or source stepping take
   over).
 
+## Initial conditions
+
+`.ic V(node)=value` holds a node while the starting point of a `.tran` is solved (a branch unknown
+stamps it like a voltage source) and then lets it go, so the capacitors start charged to what the
+node held. A capacitor with its own `ic=` keeps it; with `uic`, the pins and the element
+`ic=` values are solved together. `.nodeset V(node)=value` only sets where Newton starts; it never
+changes the answer of a circuit with one solution, and it is not a way to pick a stable state of a
+bistable circuit: gmin or source stepping, when they are needed, start again from zero. Checked
+against the RC discharge and charge closed forms in `tests/tran.rs`; `.ic` of a branch current
+(`I(L1)=`) is refused, use the inductor's `ic=`.
+
 ## Not implemented
 
-`.noise`, `.tf`, `.step`, Monte Carlo, `.ic` / `.nodeset` cards, the Gummel-Poon extras (high
+`.noise`, `.tf`, `.step`, Monte Carlo, the Gummel-Poon extras (high
 injection, Kirk effect), Meyer gate capacitances and bulk junction diodes in the MOSFET, temperature
 scaling of capacitances and junction potentials. Convergence is judged on the solution vector only.
 Transient output is at the solver's own accepted time points, not resampled to `tstep`. Not compared

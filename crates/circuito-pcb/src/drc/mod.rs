@@ -186,6 +186,46 @@ pub(crate) fn marker(a: Rect, b: Rect, req: Nm) -> Point {
     }
 }
 
+/// A connection the board still needs: two pads of one net that copper does not join, the thin
+/// "air wire" an editor draws between them.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Airwire {
+    pub net: crate::board::NetId,
+    pub from: Point,
+    pub to: Point,
+}
+
+/// The connections still missing on `board`: one air wire per island of pads that copper does not
+/// join to the rest of its net (the same ones [`run_drc`] reports as unconnected), in a stable
+/// order. Much cheaper than a full check, so an editor can call it after every move.
+pub fn airwires(board: &Board, rules: &Rules) -> Result<Vec<Airwire>> {
+    board.validate()?;
+    rules.validate()?;
+    let items = build_items(board, rules)?;
+    let max_req = max_requirement(board, rules);
+    let margin = max_req / 2 + 1;
+    let boxes: Vec<Rect> = items.iter().map(|i| i.bbox.inflate(margin)).collect();
+    let cell = Grid::choose_cell(&boxes, MM.max(max_req.saturating_mul(4)));
+    let grid = Grid::new(boxes, cell);
+    let ctx = Ctx {
+        board,
+        rules,
+        items,
+        grid,
+        stack: board.copper_stack(),
+    };
+    Ok(connectivity::open_islands(&ctx)
+        .into_iter()
+        .filter_map(|o| {
+            Some(Airwire {
+                net: o.net,
+                from: ctx.items.get(o.anchor)?.at,
+                to: ctx.items.get(o.pad)?.at,
+            })
+        })
+        .collect())
+}
+
 /// Runs every check enabled in `rules` on `board`.
 pub fn run_drc(board: &Board, rules: &Rules) -> Result<DrcReport> {
     board.validate()?;

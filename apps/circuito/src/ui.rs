@@ -6,6 +6,7 @@
 use circuito_app::commands::Cmd;
 use circuito_app::editing::Tool;
 use circuito_app::i18n::{tr, trf};
+use circuito_app::pcbview::BoardTool;
 use circuito_app::workspace::{Bottom, Side, Tab};
 use egui::{pos2, vec2, Id, Rect, Sense, Ui, UiBuilder};
 use nodalia_theme::engineering::{
@@ -342,6 +343,9 @@ fn board_content(ui: &mut Ui, look: &Look, app: &mut App) {
     ui.add_space(4.0);
     let out = crate::boardcanvas::show(ui, look, doc, grid);
     app.hover = out.hover;
+    if let Some(message) = out.message {
+        app.toast(message);
+    }
 }
 
 fn results(ui: &mut Ui, look: &Look, app: &mut App, cmds: &mut Vec<Cmd>) {
@@ -389,6 +393,9 @@ fn ribbon_tools(ui: &mut Ui, look: &Look, app: &App, cmds: &mut Vec<Cmd>) {
     let board = doc.is_some_and(|d| d.circuit.board.is_some());
     let drawing = doc.is_some_and(|d| d.circuit.schematic.is_some()) || board;
     let editing = has && doc.is_some_and(|d| d.editable()) && app.ws.tab() == Tab::Schematic;
+    let board_editing = has && board;
+    let board_tool = doc.map(|d| d.pcb.tool);
+    let routing = doc.is_some_and(|d| d.pcb.route.is_some());
     let can_run = doc.is_some_and(|d| d.circuit.blocked.is_none() && !d.runs.is_empty());
     let busy = app.ws.busy();
     let s = &app.settings;
@@ -419,28 +426,52 @@ fn ribbon_tools(ui: &mut Ui, look: &Look, app: &App, cmds: &mut Vec<Cmd>) {
                 eng::ribbon_group(ui, look, tr("Circuit"), |ui| {
                     tool(ui, Cmd::New, true, false, cmds);
                     tool(ui, Cmd::Open, true, false, cmds);
-                    tool(ui, Cmd::Save, editing, false, cmds);
+                    tool(ui, Cmd::Save, editing || board_editing, false, cmds);
                 });
                 eng::ribbon_group(ui, look, tr("Edit"), |ui| {
-                    tool(ui, Cmd::Undo, editing, false, cmds);
-                    tool(ui, Cmd::Redo, editing, false, cmds);
-                    tool(ui, Cmd::Delete, editing, false, cmds);
+                    tool(ui, Cmd::Undo, editing || board_editing, false, cmds);
+                    tool(ui, Cmd::Redo, editing || board_editing, false, cmds);
+                    tool(ui, Cmd::Delete, editing || board_editing, false, cmds);
                 });
-                eng::ribbon_group(ui, look, tr("Draw"), |ui| {
-                    let now = &app.ws.tool;
-                    tool(ui, Cmd::ToolSelect, editing, *now == Tool::Select, cmds);
-                    tool(ui, Cmd::ToolWire, editing, *now == Tool::Wire, cmds);
-                    tool(ui, Cmd::ToolLabel, editing, *now == Tool::Label, cmds);
-                    tool(
-                        ui,
-                        Cmd::ToolPower,
-                        editing,
-                        matches!(now, Tool::Power(_)),
-                        cmds,
-                    );
-                    tool(ui, Cmd::RotateRight, editing, false, cmds);
-                    tool(ui, Cmd::MirrorHorizontal, editing, false, cmds);
-                });
+                if board {
+                    eng::ribbon_group(ui, look, tr("Board"), |ui| {
+                        let now = board_tool.unwrap_or_default();
+                        tool(
+                            ui,
+                            Cmd::ToolSelect,
+                            board_editing,
+                            now == BoardTool::Select,
+                            cmds,
+                        );
+                        tool(
+                            ui,
+                            Cmd::ToolRoute,
+                            board_editing,
+                            now == BoardTool::Route,
+                            cmds,
+                        );
+                        tool(ui, Cmd::RouteVia, board_editing && routing, false, cmds);
+                        tool(ui, Cmd::RouteFlip, board_editing && routing, false, cmds);
+                        tool(ui, Cmd::RotateRight, board_editing, false, cmds);
+                    });
+                }
+                if !board {
+                    eng::ribbon_group(ui, look, tr("Draw"), |ui| {
+                        let now = &app.ws.tool;
+                        tool(ui, Cmd::ToolSelect, editing, *now == Tool::Select, cmds);
+                        tool(ui, Cmd::ToolWire, editing, *now == Tool::Wire, cmds);
+                        tool(ui, Cmd::ToolLabel, editing, *now == Tool::Label, cmds);
+                        tool(
+                            ui,
+                            Cmd::ToolPower,
+                            editing,
+                            matches!(now, Tool::Power(_)),
+                            cmds,
+                        );
+                        tool(ui, Cmd::RotateRight, editing, false, cmds);
+                        tool(ui, Cmd::MirrorHorizontal, editing, false, cmds);
+                    });
+                }
                 eng::ribbon_group(ui, look, tr("View"), |ui| {
                     tool(ui, Cmd::FitView, drawing, false, cmds);
                     tool(ui, Cmd::ToggleGrid, drawing, s.show_grid, cmds);
@@ -532,6 +563,9 @@ fn short_label(cmd: Cmd) -> &'static str {
         Cmd::ToolLabel => tr("Label"),
         Cmd::ToolPower => tr("Ground"),
         Cmd::ToolNoConnect => tr("No-connect"),
+        Cmd::ToolRoute => tr("Route"),
+        Cmd::RouteVia => tr("Via"),
+        Cmd::RouteFlip => tr("Elbow"),
         Cmd::RotateRight => tr("Rotate"),
         Cmd::MirrorHorizontal => tr("Mirror"),
         Cmd::ToggleScript => tr("Code"),

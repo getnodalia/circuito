@@ -6,8 +6,8 @@
 //! (no parameters, no nested definitions), `.options`, `.temp`, `.op`, `.dc`, `.ac`, `.tran`, `.end`,
 //! and elements R C L V I D E G F H K S Q M U X.
 //!
-//! `.print`, `.plot`, `.probe`, `.save`, `.width`, `.nodeset`, `.meas` and `.measure` are ignored
-//! with a warning. `.include`, `.lib`, `.global`, `.ic`, `.noise`, `.step`, `.tf`, `.four` and other
+//! `.print`, `.plot`, `.probe`, `.save`, `.width`, `.meas` and `.measure` are ignored
+//! with a warning. `.include`, `.lib`, `.global`, `.noise`, `.step`, `.tf`, `.four` and other
 //! unsupported commands are errors, never silently skipped. A netlist can never make this reader
 //! open a file.
 
@@ -665,6 +665,45 @@ impl Reader {
         Ok(())
     }
 
+    /// `.ic V(node)=value ...` and `.nodeset V(node)=value ...`.
+    fn node_values(&mut self, line: usize, cmd: &str, toks: &[String]) -> Result<(), ParseError> {
+        let mut i = 1;
+        if toks.len() < 3 {
+            return err(line, format!("{cmd}: expected `{cmd} V(node)=value ...`"));
+        }
+        while i < toks.len() {
+            let kind = toks[i].as_str();
+            let Some(pair) = toks.get(i + 1) else {
+                return err(
+                    line,
+                    format!("{cmd}: `{kind}` needs a node and a value, like V(out)=2.5"),
+                );
+            };
+            if !kind.eq_ignore_ascii_case("v") {
+                return err(
+                    line,
+                    format!("{cmd}: only node voltages V(node)=value are supported, not `{kind}(...)`; set a branch current with the `ic=` field of the inductor"),
+                );
+            }
+            let Some((node, val)) = pair.split_once('=') else {
+                return err(
+                    line,
+                    format!("{cmd}: expected `V(node)=value`, found `V {pair}`"),
+                );
+            };
+            let x = self.value(line, cmd, "value", val)?;
+            let id = self.node(line, node)?;
+            let list = if cmd == ".ic" {
+                &mut self.nl.initial_conditions
+            } else {
+                &mut self.nl.nodesets
+            };
+            list.push((id, x));
+            i += 2;
+        }
+        Ok(())
+    }
+
     fn options(&mut self, line: usize, toks: &[String]) -> Result<(), ParseError> {
         for t in &toks[1..] {
             match split_kv(t) {
@@ -736,15 +775,21 @@ impl Reader {
                 }
                 None => err(line, ".ends without a matching .subckt"),
             },
-            ".print" | ".plot" | ".probe" | ".save" | ".width" | ".meas" | ".measure" | ".nodeset" | ".title" => {
+            ".print" | ".plot" | ".probe" | ".save" | ".width" | ".meas" | ".measure" | ".title" => {
                 self.warn(line, format!("{cmd} is ignored: every node voltage and branch current is always returned"));
                 Ok(())
+            }
+            ".ic" | ".nodeset" => {
+                if self.current.is_some() {
+                    return err(line, format!("{cmd} is not allowed inside .subckt"));
+                }
+                self.node_values(line, &cmd, toks)
             }
             ".include" | ".inc" | ".lib" | ".library" => err(
                 line,
                 format!("{cmd} is not supported: a netlist never reads other files. Paste the contents into this file"),
             ),
-            ".global" | ".ic" | ".noise" | ".step" | ".tf" | ".four" | ".sens" | ".pz" | ".disto" | ".func" | ".if" | ".control" => err(
+            ".global" | ".noise" | ".step" | ".tf" | ".four" | ".sens" | ".pz" | ".disto" | ".func" | ".if" | ".control" => err(
                 line,
                 format!("{cmd} is not supported by this version"),
             ),

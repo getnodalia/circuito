@@ -177,6 +177,19 @@ pub(crate) struct Circuit {
     pub has_switch: bool,
     /// Element names by device index.
     pub dev_names: Vec<String>,
+    /// `.ic` node voltages: held by a branch unknown while the initial point is solved, idle
+    /// (pinned to zero) afterwards.
+    pub pins: Vec<Pin>,
+    /// `.nodeset` guesses: (unknown index, volts).
+    pub nodesets: Vec<(usize, f64)>,
+}
+
+/// One `.ic V(node)=value`.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Pin {
+    pub node: usize,
+    pub br: usize,
+    pub value: f64,
 }
 
 fn nix(id: NodeId) -> usize {
@@ -817,6 +830,28 @@ impl Circuit {
                 mutual.push((a.0, m));
             }
         }
+        let mut pins = Vec::new();
+        for (node, value) in &flat.initial_conditions {
+            let node_ix = nix(*node);
+            if node_ix == NONE {
+                continue;
+            }
+            let br = b.branch(format!(
+                "the initial-condition current of V({})",
+                flat.nodes.name(*node)
+            ));
+            pins.push(Pin {
+                node: node_ix,
+                br,
+                value: *value,
+            });
+        }
+        let nodesets: Vec<(usize, f64)> = flat
+            .nodesets
+            .iter()
+            .filter(|(node, _)| !node.is_ground())
+            .map(|(node, value)| (nix(*node), *value))
+            .collect();
         let n = b.names.len();
         if n > MAX_UNKNOWNS {
             return Err(SimError::TooLarge(format!(
@@ -867,6 +902,8 @@ impl Circuit {
             nonlinear,
             has_switch,
             dev_names,
+            pins,
+            nodesets,
         })
     }
 

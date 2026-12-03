@@ -119,6 +119,14 @@ pub struct Open {
     pub gesture: Gesture,
     /// What is shown of a board: layers, the lit net, the picked footprint and finding.
     pub pcb: pcbview::State,
+    /// The board as it was before each edit, to go back to (boards only).
+    pub board_history: History<Arc<circuito_pcb::board::Board>>,
+    /// The connections the board still needs, as thin lines between pads (boards only).
+    pub airwires: Vec<circuito_pcb::drc::Airwire>,
+    /// The value of `rev` the board's rules check was made from.
+    pub drc_rev: u64,
+    /// A rules check of the board is running on its own thread.
+    pub drc_busy: bool,
 }
 
 /// A part, as the properties panel lists it.
@@ -145,6 +153,12 @@ pub struct PinInfo {
 impl Open {
     fn new(id: u64, circuit: Circuit) -> Open {
         let runs = vec![RunState::Idle; circuit.analyses().len()];
+        let mut open = Open::bare(id, circuit, runs);
+        open.refresh_airwires();
+        open
+    }
+
+    fn bare(id: u64, circuit: Circuit, runs: Vec<RunState>) -> Open {
         Open {
             id,
             circuit,
@@ -166,6 +180,10 @@ impl Open {
             script: Script::new(),
             gesture: Gesture::Idle,
             pcb: pcbview::State::default(),
+            board_history: History::default(),
+            airwires: Vec::new(),
+            drc_rev: 0,
+            drc_busy: false,
         }
     }
 

@@ -101,6 +101,8 @@ fn layers(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
             doc.pcb.show_all();
         }
     });
+    editing_controls(ui, look, doc, board);
+    ui.add_space(6.0);
     egui::ScrollArea::vertical()
         .id_salt("board-layers")
         .auto_shrink([false, false])
@@ -169,6 +171,52 @@ fn layers(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
                 .wrap(),
             );
         });
+}
+
+/// The copper layer new tracks go on and the grid the pointer snaps to.
+fn editing_controls(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
+    ui.label(caption(look, tr("Route on")));
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 2.0;
+        for layer in pcbview::drawn_layers(board)
+            .into_iter()
+            .filter(|l| l.is_copper())
+        {
+            let on = doc.pcb.layer == layer;
+            // A track going stays on its layer until a via takes it to the other.
+            let name = pcbview::layer_name(layer);
+            if eng_ui::ribbon_tab(ui, look, &name, on).clicked() {
+                doc.set_route_layer(layer);
+            }
+        }
+    });
+    ui.add_space(4.0);
+    ui.horizontal(|ui| {
+        ui.label(caption(look, tr("Grid")));
+        let grids = circuito_pcb::edit::GRIDS;
+        let at = grids.iter().position(|g| *g == doc.pcb.grid);
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let next = at.map_or(0, |i| (i + 1).min(grids.len() - 1));
+            let prev = at.map_or(0, |i| i.saturating_sub(1));
+            if icon_button(ui, look, "plus", tr("A coarser grid"), 24.0, false).clicked() {
+                doc.pcb.grid = grids.get(next).copied().unwrap_or(doc.pcb.grid);
+            }
+            ui.label(
+                RichText::new(format!("{} mm", mm_grid(doc.pcb.grid)))
+                    .font(eng_ui::value_font())
+                    .color(color(look.palette.text_primary)),
+            );
+            if icon_button(ui, look, "minus", tr("A finer grid"), 24.0, false).clicked() {
+                doc.pcb.grid = grids.get(prev).copied().unwrap_or(doc.pcb.grid);
+            }
+        });
+    });
+}
+
+/// A grid step as millimetres without trailing zeros (`0.1`, `1.27`).
+fn mm_grid(nm: i64) -> String {
+    let text = format!("{:.2}", nm as f64 / 1e6);
+    text.trim_end_matches('0').trim_end_matches('.').to_owned()
 }
 
 /// The filter box of the nets and footprints lists.
@@ -363,6 +411,60 @@ pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open) {
                 });
                 ui.add_space(10.0);
             }
+            match doc.pcb.picked {
+                Some(circuito_pcb::edit::Target::Track(id)) => {
+                    if let Some(t) = board.tracks.iter().find(|t| t.id == id) {
+                        eng_ui::panel_header(ui, look, tr("Track"), |_| {});
+                        eng_ui::properties(ui, "track-props", |ui| {
+                            eng_ui::property(ui, look, tr("Net"), |ui| {
+                                read_only(ui, look, &board.net_name(t.net));
+                            });
+                            eng_ui::property(ui, look, tr("Layer"), |ui| {
+                                read_only(ui, look, &pcbview::layer_name(t.layer));
+                            });
+                            eng_ui::property(ui, look, tr("Width"), |ui| {
+                                read_only(ui, look, &format!("{} mm", mm_text(t.width)));
+                            });
+                            if let TrackGeom::Segment { start, end } = &t.geom {
+                                eng_ui::property(ui, look, tr("Length"), |ui| {
+                                    let len = (start.dist2(*end) as f64).sqrt() / 1e6;
+                                    read_only(ui, look, &format!("{len:.3} mm"));
+                                });
+                            }
+                        });
+                        ui.add_space(10.0);
+                    }
+                }
+                Some(circuito_pcb::edit::Target::Via(id)) => {
+                    if let Some(v) = board.vias.iter().find(|v| v.id == id) {
+                        eng_ui::panel_header(ui, look, tr("Via"), |_| {});
+                        eng_ui::properties(ui, "via-props", |ui| {
+                            eng_ui::property(ui, look, tr("Net"), |ui| {
+                                read_only(ui, look, &board.net_name(v.net));
+                            });
+                            eng_ui::property(ui, look, tr("Position"), |ui| {
+                                read_only(
+                                    ui,
+                                    look,
+                                    &format!(
+                                        "{}, {} mm",
+                                        mm_text(v.position.x),
+                                        mm_text(v.position.y)
+                                    ),
+                                );
+                            });
+                            eng_ui::property(ui, look, tr("Pad"), |ui| {
+                                read_only(ui, look, &format!("{} mm", mm_text(v.diameter)));
+                            });
+                            eng_ui::property(ui, look, tr("Drill"), |ui| {
+                                read_only(ui, look, &format!("{} mm", mm_text(v.drill)));
+                            });
+                        });
+                        ui.add_space(10.0);
+                    }
+                }
+                _ => {}
+            }
             if let Some(net) = doc.pcb.net {
                 eng_ui::panel_header(ui, look, tr("Net"), |_| {});
                 let pads: usize = board
@@ -470,7 +572,11 @@ pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open) {
             ui.add(
                 egui::Label::new(caption(
                     look,
-                    tr("Click copper to light up its net, or a footprint to see it. Drag to move around, scroll to zoom."),
+                    if doc.pcb.tool == circuito_app::pcbview::BoardTool::Route {
+                        tr("Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.")
+                    } else {
+                        tr("Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.")
+                    },
                 ))
                 .wrap(),
             );
@@ -541,6 +647,16 @@ pub fn rules(ui: &mut Ui, look: &Look, ws: &mut Workspace, cmds: &mut Vec<Cmd>) 
                         color(p.text_tertiary)
                     }),
             );
+        }
+        if !doc.airwires.is_empty() {
+            ui.label(
+                RichText::new(trf("{} to route", &[&doc.airwires.len().to_string()]))
+                    .font(eng_ui::body())
+                    .color(color(p.text_secondary)),
+            );
+        }
+        if doc.drc_rev != doc.rev {
+            ui.label(caption(look, tr("Checking…")));
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.add_enabled_ui(!report.violations.is_empty(), |ui| {

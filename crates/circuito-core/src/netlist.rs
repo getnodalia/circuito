@@ -1011,6 +1011,12 @@ pub struct Netlist {
     pub params: Vec<(String, f64)>,
     /// `.options` values by upper-case name (`RELTOL`, `ABSTOL`, `VNTOL`, `GMIN`, `TEMP`, ...).
     pub options: BTreeMap<String, f64>,
+    /// `.ic V(node)=value`: node voltages held while the initial point of a `.tran` is solved,
+    /// then released. Ground is never listed.
+    pub initial_conditions: Vec<(NodeId, f64)>,
+    /// `.nodeset V(node)=value`: where the Newton iteration of an operating point starts. It
+    /// never changes the answer of a circuit with one solution.
+    pub nodesets: Vec<(NodeId, f64)>,
 }
 
 impl Default for Netlist {
@@ -1032,6 +1038,8 @@ impl Netlist {
             analyses: Vec::new(),
             params: Vec::new(),
             options: BTreeMap::new(),
+            initial_conditions: Vec::new(),
+            nodesets: Vec::new(),
         }
     }
 
@@ -1110,6 +1118,33 @@ impl Netlist {
             }
         }
         validate_elements(&self.elements, &self.models, &self.subckts, None)?;
+        for (card, list) in [
+            (".ic", &self.initial_conditions),
+            (".nodeset", &self.nodesets),
+        ] {
+            let mut seen = std::collections::HashSet::new();
+            for (node, value) in list {
+                let name = self.nodes.name(*node);
+                let bad = |m: String| {
+                    Err(NetlistError::BadValue {
+                        element: card.to_string(),
+                        message: m,
+                    })
+                };
+                if node.is_ground() {
+                    return bad("ground is always 0 V and cannot be given a value".into());
+                }
+                if !value.is_finite() {
+                    return bad(format!("the value for V({name}) must be finite"));
+                }
+                if !seen.insert(*node) {
+                    return bad(format!("V({name}) is given twice"));
+                }
+                if !self.elements.iter().any(|e| e.nodes().contains(node)) {
+                    return bad(format!("node `{name}` is not connected to any element"));
+                }
+            }
+        }
         for s in self.subckts.values() {
             let mut local = std::collections::HashSet::new();
             for e in &s.elements {
@@ -1158,6 +1193,8 @@ impl Netlist {
             analyses: self.analyses.clone(),
             params: self.params.clone(),
             options: self.options.clone(),
+            initial_conditions: self.initial_conditions.clone(),
+            nodesets: self.nodesets.clone(),
         };
         let mut stack: Vec<String> = Vec::new();
         for e in &self.elements {
@@ -1676,6 +1713,18 @@ impl fmt::Display for Netlist {
         }
         for e in &self.elements {
             write_element(&mut s, e, &self.nodes);
+        }
+        for (card, list) in [
+            (".ic", &self.initial_conditions),
+            (".nodeset", &self.nodesets),
+        ] {
+            if !list.is_empty() {
+                s.push_str(card);
+                for (node, value) in list {
+                    let _ = write!(s, " V({})={}", self.nodes.name(*node), format_value(*value));
+                }
+                s.push('\n');
+            }
         }
         for a in &self.analyses {
             let _ = writeln!(s, "{a}");

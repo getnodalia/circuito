@@ -75,6 +75,10 @@ pub fn tree() -> Vec<(&'static str, Vec<Entry>)> {
                 some(ToolLabel),
                 some(ToolPower),
                 some(ToolNoConnect),
+                None,
+                some(ToolRoute),
+                some(RouteVia),
+                some(RouteFlip),
             ]),
         ),
         (

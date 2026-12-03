@@ -21,6 +21,7 @@
 //! * [`workspace`]: the open circuits and what the person selected, with its reducer;
 //! * [`findings`], [`format`], [`commands`], [`settings`], [`i18n`], [`icon`].
 
+pub mod boardedit;
 pub mod commands;
 pub mod document;
 pub mod editing;
