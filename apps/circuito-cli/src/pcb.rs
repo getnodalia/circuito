@@ -2,11 +2,8 @@
 //! The `drc` and `gerber` commands: the PCB engine on a `.circuito-pcb` board.
 
 use crate::{fail, load};
-use circuito_pcb::assembly::{self, AssemblyOptions};
 use circuito_pcb::board::Board;
 use circuito_pcb::drc::{self, CapabilityProfile, Severity, Violation};
-use circuito_pcb::excellon::{self, DrillOptions};
-use circuito_pcb::gerber::{self, GerberOptions};
 use circuito_pcb::units::format_mm;
 use std::io::{self, Read, Write};
 use std::path::Path;
@@ -158,24 +155,6 @@ fn write_file(dir: &Path, name: &str, content: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn base_name(board_name: &str) -> String {
-    let s: String = board_name
-        .chars()
-        .map(|c| {
-            if c.is_ascii_alphanumeric() || matches!(c, '-' | '_') {
-                c
-            } else {
-                '_'
-            }
-        })
-        .collect();
-    if s.is_empty() {
-        "board".into()
-    } else {
-        s
-    }
-}
-
 pub(crate) fn cmd_gerber(
     file: &str,
     out_dir: &str,
@@ -188,52 +167,24 @@ pub(crate) fn cmd_gerber(
         Err(e) => return fail(err, &e),
     };
     // Build everything first: nothing is written when any output cannot be produced.
-    let gerbers = match gerber::write_all(&board, &GerberOptions::default()) {
-        Ok(g) => g,
-        Err(e) => return fail(err, &format!("{file}: gerber: {e}")),
-    };
-    let drills = match excellon::write_drills(&board, &DrillOptions::default()) {
-        Ok(d) => d,
-        Err(e) => return fail(err, &format!("{file}: drill: {e}")),
-    };
-    let base = base_name(&board.name);
-    let pos = match assembly::pick_and_place_csv(&board, &AssemblyOptions::default()) {
-        Ok(p) => p,
-        Err(e) => return fail(err, &format!("{file}: pick and place: {e}")),
-    };
-    let bom = match assembly::bom_csv(&board) {
-        Ok(b) => b,
-        Err(e) => return fail(err, &format!("{file}: bill of materials: {e}")),
+    let set = match circuito_pcb::package::manufacturing(&board) {
+        Ok(s) => s,
+        Err(e) => return fail(err, &format!("{file}: {e}")),
     };
     let dir = Path::new(out_dir);
     if let Err(e) = std::fs::create_dir_all(dir) {
         return fail(err, &format!("cannot create {out_dir}: {e}"));
     }
-    let mut files: Vec<(String, &str)> = Vec::new();
-    files.extend(
-        gerbers
-            .files
-            .iter()
-            .map(|f| (f.file_name.clone(), f.content.as_str())),
-    );
-    files.extend(
-        drills
-            .files
-            .iter()
-            .map(|f| (f.file_name.clone(), f.content.as_str())),
-    );
-    files.push((format!("{base}-pos.csv"), pos.as_str()));
-    files.push((format!("{base}-bom.csv"), bom.as_str()));
-    for w in gerbers.warnings.iter().chain(&drills.warnings) {
+    for w in &set.warnings {
         let _ = writeln!(err, "circuito: warning: {file}: {w}");
     }
-    for (name, content) in &files {
-        if let Err(e) = write_file(dir, name, content) {
+    for f in &set.files {
+        if let Err(e) = write_file(dir, &f.name, &f.content) {
             return fail(err, &e);
         }
-        let _ = writeln!(out, "{}", dir.join(name).display());
+        let _ = writeln!(out, "{}", dir.join(&f.name).display());
     }
-    let _ = writeln!(out, "{} file(s) written to {out_dir}", files.len());
+    let _ = writeln!(out, "{} file(s) written to {out_dir}", set.files.len());
     0
 }
 

@@ -26,6 +26,7 @@ pub mod gerber;
 pub mod io;
 pub mod layer;
 pub mod library;
+pub mod package;
 pub mod route;
 pub mod stackup;
 pub mod transform;

@@ -42,6 +42,7 @@ pub fn tree() -> Vec<(&'static str, Vec<Entry>)> {
                 None,
                 some(Save),
                 some(SaveAs),
+                some(ExportManufacturing),
                 some(Reload),
                 None,
                 some(CloseDocument),

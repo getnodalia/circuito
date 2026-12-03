@@ -48,6 +48,7 @@ pub enum Cmd {
     Open,
     Save,
     SaveAs,
+    ExportManufacturing,
     Reload,
     CloseDocument,
     Undo,
@@ -115,11 +116,12 @@ const CMD_SHIFT: Modifiers = Modifiers {
 };
 
 impl Cmd {
-    pub const ALL: [Cmd; 53] = [
+    pub const ALL: [Cmd; 54] = [
         Cmd::New,
         Cmd::Open,
         Cmd::Save,
         Cmd::SaveAs,
+        Cmd::ExportManufacturing,
         Cmd::Reload,
         Cmd::CloseDocument,
         Cmd::Undo,
@@ -178,6 +180,7 @@ impl Cmd {
             Cmd::Open => "file.open",
             Cmd::Save => "file.save",
             Cmd::SaveAs => "file.save_as",
+            Cmd::ExportManufacturing => "file.export_manufacturing",
             Cmd::Undo => "edit.undo",
             Cmd::Redo => "edit.redo",
             Cmd::Cut => "edit.cut",
@@ -241,6 +244,7 @@ impl Cmd {
             Cmd::Open => "Open…",
             Cmd::Save => "Save",
             Cmd::SaveAs => "Save as…",
+            Cmd::ExportManufacturing => "Export manufacturing files…",
             Cmd::Undo => "Undo",
             Cmd::Redo => "Redo",
             Cmd::Cut => "Cut",
@@ -295,9 +299,13 @@ impl Cmd {
 
     pub fn category(self) -> Category {
         match self {
-            Cmd::New | Cmd::Open | Cmd::Save | Cmd::SaveAs | Cmd::Reload | Cmd::CloseDocument => {
-                Category::File
-            }
+            Cmd::New
+            | Cmd::Open
+            | Cmd::Save
+            | Cmd::SaveAs
+            | Cmd::ExportManufacturing
+            | Cmd::Reload
+            | Cmd::CloseDocument => Category::File,
             Cmd::Undo
             | Cmd::Redo
             | Cmd::Cut
@@ -392,7 +400,7 @@ impl Cmd {
             Cmd::ShowSimulation => s(CMD, Key::Num4),
             Cmd::Run => s(NONE, Key::F5),
             Cmd::RunAll => s(SHIFT, Key::F5),
-            Cmd::Stop => None,
+            Cmd::Stop | Cmd::ExportManufacturing => None,
             Cmd::NextProblem => s(NONE, Key::F8),
             Cmd::PreviousProblem => s(SHIFT, Key::F8),
             Cmd::NextDocument => s(CMD, Key::Tab),
@@ -418,6 +426,7 @@ impl Cmd {
             Cmd::Open => "open",
             Cmd::Save => "save",
             Cmd::SaveAs => "save-as",
+            Cmd::ExportManufacturing => "export",
             Cmd::Undo => "undo",
             Cmd::Redo => "redo",
             Cmd::Cut => "cut",
@@ -610,6 +619,6 @@ mod tests {
     #[test]
     fn the_command_list_is_complete() {
         // Adding a command without listing it in ALL would leave it with no menu entry.
-        assert_eq!(Cmd::ALL.len(), 53);
+        assert_eq!(Cmd::ALL.len(), 54);
     }
 }

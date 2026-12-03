@@ -79,6 +79,13 @@ enum Msg {
         left_out: usize,
         result: Result<(), String>,
     },
+    /// The folder chosen for the manufacturing files of board `id`, or none when cancelled.
+    ExportFolder {
+        id: u64,
+        folder: Option<PathBuf>,
+    },
+    /// The manufacturing files were written (the folder and how many), or could not be.
+    Exported(Result<(PathBuf, usize), String>),
     /// The rules check of a board, made for revision `rev`.
     BoardChecked {
         id: u64,
@@ -500,6 +507,75 @@ impl App {
         }
     }
 
+    /// Ask where to put the manufacturing files of the board being shown.
+    fn pick_export_folder(&mut self) {
+        let Some(id) = self.ws.active().filter(|d| d.is_board()).map(|d| d.id) else {
+            self.toast(tr("Open a board to export its manufacturing files."));
+            return;
+        };
+        if self.dialog_open {
+            return;
+        }
+        self.dialog_open = true;
+        let tx = self.tx.clone();
+        let ctx = self.ctx.clone();
+        let start = self
+            .ws
+            .active()
+            .and_then(|d| d.circuit.path.clone())
+            .and_then(|p| p.parent().map(Path::to_path_buf));
+        let title = tr("Where to put the manufacturing files");
+        let spawned = std::thread::Builder::new()
+            .name("export-dialog".into())
+            .spawn(move || {
+                let mut dialog = rfd::AsyncFileDialog::new().set_title(title);
+                if let Some(dir) = start {
+                    dialog = dialog.set_directory(dir);
+                }
+                let folder =
+                    pollster::block_on(dialog.pick_folder()).map(|f| f.path().to_path_buf());
+                let _ = tx.send(Msg::ExportFolder { id, folder });
+                ctx.request_repaint();
+            });
+        if spawned.is_err() {
+            self.dialog_open = false;
+            self.toast(tr("Could not open the file dialog."));
+        }
+    }
+
+    /// Build the manufacturing files of board `id` and write them into `folder`, off the window
+    /// thread. Nothing is written when any of them cannot be made.
+    fn export_manufacturing(&mut self, id: u64, folder: PathBuf) {
+        let Some(board) = self
+            .ws
+            .docs()
+            .iter()
+            .find(|d| d.id == id)
+            .and_then(|d| d.circuit.board.clone())
+        else {
+            return;
+        };
+        let tx = self.tx.clone();
+        let ctx = self.ctx.clone();
+        let spawned = std::thread::Builder::new()
+            .name("export-files".into())
+            .spawn(move || {
+                let result = circuito_pcb::package::manufacturing(&board)
+                    .map_err(|e| e.to_string())
+                    .and_then(|set| {
+                        for f in &set.files {
+                            document::write_atomically(&folder.join(&f.name), &f.content)?;
+                        }
+                        Ok((folder, set.files.len()))
+                    });
+                let _ = tx.send(Msg::Exported(result));
+                ctx.request_repaint();
+            });
+        if spawned.is_err() {
+            self.toast(tr("Could not start the export."));
+        }
+    }
+
     /// Write circuit `id` to `path` on a thread of its own, through a temporary sibling.
     fn write(&mut self, id: u64, path: PathBuf) {
         let Some(doc) = self.ws.docs().iter().find(|d| d.id == id) else {
@@ -667,6 +743,19 @@ impl App {
                     left_out,
                     result,
                 } => self.saved(id, path, rev, left_out, result),
+                Msg::ExportFolder { id, folder } => {
+                    self.dialog_open = false;
+                    if let Some(folder) = folder {
+                        self.export_manufacturing(id, folder);
+                    }
+                }
+                Msg::Exported(result) => match result {
+                    Ok((folder, count)) => self.toast(trf(
+                        "{} files written to {}",
+                        &[&count.to_string(), &document::file_name(&folder)],
+                    )),
+                    Err(e) => self.toast(trf("Could not export: {}", &[&e])),
+                },
                 Msg::BoardChecked { id, rev, report } => {
                     if let Some(doc) = self.ws.docs_mut().iter_mut().find(|d| d.id == id) {
                         doc.drc_done(rev, report);
@@ -847,6 +936,7 @@ impl App {
         }
         match cmd {
             Cmd::Open => self.pick_open(),
+            Cmd::ExportManufacturing => self.pick_export_folder(),
             Cmd::Reload => {
                 let target = self
                     .ws
