@@ -253,8 +253,6 @@ impl App {
             Appearance::Dark => for_egui::apply(ctx, &appearance(true)),
         }
         eng::apply_text_styles(ctx);
-        // Lists and side bars stop at their ends: no stretching past the top or bottom on a trackpad.
-        ctx.all_styles_mut(|s| s.spacing.scroll.kinetic.rubber_band = false);
     }
 
     pub fn toast(&mut self, text: impl Into<String>) {
