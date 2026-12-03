@@ -28,6 +28,7 @@ circuito-spice = { path = "../../crates/circuito-spice" }
 circuito-sim = { path = "../../crates/circuito-sim" }
 eframe.workspace = true
 egui.workspace = true
+nodalia-open.workspace = true
 nodalia-theme.workspace = true
 nodalia-update.workspace = true
 png = "0.18"

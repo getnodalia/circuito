@@ -1,13 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Installed as share/mime/packages/dev.danielmiguelt.Circuito.xml (package.sh). Only Circuito's
-     own schematic format is declared: a SPICE deck is plain text with no extension of its own that
-     another application does not also use, so the app opens one when it is handed the file but does
-     not claim it. -->
+<!-- Installed as share/mime/packages/dev.danielmiguelt.Circuito.xml (package.sh). Circuito declares its own
+     formats and the files it imports (KiCad, SPICE), so the file manager can offer it for them. It never
+     takes a default from the program the person already uses: the desktop entry only lists the types. -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/x-circuito">
     <comment>Circuito schematic</comment>
+    <comment xml:lang="es">Esquema de Circuito</comment>
     <sub-class-of type="application/json"/>
-    <generic-icon name="dev.danielmiguelt.Circuito"/>
+    <icon name="dev.danielmiguelt.Circuito"/>
     <glob pattern="*.circuito"/>
+  </mime-type>
+  <mime-type type="application/x-circuito-script">
+    <comment>Circuito circuit script</comment>
+    <comment xml:lang="es">Circuito escrito como texto</comment>
+    <sub-class-of type="text/plain"/>
+    <icon name="dev.danielmiguelt.Circuito"/>
+    <glob pattern="*.circ"/>
+  </mime-type>
+  <mime-type type="application/x-circuito-pcb">
+    <comment>Circuito board</comment>
+    <comment xml:lang="es">Placa de Circuito</comment>
+    <sub-class-of type="application/json"/>
+    <icon name="dev.danielmiguelt.Circuito"/>
+    <glob pattern="*.circuito-pcb"/>
+  </mime-type>
+  <mime-type type="application/x-kicad-schematic">
+    <comment>KiCad schematic</comment>
+    <comment xml:lang="es">Esquema de KiCad</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.kicad_sch"/>
+  </mime-type>
+  <mime-type type="application/x-kicad-pcb">
+    <comment>KiCad board</comment>
+    <comment xml:lang="es">Placa de KiCad</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.kicad_pcb"/>
+  </mime-type>
+  <mime-type type="text/x-spice">
+    <comment>SPICE netlist</comment>
+    <comment xml:lang="es">Netlist SPICE</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.cir"/>
+    <glob pattern="*.sp"/>
+    <glob pattern="*.spice"/>
+    <glob pattern="*.ckt"/>
   </mime-type>
 </mime-info>
