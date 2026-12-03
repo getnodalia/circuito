@@ -93,6 +93,8 @@ pub fn table(w: &mut dyn Write, r: &AnalysisResult) -> io::Result<()> {
                 .map_or("", |s| match s.unit {
                     circuito_sim::Unit::Volt => " V",
                     circuito_sim::Unit::Ampere => " A",
+                    circuito_sim::Unit::VoltPerRootHz => " V/√Hz",
+                    circuito_sim::Unit::AmpPerRootHz => " A/√Hz",
                 });
             writeln!(
                 w,
@@ -175,6 +177,8 @@ fn signal_json(s: &Signal) -> Value {
     let unit = match s.unit {
         circuito_sim::Unit::Volt => "V",
         circuito_sim::Unit::Ampere => "A",
+        circuito_sim::Unit::VoltPerRootHz => "V/sqrt(Hz)",
+        circuito_sim::Unit::AmpPerRootHz => "A/sqrt(Hz)",
     };
     match &s.values {
         Values::Real(v) => json!({
@@ -198,9 +202,9 @@ fn signal_json(s: &Signal) -> Value {
 
 /// The JSON value for one analysis result.
 #[must_use]
-pub fn result_json(r: &AnalysisResult) -> Value {
+pub fn result_json(r: &AnalysisResult, step: Option<&(String, f64)>) -> Value {
     let i = &r.info;
-    json!({
+    let mut v = json!({
         "analysis": i.analysis,
         "axis": { "name": r.table.axis_name, "values": r.table.axis.iter().map(|x| f(*x)).collect::<Vec<_>>() },
         "signals": r.table.signals.iter().map(signal_json).collect::<Vec<_>>(),
@@ -216,5 +220,24 @@ pub fn result_json(r: &AnalysisResult) -> Value {
             "rejected_steps": i.rejected_steps,
             "warnings": i.warnings,
         },
-    })
+    });
+    if let (Some((target, value)), Some(o)) = (step, v.as_object_mut()) {
+        o.insert(
+            "step".into(),
+            json!({ "target": target, "value": f(*value) }),
+        );
+    }
+    v
+}
+
+/// The line that says which `.step` value the table after it was run at (nothing without one).
+pub fn step_line(w: &mut dyn Write, comment: &str, step: Option<&(String, f64)>) -> io::Result<()> {
+    match step {
+        Some((target, value)) => writeln!(
+            w,
+            "{comment} step {target} = {}",
+            circuito_core::value::format_value(*value)
+        ),
+        None => Ok(()),
+    }
 }

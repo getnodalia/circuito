@@ -712,6 +712,8 @@ pub enum BoardTool {
     Select,
     /// Lay tracks from a pad, a via or a track.
     Route,
+    /// Put new footprints from the library on the board.
+    Place,
 }
 
 /// A track being laid: where it started, where it is now and how it is drawn.
@@ -743,6 +745,8 @@ pub struct State {
     /// The copper layer tracks are laid on.
     pub layer: Layer,
     pub route: Option<Route>,
+    /// The library package the place tool puts down.
+    pub package: String,
     pub drag: Option<Drag>,
     /// A track or via that is picked (a footprint is `footprint`).
     pub picked: Option<circuito_pcb::edit::Target>,
@@ -766,6 +770,7 @@ impl Default for State {
             grid: 100_000,
             layer: Layer::FCu,
             route: None,
+            package: "R_0603".to_owned(),
             drag: None,
             picked: None,
             panel: Panel::Layers,

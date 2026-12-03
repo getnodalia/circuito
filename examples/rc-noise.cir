@@ -1,0 +1,7 @@
+RC low-pass noise: 10k and 100 pF, 4kTR = 12.9 nV/rtHz flat, then -20 dB/decade past 159 kHz
+* .noise V(out) V1 gives the output noise density, the same referred to V1, and the part each resistor adds.
+V1 in 0 DC 0 AC 1
+R1 in out 10k
+C1 out 0 100p
+.noise V(out) V1 dec 20 100 100meg
+.end

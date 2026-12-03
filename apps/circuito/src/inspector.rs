@@ -20,6 +20,7 @@ use crate::widgets::{field, icon_button};
 pub struct Asked {
     pub actions: Vec<Action>,
     pub commands: Vec<Cmd>,
+    pub board: Vec<circuito_app::boardedit::BoardAction>,
 }
 
 fn caption(look: &Look, text: impl Into<String>) -> RichText {
@@ -42,7 +43,7 @@ fn read_only(ui: &mut Ui, look: &Look, text: &str) {
 
 /// A text field that shows `current` until it is clicked into, and hands back what was typed
 /// when it is left (Enter or a click elsewhere). Escape gives the edit up.
-fn text(ui: &mut Ui, look: &Look, id: Id, current: &str, hint: &str) -> Option<String> {
+pub(crate) fn text(ui: &mut Ui, look: &Look, id: Id, current: &str, hint: &str) -> Option<String> {
     let mut buffer = ui
         .data(|d| d.get_temp::<String>(id))
         .unwrap_or_else(|| current.to_owned());
@@ -82,7 +83,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: Option<&Open>) -> Asked {
         return asked;
     };
     if doc.circuit.kind == Kind::Board {
-        crate::boardpanels::inspector(ui, look, doc);
+        crate::boardpanels::inspector(ui, look, doc, &mut asked);
         return asked;
     }
     egui::ScrollArea::vertical()

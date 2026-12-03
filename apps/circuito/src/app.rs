@@ -758,6 +758,10 @@ impl App {
             }
             Cmd::ToolSelect => doc.set_board_tool(BoardTool::Select),
             Cmd::ToolRoute => doc.set_board_tool(BoardTool::Route),
+            Cmd::ToolPlace => {
+                doc.set_board_tool(BoardTool::Place);
+                doc.pcb.panel = circuito_app::pcbview::Panel::Parts;
+            }
             Cmd::RouteVia => match doc.route_via() {
                 Ok(layer) => say = Some(trf("Going on on {}", &[&layer.name()])),
                 Err(e) => say = Some(e),
@@ -781,6 +785,14 @@ impl App {
             self.toast(text);
         }
         true
+    }
+
+    /// Carry out a change a board panel asked for; a refusal is said in a toast.
+    pub fn apply_board(&mut self, action: circuito_app::boardedit::BoardAction) {
+        let result = self.ws.active_mut().map(|d| d.apply_board(action));
+        if let Some(Err(message)) = result {
+            self.toast(message);
+        }
     }
 
     /// Carry out a change from the properties panel; a refusal is said in a toast.
@@ -923,7 +935,7 @@ impl App {
             Cmd::ToolPower => self.use_tool(Tool::Power("GND".to_owned())),
             Cmd::ToolNoConnect => self.use_tool(Tool::NoConnect),
             // Only a board has tracks to route.
-            Cmd::ToolRoute | Cmd::RouteVia | Cmd::RouteFlip => {}
+            Cmd::ToolRoute | Cmd::ToolPlace | Cmd::RouteVia | Cmd::RouteFlip => {}
             Cmd::ToggleScript => self.toggle(|s| &mut s.show_script),
             Cmd::Home => self.home = true,
             Cmd::FitView => {

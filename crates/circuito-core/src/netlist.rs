@@ -795,6 +795,23 @@ pub enum Analysis {
         /// Use initial conditions instead of solving for an operating point first.
         uic: bool,
     },
+    /// Small-signal noise: the noise density at an output node, and referred to the input.
+    Noise {
+        /// The node whose voltage noise is measured.
+        output: String,
+        /// The node it is measured against (ground when `None`).
+        reference: Option<String>,
+        /// The independent source the noise is referred to at the input.
+        source: String,
+        /// Spacing.
+        sweep: Sweep,
+        /// Points per decade/octave, or total for `Lin`.
+        points: u32,
+        /// Start frequency in hertz.
+        fstart: f64,
+        /// Stop frequency in hertz.
+        fstop: f64,
+    },
 }
 
 impl Analysis {
@@ -830,6 +847,13 @@ impl Analysis {
                 fstart,
                 fstop,
                 sweep,
+            }
+            | Analysis::Noise {
+                points,
+                fstart,
+                fstop,
+                sweep,
+                ..
             } => {
                 if !fstart.is_finite() || !fstop.is_finite() || *fstart <= 0.0 || fstop < fstart {
                     return bad("need 0 < fstart <= fstop (hertz, finite)");
@@ -879,6 +903,7 @@ impl Analysis {
             Analysis::Dc { .. } => ".dc",
             Analysis::Ac { .. } => ".ac",
             Analysis::Tran { .. } => ".tran",
+            Analysis::Noise { .. } => ".noise",
         }
     }
 }
@@ -911,6 +936,29 @@ impl fmt::Display for Analysis {
                     v(*fstop)
                 )
             }
+            Analysis::Noise {
+                output,
+                reference,
+                source,
+                sweep,
+                points,
+                fstart,
+                fstop,
+            } => {
+                match reference {
+                    Some(r) => write!(f, ".noise V({output},{r})")?,
+                    None => write!(f, ".noise V({output})")?,
+                }
+                write!(
+                    f,
+                    " {} {} {} {} {}",
+                    source,
+                    sweep.keyword(),
+                    points,
+                    v(*fstart),
+                    v(*fstop)
+                )
+            }
             Analysis::Tran {
                 tstep,
                 tstop,
@@ -928,6 +976,105 @@ impl fmt::Display for Analysis {
                 Ok(())
             }
         }
+    }
+}
+
+/// The most values one `.step` may run.
+pub const MAX_STEP_VALUES: usize = 1000;
+
+/// `.step`: every analysis runs once per value of one element, or of the temperature.
+///
+/// The target is an element name (a resistor, capacitor or inductor value, or the DC value of a
+/// voltage or current source) or `TEMP`. The values are already resolved: a `.step lin R1 1k 3k
+/// 1k` card and a `.step R1 list 1k 2k 3k` card are the same `Step`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Step {
+    /// An upper-case element name, or `TEMP`.
+    pub target: String,
+    /// The values to run, in the order given (never empty, at most [`MAX_STEP_VALUES`]).
+    pub values: Vec<f64>,
+}
+
+impl Step {
+    /// The values of a `.step lin|dec|oct` sweep. `lin` runs `start`, `start + inc`, ... up to
+    /// `stop`; `dec` and `oct` run `inc` points per decade or octave, from `start` to `stop`.
+    ///
+    /// # Errors
+    /// A message when the range is empty, not finite, would not advance, or has more than
+    /// [`MAX_STEP_VALUES`] values.
+    pub fn sweep(sweep: Sweep, start: f64, stop: f64, inc: f64) -> Result<Vec<f64>, String> {
+        if ![start, stop, inc].iter().all(|x| x.is_finite()) {
+            return Err("start, stop and the increment must be finite".into());
+        }
+        if inc <= 0.0 {
+            return Err("the increment must be positive".into());
+        }
+        if stop < start {
+            return Err("stop is below start".into());
+        }
+        let too_many = || format!("more than {MAX_STEP_VALUES} values");
+        match sweep {
+            Sweep::Lin => {
+                let n = ((stop - start) / inc * (1.0 + 1e-12) + 1e-9).floor();
+                if n >= MAX_STEP_VALUES as f64 {
+                    return Err(too_many());
+                }
+                Ok((0..=n as usize).map(|i| start + inc * i as f64).collect())
+            }
+            Sweep::Dec | Sweep::Oct => {
+                if start <= 0.0 {
+                    return Err("a logarithmic sweep starts above zero".into());
+                }
+                if inc.fract() != 0.0 {
+                    return Err(
+                        "a logarithmic sweep takes a whole number of points per decade or octave"
+                            .into(),
+                    );
+                }
+                let base: f64 = if sweep == Sweep::Dec { 10.0 } else { 2.0 };
+                let span = (stop / start).ln() / base.ln();
+                let n = (span * inc + 1e-9).floor();
+                if n >= MAX_STEP_VALUES as f64 {
+                    return Err(too_many());
+                }
+                Ok((0..=n as usize)
+                    .map(|i| start * base.powf(i as f64 / inc))
+                    .collect())
+            }
+        }
+    }
+
+    /// Check the values.
+    ///
+    /// # Errors
+    /// No values, too many, or one that is not finite.
+    pub fn validate(&self) -> Result<(), NetlistError> {
+        let bad = |m: String| {
+            Err(NetlistError::BadValue {
+                element: ".step".into(),
+                message: m,
+            })
+        };
+        if self.values.is_empty() {
+            return bad("no values to run".into());
+        }
+        if self.values.len() > MAX_STEP_VALUES {
+            return bad(format!("more than {MAX_STEP_VALUES} values"));
+        }
+        if self.values.iter().any(|v| !v.is_finite()) {
+            return bad("every value must be finite".into());
+        }
+        Ok(())
+    }
+}
+
+impl fmt::Display for Step {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, ".step {} list", self.target)?;
+        for v in &self.values {
+            write!(f, " {}", format_value(*v))?;
+        }
+        Ok(())
     }
 }
 
@@ -1017,6 +1164,8 @@ pub struct Netlist {
     /// `.nodeset V(node)=value`: where the Newton iteration of an operating point starts. It
     /// never changes the answer of a circuit with one solution.
     pub nodesets: Vec<(NodeId, f64)>,
+    /// `.step`: run every analysis once per value of one element (or of the temperature).
+    pub step: Option<Step>,
 }
 
 impl Default for Netlist {
@@ -1040,6 +1189,7 @@ impl Netlist {
             options: BTreeMap::new(),
             initial_conditions: Vec::new(),
             nodesets: Vec::new(),
+            step: None,
         }
     }
 
@@ -1145,6 +1295,35 @@ impl Netlist {
                 }
             }
         }
+        if let Some(step) = &self.step {
+            step.validate()?;
+            if !step.target.eq_ignore_ascii_case("TEMP") {
+                match self.element(&step.target) {
+                    Some(
+                        Element::Resistor { .. }
+                        | Element::Capacitor { .. }
+                        | Element::Inductor { .. }
+                        | Element::VSource { .. }
+                        | Element::ISource { .. },
+                    ) => {}
+                    Some(_) => {
+                        return Err(NetlistError::BadValue {
+                            element: ".step".into(),
+                            message: format!(
+                                "{} has no single value to step: use a resistor, capacitor, inductor, source or temp",
+                                step.target
+                            ),
+                        })
+                    }
+                    None => {
+                        return Err(NetlistError::UnknownControl {
+                            element: ".step".into(),
+                            control: step.target.clone(),
+                        })
+                    }
+                }
+            }
+        }
         for s in self.subckts.values() {
             let mut local = std::collections::HashSet::new();
             for e in &s.elements {
@@ -1171,8 +1350,79 @@ impl Netlist {
                     }
                 }
             }
+            if let Analysis::Noise {
+                output,
+                reference,
+                source,
+                ..
+            } = a
+            {
+                match self.element(source) {
+                    Some(Element::VSource { .. } | Element::ISource { .. }) => {}
+                    Some(_) => {
+                        return Err(NetlistError::BadValue {
+                            element: ".noise".into(),
+                            message: format!(
+                                "{source} is not a voltage or current source: the input noise is referred to a source"
+                            ),
+                        })
+                    }
+                    None => {
+                        return Err(NetlistError::UnknownControl {
+                            element: ".noise".into(),
+                            control: source.clone(),
+                        })
+                    }
+                }
+                for node in std::iter::once(output).chain(reference.iter()) {
+                    if self.nodes.lookup(node).is_none() {
+                        return Err(NetlistError::BadValue {
+                            element: ".noise".into(),
+                            message: format!("there is no node `{node}` in the circuit"),
+                        });
+                    }
+                }
+            }
         }
         Ok(())
+    }
+
+    /// A copy with the `.step` target set to `value`: the value of a resistor, capacitor or
+    /// inductor, the DC value of a source, or the `TEMP` option. The copy has no `.step`.
+    ///
+    /// # Errors
+    /// The target is not an element that has a value to step, or the value is not valid for it
+    /// (a zero resistance, for instance).
+    pub fn with_step_value(&self, target: &str, value: f64) -> Result<Netlist, NetlistError> {
+        let mut n = self.clone();
+        n.step = None;
+        if target.eq_ignore_ascii_case("TEMP") {
+            n.options.insert("TEMP".into(), value);
+            return Ok(n);
+        }
+        let up = target.to_uppercase();
+        let Some(e) = n.elements.iter_mut().find(|e| e.name() == up) else {
+            return Err(NetlistError::UnknownControl {
+                element: ".step".into(),
+                control: target.to_string(),
+            });
+        };
+        match e {
+            Element::Resistor { value: v, .. }
+            | Element::Capacitor { value: v, .. }
+            | Element::Inductor { value: v, .. } => *v = value,
+            Element::VSource { source, .. } | Element::ISource { source, .. } => {
+                source.dc = Some(value);
+            }
+            _ => {
+                return Err(NetlistError::BadValue {
+                    element: ".step".into(),
+                    message: format!("{target} has no single value to step"),
+                })
+            }
+        }
+        n.validate()?;
+        Ok(n)
     }
 
     /// Expand every subcircuit instance into flat elements. The result has no subcircuits.
@@ -1195,6 +1445,7 @@ impl Netlist {
             options: self.options.clone(),
             initial_conditions: self.initial_conditions.clone(),
             nodesets: self.nodesets.clone(),
+            step: self.step.clone(),
         };
         let mut stack: Vec<String> = Vec::new();
         for e in &self.elements {
@@ -1725,6 +1976,9 @@ impl fmt::Display for Netlist {
                 }
                 s.push('\n');
             }
+        }
+        if let Some(step) = &self.step {
+            let _ = writeln!(s, "{step}");
         }
         for a in &self.analyses {
             let _ = writeln!(s, "{a}");

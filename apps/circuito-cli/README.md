@@ -39,5 +39,4 @@ hostile inputs (binary, truncated JSON, wrong versions, huge values) without a c
 
 ## Not here yet
 
-PCB commands (`drc`, `gerber`) belong to `circuito-pcb` and are not wired in. No `.noise`, `.step`
-or measurement cards, no waveform viewer.
+PCB commands (`drc`, `gerber`) belong to `circuito-pcb` and are not wired in. No measurement cards, no waveform viewer. `.step` and `.noise` run (a stepped run prints one block per value).

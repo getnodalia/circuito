@@ -301,3 +301,168 @@ proptest::proptest! {
         }
     }
 }
+
+mod step {
+    use super::*;
+
+    const BASE: &str = "divider\nV1 in 0 10\nR1 in out 1k\nR2 out 0 1k\n";
+
+    fn values(card: &str) -> Vec<f64> {
+        let p = parse(&format!("{BASE}{card}\n.op\n")).unwrap_or_else(|e| panic!("{card}: {e}"));
+        p.netlist.step.expect("a step").values
+    }
+
+    fn refused(card: &str) -> String {
+        match parse(&format!("{BASE}{card}\n.op\n")) {
+            Ok(_) => panic!("`{card}` should be refused"),
+            Err(e) => e.to_string(),
+        }
+    }
+
+    #[test]
+    fn the_three_forms_resolve_to_the_values_they_describe() {
+        assert_eq!(values(".step R2 list 1k 2.2k 4.7k"), [1e3, 2.2e3, 4.7e3]);
+        assert_eq!(values(".step lin R2 1k 3k 1k"), [1e3, 2e3, 3e3]);
+        assert_eq!(
+            values(".step R2 1k 3k 1k"),
+            [1e3, 2e3, 3e3],
+            "lin is the default"
+        );
+        let dec = values(".step dec R2 1k 1meg 1");
+        assert_eq!(dec.len(), 4);
+        for (got, want) in dec.iter().zip([1e3, 1e4, 1e5, 1e6]) {
+            assert!((got - want).abs() <= 1e-9 * want, "{got} vs {want}");
+        }
+        let oct = values(".step oct R2 1k 4k 1");
+        assert_eq!(oct.len(), 3);
+        assert!((oct[1] - 2e3).abs() < 1e-6 && (oct[2] - 4e3).abs() < 1e-6);
+        assert_eq!(values(".step lin R2 1k 1k 1k"), [1e3]);
+    }
+
+    #[test]
+    fn the_target_is_matched_without_regard_to_case_and_temp_is_allowed() {
+        let p = parse(&format!("{BASE}.step r2 list 1k\n.op\n")).unwrap();
+        assert_eq!(p.netlist.step.unwrap().target, "R2");
+        assert_eq!(values(".step temp list 0 27 85"), [0.0, 27.0, 85.0]);
+    }
+
+    #[test]
+    fn a_step_survives_being_written_and_read_again() {
+        let p = parse(&format!("{BASE}.step dec R2 1k 100k 2\n.op\n")).unwrap();
+        let again = parse(&write(&p.netlist).unwrap()).unwrap();
+        let (a, b) = (p.netlist.step.unwrap(), again.netlist.step.unwrap());
+        assert_eq!(a.target, b.target);
+        assert_eq!(a.values.len(), b.values.len());
+        for (x, y) in a.values.iter().zip(&b.values) {
+            assert!((x - y).abs() <= 1e-4 * x.abs(), "{x} vs {y}");
+        }
+    }
+
+    #[test]
+    fn a_bad_card_is_refused_with_the_reason() {
+        assert!(refused(".step").contains("expected"));
+        assert!(refused(".step R2").contains("expected"));
+        assert!(refused(".step R2 list").contains("expected"));
+        assert!(refused(".step R2 1k 3k").contains("expected"));
+        assert!(
+            refused(".step R9 list 1k").contains("R9"),
+            "an unknown element is named"
+        );
+        assert!(refused(".step V1x list 1k").to_uppercase().contains("V1X"));
+        assert!(refused(".step param R2 list 1k").contains("param"));
+        assert!(refused(".step lin R2 3k 1k 1k").contains("below"));
+        assert!(refused(".step lin R2 1k 3k 0").contains("positive"));
+        assert!(refused(".step dec R2 0 1k 1").contains("above zero"));
+        assert!(refused(".step dec R2 1k 1meg 2.5").contains("whole"));
+        assert!(refused(".step lin R2 1 1meg 1").contains("1000"));
+        assert!(refused(".step R2 list 1k 2k\n.step R1 list 1k").contains("only one"));
+    }
+
+    #[test]
+    fn a_step_on_something_without_a_single_value_is_refused() {
+        let text = "amp\nV1 in 0 1\nR1 in out 1k\nR2 out 0 1k\nE1 x 0 out 0 2\nR3 x 0 1k\n.step E1 list 1 2\n.op\n";
+        let e = parse(text).unwrap_err().to_string();
+        assert!(e.contains("E1") && e.contains("no single value"), "{e}");
+    }
+
+    #[test]
+    fn step_inside_a_subckt_is_refused() {
+        let e = parse("t\n.subckt S a b\nR1 a b 1k\n.step R1 list 1k\n.ends\n.op\n")
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("subckt"), "{e}");
+    }
+}
+
+mod noise {
+    use super::*;
+
+    const BASE: &str = "rc\nV1 in 0 DC 0 AC 1\nR1 in out 1k\nC1 out 0 1n\n";
+
+    fn card(card: &str) -> Analysis {
+        let p = parse(&format!("{BASE}{card}\n")).unwrap_or_else(|e| panic!("{card}: {e}"));
+        p.netlist.analyses.into_iter().next().expect("an analysis")
+    }
+
+    fn refused(card: &str) -> String {
+        match parse(&format!("{BASE}{card}\n")) {
+            Ok(_) => panic!("`{card}` should be refused"),
+            Err(e) => e.to_string(),
+        }
+    }
+
+    #[test]
+    fn both_forms_of_the_output_are_read() {
+        let a = card(".noise V(out) V1 dec 10 1 1meg");
+        let Analysis::Noise {
+            output,
+            reference,
+            source,
+            sweep,
+            points,
+            fstart,
+            fstop,
+        } = a
+        else {
+            panic!("not a noise analysis")
+        };
+        assert_eq!(
+            (output.as_str(), reference, source.as_str()),
+            ("out", None, "V1")
+        );
+        assert_eq!((sweep, points, fstart, fstop), (Sweep::Dec, 10, 1.0, 1e6));
+        let Analysis::Noise {
+            output, reference, ..
+        } = card(".noise V(out,in) v1 lin 5 1 100")
+        else {
+            panic!("not a noise analysis")
+        };
+        assert_eq!((output.as_str(), reference.as_deref()), ("out", Some("in")));
+    }
+
+    #[test]
+    fn a_noise_card_survives_being_written_and_read_again() {
+        for text in [
+            ".noise V(out) V1 dec 10 1 1meg",
+            ".noise V(out,in) V1 oct 3 10 10k",
+        ] {
+            let p = parse(&format!("{BASE}{text}\n")).unwrap();
+            let again = parse(&write(&p.netlist).unwrap()).unwrap();
+            assert_eq!(p.netlist.analyses, again.netlist.analyses, "{text}");
+        }
+    }
+
+    #[test]
+    fn a_bad_card_is_refused_with_the_reason() {
+        assert!(refused(".noise").contains("expected"));
+        assert!(refused(".noise V(out) V1 dec 10 1").contains("expected"));
+        assert!(refused(".noise I(R1) V1 dec 10 1 1meg").contains("expected"));
+        assert!(refused(".noise V(out) V1 log 10 1 1meg").contains("sweep type"));
+        assert!(refused(".noise V(out) V1 dec 0 1 1meg").contains("points"));
+        assert!(refused(".noise V(out) V1 dec 10 0 1meg").contains("fstart"));
+        assert!(refused(".noise V(nowhere) V1 dec 10 1 1meg").contains("nowhere"));
+        assert!(refused(".noise V(out) V9 dec 10 1 1meg").contains("V9"));
+        assert!(refused(".noise V(out) R1 dec 10 1 1meg")
+            .contains("R1 is not a voltage or current source"));
+    }
+}

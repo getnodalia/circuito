@@ -1,0 +1,8 @@
+RC low-pass with the capacitor stepped: fc = 1/(2 pi R C) moves from 15.9 kHz to 159 Hz
+* .step runs the analysis once per value of C1 and draws the curves together.
+V1 in 0 PULSE(0 1 0 1n 1n 5m 10m) AC 1
+R1 in out 1k
+C1 out 0 10n
+.step dec C1 10n 1u 1
+.ac dec 20 10 1meg
+.end

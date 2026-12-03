@@ -2,10 +2,11 @@
 //! The panels around a board: its layers, nets and footprints on the left, what is picked and the
 //! board's numbers on the right, and the design rules findings underneath.
 
+use circuito_app::boardedit::BoardAction;
 use circuito_app::commands::Cmd;
 use circuito_app::geometry::View;
 use circuito_app::i18n::{tr, trf};
-use circuito_app::pcbview::{self, Panel};
+use circuito_app::pcbview::{self, BoardTool, Panel};
 use circuito_app::workspace::{Open, Workspace};
 use circuito_pcb::board::{Board, NetId, TrackGeom};
 use circuito_pcb::drc::Severity;
@@ -14,6 +15,7 @@ use egui::{vec2, Align2, Color32, CornerRadius, RichText, Sense, Ui};
 use nodalia_theme::engineering::{self as eng_ui, layout, Look, TreeHit, TreeRow};
 use nodalia_theme::for_egui::color;
 
+use crate::inspector::{text, Asked};
 use crate::widgets::{field, icon, icon_button};
 
 fn caption(look: &Look, text: impl Into<String>) -> RichText {
@@ -70,7 +72,7 @@ pub fn layer_ink(look: &Look, layer: Layer) -> Color32 {
 // --- Left ---------------------------------------------------------------------------------------
 
 /// The left panel of a board: layers, nets or footprints.
-pub fn side(ui: &mut Ui, look: &Look, doc: &mut Open) {
+pub fn side(ui: &mut Ui, look: &Look, doc: &mut Open) -> Option<String> {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
         for (panel, name) in [
@@ -84,14 +86,13 @@ pub fn side(ui: &mut Ui, look: &Look, doc: &mut Open) {
         }
     });
     ui.add_space(4.0);
-    let Some(board) = doc.circuit.board.clone() else {
-        return;
-    };
+    let board = doc.circuit.board.clone()?;
     match doc.pcb.panel {
         Panel::Layers => layers(ui, look, doc, &board),
-        Panel::Nets => nets(ui, look, doc, &board),
+        Panel::Nets => return nets(ui, look, doc, &board),
         Panel::Parts => parts(ui, look, doc, &board),
     }
+    None
 }
 
 fn layers(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
@@ -237,11 +238,19 @@ fn matches(text: &str, filter: &str) -> bool {
     filter.is_empty() || text.to_lowercase().contains(&filter.to_lowercase())
 }
 
-fn nets(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
+fn nets(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) -> Option<String> {
+    let mut said = None;
     eng_ui::panel_header(ui, look, tr("Nets"), |ui| {
         ui.label(caption(look, board.nets.len().to_string()));
     });
     filter_box(ui, look, &mut doc.pcb.filter, tr("Filter nets"));
+    let new_id = egui::Id::NULL.with("board-new-net");
+    if let Some(name) = text(ui, look, new_id, "", tr("New net")) {
+        if !name.trim().is_empty() {
+            said = doc.apply_board(BoardAction::NewNet(name)).err();
+        }
+    }
+    ui.add_space(4.0);
     let shown: Vec<NetId> = board
         .nets
         .iter()
@@ -250,7 +259,7 @@ fn nets(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
         .collect();
     if shown.is_empty() {
         centred(ui, look, tr("No net matches."));
-        return;
+        return said;
     }
     let mut picked: Option<NetId> = None;
     egui::ScrollArea::vertical()
@@ -282,12 +291,56 @@ fn nets(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
     if let Some(id) = picked {
         doc.pcb.toggle_net(id);
     }
+    said
+}
+
+/// The readable, translated name of a library package.
+fn package_label(name: &str) -> &'static str {
+    match name {
+        "R_0402" => tr("Resistor 0402"),
+        "R_0603" => tr("Resistor 0603"),
+        "R_0805" => tr("Resistor 0805"),
+        "R_1206" => tr("Resistor 1206"),
+        "C_0402" => tr("Capacitor 0402"),
+        "C_0603" => tr("Capacitor 0603"),
+        "C_0805" => tr("Capacitor 0805"),
+        "SOT-23" => tr("Transistor SOT-23"),
+        "SOIC-8" => tr("IC SOIC-8 (1.27 mm)"),
+        "DIP-8" => tr("IC DIP-8 (7.62 mm)"),
+        "PinHeader_1x02" => tr("Pin header 1x2 (2.54 mm)"),
+        "PinHeader_1x04" => tr("Pin header 1x4 (2.54 mm)"),
+        _ => tr("Footprint"),
+    }
+}
+
+fn library_chooser(ui: &mut Ui, look: &Look, doc: &mut Open) {
+    ui.label(caption(look, tr("Add a footprint")));
+    let mut chosen: Option<&'static str> = None;
+    egui::ComboBox::from_id_salt("board-package")
+        .selected_text(package_label(&doc.pcb.package))
+        .width(ui.available_width())
+        .show_ui(ui, |ui| {
+            for info in circuito_pcb::library::PACKAGES {
+                if ui
+                    .selectable_label(doc.pcb.package == info.name, package_label(info.name))
+                    .clicked()
+                {
+                    chosen = Some(info.name);
+                }
+            }
+        });
+    if let Some(name) = chosen {
+        doc.pcb.package = name.to_owned();
+        doc.set_board_tool(BoardTool::Place);
+    }
+    ui.add_space(6.0);
 }
 
 fn parts(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
     eng_ui::panel_header(ui, look, tr("Footprints"), |ui| {
         ui.label(caption(look, board.footprints.len().to_string()));
     });
+    library_chooser(ui, look, doc);
     filter_box(ui, look, &mut doc.pcb.filter, tr("Filter footprints"));
     let shown: Vec<usize> = board
         .footprints
@@ -371,7 +424,7 @@ fn length_mm(board: &Board, net: NetId) -> f64 {
 }
 
 /// The properties panel of a board.
-pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open) {
+pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open, asked: &mut Asked) {
     let (Some(board), Some(scene)) = (&doc.circuit.board, &doc.circuit.scene) else {
         return;
     };
@@ -382,8 +435,26 @@ pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open) {
             if let Some(f) = doc.pcb.footprint.and_then(|i| board.footprints.get(i)) {
                 eng_ui::panel_header(ui, look, tr("Footprint"), |_| {});
                 eng_ui::properties(ui, "footprint-props", |ui| {
-                    eng_ui::property(ui, look, tr("Reference"), |ui| read_only(ui, look, &f.reference));
-                    eng_ui::property(ui, look, tr("Value"), |ui| read_only(ui, look, &f.value));
+                    eng_ui::property(ui, look, tr("Reference"), |ui| {
+                        let id = egui::Id::NULL.with(("board-ref", f.id.0));
+                        if let Some(new) = text(ui, look, id, &f.reference, "") {
+                            asked.board.push(BoardAction::Fields {
+                                footprint: f.id,
+                                reference: new,
+                                value: f.value.clone(),
+                            });
+                        }
+                    });
+                    eng_ui::property(ui, look, tr("Value"), |ui| {
+                        let id = egui::Id::NULL.with(("board-value", f.id.0));
+                        if let Some(new) = text(ui, look, id, &f.value, "") {
+                            asked.board.push(BoardAction::Fields {
+                                footprint: f.id,
+                                reference: f.reference.clone(),
+                                value: new,
+                            });
+                        }
+                    });
                     eng_ui::property(ui, look, tr("Package"), |ui| read_only(ui, look, &f.package));
                     eng_ui::property(ui, look, tr("Position"), |ui| {
                         read_only(
@@ -408,6 +479,45 @@ pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open) {
                     eng_ui::property(ui, look, tr("Pads"), |ui| {
                         read_only(ui, look, &f.pads.len().to_string());
                     });
+                });
+                ui.add_space(6.0);
+                ui.label(caption(look, tr("Pad nets")));
+                eng_ui::properties(ui, "footprint-pads", |ui| {
+                    for pad in f.pads.iter().take(64) {
+                        let label = trf("Pad {}", &[&pad.number]);
+                        eng_ui::property(ui, look, &label, |ui| {
+                            let shown = pad
+                                .net
+                                .map_or_else(|| tr("(no net)").to_owned(), |n| board.net_name(Some(n)));
+                            egui::ComboBox::from_id_salt(("board-pad-net", f.id.0, pad.id.0))
+                                .selected_text(shown)
+                                .width(ui.available_width())
+                                .show_ui(ui, |ui| {
+                                    if ui
+                                        .selectable_label(pad.net.is_none(), tr("(no net)"))
+                                        .clicked()
+                                    {
+                                        asked.board.push(BoardAction::PadNet {
+                                            footprint: f.id,
+                                            pad: pad.id,
+                                            net: None,
+                                        });
+                                    }
+                                    for n in board.nets.iter().take(500) {
+                                        if ui
+                                            .selectable_label(pad.net == Some(n.id), n.name.as_str())
+                                            .clicked()
+                                        {
+                                            asked.board.push(BoardAction::PadNet {
+                                                footprint: f.id,
+                                                pad: pad.id,
+                                                net: Some(n.id),
+                                            });
+                                        }
+                                    }
+                                });
+                        });
+                    }
                 });
                 ui.add_space(10.0);
             }
@@ -572,8 +682,10 @@ pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open) {
             ui.add(
                 egui::Label::new(caption(
                     look,
-                    if doc.pcb.tool == circuito_app::pcbview::BoardTool::Route {
+                    if doc.pcb.tool == BoardTool::Route {
                         tr("Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.")
+                    } else if doc.pcb.tool == BoardTool::Place {
+                        tr("Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.")
                     } else {
                         tr("Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.")
                     },

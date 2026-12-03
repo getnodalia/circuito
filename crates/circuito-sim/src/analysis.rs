@@ -4,13 +4,14 @@
 use nodalia_numerics::{Complex64, Lu, Matrix};
 
 use circuito_core::netlist::{Analysis, Netlist, Sweep};
+use circuito_core::value::format_value;
 
 use crate::compile::{Circuit, Dev, Sig, NONE};
 use crate::devices::diode_iv;
 use crate::engine::{v, Ctx, Mode, Solver, State, Stats};
 use crate::error::SimError;
 use crate::options::{Control, Integration, Options};
-use crate::result::{AnalysisResult, Kind, RunInfo, Signal, Table, Values};
+use crate::result::{AnalysisResult, Kind, RunInfo, Signal, Table, Unit, Values};
 
 /// Most samples (points times signals) a result may hold.
 pub const MAX_SAMPLES: usize = 40_000_000;
@@ -53,6 +54,29 @@ pub fn simulate(
         } => run_tran(
             netlist, *tstep, *tstop, *tstart, *tmax, *uic, options, control,
         ),
+        Analysis::Noise {
+            output,
+            reference,
+            source,
+            sweep,
+            points,
+            fstart,
+            fstop,
+        } => run_noise(
+            netlist,
+            &NoiseRequest {
+                card: analysis.to_string(),
+                output,
+                reference: reference.as_deref(),
+                source,
+                sweep: *sweep,
+                points: *points,
+                fstart: *fstart,
+                fstop: *fstop,
+            },
+            options,
+            control,
+        ),
     }
 }
 
@@ -71,6 +95,200 @@ pub fn simulate_all(
         .iter()
         .map(|a| simulate(netlist, a, &opts, control))
         .collect())
+}
+
+/// One run of a `.step`: the value the target had, and what the analysis made of it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StepRun {
+    /// The element (or `TEMP`) that was stepped.
+    pub target: String,
+    /// Its value in this run.
+    pub value: f64,
+    /// The analysis with that value. Each value succeeds or fails on its own.
+    pub result: Result<AnalysisResult, SimError>,
+}
+
+/// Run `analysis` once per value of the netlist's `.step`.
+///
+/// The runs are in the order the `.step` card gives. A value the circuit cannot be simulated
+/// with (a singular matrix, no convergence) fails its own run and the others still go ahead. The
+/// total number of samples over all the runs is capped at [`MAX_SAMPLES`]: runs past it fail
+/// with a message saying so.
+///
+/// # Errors
+/// The netlist has no `.step`, or an option or the analysis request is out of range.
+pub fn simulate_steps(
+    netlist: &Netlist,
+    analysis: &Analysis,
+    control: &Control,
+) -> Result<Vec<StepRun>, SimError> {
+    let Some(step) = &netlist.step else {
+        return Err(SimError::Invalid("the netlist has no .step card".into()));
+    };
+    analysis.validate()?;
+    let mut samples = 0usize;
+    let mut runs = Vec::with_capacity(step.values.len());
+    let total = step.values.len();
+    for (index, &value) in step.values.iter().enumerate() {
+        let part = control.slice(index, total);
+        let result = if samples > MAX_SAMPLES {
+            Err(SimError::Invalid(format!(
+                "the runs of the .step hold more than {MAX_SAMPLES} samples between them; use fewer values or a coarser analysis"
+            )))
+        } else {
+            netlist
+                .with_step_value(&step.target, value)
+                .map_err(|e| SimError::Netlist(e.to_string()))
+                .and_then(|n| {
+                    let options = Options::from_netlist(&n)?;
+                    simulate(&n, analysis, &options, &part)
+                })
+        };
+        if let Ok(r) = &result {
+            samples = samples.saturating_add(
+                r.table
+                    .axis
+                    .len()
+                    .saturating_mul(r.table.signals.len().max(1)),
+            );
+        }
+        runs.push(StepRun {
+            target: step.target.clone(),
+            value,
+            result,
+        });
+        if control.check().is_err() {
+            break;
+        }
+    }
+    Ok(runs)
+}
+
+/// Most points a combined `.step` result puts on a shared axis when the runs' own axes differ.
+const COMBINED_POINTS: usize = 4000;
+
+/// Merge the runs of a `.step` into one result, so a plot can draw the family of curves: every
+/// signal of every run, named `V(out) [R2=1k]`.
+///
+/// When the runs share one axis (`.op`, `.dc`, `.ac`) the samples are the solver's own. A
+/// transient picks its own time points for each value, so then the runs are resampled by linear
+/// interpolation onto one uniform axis over the time they all cover, and the result says so in
+/// its warnings. A run that failed is left out and named in the warnings.
+///
+/// # Errors
+/// Every run failed (the first failure is returned), or the runs' axes differ and a signal is a
+/// phasor.
+pub fn combine_steps(runs: &[StepRun]) -> Result<AnalysisResult, SimError> {
+    let ok: Vec<(&StepRun, &AnalysisResult)> = runs
+        .iter()
+        .filter_map(|r| r.result.as_ref().ok().map(|x| (r, x)))
+        .collect();
+    let Some((_, first)) = ok.first() else {
+        return Err(runs
+            .iter()
+            .find_map(|r| r.result.as_ref().err().cloned())
+            .unwrap_or_else(|| SimError::Invalid("the .step has no runs".into())));
+    };
+    let mut info = first.info.clone();
+    info.analysis = format!(
+        "{} over {} values of {}",
+        info.analysis,
+        runs.len(),
+        runs.first().map_or("", |r| r.target.as_str())
+    );
+    info.newton_iterations = ok.iter().map(|(_, r)| r.info.newton_iterations).sum();
+    info.factorizations = ok.iter().map(|(_, r)| r.info.factorizations).sum();
+    info.accepted_steps = ok.iter().map(|(_, r)| r.info.accepted_steps).sum();
+    info.rejected_steps = ok.iter().map(|(_, r)| r.info.rejected_steps).sum();
+    info.warnings = Vec::new();
+    for r in runs {
+        if let Err(e) = &r.result {
+            info.warnings.push(format!(
+                "{} = {} was left out: {e}",
+                r.target,
+                format_value(r.value)
+            ));
+        }
+    }
+    let shared = ok.iter().all(|(_, r)| r.table.axis == first.table.axis);
+    let axis: Vec<f64> = if shared {
+        first.table.axis.clone()
+    } else {
+        let lo = ok
+            .iter()
+            .filter_map(|(_, r)| r.table.axis.first().copied())
+            .fold(f64::NEG_INFINITY, f64::max);
+        let hi = ok
+            .iter()
+            .filter_map(|(_, r)| r.table.axis.last().copied())
+            .fold(f64::INFINITY, f64::min);
+        let longest = ok
+            .iter()
+            .map(|(_, r)| r.table.axis.len())
+            .max()
+            .unwrap_or(2);
+        let n = longest.clamp(2, COMBINED_POINTS);
+        if !(lo.is_finite() && hi.is_finite() && hi > lo) {
+            return Err(SimError::Invalid(
+                "the runs of the .step have no stretch of the axis in common".into(),
+            ));
+        }
+        info.warnings.push(format!(
+            "each value picks its own time points, so the runs are shown on {n} evenly spaced points from {} to {} (linear interpolation)",
+            format_value(lo),
+            format_value(hi)
+        ));
+        (0..n)
+            .map(|i| lo + (hi - lo) * i as f64 / (n - 1) as f64)
+            .collect()
+    };
+    let mut signals = Vec::new();
+    for (run, r) in &ok {
+        let tag = format!("[{}={}]", run.target, format_value(run.value));
+        for sig in &r.table.signals {
+            let values = match (&sig.values, shared) {
+                (v, true) => v.clone(),
+                (Values::Real(v), false) => Values::Real(
+                    axis.iter()
+                        .map(|&x| interpolate(&r.table.axis, v, x))
+                        .collect(),
+                ),
+                (Values::Complex(_), false) => {
+                    return Err(SimError::Invalid(
+                        "the runs of the .step have different axes and complex signals".into(),
+                    ))
+                }
+            };
+            signals.push(Signal {
+                name: format!("{} {tag}", sig.name),
+                unit: sig.unit,
+                values,
+            });
+        }
+    }
+    Ok(AnalysisResult {
+        kind: first.kind,
+        table: Table {
+            axis_name: first.table.axis_name.clone(),
+            axis,
+            signals,
+        },
+        info,
+    })
+}
+
+/// `y` at `x` by linear interpolation over a non-decreasing `xs`, clamped at the ends.
+fn interpolate(xs: &[f64], ys: &[f64], x: f64) -> f64 {
+    let i = xs.partition_point(|&a| a <= x);
+    match (
+        i.checked_sub(1).and_then(|k| xs.get(k).zip(ys.get(k))),
+        xs.get(i).zip(ys.get(i)),
+    ) {
+        (Some((&x0, &y0)), Some((&x1, &y1))) if x1 > x0 => y0 + (y1 - y0) * (x - x0) / (x1 - x0),
+        (Some((_, &y0)), _) => y0,
+        (None, Some((_, &y1))) => y1,
+        (None, None) => 0.0,
+    }
 }
 
 /// The frequencies of an `.ac` sweep: `points` per decade or octave (inclusive of `fstart`,
@@ -95,6 +313,319 @@ pub fn ac_frequencies(sweep: Sweep, points: u32, fstart: f64, fstop: f64) -> Vec
             (0..=n).map(|i| fstart * base.powf(i as f64 / np)).collect()
         }
     }
+}
+
+/// Boltzmann's constant, J/K (exact since 2019).
+const K_B: f64 = 1.380_649e-23;
+/// The elementary charge, C (exact since 2019).
+const Q_E: f64 = 1.602_176_634e-19;
+
+struct NoiseRequest<'a> {
+    /// The card as written back.
+    card: String,
+    output: &'a str,
+    reference: Option<&'a str>,
+    source: &'a str,
+    sweep: Sweep,
+    points: u32,
+    fstart: f64,
+    fstop: f64,
+}
+
+/// One independent noise current: between unknowns `a` and `b` with a one-sided power spectral
+/// density `psd` in A^2/Hz, belonging to the element `owner`.
+struct NoiseSource {
+    a: usize,
+    b: usize,
+    psd: f64,
+    owner: String,
+}
+
+/// The unknown of a node by name, ignoring case; ground is `NONE`.
+fn node_unknown(ckt: &Circuit, name: &str) -> Result<usize, SimError> {
+    if name == "0" || name.eq_ignore_ascii_case("gnd") {
+        return Ok(NONE);
+    }
+    ckt.node_plain
+        .iter()
+        .position(|n| n.eq_ignore_ascii_case(name))
+        .ok_or_else(|| SimError::Invalid(format!(".noise: there is no node `{name}`")))
+}
+
+/// Thermal noise of every resistance and shot noise of every diode at the operating point `x`,
+/// at `temp_c` degrees Celsius. Transistor channels are not modelled: they are named in the
+/// second value so the result can say what it leaves out.
+fn noise_sources(ckt: &Circuit, x: &[f64], temp_c: f64) -> (Vec<NoiseSource>, Vec<String>) {
+    let four_kt = 4.0 * K_B * (temp_c + 273.15);
+    let mut out = Vec::new();
+    let mut left_out = Vec::new();
+    let thermal = |out: &mut Vec<NoiseSource>, a: usize, b: usize, g: f64, owner: &str| {
+        if g.is_finite() && g > 0.0 {
+            out.push(NoiseSource {
+                a,
+                b,
+                psd: four_kt * g,
+                owner: owner.to_string(),
+            });
+        }
+    };
+    for (i, d) in ckt.devs.iter().enumerate() {
+        let name = ckt.dev_names.get(i).map_or("", String::as_str);
+        match d {
+            Dev::R { a, b, g } => thermal(&mut out, *a, *b, *g, name),
+            Dev::D {
+                a, ai, c, rs_g, p, ..
+            } => {
+                thermal(&mut out, *a, *ai, *rs_g, name);
+                let vd = x.get(*ai).copied().unwrap_or(0.0) - x.get(*c).copied().unwrap_or(0.0);
+                let (id, _) = diode_iv(p, vd);
+                if id.is_finite() {
+                    out.push(NoiseSource {
+                        a: *ai,
+                        b: *c,
+                        psd: 2.0 * Q_E * id.abs(),
+                        owner: name.to_string(),
+                    });
+                }
+            }
+            Dev::Q {
+                c,
+                cx,
+                b,
+                bx,
+                e,
+                ex,
+                rc_g,
+                rb_g,
+                re_g,
+                ..
+            } => {
+                thermal(&mut out, *c, *cx, *rc_g, name);
+                thermal(&mut out, *b, *bx, *rb_g, name);
+                thermal(&mut out, *e, *ex, *re_g, name);
+                left_out.push(name.to_string());
+            }
+            Dev::M {
+                d,
+                dx,
+                s,
+                sx,
+                rd_g,
+                rs_g,
+                ..
+            } => {
+                thermal(&mut out, *d, *dx, *rd_g, name);
+                thermal(&mut out, *s, *sx, *rs_g, name);
+                left_out.push(name.to_string());
+            }
+            _ => {}
+        }
+    }
+    (out, left_out)
+}
+
+fn run_noise(
+    netlist: &Netlist,
+    req: &NoiseRequest<'_>,
+    opts: &Options,
+    ctl: &Control,
+) -> Result<AnalysisResult, SimError> {
+    let ckt = Circuit::compile(netlist, opts, false)?;
+    ckt.check_topology(true)?;
+    let out_i = node_unknown(&ckt, req.output)?;
+    let ref_i = match req.reference {
+        Some(r) => node_unknown(&ckt, r)?,
+        None => NONE,
+    };
+    if out_i == ref_i {
+        return Err(SimError::Invalid(
+            ".noise: the output and its reference are the same node".into(),
+        ));
+    }
+    let src_dev = ckt
+        .sources
+        .get(&req.source.to_uppercase())
+        .and_then(|&i| ckt.devs.get(i))
+        .ok_or_else(|| {
+            SimError::Invalid(format!(
+                ".noise: `{}` is not a voltage or current source of the circuit",
+                req.source
+            ))
+        })?;
+    let n = ckt.n;
+    // The unit stimulus of the input source: its noise is referred to this.
+    let mut stim = vec![Complex64::new(0.0, 0.0); n];
+    let current_input = match src_dev {
+        Dev::V { br, .. } => {
+            if let Some(slot) = stim.get_mut(*br) {
+                *slot = Complex64::new(1.0, 0.0);
+            }
+            false
+        }
+        Dev::I { p, n: nn, .. } => {
+            if *p != NONE {
+                if let Some(slot) = stim.get_mut(*p) {
+                    *slot -= Complex64::new(1.0, 0.0);
+                }
+            }
+            if *nn != NONE {
+                if let Some(slot) = stim.get_mut(*nn) {
+                    *slot += Complex64::new(1.0, 0.0);
+                }
+            }
+            true
+        }
+        _ => {
+            return Err(SimError::Invalid(format!(
+                ".noise: `{}` is not a voltage or current source",
+                req.source
+            )))
+        }
+    };
+    let freqs = ac_frequencies(req.sweep, req.points, req.fstart, req.fstop);
+    let mut s = Solver::new(&ckt, opts, ctl);
+    let mut st = State::new(&ckt);
+    let base = Ctx::dc(opts.gmin);
+    s.dc_op(&mut st, &base, ".noise (operating point)")?;
+    s.asm.clear();
+    let mut lim = st.lim.clone();
+    let lin = Ctx {
+        limit: false,
+        ..base
+    };
+    ckt.assemble(&st.x, &mut lim, &st.sw_on, &lin, &mut s.asm);
+    let (g, c) = (s.asm.g.clone(), s.asm.c.clone());
+    let (sources, left_out) = noise_sources(&ckt, &st.x, opts.temp);
+    let mut owners: Vec<String> = Vec::new();
+    for src in &sources {
+        if !owners.contains(&src.owner) {
+            owners.push(src.owner.clone());
+        }
+    }
+    if freqs.len().saturating_mul(owners.len() + 2) > MAX_SAMPLES {
+        return Err(SimError::TooLarge(format!(
+            "the sweep would store {} points of {} signals",
+            freqs.len(),
+            owners.len() + 2
+        )));
+    }
+    let mut onoise = Vec::with_capacity(freqs.len());
+    let mut inoise = Vec::with_capacity(freqs.len());
+    let mut per_owner: Vec<Vec<f64>> = vec![Vec::with_capacity(freqs.len()); owners.len()];
+    for (fi, &f) in freqs.iter().enumerate() {
+        ctl.check()?;
+        let w = std::f64::consts::TAU * f;
+        let data: Vec<Complex64> = g
+            .iter()
+            .zip(&c)
+            .map(|(&gi, &ci)| Complex64::new(gi, w * ci))
+            .collect();
+        let m = Matrix::new(n, n, data).map_err(|e| SimError::Invalid(e.to_string()))?;
+        let lu = Lu::factor(&m).map_err(|e| match e {
+            nodalia_numerics::NumError::Singular { column } => ckt.singular_error(column),
+            other => SimError::Invalid(other.to_string()),
+        })?;
+        s.stats.factorizations += 1;
+        let transfer = |rhs: &[Complex64]| -> Result<Complex64, SimError> {
+            let x = lu
+                .solve(rhs)
+                .map_err(|e| SimError::Invalid(e.to_string()))?;
+            let at = |i: usize| {
+                if i == NONE {
+                    Complex64::new(0.0, 0.0)
+                } else {
+                    x.get(i).copied().unwrap_or(Complex64::new(0.0, 0.0))
+                }
+            };
+            Ok(at(out_i) - at(ref_i))
+        };
+        let gain = transfer(&stim)?.norm();
+        let mut total = 0.0;
+        let mut by_owner = vec![0.0; owners.len()];
+        for src in &sources {
+            let mut rhs = vec![Complex64::new(0.0, 0.0); n];
+            if src.a != NONE {
+                if let Some(slot) = rhs.get_mut(src.a) {
+                    *slot += Complex64::new(1.0, 0.0);
+                }
+            }
+            if src.b != NONE {
+                if let Some(slot) = rhs.get_mut(src.b) {
+                    *slot -= Complex64::new(1.0, 0.0);
+                }
+            }
+            let h = transfer(&rhs)?.norm();
+            let power = src.psd * h * h;
+            total += power;
+            if let Some(k) = owners.iter().position(|o| *o == src.owner) {
+                if let Some(slot) = by_owner.get_mut(k) {
+                    *slot += power;
+                }
+            }
+        }
+        if !total.is_finite() {
+            return Err(SimError::NonFinite(format!("the noise at {f} Hz")));
+        }
+        onoise.push(total.sqrt());
+        inoise.push(if gain > 0.0 {
+            total.sqrt() / gain
+        } else {
+            f64::INFINITY
+        });
+        for (col, p) in per_owner.iter_mut().zip(by_owner) {
+            col.push(p.sqrt());
+        }
+        ctl.report((fi + 1) as f64 / freqs.len() as f64);
+    }
+    let density = if current_input {
+        Unit::AmpPerRootHz
+    } else {
+        Unit::VoltPerRootHz
+    };
+    let mut signals = vec![
+        Signal {
+            name: "onoise".into(),
+            unit: Unit::VoltPerRootHz,
+            values: Values::Real(onoise),
+        },
+        Signal {
+            name: "inoise".into(),
+            unit: density,
+            values: Values::Real(inoise),
+        },
+    ];
+    for (owner, vals) in owners.iter().zip(per_owner) {
+        signals.push(Signal {
+            name: format!("onoise({owner})"),
+            unit: Unit::VoltPerRootHz,
+            values: Values::Real(vals),
+        });
+    }
+    let mut warnings = model_warnings(netlist);
+    if !left_out.is_empty() {
+        warnings.push(format!(
+            "the noise of the transistor channel and junctions of {} is not modelled; only their series resistances count",
+            left_out.join(", ")
+        ));
+    }
+    let info = make_info(
+        opts,
+        req.card.clone(),
+        &s.stats,
+        dc_method_name(s.stats.dc_rank).into(),
+        None,
+        None,
+        warnings,
+    );
+    Ok(AnalysisResult {
+        kind: Kind::Noise,
+        table: Table {
+            axis_name: "frequency".into(),
+            axis: freqs,
+            signals,
+        },
+        info,
+    })
 }
 
 fn dc_method_name(rank: u8) -> &'static str {

@@ -6,11 +6,14 @@
 //! board completely or leaves it as it was and returns an error. Nothing here draws anything and
 //! nothing runs the design rules: a front end calls [`crate::drc::run_drc`] after an edit.
 
-use crate::board::{Board, Footprint, Id, NetId, Track, TrackGeom, Via, ViaKind, DEFAULT_CLASS};
+use crate::board::{
+    Board, Footprint, Id, Net, NetId, Track, TrackGeom, Via, ViaKind, DEFAULT_CLASS,
+};
 use crate::error::{PcbError, Result};
 use crate::geom::point::Point;
 use crate::geom::shape::Shape;
 use crate::layer::Layer;
+use crate::library;
 use crate::transform::{pad_center, pad_copper_layers, pad_shape};
 use crate::units::{check_coord, check_positive, Nm, MM};
 
@@ -337,6 +340,123 @@ pub fn pick(board: &Board, p: Point, layer: Layer, slack: Nm) -> Option<Target> 
         }
     }
     None
+}
+
+/// The first reference of the form `{prefix}{n}` that no footprint on the board has yet.
+#[must_use]
+pub fn next_reference(board: &Board, prefix: &str) -> String {
+    let mut n = 1u32;
+    loop {
+        let candidate = format!("{prefix}{n}");
+        if !board.footprints.iter().any(|f| f.reference == candidate) {
+            return candidate;
+        }
+        n = n.saturating_add(1);
+        if n == u32::MAX {
+            return candidate;
+        }
+    }
+}
+
+/// Place a new footprint of library package `package` with its origin at `at`. It gets the next
+/// free reference of its kind (`R3`), a typical value, and pads without nets. Returns its id.
+///
+/// # Errors
+/// For a package the library does not have or a position out of range; nothing changes.
+pub fn place_footprint(board: &mut Board, package: &str, at: Point) -> Result<Id> {
+    check_coord(at.x, "footprint position")?;
+    check_coord(at.y, "footprint position")?;
+    let info = library::package(package)
+        .ok_or_else(|| PcbError::Invalid(format!("there is no footprint named {package}")))?;
+    let reference = next_reference(board, info.prefix);
+    let value = match info.prefix {
+        "R" => "10k",
+        "C" => "100n",
+        _ => "",
+    };
+    let fp = library::build(package, board.next_id().0, &reference, value, at)?;
+    let id = fp.id;
+    board.footprints.push(fp);
+    Ok(id)
+}
+
+/// Add a net called `name` (trimmed) to the default class, or return the one that already has the
+/// name. Returns its id.
+///
+/// # Errors
+/// For an empty name or one longer than 64 characters.
+pub fn add_net(board: &mut Board, name: &str) -> Result<NetId> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > 64 || name.chars().any(char::is_control) {
+        return Err(PcbError::Invalid(
+            "a net name is 1 to 64 characters without control characters".into(),
+        ));
+    }
+    if let Some(n) = board.nets.iter().find(|n| n.name == name) {
+        return Ok(n.id);
+    }
+    let id = NetId(
+        board
+            .nets
+            .iter()
+            .map(|n| n.id.0)
+            .max()
+            .unwrap_or(0)
+            .saturating_add(1),
+    );
+    board.nets.push(Net {
+        id,
+        name: name.to_string(),
+        class: DEFAULT_CLASS.to_string(),
+    });
+    Ok(id)
+}
+
+/// Connect pad `pad` of footprint `footprint` to `net` (or to none).
+///
+/// # Errors
+/// For a footprint, pad or net that does not exist; nothing changes.
+pub fn set_pad_net(board: &mut Board, footprint: Id, pad: Id, net: Option<NetId>) -> Result<()> {
+    check_net(board, net)?;
+    let fp = footprint_mut(board, footprint)?;
+    let p = fp
+        .pads
+        .iter_mut()
+        .find(|p| p.id == pad)
+        .ok_or_else(|| PcbError::Invalid(format!("there is no pad {}", pad.0)))?;
+    p.net = net;
+    Ok(())
+}
+
+/// Change a footprint's reference and value. The reference must be new on the board.
+///
+/// # Errors
+/// For an empty or repeated reference, or text that is too long; nothing changes.
+pub fn set_footprint_fields(board: &mut Board, id: Id, reference: &str, value: &str) -> Result<()> {
+    let (reference, value) = (reference.trim(), value.trim());
+    if reference.is_empty() || reference.chars().count() > 32 || value.chars().count() > 64 {
+        return Err(PcbError::Invalid(
+            "a reference is 1 to 32 characters and a value at most 64".into(),
+        ));
+    }
+    if reference.chars().any(char::is_control) || value.chars().any(char::is_control) {
+        return Err(PcbError::Invalid(
+            "text cannot hold control characters".into(),
+        ));
+    }
+    if board
+        .footprints
+        .iter()
+        .any(|f| f.id != id && f.reference == reference)
+    {
+        return Err(PcbError::Invalid(format!(
+            "another footprint is already called {reference}"
+        )));
+    }
+    let fp = footprint_mut(board, id)?;
+    fp.reference = reference.to_string();
+    fp.value = value.to_string();
+    Ok(())
 }
 
 /// Grid steps an editor offers, in nm: 0.01, 0.05, 0.1, 0.25, 0.5, 1 and 1.27 mm.

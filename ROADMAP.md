@@ -24,20 +24,23 @@ functional, validated (against analytic or published references), production-mat
 | KiCad: footprint files (`.kicad_mod`, `import-kicad`) | Experimental: one footprint becomes a board holding it; tested on a file written by hand; arcs in the drawing are not imported and there is no library browser or parts palette yet |
 | KiCad: symbol libraries (`.kicad_sym`), `.kicad_sch` export, other EDA formats (LTspice `.asc`, Eagle, EasyEDA, Altium) | Planned |
 | PCB view in the app: layers, nets, footprints, pours, rules-check findings | Partially functional; the scene builder and the pour triangulator are unit-tested, the interactions were checked by hand under a virtual display on Linux only |
-| PCB editing engine (`circuito_pcb::edit`): move, rotate, delete, tracks, routes, vias, snap, pick | Functional; every step validates and is all-or-nothing; 15 tests, including the checks that bad input changes nothing |
-| PCB editor in the app: select and drag, rotate, delete, route with corner flip and vias, grid, airwires, background rules check, undo/redo, save as `.circuito-pcb` or `.kicad_pcb` | Partially functional; the board-side logic has 10 tests, the mouse interactions were checked by hand under a virtual display on Linux only; no push-and-shove or walkaround, no placing new footprints, no bottom-side flip, the whole scene is rebuilt on every edit (not measured on a large board) |
+| PCB editing engine (`circuito_pcb::edit`): move, rotate, delete, tracks, routes, vias, snap, pick, place a footprint, new nets, pad nets | Functional; every step validates and is all-or-nothing; 15 edit tests and 5 library tests, including the checks that bad input changes nothing |
+| Footprint library (`circuito_pcb::library`) | Partially functional: 12 packages (chip R/C 0402 to 1206, SOT-23, SOIC-8, DIP-8, 1x02 and 1x04 headers); dimensions are nominal and were not compared with datasheets or IPC land patterns |
+| PCB editor in the app: select and drag, rotate, delete, route with corner flip and vias, grid, airwires, background rules check, undo/redo, save as `.circuito-pcb` or `.kicad_pcb` | Partially functional; the board-side logic has 12 tests, the mouse interactions (including the Place tool and its ghost) were checked by hand under a virtual display on Linux only; no push-and-shove or walkaround, no bottom-side flip, the whole scene is rebuilt on every edit (not measured on a large board) |
 | `.ic V(node)=` and `.nodeset V(node)=` | Functional for node voltages: checked against the RC charge and discharge closed forms; `.nodeset` only seeds Newton and is not a way to choose a state of a bistable circuit |
-| `.noise`, `.step`, Monte Carlo | Planned |
-| Zone fill, autorouting, differential-pair rules | Planned |
+| `.step` | Functional: one card per netlist, linear/decade/octave sweeps or a list over R, C, L, a source value or `TEMP`, at most 1000 values; the analysis runs once per value (cancelable) and the app draws a family of curves. Stepped transients are resampled onto one axis (the result says so); `.step param` and elements inside subcircuits are not supported |
+| `.noise` | Validated against closed forms: the thermal noise of a divider (4kT·R1‖R2), an RC low pass (4kTR/(1+(ωRC)²), 1e-9 relative), kT/C, diode shot noise and temperature scaling. Resistors, parasitic series resistances and diode shot noise only: transistor channel and flicker noise are not modelled and the result warns. Not compared with another simulator |
+| Monte Carlo | Planned |
+| Zone fill, push-and-shove routing, autorouting, differential-pair rules | Planned (zone fill and push-and-shove need a polygon boolean engine of our own, which does not exist yet) |
 | Comparison with another simulator's output | Not done |
 | PLC, industrial electrical, FPGA, embedded | Planned |
 
 ## Next
 
-1. PCB editor: placing footprints from a library, push-and-shove routing, bottom-side flip, zones; sheet management and hierarchy in the schematic editor, wire dragging
+1. PCB editor: push-and-shove routing, bottom-side flip, zones, a larger and verified footprint library; sheet management and hierarchy in the schematic editor, wire dragging
    with live rerouting, and your own parts.
 2. Validate Gerber output with an external viewer and publish the result here.
-3. Simulation: `.step`, `.noise`, Gummel-Poon, temperature scaling.
+3. Simulation: Monte Carlo, Gummel-Poon, transistor noise.
 4. Zone fill and routing aids.
 
 ## Known limitations

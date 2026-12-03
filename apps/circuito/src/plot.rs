@@ -11,6 +11,10 @@ use circuito_sim::{AnalysisResult, Kind, Signal, Unit, Values};
 pub enum Quantity {
     Voltage,
     Current,
+    /// A noise voltage density, V/√Hz.
+    NoiseVoltage,
+    /// A noise current density, A/√Hz.
+    NoiseCurrent,
 }
 
 /// How the signal is shown.
@@ -50,10 +54,12 @@ impl Panel {
     pub fn title(&self) -> &'static str {
         match (self.role, self.quantity) {
             (Role::Gain, Quantity::Voltage) => "Gain",
-            (Role::Gain, Quantity::Current) => "Current gain",
+            (Role::Gain, _) => "Current gain",
             (Role::Phase, _) => "Phase",
             (Role::Value, Quantity::Voltage) => "Voltage",
             (Role::Value, Quantity::Current) => "Current",
+            (Role::Value, Quantity::NoiseVoltage) => "Noise voltage",
+            (Role::Value, Quantity::NoiseCurrent) => "Noise current",
         }
     }
 
@@ -64,6 +70,8 @@ impl Panel {
             (Role::Phase, _) => "°",
             (Role::Value, Quantity::Voltage) => "V",
             (Role::Value, Quantity::Current) => "A",
+            (Role::Value, Quantity::NoiseVoltage) => "V/√Hz",
+            (Role::Value, Quantity::NoiseCurrent) => "A/√Hz",
         }
     }
 }
@@ -91,6 +99,8 @@ fn quantity(unit: Unit) -> Quantity {
     match unit {
         Unit::Volt => Quantity::Voltage,
         Unit::Ampere => Quantity::Current,
+        Unit::VoltPerRootHz => Quantity::NoiseVoltage,
+        Unit::AmpPerRootHz => Quantity::NoiseCurrent,
     }
 }
 
@@ -109,13 +119,14 @@ pub fn signals(result: &AnalysisResult) -> Vec<SignalInfo> {
         .collect()
 }
 
-/// What starts hidden: branch currents, which would crowd the voltages.
+/// What starts hidden: branch currents, which would crowd the voltages, and the part each
+/// element adds to the noise, which the total already holds.
 pub fn default_hidden(result: &AnalysisResult) -> HashSet<String> {
     result
         .table
         .signals
         .iter()
-        .filter(|s| s.unit == Unit::Ampere)
+        .filter(|s| s.unit == Unit::Ampere || s.name.starts_with("onoise("))
         .map(|s| s.name.clone())
         .collect()
 }
@@ -209,8 +220,9 @@ fn value_of(s: &Signal, i: usize, role: Role) -> Option<f64> {
 pub fn build(result: &AnalysisResult, hidden: &HashSet<String>) -> Plot {
     let table = &result.table;
     let ac = result.kind == Kind::Ac;
+    let log_x = ac || result.kind == Kind::Noise;
     let x_unit = match result.kind {
-        Kind::Ac => "Hz",
+        Kind::Ac | Kind::Noise => "Hz",
         Kind::Tran => "s",
         Kind::Dc => {
             if table.axis_name.to_ascii_uppercase().starts_with('I') {
@@ -228,7 +240,12 @@ pub fn build(result: &AnalysisResult, hidden: &HashSet<String>) -> Plot {
         } else {
             &[Role::Value]
         };
-        for q in [Quantity::Voltage, Quantity::Current] {
+        for q in [
+            Quantity::Voltage,
+            Quantity::Current,
+            Quantity::NoiseVoltage,
+            Quantity::NoiseCurrent,
+        ] {
             for role in roles {
                 let series: Vec<Series> = table
                     .signals
@@ -237,7 +254,7 @@ pub fn build(result: &AnalysisResult, hidden: &HashSet<String>) -> Plot {
                     .filter(|(_, s)| quantity(s.unit) == q && !hidden.contains(&s.name))
                     .map(|(slot, s)| {
                         let values = (0..s.len()).map(|i| value_of(s, i, *role));
-                        let mut pts = points(&table.axis, values, ac);
+                        let mut pts = points(&table.axis, values, log_x);
                         if *role == Role::Phase {
                             let mut ys: Vec<f64> = pts.iter().map(|p| p.1).collect();
                             unwrap_phase(&mut ys);
@@ -265,7 +282,7 @@ pub fn build(result: &AnalysisResult, hidden: &HashSet<String>) -> Plot {
     )));
     Plot {
         kind: result.kind,
-        x_log: ac,
+        x_log: log_x,
         x_unit,
         panels,
     }

@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use circuito_pcb::board::{Board, Id};
+use circuito_pcb::board::{Board, Id, NetId};
 use circuito_pcb::drc::{self, DrcReport};
 use circuito_pcb::edit::{self, Target};
 use circuito_pcb::geom::Point;
@@ -44,6 +44,25 @@ pub enum RouteStep {
     Laid,
     /// The track reached copper of its own net and is done.
     Finished,
+}
+
+/// A change made from the properties panel or the lists, applied after the frame is drawn.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum BoardAction {
+    /// A footprint's reference and value.
+    Fields {
+        footprint: Id,
+        reference: String,
+        value: String,
+    },
+    /// The net of one pad (`None` disconnects it).
+    PadNet {
+        footprint: Id,
+        pad: Id,
+        net: Option<NetId>,
+    },
+    /// A new net, by name.
+    NewNet(String),
 }
 
 fn shape(flip: bool) -> ConnectorShape {
@@ -147,6 +166,62 @@ impl Open {
         self.pcb.route = None;
         self.pcb.drag = None;
         Some(label)
+    }
+
+    /// Carry out a change from a panel. Returns whether the board changed.
+    ///
+    /// # Errors
+    /// The engine refused it; the board is as it was.
+    pub fn apply_board(&mut self, action: BoardAction) -> Result<bool, String> {
+        match action {
+            BoardAction::Fields {
+                footprint,
+                reference,
+                value,
+            } => self.edit_board("Edit footprint", None, |b| {
+                edit::set_footprint_fields(b, footprint, &reference, &value)
+            }),
+            BoardAction::PadNet {
+                footprint,
+                pad,
+                net,
+            } => self.edit_board("Connect pad", None, |b| {
+                edit::set_pad_net(b, footprint, pad, net)
+            }),
+            BoardAction::NewNet(name) => {
+                self.edit_board("Add net", None, |b| edit::add_net(b, &name).map(|_| ()))
+            }
+        }
+    }
+
+    /// Put the current library package down with its origin at `world` (snapped to the grid) and
+    /// pick it. The place tool stays on, for the next one.
+    ///
+    /// # Errors
+    /// The point is off the board's range or the engine refused the part.
+    pub fn place_press(&mut self, world: (f32, f32)) -> Result<(), String> {
+        let raw = to_board(world).ok_or_else(|| tr("That point is off the board.").to_owned())?;
+        let at = edit::snap(raw, self.pcb.grid);
+        let package = self.pcb.package.clone();
+        self.edit_board("Place footprint", None, |b| {
+            edit::place_footprint(b, &package, at).map(|_| ())
+        })?;
+        let last = self
+            .circuit
+            .board
+            .as_ref()
+            .and_then(|b| b.footprints.len().checked_sub(1));
+        self.pcb.footprint = last;
+        self.pcb.picked = None;
+        self.pcb.net = None;
+        Ok(())
+    }
+
+    /// Where the footprint of the current package would land with the pointer at `world`.
+    #[must_use]
+    pub fn place_preview(&self, world: (f32, f32)) -> Option<circuito_pcb::board::Footprint> {
+        let at = edit::snap(to_board(world)?, self.pcb.grid);
+        circuito_pcb::library::build(&self.pcb.package, 1, "?", "", at).ok()
     }
 
     /// Choose what the pointer does. Whatever was half done is let go.
@@ -608,5 +683,81 @@ mod tests {
         assert!(d.airwires.len() > open, "VCC lost its track");
         d.undo_board();
         assert_eq!(d.airwires.len(), open);
+    }
+}
+
+#[cfg(test)]
+mod place_tests {
+    use super::*;
+    use crate::document::Circuit;
+    use crate::workspace::Workspace;
+
+    fn open() -> Workspace {
+        let mut ws = Workspace::new(None);
+        ws.open(Circuit::sample_board().unwrap());
+        ws
+    }
+
+    #[test]
+    fn placing_picks_the_part_and_undo_takes_it_back() {
+        let mut ws = open();
+        let d = ws.active_mut().unwrap();
+        let before = d.circuit.board.clone().unwrap();
+        d.pcb.package = "SOT-23".into();
+        d.set_board_tool(BoardTool::Place);
+        d.place_press((10.04, -5.02)).unwrap();
+        let after = d.circuit.board.clone().unwrap();
+        assert_eq!(after.footprints.len(), before.footprints.len() + 1);
+        let fp = after.footprints.last().unwrap();
+        assert_eq!(fp.package, "SOT-23");
+        assert_eq!(fp.reference, "Q1");
+        // Snapped to the 0.1 mm grid.
+        assert_eq!((fp.position.x, fp.position.y), (10_000_000, 5_000_000));
+        assert_eq!(d.pcb.footprint, Some(after.footprints.len() - 1));
+        assert!(d.undo_board().is_some());
+        assert_eq!(d.circuit.board.clone().unwrap(), before);
+        assert!(d.place_press((f32::NAN, 0.0)).is_err());
+    }
+
+    #[test]
+    fn panel_actions_connect_pads_and_make_nets() {
+        let mut ws = open();
+        let d = ws.active_mut().unwrap();
+        d.pcb.package = "R_0805".into();
+        d.place_press((10.0, -5.0)).unwrap();
+        let board = d.circuit.board.clone().unwrap();
+        let fp = board.footprints.last().unwrap();
+        let (fid, pad) = (fp.id, fp.pads[0].id);
+        assert_eq!(d.apply_board(BoardAction::NewNet("CLK".into())), Ok(true));
+        let net = d
+            .circuit
+            .board
+            .as_ref()
+            .unwrap()
+            .nets
+            .iter()
+            .find(|n| n.name == "CLK")
+            .unwrap()
+            .id;
+        assert_eq!(
+            d.apply_board(BoardAction::PadNet {
+                footprint: fid,
+                pad,
+                net: Some(net)
+            }),
+            Ok(true)
+        );
+        let now = d.circuit.board.clone().unwrap();
+        assert_eq!(now.footprints.last().unwrap().pads[0].net, Some(net));
+        // The same name again changes nothing and leaves no step.
+        assert_eq!(d.apply_board(BoardAction::NewNet("CLK".into())), Ok(false));
+        assert!(d
+            .apply_board(BoardAction::Fields {
+                footprint: fid,
+                reference: "R1".into(),
+                value: "1k".into()
+            })
+            .is_err());
+        assert_eq!(d.circuit.board.clone().unwrap(), now);
     }
 }

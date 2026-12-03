@@ -51,8 +51,7 @@ ABSTOL, VNTOL, GMIN, TEMP, TRTOL, CHGTOL, ITL1, ITL4, METHOD.
 
 ## Verified
 
-All tests run with no network or display; `cargo test -p circuito-sim` is 62 tests (12 unit, 21 DC,
-9 AC, 14 transient, 6 robustness). Tolerances are in the tests and are tight (`reltol 1e-9`,
+All tests run with no network or display; `cargo test -p circuito-sim` runs the unit, DC, AC, transient, step, noise and robustness tests (see the files in `tests/`). Tolerances are in the tests and are tight (`reltol 1e-9`,
 `gmin 1e-15`) where a closed form exists.
 
 - DC against closed forms: dividers, a Wheatstone bridge, the four controlled sources, a diode with
@@ -84,9 +83,36 @@ bistable circuit: gmin or source stepping, when they are needed, start again fro
 against the RC discharge and charge closed forms in `tests/tran.rs`; `.ic` of a branch current
 (`I(L1)=`) is refused, use the inductor's `ic=`.
 
+## Parameter steps (`.step`)
+
+One `.step` card per netlist: `.step [lin|dec|oct] NAME start stop inc` or `.step NAME list v1 v2 ...`,
+where NAME is a resistor, capacitor or inductor (its value), a V or I source (its DC value) or
+`TEMP`; at most 1000 values, and the values are fixed when the card is read. `simulate_steps` runs the
+chosen analysis once per value (each run reports progress as a slice of the whole and can be
+cancelled; a failed run is kept as a warning, not hidden), and `combine_steps` folds the runs into one
+result with signals named like `V(out) [R2=1k]`. Transients of different runs end up on different
+time axes, so they are resampled linearly onto one axis of at most 4000 points and the result says
+so. Checked in `tests/step.rs` against the divider formula, the RC corner and time constant for each
+value, and the diode's temperature coefficient. `.step param`, stepping inside a subcircuit and
+several `.step` cards are not supported.
+
+## Noise (`.noise`)
+
+`.noise V(out[,ref]) SRC dec|oct|lin points fstart fstop`. At every frequency the small-signal
+matrix is factored once and solved once per noise source (resistor thermal noise 4kT/R and the same
+for parasitic series resistances of diodes and transistors; diode shot noise 2q|Id|, with the
+operating point from the DC solution at the circuit's temperature). Output signals: `onoise` (V/√Hz or
+A/√Hz), `inoise` (referred to the input source, infinite when the gain is zero rather than a wrong
+number) and `onoise(ELEM)` for each source's share; the parts add in power. Checked in
+`tests/noise.rs`: the divider's 4kT(R1‖R2) (about 9.1 nV/√Hz for 5 kΩ), the RC low pass
+4kTR/(1+(ωRC)²) to 1e-9, the integral kT/C to 0.5 %, diode shot noise with its dynamic resistance, and
+temperature scaling. **Not modelled:** BJT and MOSFET channel and base shot noise, flicker (1/f)
+noise; a netlist with such a device gets a warning that names it. Not compared with another
+simulator.
+
 ## Not implemented
 
-`.noise`, `.tf`, `.step`, Monte Carlo, the Gummel-Poon extras (high
+`.tf`, Monte Carlo, the Gummel-Poon extras (high
 injection, Kirk effect), Meyer gate capacitances and bulk junction diodes in the MOSFET, temperature
 scaling of capacitances and junction potentials. Convergence is judged on the solution vector only.
 Transient output is at the solver's own accepted time points, not resampled to `tstep`. Not compared
