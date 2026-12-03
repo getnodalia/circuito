@@ -87,7 +87,8 @@ drawing and the code changes, edit the code and the drawing changes.
 - **An electrical rules check** (`circuito-erc`): 25 rules with stable codes, listed in the app and
   available as JSON.
 - **PCB outputs** (`circuito-pcb`): a board model, an exact-geometry design-rules check, Gerber
-  RS-274X/X2, Excellon drill, pick-and-place and BOM CSV.
+  RS-274X/X2, Excellon drill, pick-and-place and BOM CSV, all built in one go
+  (`package::manufacturing`); the app writes them from **File ▸ Export manufacturing files…**.
 - **KiCad files** (`circuito-kicad`, experimental): imports a `.kicad_pcb` (KiCad 7 and 8
   syntax) into a board: nets, top-side footprints and pads, tracks, vias, zones, outline and
   graphics; and a `.kicad_sch` (KiCad 6 to 9) into a schematic: every placed symbol with its pins

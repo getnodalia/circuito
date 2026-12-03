@@ -584,6 +584,7 @@ fn short_label(cmd: Cmd) -> &'static str {
         Cmd::MirrorHorizontal => tr("Mirror"),
         Cmd::ToggleScript => tr("Code"),
         Cmd::Open => tr("Open"),
+        Cmd::ExportManufacturing => tr("Export"),
         Cmd::Reload => tr("Reload"),
         Cmd::FitView => tr("Fit"),
         Cmd::ZoomIn => tr("Zoom in"),
@@ -751,7 +752,13 @@ fn title_menus(ui: &mut Ui, look: &Look, cmds: &mut Vec<Cmd>) {
             item(ui, cmd, cmds);
         }
         menu::separator(ui, look);
-        for cmd in [Cmd::Save, Cmd::SaveAs, Cmd::Reload, Cmd::CloseDocument] {
+        for cmd in [
+            Cmd::Save,
+            Cmd::SaveAs,
+            Cmd::ExportManufacturing,
+            Cmd::Reload,
+            Cmd::CloseDocument,
+        ] {
             item(ui, cmd, cmds);
         }
         menu::separator(ui, look);

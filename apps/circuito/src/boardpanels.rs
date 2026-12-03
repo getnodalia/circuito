@@ -228,14 +228,7 @@ fn editing_controls(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
     if doc.pcb.look == circuito_app::boardlook::Look::Realistic {
         ui.add_space(4.0);
         ui.label(caption(look, tr("Board colour")));
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing.x = 2.0;
-            for mask in circuito_app::boardlook::Mask::ALL {
-                if eng_ui::ribbon_tab(ui, look, tr(mask.name()), doc.pcb.mask == mask).clicked() {
-                    doc.pcb.mask = mask;
-                }
-            }
-        });
+        mask_swatches(ui, look, doc);
     }
 }
 
@@ -906,4 +899,41 @@ pub fn rules(ui: &mut Ui, look: &Look, ws: &mut Workspace, cmds: &mut Vec<Cmd>) 
     if let Some(i) = picked {
         ws.select_finding(i);
     }
+}
+
+/// The colours a board's solder mask comes in, as round swatches; the chosen one has a ring.
+fn mask_swatches(ui: &mut Ui, look: &Look, doc: &mut Open) {
+    let p = &look.palette;
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = vec2(8.0, 6.0);
+        for mask in circuito_app::boardlook::Mask::ALL {
+            let (rect, response) = ui.allocate_exact_size(vec2(26.0, 26.0), Sense::click());
+            let chosen = doc.pcb.mask == mask;
+            let [r, g, b] = mask.mask();
+            let fill = Color32::from_rgb(r, g, b);
+            let centre = rect.center();
+            let painter = ui.painter();
+            if chosen {
+                painter.circle_stroke(
+                    centre,
+                    12.5,
+                    egui::Stroke::new(2.0, color(p.accent_default)),
+                );
+            } else if response.hovered() {
+                painter.circle_stroke(centre, 12.0, egui::Stroke::new(1.5, color(p.text_tertiary)));
+            }
+            painter.circle_filled(centre, 9.5, fill);
+            // A hairline so a white or black mask does not melt into the panel.
+            painter.circle_stroke(
+                centre,
+                9.5,
+                egui::Stroke::new(1.0, Color32::from_black_alpha(60)),
+            );
+            let name = tr(mask.name());
+            response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+            if response.on_hover_text(name).clicked() {
+                doc.pcb.mask = mask;
+            }
+        }
+    });
 }
