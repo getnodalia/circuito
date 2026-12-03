@@ -174,9 +174,17 @@ fn mdeg(deg: f64) -> i32 {
 }
 
 fn width_of(node: &Node) -> f64 {
-    node.arg_f64("width")
+    // KiCad writes `(width -1)` on some graphics to mean "the layer's default": the model has no
+    // such width, so a negative one imports as a 0.1 mm line instead of failing the whole board.
+    let width = node
+        .arg_f64("width")
         .or_else(|| node.child("stroke").and_then(|s| s.arg_f64("width")))
-        .unwrap_or(0.0)
+        .unwrap_or(0.0);
+    if width < 0.0 {
+        0.1
+    } else {
+        width
+    }
 }
 
 fn layer_named(name: &str) -> Option<Layer> {
@@ -443,6 +451,13 @@ fn via(cx: &mut Ctx, item: &Node) -> Result<Via> {
         .get(1)
         .and_then(|l| cx.layer(l))
         .unwrap_or(Layer::BCu);
+    // A "blind" via that runs from the top copper to the bottom copper crosses the whole board:
+    // KiCad writes some through vias that way, and the engine only accepts it as a through via.
+    let kind = if from == Layer::FCu && to == Layer::BCu {
+        ViaKind::Through
+    } else {
+        kind
+    };
     let net = item.child("net").and_then(|n| cx.net_of(n));
     let id = cx.id();
     Ok(Via {
@@ -772,6 +787,15 @@ fn text_item(cx: &mut Ctx, item: &Node, text: Option<String>) -> Result<Option<T
     };
     let Some(layer) = item.arg_text("layer").and_then(|l| cx.layer(l)) else {
         return Ok(None);
+    };
+    // A board text is one line: KiCad's multi-line text and stray control characters become spaces.
+    let text = if text.chars().any(char::is_control) {
+        cx.warn("a text with line breaks or control characters was joined onto one line".into());
+        text.chars()
+            .map(|c| if c.is_control() { ' ' } else { c })
+            .collect()
+    } else {
+        text
     };
     let (position, angle) = at(item, "text")?;
     let font = item.child("effects").and_then(|e| e.child("font"));
