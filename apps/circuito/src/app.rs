@@ -13,6 +13,7 @@ use circuito_app::commands::Cmd;
 use circuito_app::document::{self, Circuit, Sample};
 use circuito_app::editing::Tool;
 use circuito_app::i18n::{self, tr, trf, Lang};
+use circuito_app::pcbview::BoardTool;
 use circuito_app::settings::{Appearance, Settings};
 use circuito_app::sim::Runner;
 use circuito_app::workspace::{Bottom, RunError, Tab, Which, Workspace};
@@ -74,7 +75,15 @@ enum Msg {
         id: u64,
         path: PathBuf,
         rev: u64,
+        /// How many things the file's format could not hold (KiCad boards).
+        left_out: usize,
         result: Result<(), String>,
+    },
+    /// The rules check of a board, made for revision `rev`.
+    BoardChecked {
+        id: u64,
+        rev: u64,
+        report: Option<circuito_pcb::drc::DrcReport>,
     },
 }
 
@@ -375,6 +384,18 @@ impl App {
         let Some(doc) = self.ws.docs_mut().iter_mut().find(|d| d.id == id) else {
             return;
         };
+        if doc.is_board() {
+            let known = doc
+                .circuit
+                .path
+                .clone()
+                .filter(|p| document::is_board_writable_extension(p));
+            match known {
+                Some(path) if !as_new => self.write(id, path),
+                other => self.pick_save(id, other),
+            }
+            return;
+        }
         if !doc.editable() {
             self.after_save = None;
             self.toast(tr("Only drawn circuits can be saved here."));
@@ -406,7 +427,17 @@ impl App {
         self.dialog_open = true;
         let tx = self.tx.clone();
         let ctx = self.ctx.clone();
-        let title = tr("Save the circuit");
+        let board = self
+            .ws
+            .docs()
+            .iter()
+            .find(|d| d.id == id)
+            .is_some_and(|d| d.is_board());
+        let title = if board {
+            tr("Save the board")
+        } else {
+            tr("Save the circuit")
+        };
         let name = self
             .ws
             .docs()
@@ -418,20 +449,36 @@ impl App {
             .file_stem()
             .and_then(|s| s.to_str())
             .map_or_else(|| tr("Circuit").to_owned(), str::to_owned);
-        let (drawn, text) = (tr("Circuit"), tr("Circuit as code"));
+        let (drawn, text) = if board {
+            (tr("Board"), tr("KiCad board"))
+        } else {
+            (tr("Circuit"), tr("Circuit as code"))
+        };
         let spawned = std::thread::Builder::new()
             .name("save-dialog".into())
             .spawn(move || {
-                let mut dialog = rfd::AsyncFileDialog::new()
-                    .set_title(title)
-                    .set_file_name(format!("{name}.circuito"))
-                    .add_filter(drawn, &document::SCHEMATIC_EXTENSIONS)
-                    .add_filter(text, &document::SCRIPT_EXTENSIONS);
+                let mut dialog = rfd::AsyncFileDialog::new().set_title(title);
+                dialog = if board {
+                    dialog
+                        .set_file_name(format!("{name}.circuito-pcb"))
+                        .add_filter(drawn, &document::BOARD_EXTENSIONS)
+                        .add_filter(text, &document::KICAD_BOARD_EXTENSIONS)
+                } else {
+                    dialog
+                        .set_file_name(format!("{name}.circuito"))
+                        .add_filter(drawn, &document::SCHEMATIC_EXTENSIONS)
+                        .add_filter(text, &document::SCRIPT_EXTENSIONS)
+                };
                 if let Some(dir) = current.as_deref().and_then(Path::parent) {
                     dialog = dialog.set_directory(dir);
                 }
-                let picked = pollster::block_on(dialog.save_file())
-                    .map(|f| document::with_extension_if_missing(f.path()));
+                let picked = pollster::block_on(dialog.save_file()).map(|f| {
+                    if board {
+                        document::board_with_extension_if_missing(f.path())
+                    } else {
+                        document::with_extension_if_missing(f.path())
+                    }
+                });
                 let _ = tx.send(Msg::SavePicked { id, path: picked });
                 ctx.request_repaint();
             });
@@ -449,12 +496,13 @@ impl App {
             return;
         };
         let rev = doc.rev;
-        let text = match doc.circuit.schematic.as_ref() {
-            Some(s) => document::serialise(s, &path),
-            None => Err(tr("There is no drawing to save.").to_owned()),
+        let text = match (doc.circuit.schematic.as_ref(), doc.circuit.board.as_ref()) {
+            (_, Some(b)) => document::serialise_board(b, &path),
+            (Some(s), None) => document::serialise(s, &path).map(|t| (t, Vec::new())),
+            (None, None) => Err(tr("There is no drawing to save.").to_owned()),
         };
-        let text = match text {
-            Ok(t) => t,
+        let (text, left_out) = match text {
+            Ok((t, notes)) => (t, notes.len()),
             Err(e) => {
                 self.after_save = None;
                 self.toast(trf(
@@ -475,6 +523,7 @@ impl App {
                     id,
                     path: target,
                     rev,
+                    left_out,
                     result,
                 });
                 ctx.request_repaint();
@@ -485,7 +534,14 @@ impl App {
         }
     }
 
-    fn saved(&mut self, id: u64, path: PathBuf, rev: u64, result: Result<(), String>) {
+    fn saved(
+        &mut self,
+        id: u64,
+        path: PathBuf,
+        rev: u64,
+        left_out: usize,
+        result: Result<(), String>,
+    ) {
         let name = document::file_name(&path);
         if let Err(e) = result {
             self.after_save = None;
@@ -499,7 +555,14 @@ impl App {
         }
         self.settings.remember(&path);
         self.save_settings();
-        self.toast(trf("Saved {}", &[&name]));
+        if left_out == 0 {
+            self.toast(trf("Saved {}", &[&name]));
+        } else {
+            self.toast(trf(
+                "Saved {}; {} things KiCad's format cannot hold were left out",
+                &[&name, &left_out.to_string()],
+            ));
+        }
         match self.after_save.take() {
             Some(Pending::Close(close)) if close == id => self.close_id(id),
             _ => {}
@@ -590,8 +653,14 @@ impl App {
                     id,
                     path,
                     rev,
+                    left_out,
                     result,
-                } => self.saved(id, path, rev, result),
+                } => self.saved(id, path, rev, left_out, result),
+                Msg::BoardChecked { id, rev, report } => {
+                    if let Some(doc) = self.ws.docs_mut().iter_mut().find(|d| d.id == id) {
+                        doc.drc_done(rev, report);
+                    }
+                }
             }
         }
     }
@@ -657,6 +726,63 @@ impl App {
         self.ws.active_mut().filter(|d| d.editable())
     }
 
+    /// A command that means something else on a board. Returns whether it was handled.
+    fn board_command(&mut self, cmd: Cmd) -> bool {
+        if self.ws.tab() != Tab::Board {
+            return false;
+        }
+        let Some(doc) = self.ws.active_mut().filter(|d| d.is_board()) else {
+            return false;
+        };
+        let mut say: Option<String> = None;
+        match cmd {
+            Cmd::Undo => {
+                if doc.undo_board().is_none() {
+                    say = Some(tr("Nothing to undo.").to_owned());
+                }
+            }
+            Cmd::Redo => {
+                if doc.redo_board().is_none() {
+                    say = Some(tr("Nothing to redo.").to_owned());
+                }
+            }
+            Cmd::Delete => {
+                if let Err(e) = doc.delete_picked() {
+                    say = Some(e);
+                }
+            }
+            Cmd::RotateRight | Cmd::RotateLeft => {
+                if let Err(e) = doc.rotate_picked(cmd == Cmd::RotateLeft) {
+                    say = Some(e);
+                }
+            }
+            Cmd::ToolSelect => doc.set_board_tool(BoardTool::Select),
+            Cmd::ToolRoute => doc.set_board_tool(BoardTool::Route),
+            Cmd::RouteVia => match doc.route_via() {
+                Ok(layer) => say = Some(trf("Going on on {}", &[&layer.name()])),
+                Err(e) => say = Some(e),
+            },
+            Cmd::RouteFlip => doc.flip_route(),
+            // The schematic's own editing has no meaning on a board.
+            Cmd::Cut
+            | Cmd::Copy
+            | Cmd::Paste
+            | Cmd::Duplicate
+            | Cmd::SelectAll
+            | Cmd::MirrorHorizontal
+            | Cmd::MirrorVertical
+            | Cmd::ToolWire
+            | Cmd::ToolLabel
+            | Cmd::ToolPower
+            | Cmd::ToolNoConnect => {}
+            _ => return false,
+        }
+        if let Some(text) = say {
+            self.toast(text);
+        }
+        true
+    }
+
     /// Carry out a change from the properties panel; a refusal is said in a toast.
     pub fn apply(&mut self, action: circuito_app::editing::Action) {
         let result = self.ws.active_mut().map(|d| d.apply(action));
@@ -693,6 +819,9 @@ impl App {
     }
 
     pub fn run(&mut self, cmd: Cmd) {
+        if self.board_command(cmd) {
+            return;
+        }
         match cmd {
             Cmd::Open => self.pick_open(),
             Cmd::Reload => {
@@ -793,6 +922,8 @@ impl App {
             Cmd::ToolLabel => self.use_tool(Tool::Label),
             Cmd::ToolPower => self.use_tool(Tool::Power("GND".to_owned())),
             Cmd::ToolNoConnect => self.use_tool(Tool::NoConnect),
+            // Only a board has tracks to route.
+            Cmd::ToolRoute | Cmd::RouteVia | Cmd::RouteFlip => {}
             Cmd::ToggleScript => self.toggle(|s| &mut s.show_script),
             Cmd::Home => self.home = true,
             Cmd::FitView => {
@@ -885,6 +1016,9 @@ impl App {
         let now = ctx.input(|i| i.time);
         let holding = ctx.input(|i| i.pointer.any_down());
         let auto_run = self.settings.auto_run;
+        if !holding {
+            self.check_boards(ctx);
+        }
         let Some(doc) = self.ws.active_mut() else {
             return;
         };
@@ -910,6 +1044,27 @@ impl App {
         }
         if again {
             ctx.request_repaint();
+        }
+    }
+
+    /// Start the rules check of each board that changed, on a thread of its own: one at a time
+    /// per board, and the answer counts only if the board has not changed again since.
+    fn check_boards(&mut self, ctx: &egui::Context) {
+        for doc in self.ws.docs_mut() {
+            let Some((board, rev)) = doc.drc_wanted() else {
+                continue;
+            };
+            let (tx, id, wake) = (self.tx.clone(), doc.id, ctx.clone());
+            let spawned = std::thread::Builder::new()
+                .name("board-check".into())
+                .spawn(move || {
+                    let (report, _) = document::check_board(&board);
+                    let _ = tx.send(Msg::BoardChecked { id, rev, report });
+                    wake.request_repaint();
+                });
+            if spawned.is_err() {
+                doc.drc_done(rev, None);
+            }
         }
     }
 

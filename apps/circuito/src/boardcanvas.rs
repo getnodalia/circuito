@@ -1,15 +1,20 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The board canvas: copper, silkscreen and the board edge painted layer by layer from the
 //! scene, panned with a drag and zoomed with the wheel or a pinch. A click lights up the net
-//! under the pointer (or picks a footprint); what the design rules check found is ringed in the
-//! danger and warning colours. The board is only looked at here: nothing on this canvas edits it.
+//! under the pointer (or picks a footprint, a track or a via); what the design rules check found is
+//! ringed in the danger and warning colours. With the select tool a footprint is dragged to move
+//! it; with the route tool a click starts a track on copper and each further click lays a leg. Every
+//! change goes through [`Open`]'s editing methods (`boardedit`), which the tests cover; this file
+//! only turns the pointer into those calls and draws the result.
 
 use circuito_app::geometry::View;
 use circuito_app::i18n::{tr, trf};
-use circuito_app::pcbview::{self, Item, Prim, Role, Scene};
+use circuito_app::pcbview::{self, BoardTool, Item, Prim, Role, Scene};
 use circuito_app::workspace::Open;
-use circuito_pcb::board::Board;
+use circuito_pcb::board::{Board, TrackGeom};
 use circuito_pcb::drc::Severity;
+use circuito_pcb::edit::Target;
+use circuito_pcb::geom::Point;
 use circuito_pcb::layer::Layer;
 use egui::epaint::{Mesh, Vertex};
 use egui::{
@@ -23,6 +28,8 @@ use nodalia_theme::for_egui::color;
 pub struct Out {
     /// Where the pointer is on the board, in millimetres (Y up).
     pub hover: Option<(f32, f32)>,
+    /// Something the person should be told (an edit the engine refused).
+    pub message: Option<String>,
 }
 
 struct Frame {
@@ -70,12 +77,40 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool) -> Out {
         }
         doc.fit_pending = false;
     }
-    // Pan and zoom first, so what is drawn is where the pointer now is. Nothing here moves, so
-    // a plain drag pans.
-    if response.dragged_by(PointerButton::Primary)
+    let tool = doc.pcb.tool;
+    // Where a press began, read against the view as it was before this frame moved it.
+    let before = Frame {
+        origin: rect.min,
+        size,
+        view: doc.view,
+    };
+    let pointer_world = response.interact_pointer_pos().map(|at| before.world(at));
+    if tool == BoardTool::Select && response.drag_started_by(PointerButton::Primary) {
+        let origin = ui
+            .input(|i| i.pointer.press_origin())
+            .map(|at| before.world(at))
+            .or(pointer_world);
+        if let Some(index) = origin.and_then(|w| scene.footprint_at(w).map(|i| (i, w))) {
+            doc.start_drag(index.0, index.1);
+        }
+    }
+    if doc.pcb.drag.is_some() {
+        if response.dragged_by(PointerButton::Primary) {
+            if let Some(w) = pointer_world {
+                if let Err(e) = doc.drag_to(w) {
+                    out.message = Some(e);
+                    doc.end_board_gesture();
+                }
+            }
+        }
+        if response.drag_stopped() {
+            doc.end_board_gesture();
+        }
+    } else if response.dragged_by(PointerButton::Primary)
         || response.dragged_by(PointerButton::Middle)
         || response.dragged_by(PointerButton::Secondary)
     {
+        // Nothing is being carried, so a drag pans.
         let d = response.drag_delta();
         doc.view = doc.view.panned((d.x, d.y));
     }
@@ -98,31 +133,56 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool) -> Out {
     let hover_world = response.hover_pos().map(|at| frame.world(at));
     out.hover = hover_world.map(|w| (w.0, -w.1));
     let slack = 3.0 / frame.view.zoom;
+    let slack_nm = (f64::from(slack) * 1e6) as i64;
 
     if response.clicked_by(PointerButton::Primary) {
         if let Some(world) = response.interact_pointer_pos().map(|at| frame.world(at)) {
-            pick(doc, &scene, &board, world, slack);
+            match tool {
+                BoardTool::Select => pick(doc, &scene, &board, world, slack, slack_nm),
+                BoardTool::Route => {
+                    if let Err(e) = doc.route_press(world, slack_nm) {
+                        out.message = Some(e);
+                    }
+                }
+            }
         }
     }
-    if response.hovered()
-        && ui.input(|i| i.key_pressed(egui::Key::Escape))
-        && (doc.pcb.net.is_some() || doc.pcb.footprint.is_some())
-    {
-        doc.pcb.net = None;
-        doc.pcb.footprint = None;
+    if response.double_clicked_by(PointerButton::Primary) && tool == BoardTool::Route {
+        doc.finish_route();
     }
-    if hover_world.is_some() {
-        ui.ctx().set_cursor_icon(if response.dragged() {
-            egui::CursorIcon::Grabbing
+    if response.clicked_by(PointerButton::Secondary) && doc.pcb.route.is_some() {
+        doc.finish_route();
+    }
+    if response.hovered() && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+        if doc.pcb.route.is_some() {
+            doc.finish_route();
         } else {
-            egui::CursorIcon::Default
-        });
+            doc.pcb.net = None;
+            doc.pcb.footprint = None;
+            doc.pcb.picked = None;
+        }
+    }
+    if let Some(world) = hover_world {
+        let over_footprint = scene.footprint_at(world).is_some();
+        ui.ctx()
+            .set_cursor_icon(if doc.pcb.drag.is_some() || response.dragged() {
+                egui::CursorIcon::Grabbing
+            } else if tool == BoardTool::Route {
+                egui::CursorIcon::Crosshair
+            } else if over_footprint {
+                egui::CursorIcon::Grab
+            } else {
+                egui::CursorIcon::Default
+            });
     }
 
     if grid {
         draw_grid(&painter, rect, &frame, color(p.border_subtle));
     }
     draw_board(&painter, look, &frame, rect, &scene, doc, &board);
+    draw_airwires(&painter, look, &frame, rect, doc);
+    draw_picked(&painter, look, &frame, doc, &board);
+    draw_route(&painter, look, &frame, doc, hover_world, slack_nm);
     draw_findings(&painter, look, &frame, rect, doc);
 
     if let Some(world) = hover_world {
@@ -142,8 +202,9 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool) -> Out {
     out
 }
 
-/// A click: the net of the copper under it, else the footprint, else nothing.
-fn pick(doc: &mut Open, scene: &Scene, board: &Board, world: (f32, f32), slack: f32) {
+/// A click: the net of the copper under it, else the footprint, else nothing. A track or a via
+/// under the click is picked as well, to delete or look at.
+fn pick(doc: &mut Open, scene: &Scene, board: &Board, world: (f32, f32), slack: f32, nm: i64) {
     let net = scene.net_at(world, &doc.pcb.hidden, board.copper_layers, slack);
     match net {
         Some(n) => {
@@ -155,6 +216,13 @@ fn pick(doc: &mut Open, scene: &Scene, board: &Board, world: (f32, f32), slack: 
             doc.pcb.net = None;
         }
     }
+    doc.pcb.picked = match doc.target_at(world, nm) {
+        Some(t @ (Target::Track(_) | Target::Via(_))) => {
+            doc.pcb.footprint = None;
+            Some(t)
+        }
+        _ => None,
+    };
 }
 
 /// What the pointer is over, as a line of text.
@@ -354,5 +422,113 @@ fn draw_findings(painter: &egui::Painter, look: &Look, frame: &Frame, rect: Rect
                 painter.circle_stroke(at, radius + 5.0, Stroke::new(1.0, dim(c, 0.6)));
             }
         }
+    }
+}
+
+fn board_at(frame: &Frame, p: Point) -> Pos2 {
+    frame.at((p.x as f32 / 1e6, -(p.y as f32) / 1e6))
+}
+
+/// The connections still to make, as thin dashed lines between pads.
+fn draw_airwires(painter: &egui::Painter, look: &Look, frame: &Frame, rect: Rect, doc: &Open) {
+    let p = &look.palette;
+    let lit = doc.pcb.net;
+    for w in &doc.airwires {
+        let (a, b) = (board_at(frame, w.from), board_at(frame, w.to));
+        if !rect.expand(40.0).intersects(Rect::from_two_pos(a, b)) {
+            continue;
+        }
+        let c = match lit {
+            Some(n) if n == w.net => color(p.accent_default),
+            Some(_) => dim(color(p.text_tertiary), 0.3),
+            None => color(p.text_secondary),
+        };
+        painter.extend(Shape::dashed_line(&[a, b], Stroke::new(1.2, c), 5.0, 4.0));
+    }
+}
+
+/// A halo around the track or via that is picked.
+fn draw_picked(painter: &egui::Painter, look: &Look, frame: &Frame, doc: &Open, board: &Board) {
+    let halo = color(look.palette.accent_default).gamma_multiply(0.5);
+    let zoom = frame.view.zoom;
+    match doc.pcb.picked {
+        Some(Target::Track(id)) => {
+            let Some(t) = board.tracks.iter().find(|t| t.id == id) else {
+                return;
+            };
+            if let TrackGeom::Segment { start, end } = &t.geom {
+                let (a, b) = (board_at(frame, *start), board_at(frame, *end));
+                let px = (t.width as f32 / 1e6 * zoom + 6.0).max(7.0);
+                painter.line_segment([a, b], Stroke::new(px, halo));
+                painter.circle_filled(a, px / 2.0, halo);
+                painter.circle_filled(b, px / 2.0, halo);
+            }
+        }
+        Some(Target::Via(id)) => {
+            if let Some(v) = board.vias.iter().find(|v| v.id == id) {
+                let at = board_at(frame, v.position);
+                painter.circle_stroke(
+                    at,
+                    v.diameter as f32 / 1e6 * zoom / 2.0 + 4.0,
+                    Stroke::new(3.0, halo),
+                );
+            }
+        }
+        _ => {}
+    }
+}
+
+/// The track being laid: the legs the next click would add, ringed where they would join copper.
+fn draw_route(
+    painter: &egui::Painter,
+    look: &Look,
+    frame: &Frame,
+    doc: &Open,
+    hover: Option<(f32, f32)>,
+    slack_nm: i64,
+) {
+    let p = &look.palette;
+    let zoom = frame.view.zoom;
+    let Some(world) = hover else {
+        return;
+    };
+    let Some(route) = doc.pcb.route else {
+        if doc.pcb.tool == BoardTool::Route {
+            if let Some(at) = doc.route_start_at(world, slack_nm) {
+                painter.circle_stroke(
+                    board_at(frame, at),
+                    7.0,
+                    Stroke::new(1.5, color(p.accent_default)),
+                );
+            }
+        }
+        return;
+    };
+    painter.circle_filled(board_at(frame, route.tail), 3.5, color(p.accent_default));
+    let Some((points, joins)) = doc.route_preview(world, slack_nm) else {
+        return;
+    };
+    let ink = ink(look, route.layer).gamma_multiply(0.75);
+    let px = (route.width as f32 / 1e6 * zoom).max(2.0);
+    for pair in points.windows(2) {
+        if let (Some(a), Some(b)) = (pair.first(), pair.get(1)) {
+            let (a, b) = (board_at(frame, *a), board_at(frame, *b));
+            painter.line_segment([a, b], Stroke::new(px, ink));
+            painter.circle_filled(b, px / 2.0, ink);
+        }
+    }
+    if let Some(end) = points.last() {
+        painter.circle_stroke(
+            board_at(frame, *end),
+            7.0,
+            Stroke::new(
+                1.5,
+                if joins {
+                    color(p.status_success_fg)
+                } else {
+                    color(p.accent_default)
+                },
+            ),
+        );
     }
 }

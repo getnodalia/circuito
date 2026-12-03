@@ -41,8 +41,15 @@ pub(crate) struct State {
 
 impl State {
     pub(crate) fn new(ckt: &Circuit) -> State {
+        let mut x = vec![0.0; ckt.n];
+        // `.nodeset`: where Newton starts. A guess, not a constraint.
+        for (i, volts) in &ckt.nodesets {
+            if let Some(slot) = x.get_mut(*i) {
+                *slot = *volts;
+            }
+        }
         State {
-            x: vec![0.0; ckt.n],
+            x,
             lim: vec![[0.0; 3]; ckt.devs.len()],
             sw_on: vec![false; ckt.devs.len()],
             store: vec![Store::default(); ckt.n_store],
@@ -75,6 +82,8 @@ pub(crate) struct Ctx<'a> {
     pub sweep: Option<(usize, f64)>,
     /// Apply Newton step limiting to junction voltages.
     pub limit: bool,
+    /// Hold the `.ic` node voltages (the initial point of a transient).
+    pub pin_ic: bool,
 }
 
 impl<'a> Ctx<'a> {
@@ -89,6 +98,7 @@ impl<'a> Ctx<'a> {
             gmin,
             sweep: None,
             limit: true,
+            pin_ic: false,
         }
     }
     fn beta_of(&self, k: usize) -> f64 {
@@ -231,6 +241,16 @@ impl Circuit {
                 }
             }
         }
+        for p in &self.pins {
+            if ctx.pin_ic {
+                asm.ga(p.node, p.br, 1.0);
+                asm.ga(p.br, p.node, 1.0);
+                asm.ba(p.br, p.value);
+            } else {
+                // Idle after the initial point: the branch current is zero.
+                asm.ga(p.br, p.br, 1.0);
+            }
+        }
         for (di, d) in self.devs.iter().enumerate() {
             match d {
                 Dev::R { a, b, g } => asm.cond(*a, *b, *g),
@@ -243,7 +263,16 @@ impl Circuit {
                     ubr,
                 } => {
                     let vc = v(x, *a) - v(x, *b);
-                    if ctx.mode == Mode::Uic && *ubr != NONE {
+                    // A pinned terminal fixes that capacitor's voltage already, unless it has its own `ic`.
+                    let held = ic.is_none()
+                        && ctx.pin_ic
+                        && self.pins.iter().any(|p| p.node == *a || p.node == *b);
+                    if ctx.mode == Mode::Uic && *ubr != NONE && held {
+                        asm.ga(*ubr, *ubr, 1.0);
+                        if let Some(slot) = asm.q.get_mut(*k) {
+                            *slot = c * vc;
+                        }
+                    } else if ctx.mode == Mode::Uic && *ubr != NONE {
                         asm.ga(*a, *ubr, 1.0);
                         asm.ga(*b, *ubr, -1.0);
                         asm.ga(*ubr, *a, 1.0);

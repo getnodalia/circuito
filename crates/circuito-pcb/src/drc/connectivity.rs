@@ -70,10 +70,18 @@ pub(crate) fn connect(ctx: &Ctx) -> Vec<u32> {
     (0..n as u32).map(|i| dsu.find(i)).collect()
 }
 
-pub(crate) fn check_unconnected(ctx: &Ctx, out: &mut Out) {
-    if !ctx.rules.enabled(ViolationCode::Unconnected) {
-        return;
-    }
+/// One island of pads of a net that copper does not join to the net's main island: the pad it
+/// would be wired from, the pad of the island it would be wired to, and how many more pads that
+/// island holds.
+pub(crate) struct Open {
+    pub net: NetId,
+    pub anchor: usize,
+    pub pad: usize,
+    pub more: usize,
+}
+
+/// Every island of pads that is not joined to its net's main one, in a stable order.
+pub(crate) fn open_islands(ctx: &Ctx) -> Vec<Open> {
     let root = connect(ctx);
     // net -> component root -> pad item indices
     let mut nets: BTreeMap<NetId, BTreeMap<u32, Vec<usize>>> = BTreeMap::new();
@@ -89,6 +97,7 @@ pub(crate) fn check_unconnected(ctx: &Ctx, out: &mut Out) {
                 .push(i);
         }
     }
+    let mut found = Vec::new();
     for (net, comps) in nets {
         if comps.len() < 2 {
             continue;
@@ -106,41 +115,56 @@ pub(crate) fn check_unconnected(ctx: &Ctx, out: &mut Out) {
         let Some(&anchor) = main.iter().min_by_key(|&&i| ctx.items[i].obj.id) else {
             continue;
         };
-        let net_name = ctx.board.net_name(Some(net));
         for island in list.iter().skip(1) {
-            let Some(&p) = island.iter().min_by_key(|&&i| ctx.items[i].obj.id) else {
+            let Some(&pad) = island.iter().min_by_key(|&&i| ctx.items[i].obj.id) else {
                 continue;
             };
-            let (pa, pb) = (&ctx.items[anchor], &ctx.items[p]);
-            let extra = if island.len() > 1 {
-                format!(" (and {} more pad(s) joined to it)", island.len() - 1)
-            } else {
-                String::new()
-            };
-            let locations: Vec<Point> = vec![pa.at, pb.at];
-            out.push(violation(
-                ViolationCode::Unconnected,
-                None,
-                locations,
-                vec![
-                    ObjRef {
-                        kind: ObjKind::Pad,
-                        id: pa.obj.id,
-                    },
-                    ObjRef {
-                        kind: ObjKind::Pad,
-                        id: pb.obj.id,
-                    },
-                ],
-                Some(net_name.clone()),
-                None,
-                None,
-                format!(
-                    "net `{net_name}`: {} is not connected to {}{extra}",
-                    pb.label, pa.label
-                ),
-            ));
+            found.push(Open {
+                net,
+                anchor,
+                pad,
+                more: island.len() - 1,
+            });
         }
+    }
+    found
+}
+
+pub(crate) fn check_unconnected(ctx: &Ctx, out: &mut Out) {
+    if !ctx.rules.enabled(ViolationCode::Unconnected) {
+        return;
+    }
+    for open in open_islands(ctx) {
+        let (pa, pb) = (&ctx.items[open.anchor], &ctx.items[open.pad]);
+        let net_name = ctx.board.net_name(Some(open.net));
+        let extra = if open.more > 0 {
+            format!(" (and {} more pad(s) joined to it)", open.more)
+        } else {
+            String::new()
+        };
+        let locations: Vec<Point> = vec![pa.at, pb.at];
+        out.push(violation(
+            ViolationCode::Unconnected,
+            None,
+            locations,
+            vec![
+                ObjRef {
+                    kind: ObjKind::Pad,
+                    id: pa.obj.id,
+                },
+                ObjRef {
+                    kind: ObjKind::Pad,
+                    id: pb.obj.id,
+                },
+            ],
+            Some(net_name.clone()),
+            None,
+            None,
+            format!(
+                "net `{net_name}`: {} is not connected to {}{extra}",
+                pb.label, pa.label
+            ),
+        ));
     }
 }
 

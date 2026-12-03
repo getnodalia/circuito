@@ -704,9 +704,48 @@ pub enum Panel {
     Parts,
 }
 
-/// What the person is looking at on a board: it never changes the board.
+/// What the pointer does on a board.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum BoardTool {
+    /// Pick, and drag footprints.
+    #[default]
+    Select,
+    /// Lay tracks from a pad, a via or a track.
+    Route,
+}
+
+/// A track being laid: where it started, where it is now and how it is drawn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Route {
+    pub net: Option<NetId>,
+    pub layer: Layer,
+    pub width: i64,
+    /// The end of what is laid so far: the next leg starts here.
+    pub tail: circuito_pcb::geom::Point,
+    /// Which of the two elbows joins the legs (turned with the space bar).
+    pub flip: bool,
+}
+
+/// A footprint being dragged.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Drag {
+    pub id: circuito_pcb::board::Id,
+    /// The pointer's offset from the footprint's origin when it was picked up, in nm.
+    pub grab: circuito_pcb::geom::Point,
+}
+
+/// What the person is looking at on a board, and what they are in the middle of doing to it.
 #[derive(Clone, Debug)]
 pub struct State {
+    pub tool: BoardTool,
+    /// The grid positions snap to, in nm.
+    pub grid: i64,
+    /// The copper layer tracks are laid on.
+    pub layer: Layer,
+    pub route: Option<Route>,
+    pub drag: Option<Drag>,
+    /// A track or via that is picked (a footprint is `footprint`).
+    pub picked: Option<circuito_pcb::edit::Target>,
     pub panel: Panel,
     /// Layers that are not drawn.
     pub hidden: BTreeSet<Layer>,
@@ -723,6 +762,12 @@ pub struct State {
 impl Default for State {
     fn default() -> Self {
         State {
+            tool: BoardTool::Select,
+            grid: 100_000,
+            layer: Layer::FCu,
+            route: None,
+            drag: None,
+            picked: None,
             panel: Panel::Layers,
             hidden: default_hidden(),
             net: None,

@@ -44,8 +44,9 @@ You draw and edit a circuit with the mouse, or write it as code. The two stay in
 drawing and the code changes, edit the code and the drawing changes.
 
 > [!IMPORTANT]
-> **Circuito is at an early stage.** The app shows a board and its rules check, but there is no PCB
-> editor yet, and nothing here is certified or fit for safety-critical use. Keep a copy of circuits that matter.
+> **Circuito is at an early stage.** The board editor is new and basic (no push-and-shove routing, no
+> autorouter, no zone fill), and nothing here is certified or fit for safety-critical use. Keep a copy of
+> circuits that matter.
 
 ## Screenshots
 
@@ -55,8 +56,8 @@ drawing and the code changes, edit the code and the drawing changes.
 <td width="50%" valign="top"><img src="docs/images/circuito-context-menu-es.png" alt="The schematic's context menu with cut, copy, paste, duplicate, delete, rotate, mirror, select all and fit to window" width="100%"><p align="center"><sub><b>The editor.</b> Select, move, rotate, mirror, copy and paste, with unlimited undo and redo.</sub></p></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/circuito-board-dark.png" alt="A two-layer board with one net lit up, the layers panel on the left and the net's properties on the right" width="100%"><p align="center"><sub><b>The board view.</b> Click copper to light up its net; read-only for now.</sub></p></td>
-<td width="50%"></td>
+<td width="50%" valign="top"><img src="docs/images/circuito-board-dark.png" alt="A two-layer board with one net lit up, the layers panel on the left and the net's properties on the right" width="100%"><p align="center"><sub><b>The board view.</b> Click copper to light up its net.</sub></p></td>
+<td width="50%" valign="top"><img src="docs/images/circuito-board-route-dark.png" alt="A board with a track being routed from a pad, the preview leg following the pointer and the design rules check listed below it" width="100%"><p align="center"><sub><b>The board editor.</b> Drag footprints, route tracks and vias; the rules check runs as you edit.</sub></p></td>
 </tr>
 </table>
 
@@ -99,15 +100,22 @@ drawing and the code changes, edit the code and the drawing changes.
   later) into a board holding just that footprint.
 - **A board view** (egui app): layers you can show, hide or see alone, nets you click to light up,
   footprints you can find and pick, copper pours, drill holes, the outline, and the design rules
-  check listed with next and previous finding. It is read-only: you cannot move or route anything
-  yet.
+  check listed with next and previous finding.
+- **A board editor** (egui app): drag a footprint, rotate or delete what you picked, route tracks
+  from a pad, a via or a track end (click to lay a corner, double-click to finish, `/` flips the
+  corner, `Shift+V` drops a via and changes layer), a grid you can change, airwires for what is
+  still unconnected, undo and redo that merge a drag or a route into one step, the rules check
+  running in the background after each edit, and Save as `.circuito-pcb` or `.kicad_pcb`. Routing
+  does not push or walk around other copper (the rules check tells you when you hit it), footprints
+  cannot be flipped to the bottom side yet, and boards saved as `.kicad_pcb` lose what that file
+  cannot hold (the app says how many items).
 - **Engineering values** such as `4.7k` and `100n`, source waveforms and a 19-part library
   (`circuito-core`).
 
 What the engines were checked against is written in each crate's README. Simulation results were
 compared with analytic solutions and the published model equations, not with another simulator, and
 the Gerber and Excellon files were read back by our own readers, not opened in an external viewer.
-What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): editing and routing a board, hierarchical sheets in
+What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): push-and-shove routing, placing new footprints, hierarchical sheets in
 the editor, editing the symbols an import brings, a library of your own parts, KiCad schematic export, `.noise`, `.step` and Monte Carlo, zone fill, autorouting, a
 3D board, and PLC and FPGA tools.
 
@@ -171,8 +179,8 @@ $ circuito gerber examples/sample-board.circuito-pcb --out out/
 |---|---|
 | Engines (core, SPICE, simulator, rules check, PCB outputs) | Working, checked against analytic solutions and read back by our own readers |
 | Schematic editor and circuit code | Working: one sheet at a time |
-| PCB view (layers, nets, footprints, rules check) | Working, read-only |
-| PCB editor (move, route, edit) | Planned |
+| PCB view (layers, nets, footprints, rules check) | Working |
+| PCB editor (move, rotate, delete, route, vias, undo, save) | Partially working: basic routing only, checked by hand on Linux |
 | In-app updates | Working: the shared Nodalia updater checks GitHub Releases at start (can be turned off in Preferences) and from the menu; checked by hand on Linux only, replacing a running AppImage or app bundle was not tried here |
 | App icon | Done: portrait of Gustav Kirchhoff |
 | Nodalia interface | Done: Nodalia theme and icons, rounded islands, main menu, Nodalia window controls on Linux |

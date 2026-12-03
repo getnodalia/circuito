@@ -17,6 +17,7 @@ pub mod artwork;
 pub mod assembly;
 pub mod board;
 pub mod drc;
+pub mod edit;
 pub mod error;
 pub mod excellon;
 pub mod font;

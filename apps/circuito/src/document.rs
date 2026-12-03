@@ -27,7 +27,7 @@ pub const SCRIPT_EXTENSIONS: [&str; 1] = ["circ"];
 pub const KICAD_EXTENSIONS: [&str; 1] = ["kicad_sch"];
 /// The extension of a board in Circuito's own format.
 pub const BOARD_EXTENSIONS: [&str; 1] = ["circuito-pcb"];
-/// The extension of a KiCad board, which Circuito reads but does not write.
+/// The extension of a KiCad board: Circuito reads it, and writes it too (experimental).
 pub const KICAD_BOARD_EXTENSIONS: [&str; 1] = ["kicad_pcb"];
 /// The extensions of a SPICE deck.
 pub const SPICE_EXTENSIONS: [&str; 5] = ["cir", "sp", "spice", "net", "ckt"];
@@ -205,25 +205,7 @@ impl Circuit {
 
     /// A board: what it draws and what the design rules check finds.
     pub fn from_board(board: Board) -> Circuit {
-        let profile = if board.copper_layers <= 2 {
-            CapabilityProfile::generic_2layer()
-        } else {
-            CapabilityProfile::generic_4layer()
-        };
-        let mut warnings = Vec::new();
-        let report = match drc::run_drc(&board, &profile.rules()) {
-            Ok(mut r) => {
-                match drc::check_profile(&board, &profile) {
-                    Ok(extra) => r.violations.extend(extra),
-                    Err(e) => warnings.push(e.to_string()),
-                }
-                Some(Arc::new(r))
-            }
-            Err(e) => {
-                warnings.push(e.to_string());
-                None
-            }
-        };
+        let (report, mut warnings) = check_board(&board);
         let scene = Scene::build(&board);
         warnings.extend(scene.notes.iter().cloned());
         Circuit {
@@ -241,8 +223,17 @@ impl Circuit {
             warnings,
             board: Some(Arc::new(board)),
             scene: Some(Arc::new(scene)),
-            drc: report,
+            drc: report.map(Arc::new),
         }
+    }
+
+    /// Show `board` instead of the one held (an edit, an undo): the drawing is built again at
+    /// once; the rules check is made by whoever calls [`check_board`] and hands it back.
+    pub fn replace_board(&mut self, board: Arc<Board>) {
+        let scene = Scene::build(&board);
+        self.title.clone_from(&board.name);
+        self.scene = Some(Arc::new(scene));
+        self.board = Some(board);
     }
 
     /// Read a KiCad schematic. Sub-sheets are read from the folder of `path`. The result has no
@@ -551,6 +542,77 @@ pub fn with_extension_if_missing(path: &Path) -> PathBuf {
         let mut name = path.as_os_str().to_owned();
         name.push(".circuito");
         PathBuf::from(name)
+    }
+}
+
+/// The capability profile a board is checked against: two layers or fewer is the 2-layer one.
+pub fn board_profile(board: &Board) -> CapabilityProfile {
+    if board.copper_layers <= 2 {
+        CapabilityProfile::generic_2layer()
+    } else {
+        CapabilityProfile::generic_4layer()
+    }
+}
+
+/// The design rules check of `board`, and what could not be checked (in the engine's words).
+pub fn check_board(board: &Board) -> (Option<drc::DrcReport>, Vec<String>) {
+    let profile = board_profile(board);
+    let mut warnings = Vec::new();
+    match drc::run_drc(board, &profile.rules()) {
+        Ok(mut r) => {
+            match drc::check_profile(board, &profile) {
+                Ok(extra) => r.violations.extend(extra),
+                Err(e) => warnings.push(e.to_string()),
+            }
+            (Some(r), warnings)
+        }
+        Err(e) => {
+            warnings.push(e.to_string());
+            (None, warnings)
+        }
+    }
+}
+
+/// Whether `path` names a board file Circuito writes: its own, or KiCad's.
+pub fn is_board_writable_extension(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)
+        .is_some_and(|e| {
+            BOARD_EXTENSIONS.contains(&e.as_str()) || KICAD_BOARD_EXTENSIONS.contains(&e.as_str())
+        })
+}
+
+/// `path` as the person named it, with `.circuito-pcb` added when it has no board extension.
+pub fn board_with_extension_if_missing(path: &Path) -> PathBuf {
+    if is_board_writable_extension(path) {
+        path.to_path_buf()
+    } else {
+        let mut name = path.as_os_str().to_owned();
+        name.push(".circuito-pcb");
+        PathBuf::from(name)
+    }
+}
+
+/// The text a file at `path` holds for `board`: Circuito's JSON, or a KiCad board for
+/// `.kicad_pcb`. The second part is what the KiCad writer could not carry over.
+///
+/// # Errors
+/// The board is not valid, or KiCad's format cannot hold it.
+pub fn serialise_board(board: &Board, path: &Path) -> Result<(String, Vec<String>), String> {
+    let kicad = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)
+        .is_some_and(|e| KICAD_BOARD_EXTENSIONS.contains(&e.as_str()));
+    if kicad {
+        let out = circuito_kicad::write_pcb::export(board).map_err(|e| e.to_string())?;
+        Ok((out.text, out.warnings))
+    } else {
+        board
+            .to_json()
+            .map(|t| (t, Vec::new()))
+            .map_err(|e| e.to_string())
     }
 }
 

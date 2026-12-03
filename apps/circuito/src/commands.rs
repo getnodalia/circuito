@@ -67,6 +67,9 @@ pub enum Cmd {
     ToolLabel,
     ToolPower,
     ToolNoConnect,
+    ToolRoute,
+    RouteVia,
+    RouteFlip,
     Home,
     FitView,
     ZoomIn,
@@ -111,7 +114,7 @@ const CMD_SHIFT: Modifiers = Modifiers {
 };
 
 impl Cmd {
-    pub const ALL: [Cmd; 49] = [
+    pub const ALL: [Cmd; 52] = [
         Cmd::New,
         Cmd::Open,
         Cmd::Save,
@@ -135,6 +138,9 @@ impl Cmd {
         Cmd::ToolLabel,
         Cmd::ToolPower,
         Cmd::ToolNoConnect,
+        Cmd::ToolRoute,
+        Cmd::RouteVia,
+        Cmd::RouteFlip,
         Cmd::Home,
         Cmd::FitView,
         Cmd::ZoomIn,
@@ -187,6 +193,9 @@ impl Cmd {
             Cmd::ToolLabel => "draw.label",
             Cmd::ToolPower => "draw.power",
             Cmd::ToolNoConnect => "draw.no_connect",
+            Cmd::ToolRoute => "draw.route",
+            Cmd::RouteVia => "draw.via",
+            Cmd::RouteFlip => "draw.route_flip",
             Cmd::ToggleScript => "view.script",
             Cmd::Reload => "file.reload",
             Cmd::CloseDocument => "file.close",
@@ -246,6 +255,9 @@ impl Cmd {
             Cmd::ToolLabel => "Place a net label",
             Cmd::ToolPower => "Place a ground or supply",
             Cmd::ToolNoConnect => "Place a no-connect flag",
+            Cmd::ToolRoute => "Route tracks",
+            Cmd::RouteVia => "Change layer with a via",
+            Cmd::RouteFlip => "Turn the track's elbow",
             Cmd::ToggleScript => "Show the code",
             Cmd::Reload => "Reload from disk",
             Cmd::CloseDocument => "Close circuit",
@@ -298,7 +310,10 @@ impl Cmd {
             | Cmd::ToolWire
             | Cmd::ToolLabel
             | Cmd::ToolPower
-            | Cmd::ToolNoConnect => Category::Draw,
+            | Cmd::ToolNoConnect
+            | Cmd::ToolRoute
+            | Cmd::RouteVia
+            | Cmd::RouteFlip => Category::Draw,
             Cmd::FitView
             | Cmd::ZoomIn
             | Cmd::ZoomOut
@@ -351,6 +366,9 @@ impl Cmd {
             Cmd::ToolLabel => s(NONE, Key::L),
             Cmd::ToolPower => s(NONE, Key::P),
             Cmd::ToolNoConnect => s(NONE, Key::Q),
+            Cmd::ToolRoute => s(NONE, Key::T),
+            Cmd::RouteVia => s(SHIFT, Key::V),
+            Cmd::RouteFlip => s(NONE, Key::Slash),
             Cmd::ToggleScript => s(CMD, Key::E),
             Cmd::Reload => s(CMD, Key::R),
             Cmd::CloseDocument => s(CMD, Key::W),
@@ -411,6 +429,9 @@ impl Cmd {
             Cmd::ToolLabel => "tag",
             Cmd::ToolPower => "power",
             Cmd::ToolNoConnect => "x-line",
+            Cmd::ToolRoute => "connector-elbow",
+            Cmd::RouteVia => "hole",
+            Cmd::RouteFlip => "polyline",
             Cmd::ToggleScript => "code",
             Cmd::Reload => "refresh",
             Cmd::CloseDocument => "close",
@@ -582,6 +603,6 @@ mod tests {
     #[test]
     fn the_command_list_is_complete() {
         // Adding a command without listing it in ALL would leave it with no menu entry.
-        assert_eq!(Cmd::ALL.len(), 49);
+        assert_eq!(Cmd::ALL.len(), 52);
     }
 }

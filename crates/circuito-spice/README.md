@@ -18,8 +18,9 @@ SI suffixes, `.param` with `{expr}`, `.model` (D, NPN, PNP, NMOS, PMOS, SW, OPAM
 (text after it is ignored), elements R C L V I D E G F H K S Q M U X, sources with DC, AC, SIN,
 PULSE, PWL and EXP.
 
-`.print .plot .probe .save .width .nodeset .meas .measure` are ignored with a warning.
-`.include .lib .global .ic .noise .step .tf .four` and anything else are errors, never silently
+`.print .plot .probe .save .width .meas .measure` are ignored with a warning. `.ic V(node)=value`
+and `.nodeset V(node)=value` are read (node voltages only, top level only).
+`.include .lib .global .noise .step .tf .four` and anything else are errors, never silently
 skipped. A netlist can never make the reader open a file. Input is limited to 16 MiB and 64 KiB per
 logical line.
 
@@ -33,6 +34,6 @@ netlist never panic.
 
 ## Not done
 
-Parameterised subcircuits, nested `.subckt` definitions, `.ic` and `.nodeset`, `.step`, behavioural
+Parameterised subcircuits, nested `.subckt` definitions, `.step`, behavioural
 sources (`B`), transmission lines, and vendor model dialects. A deck that uses them fails with the
 line and the reason.

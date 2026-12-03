@@ -1,0 +1,612 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! Editing a board in the app: the steps behind the mouse and the keys, as methods on [`Open`]
+//! so they can be tested without a window.
+//!
+//! Every change goes through [`Open::edit_board`]: the engine checks it, the board before it is
+//! kept for undo, the drawing and the air wires are made again at once and the rules check is
+//! asked for (it runs on a thread of its own, see [`Open::drc_wanted`]).
+
+use std::sync::Arc;
+
+use circuito_pcb::board::{Board, Id};
+use circuito_pcb::drc::{self, DrcReport};
+use circuito_pcb::edit::{self, Target};
+use circuito_pcb::geom::Point;
+use circuito_pcb::layer::Layer;
+use circuito_pcb::route::{connector_points, ConnectorShape};
+use circuito_pcb::units::MAX_COORD;
+
+use crate::document::board_profile;
+use crate::i18n::tr;
+use crate::pcbview::{BoardTool, Drag, Route};
+use crate::workspace::Open;
+
+/// A point of the canvas (millimetres, Y down) as a board point (nanometres, Y up). `None` for a
+/// point that is not finite or is off the board's range.
+pub fn to_board(world: (f32, f32)) -> Option<Point> {
+    if !(world.0.is_finite() && world.1.is_finite()) {
+        return None;
+    }
+    let (x, y) = (f64::from(world.0) * 1e6, -f64::from(world.1) * 1e6);
+    let lim = (MAX_COORD / 2) as f64;
+    if x.abs() > lim || y.abs() > lim {
+        return None;
+    }
+    Some(Point::new(x.round() as i64, y.round() as i64))
+}
+
+/// What a click with the route tool did.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RouteStep {
+    /// A track was started.
+    Started,
+    /// Legs were laid and the track goes on.
+    Laid,
+    /// The track reached copper of its own net and is done.
+    Finished,
+}
+
+fn shape(flip: bool) -> ConnectorShape {
+    if flip {
+        ConnectorShape::DiagonalThenStraight
+    } else {
+        ConnectorShape::StraightThenDiagonal
+    }
+}
+
+impl Open {
+    /// Whether this is a board.
+    pub fn is_board(&self) -> bool {
+        self.circuit.board.is_some()
+    }
+
+    /// Work out the air wires again (the connections the board still needs).
+    pub fn refresh_airwires(&mut self) {
+        self.airwires = match self.circuit.board.as_deref() {
+            Some(b) => drc::airwires(b, &board_profile(b).rules()).unwrap_or_default(),
+            None => Vec::new(),
+        };
+    }
+
+    /// Change the board with `f` as one step that can be undone. The engine's refusal comes back
+    /// as the message to show, and leaves the board and its history as they were. A change that
+    /// leaves the board as it was leaves no step. `merge` joins a run of the same kind of change
+    /// (dragging, a track laid in several clicks) into one step. Returns whether it changed.
+    ///
+    /// # Errors
+    /// The engine refused the change, or this is not a board.
+    pub fn edit_board(
+        &mut self,
+        label: &str,
+        merge: Option<&str>,
+        f: impl FnOnce(&mut Board) -> circuito_pcb::Result<()>,
+    ) -> Result<bool, String> {
+        let current = self
+            .circuit
+            .board
+            .clone()
+            .ok_or_else(|| tr("This is not a board.").to_owned())?;
+        let mut next = (*current).clone();
+        f(&mut next).map_err(|e| e.to_string())?;
+        if next == *current {
+            return Ok(false);
+        }
+        next.validate().map_err(|e| e.to_string())?;
+        match merge {
+            Some(key) => self.board_history.record_merging(key, current, label),
+            None => self.board_history.record(current, label),
+        }
+        self.install_board(Arc::new(next));
+        Ok(true)
+    }
+
+    fn install_board(&mut self, board: Arc<Board>) {
+        self.circuit.replace_board(board);
+        self.rev += 1;
+        self.refresh_airwires();
+        let Some(board) = self.circuit.board.clone() else {
+            return;
+        };
+        if self
+            .pcb
+            .footprint
+            .is_some_and(|i| i >= board.footprints.len())
+        {
+            self.pcb.footprint = None;
+        }
+        let gone = match self.pcb.picked {
+            Some(Target::Track(id)) => !board.tracks.iter().any(|t| t.id == id),
+            Some(Target::Via(id)) => !board.vias.iter().any(|v| v.id == id),
+            Some(Target::Footprint(_)) | None => false,
+        };
+        if gone {
+            self.pcb.picked = None;
+        }
+    }
+
+    /// Whether the board has something to undo.
+    pub fn can_undo_board(&self) -> bool {
+        self.board_history.can_undo()
+    }
+
+    /// Go back one step of the board. Returns what was undone.
+    pub fn undo_board(&mut self) -> Option<String> {
+        let current = self.circuit.board.clone()?;
+        let (board, label) = self.board_history.undo(current)?;
+        self.install_board(board);
+        self.pcb.route = None;
+        self.pcb.drag = None;
+        Some(label)
+    }
+
+    /// Go forward one step of the board. Returns what was redone.
+    pub fn redo_board(&mut self) -> Option<String> {
+        let current = self.circuit.board.clone()?;
+        let (board, label) = self.board_history.redo(current)?;
+        self.install_board(board);
+        self.pcb.route = None;
+        self.pcb.drag = None;
+        Some(label)
+    }
+
+    /// Choose what the pointer does. Whatever was half done is let go.
+    pub fn set_board_tool(&mut self, tool: BoardTool) {
+        self.pcb.route = None;
+        self.pcb.drag = None;
+        self.board_history.close_run();
+        self.pcb.tool = tool;
+    }
+
+    /// The end of a gesture: the next change starts a step of its own.
+    pub fn end_board_gesture(&mut self) {
+        self.pcb.drag = None;
+        self.board_history.close_run();
+    }
+
+    // --- Select ----------------------------------------------------------------------------
+
+    /// Pick up the footprint `index` with the pointer at `world`.
+    pub fn start_drag(&mut self, index: usize, world: (f32, f32)) {
+        let (Some(board), Some(at)) = (self.circuit.board.as_ref(), to_board(world)) else {
+            return;
+        };
+        let Some(fp) = board.footprints.get(index) else {
+            return;
+        };
+        self.pcb.drag = Some(Drag {
+            id: fp.id,
+            grab: Point::new(at.x - fp.position.x, at.y - fp.position.y),
+        });
+        self.pcb.footprint = Some(index);
+        self.pcb.picked = None;
+    }
+
+    /// Carry the dragged footprint to the pointer at `world`, snapped to the grid. Dragging is one
+    /// step however long it goes on.
+    ///
+    /// # Errors
+    /// The engine refused the position.
+    pub fn drag_to(&mut self, world: (f32, f32)) -> Result<bool, String> {
+        let (Some(drag), Some(at)) = (self.pcb.drag, to_board(world)) else {
+            return Ok(false);
+        };
+        let target = edit::snap(
+            Point::new(at.x - drag.grab.x, at.y - drag.grab.y),
+            self.pcb.grid,
+        );
+        self.edit_board("Move footprint", Some("move"), |b| {
+            edit::move_footprint(b, drag.id, target)
+        })
+    }
+
+    /// What is under `world`, looking at the layer tracks are laid on first and then at the other
+    /// copper layers that are shown.
+    pub fn target_at(&self, world: (f32, f32), slack: i64) -> Option<Target> {
+        let (board, at) = (self.circuit.board.as_ref()?, to_board(world)?);
+        let mut layers = vec![self.pcb.layer];
+        layers.extend(
+            Layer::copper_stack(board.copper_layers)
+                .into_iter()
+                .filter(|l| *l != self.pcb.layer && !self.pcb.hidden.contains(l)),
+        );
+        layers
+            .into_iter()
+            .find_map(|layer| edit::pick(board, at, layer, slack))
+    }
+
+    /// Pick what is under `world`: a via, a footprint, a track. Returns whether something was.
+    pub fn pick_at(&mut self, world: (f32, f32), slack: i64) -> bool {
+        let Some(board) = self.circuit.board.clone() else {
+            return false;
+        };
+        let target = self.target_at(world, slack);
+        self.pcb.picked = None;
+        self.pcb.footprint = None;
+        match target {
+            Some(Target::Footprint(id)) => {
+                self.pcb.footprint = board.footprints.iter().position(|f| f.id == id);
+            }
+            Some(t @ (Target::Track(_) | Target::Via(_))) => {
+                self.pcb.picked = Some(t);
+            }
+            None => {}
+        }
+        target.is_some()
+    }
+
+    /// The footprint that is picked, by id.
+    pub fn picked_footprint(&self) -> Option<Id> {
+        let board = self.circuit.board.as_ref()?;
+        board.footprints.get(self.pcb.footprint?).map(|f| f.id)
+    }
+
+    /// Turn the picked footprint a quarter turn: counter-clockwise when `left`.
+    ///
+    /// # Errors
+    /// Nothing is picked, or the engine refused.
+    pub fn rotate_picked(&mut self, left: bool) -> Result<(), String> {
+        let id = self
+            .picked_footprint()
+            .ok_or_else(|| tr("Pick a footprint to turn first.").to_owned())?;
+        let delta = if left { 90_000 } else { -90_000 };
+        self.edit_board("Rotate footprint", None, |b| {
+            edit::rotate_footprint(b, id, delta)
+        })
+        .map(|_| ())
+    }
+
+    /// Delete what is picked.
+    ///
+    /// # Errors
+    /// Nothing is picked, or the engine refused.
+    pub fn delete_picked(&mut self) -> Result<(), String> {
+        let target = match (self.pcb.picked, self.picked_footprint()) {
+            (Some(t), _) => t,
+            (None, Some(id)) => Target::Footprint(id),
+            (None, None) => return Err(tr("Pick something to delete first.").to_owned()),
+        };
+        self.edit_board("Delete", None, |b| edit::remove(b, target))?;
+        self.pcb.picked = None;
+        self.pcb.footprint = None;
+        Ok(())
+    }
+
+    // --- Route -----------------------------------------------------------------------------
+
+    /// A click at `world` with the route tool: start a track on copper, or lay the next leg.
+    ///
+    /// # Errors
+    /// There is no copper to start from, the click is on another net, or the engine refused.
+    pub fn route_press(&mut self, world: (f32, f32), slack: i64) -> Result<RouteStep, String> {
+        let (Some(board), Some(raw)) = (self.circuit.board.clone(), to_board(world)) else {
+            return Err(tr("That point is off the board.").to_owned());
+        };
+        let Some(route) = self.pcb.route else {
+            let layer = self.pcb.layer;
+            let anchor = edit::anchor_at(&board, raw, layer, slack)
+                .ok_or_else(|| tr("Start a track on a pad, a via or a track.").to_owned())?;
+            self.pcb.route = Some(Route {
+                net: anchor.net,
+                layer,
+                width: edit::track_width_for(&board, anchor.net),
+                tail: anchor.at,
+                flip: false,
+            });
+            self.pcb.picked = None;
+            self.pcb.footprint = None;
+            return Ok(RouteStep::Started);
+        };
+        let anchor = edit::anchor_at(&board, raw, route.layer, slack);
+        if let Some(a) = anchor {
+            if let (Some(mine), Some(theirs)) = (route.net, a.net) {
+                if mine != theirs {
+                    return Err(tr("That copper belongs to another net.").to_owned());
+                }
+            }
+        }
+        let end = anchor.map_or_else(|| edit::snap(raw, self.pcb.grid), |a| a.at);
+        let finishing = anchor.is_some_and(|a| a.net.is_some() && a.net == route.net);
+        if end != route.tail {
+            let points =
+                connector_points(route.tail, end, shape(route.flip)).map_err(|e| e.to_string())?;
+            self.edit_board("Route", Some("route"), |b| {
+                edit::add_route(b, route.net, route.layer, route.width, &points).map(|_| ())
+            })?;
+        }
+        if finishing {
+            self.finish_route();
+            Ok(RouteStep::Finished)
+        } else {
+            if let Some(r) = self.pcb.route.as_mut() {
+                r.tail = end;
+            }
+            Ok(RouteStep::Laid)
+        }
+    }
+
+    /// The legs the next click would lay, from the end of the track to the pointer, and whether
+    /// the pointer is on copper it would join. `None` with no track going, or no length to it.
+    pub fn route_preview(&self, world: (f32, f32), slack: i64) -> Option<(Vec<Point>, bool)> {
+        let route = self.pcb.route?;
+        let board = self.circuit.board.as_ref()?;
+        let raw = to_board(world)?;
+        let anchor = edit::anchor_at(board, raw, route.layer, slack);
+        let joins = anchor.is_some_and(|a| a.net.is_some() && a.net == route.net);
+        let end = anchor.map_or_else(|| edit::snap(raw, self.pcb.grid), |a| a.at);
+        let points = connector_points(route.tail, end, shape(route.flip)).ok()?;
+        Some((points, joins))
+    }
+
+    /// The copper a track would start from at `world`, to ring while the pointer is over it.
+    pub fn route_start_at(&self, world: (f32, f32), slack: i64) -> Option<Point> {
+        let board = self.circuit.board.as_ref()?;
+        edit::anchor_at(board, to_board(world)?, self.pcb.layer, slack).map(|a| a.at)
+    }
+
+    /// Turn the elbow of the track going the other way.
+    pub fn flip_route(&mut self) {
+        if let Some(r) = self.pcb.route.as_mut() {
+            r.flip = !r.flip;
+        }
+    }
+
+    /// Let go of the track going: what was laid stays, as one step.
+    pub fn finish_route(&mut self) {
+        self.pcb.route = None;
+        self.board_history.close_run();
+    }
+
+    /// Change layer here through a via, and go on from it on the other outer layer.
+    ///
+    /// # Errors
+    /// No track is going, or the engine refused the via.
+    pub fn route_via(&mut self) -> Result<Layer, String> {
+        let route = self
+            .pcb
+            .route
+            .ok_or_else(|| tr("Start a track first; a via joins its two layers.").to_owned())?;
+        let board = self
+            .circuit
+            .board
+            .clone()
+            .ok_or_else(|| tr("This is not a board.").to_owned())?;
+        let (diameter, drill) = edit::via_size_for(&board, route.net);
+        let other = if route.layer == Layer::FCu {
+            Layer::BCu
+        } else {
+            Layer::FCu
+        };
+        self.edit_board("Route", Some("route"), |b| {
+            edit::add_via(b, route.net, route.tail, diameter, drill).map(|_| ())
+        })?;
+        if let Some(r) = self.pcb.route.as_mut() {
+            r.layer = other;
+        }
+        self.pcb.layer = other;
+        Ok(other)
+    }
+
+    /// Lay tracks on `layer` from now on (not while a track is going).
+    pub fn set_route_layer(&mut self, layer: Layer) {
+        if self.pcb.route.is_none() && layer.is_copper() {
+            self.pcb.layer = layer;
+        }
+    }
+
+    // --- The rules check, off the window's thread -----------------------------------------
+
+    /// The board and its revision, when its rules check is behind the board and none is running.
+    /// The caller runs [`check`](crate::document::check_board) on a thread and hands the result to
+    /// [`drc_done`](Self::drc_done).
+    pub fn drc_wanted(&mut self) -> Option<(Arc<Board>, u64)> {
+        if self.drc_busy || self.drc_rev == self.rev {
+            return None;
+        }
+        let board = self.circuit.board.clone()?;
+        self.drc_busy = true;
+        Some((board, self.rev))
+    }
+
+    /// A rules check finished. It counts only if the board is still the one it was made for;
+    /// otherwise another is asked for.
+    pub fn drc_done(&mut self, rev: u64, report: Option<DrcReport>) {
+        self.drc_busy = false;
+        if rev == self.rev {
+            self.drc_rev = rev;
+            self.circuit.drc = report.map(Arc::new);
+            self.pcb.finding = None;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::document::Circuit;
+    use crate::workspace::Workspace;
+    use circuito_pcb::units::MM;
+
+    /// The sample board, open: J1 (index 0), R1 (1) and C1 (2); R1's pad 2 is on SIG at 15, 8.73.
+    fn ws() -> Workspace {
+        let mut ws = Workspace::new(None);
+        ws.open(Circuit::sample_board().unwrap());
+        ws
+    }
+
+    fn board(d: &Open) -> Board {
+        (**d.circuit.board.as_ref().unwrap()).clone()
+    }
+
+    #[test]
+    fn a_world_point_is_a_board_point_with_y_flipped_and_junk_is_refused() {
+        assert_eq!(
+            to_board((1.5, -2.0)),
+            Some(Point::new(1_500_000, 2_000_000))
+        );
+        assert_eq!(to_board((f32::NAN, 0.0)), None);
+        assert_eq!(to_board((1e9, 0.0)), None);
+    }
+
+    #[test]
+    fn a_whole_drag_is_one_step_that_undo_and_redo_carry_exactly() {
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        let before = board(d);
+        d.start_drag(1, (14.0, -8.73));
+        assert!(d.drag_to((18.0, -10.0)).unwrap());
+        assert!(d.drag_to((21.03, -13.02)).unwrap());
+        d.end_board_gesture();
+        let moved = board(d);
+        // Snapped to the 0.1 mm grid, however the pointer wandered on the way.
+        assert_eq!(moved.footprints[1].position, Point::new(21 * MM, 13 * MM));
+        assert_eq!(d.undo_board().as_deref(), Some("Move footprint"));
+        assert_eq!(board(d), before);
+        assert!(d.undo_board().is_none(), "the drag was a single step");
+        assert_eq!(d.redo_board().as_deref(), Some("Move footprint"));
+        assert_eq!(board(d), moved);
+        assert!(d.dirty());
+    }
+
+    #[test]
+    fn a_drag_off_the_board_or_a_junk_point_changes_nothing() {
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        let before = board(d);
+        d.start_drag(1, (14.0, -8.73));
+        assert_eq!(d.drag_to((f32::NAN, 0.0)), Ok(false));
+        assert_eq!(d.drag_to((1e12, 0.0)), Ok(false));
+        d.end_board_gesture();
+        assert_eq!(board(d), before);
+        assert!(!d.can_undo_board());
+        assert!(!d.dirty());
+    }
+
+    #[test]
+    fn turning_and_deleting_need_something_picked_and_say_so() {
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        assert!(d.rotate_picked(true).is_err());
+        assert!(d.delete_picked().is_err());
+        assert!(!d.can_undo_board());
+        // R1's pad 1.
+        d.pick_at((13.0, -8.73), 100_000);
+        assert_eq!(d.pcb.footprint, Some(1));
+        d.rotate_picked(true).unwrap();
+        assert_eq!(board(d).footprints[1].rotation, 90_000);
+        d.rotate_picked(false).unwrap();
+        assert_eq!(board(d).footprints[1].rotation, 0);
+        d.delete_picked().unwrap();
+        assert_eq!(board(d).footprints.len(), 2);
+        assert!(d.pcb.footprint.is_none());
+        assert!(d.undo_board().is_some());
+        assert_eq!(board(d).footprints.len(), 3);
+    }
+
+    #[test]
+    fn a_track_is_picked_by_its_middle_and_deleted_and_brought_back_by_undo() {
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        let before = board(d);
+        assert!(d.pick_at((9.0, -8.73), 100_000));
+        assert!(matches!(d.pcb.picked, Some(Target::Track(_))));
+        d.delete_picked().unwrap();
+        assert_eq!(board(d).tracks.len(), before.tracks.len() - 1);
+        assert!(d.pcb.picked.is_none());
+        d.undo_board();
+        assert_eq!(board(d), before);
+    }
+
+    #[test]
+    fn routing_from_a_pad_lays_tracks_on_its_net_as_one_step() {
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        let before = board(d);
+        d.set_board_tool(BoardTool::Route);
+        assert_eq!(
+            d.route_press((15.0, -8.73), 100_000),
+            Ok(RouteStep::Started)
+        );
+        let net = d.pcb.route.unwrap().net;
+        assert!(net.is_some());
+        assert_eq!(d.route_press((15.0, -15.02), 100_000), Ok(RouteStep::Laid));
+        assert_eq!(d.route_press((20.0, -15.0), 100_000), Ok(RouteStep::Laid));
+        d.finish_route();
+        let after = board(d);
+        assert!(after.tracks.len() >= before.tracks.len() + 2);
+        for t in &after.tracks[before.tracks.len()..] {
+            assert_eq!(t.net, net);
+            assert_eq!(t.layer, Layer::FCu);
+        }
+        assert!(d.pcb.route.is_none());
+        assert!(d.undo_board().is_some());
+        assert_eq!(board(d), before, "the whole track is one step");
+    }
+
+    #[test]
+    fn a_track_cannot_start_on_nothing_or_end_on_another_net() {
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        let before = board(d);
+        assert!(d.route_press((30.0, -30.0), 100_000).is_err());
+        assert!(d.pcb.route.is_none());
+        d.route_press((15.0, -8.73), 100_000).unwrap();
+        // J1's pin 1 is on VCC, and the track going is SIG.
+        let err = d.route_press((5.0, -8.73), 100_000).unwrap_err();
+        assert!(!err.is_empty());
+        assert_eq!(board(d), before);
+        assert!(!d.can_undo_board());
+    }
+
+    #[test]
+    fn a_via_changes_layer_and_what_follows_is_laid_on_the_other_side() {
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        let vias = board(d).vias.len();
+        assert!(d.route_via().is_err(), "no track is going");
+        d.route_press((15.0, -8.73), 100_000).unwrap();
+        d.route_press((15.0, -14.0), 100_000).unwrap();
+        assert_eq!(d.route_via(), Ok(Layer::BCu));
+        assert_eq!(d.pcb.layer, Layer::BCu);
+        d.route_press((20.0, -14.0), 100_000).unwrap();
+        d.finish_route();
+        let after = board(d);
+        assert_eq!(after.vias.len(), vias + 1);
+        assert_eq!(after.tracks.last().unwrap().layer, Layer::BCu);
+        assert!(d.undo_board().is_some());
+        assert_eq!(board(d).vias.len(), vias);
+    }
+
+    #[test]
+    fn the_rules_check_of_an_old_board_does_not_count_and_another_is_asked_for() {
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        assert!(d.drc_wanted().is_none(), "a board just opened is checked");
+        d.start_drag(1, (14.0, -8.73));
+        d.drag_to((20.0, -12.0)).unwrap();
+        let (_, first) = d.drc_wanted().unwrap();
+        assert!(d.drc_wanted().is_none(), "one at a time");
+        d.drag_to((22.0, -12.0)).unwrap();
+        // The answer for the older board arrives: it is dropped.
+        d.drc_done(first, None);
+        assert_ne!(d.drc_rev, d.rev);
+        let (board, second) = d.drc_wanted().unwrap();
+        assert_eq!(second, d.rev);
+        let (report, _) = crate::document::check_board(&board);
+        d.drc_done(second, report);
+        assert_eq!(d.drc_rev, d.rev);
+        assert!(d.circuit.drc.is_some());
+        assert!(d.drc_wanted().is_none());
+    }
+
+    #[test]
+    fn air_wires_follow_the_copper_when_a_track_goes() {
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        let open = d.airwires.len();
+        d.pick_at((9.0, -8.73), 100_000);
+        d.delete_picked().unwrap();
+        assert!(d.airwires.len() > open, "VCC lost its track");
+        d.undo_board();
+        assert_eq!(d.airwires.len(), open);
+    }
+}

@@ -380,3 +380,113 @@ fn a_dc_circuit_stays_put_in_transient() {
         assert_close(v, 2.5, 1e-9, 1e-9, "steady value");
     }
 }
+
+#[test]
+fn ic_card_starts_an_rc_discharge_at_the_stated_voltage() {
+    let (r, c) = (1e3, 1e-6);
+    let tau = r * c;
+    let text = format!(
+        "discharge\nR1 out 0 {r}\nC1 out 0 {c}\n.ic V(out)=2.5\n.tran {tau} {}\n",
+        6.0 * tau
+    );
+    let res = run(&text);
+    let y = col(&res.table, "V(out)");
+    // The pin holds the starting point exactly, then lets go.
+    assert_close(y[0], 2.5, 1e-9, 1e-9, "V(out) at t = 0");
+    // Trapezoidal rule at the default tolerance, 2.5 V swing: bounded by 5e-3 V (about 0.2 %).
+    let err = max_error(&res.table, "V(out)", 0.0, |t| 2.5 * (-t / tau).exp());
+    assert!(err < 5e-3, "discharge error {err}");
+}
+
+#[test]
+fn ic_card_overrides_the_operating_point_of_a_charging_rc() {
+    let (r, c) = (1e3, 1e-6);
+    let tau = r * c;
+    // Without .ic the capacitor starts at its DC value, 5 V, and nothing happens.
+    let text = format!(
+        "charge\nV1 in 0 DC 5\nR1 in out {r}\nC1 out 0 {c}\n.ic V(out)=0\n.tran {tau} {}\n",
+        6.0 * tau
+    );
+    let res = run(&text);
+    let err = max_error(&res.table, "V(out)", 0.0, |t| {
+        5.0 * (1.0 - (-t / tau).exp())
+    });
+    assert!(err < 1e-2, "charging error {err}");
+    let y = col(&res.table, "V(out)");
+    assert_close(y[0], 0.0, 1e-9, 1e-9, "V(out) at t = 0");
+}
+
+#[test]
+fn ic_card_works_with_uic_too_and_a_capacitor_ic_still_wins() {
+    let (r, c) = (1e3, 1e-6);
+    let tau = r * c;
+    let text = format!(
+        "uic\nR1 out 0 {r}\nC1 out 0 {c}\nR2 b 0 {r}\nC2 b 0 {c} ic=1\n.ic V(out)=2.5\n.tran {tau} {} uic\n",
+        6.0 * tau
+    );
+    let res = run(&text);
+    let err = max_error(&res.table, "V(out)", 0.0, |t| 2.5 * (-t / tau).exp());
+    assert!(err < 5e-3, "uic discharge error {err}");
+    let errb = max_error(&res.table, "V(b)", 0.0, |t| (-t / tau).exp());
+    assert!(errb < 5e-3, "capacitor ic error {errb}");
+}
+
+#[test]
+fn nodeset_only_seeds_the_search_and_never_changes_a_unique_answer() {
+    let plain = run("div\nV1 in 0 DC 10\nR1 in out 1k\nR2 out 0 3k\n.op\n");
+    let seeded = run("div\nV1 in 0 DC 10\nR1 in out 1k\nR2 out 0 3k\n.nodeset V(out)=123\n.op\n");
+    assert_close(
+        op(&seeded.table, "V(out)"),
+        op(&plain.table, "V(out)"),
+        1e-12,
+        1e-12,
+        "V(out)",
+    );
+    assert_close(
+        op(&seeded.table, "V(out)"),
+        7.5,
+        1e-9,
+        1e-9,
+        "V(out) = 10 * 3/4",
+    );
+}
+
+#[test]
+fn ic_and_nodeset_are_checked_when_they_are_read() {
+    use circuito_spice::parse;
+    let bad = |card: &str| {
+        parse(&format!("t\nR1 a 0 1k\n{card}\n.op\n"))
+            .err()
+            .map(|e| e.to_string())
+            .unwrap_or_default()
+    };
+    assert!(
+        bad(".ic I(L1)=1").contains("only node voltages"),
+        "{}",
+        bad(".ic I(L1)=1")
+    );
+    assert!(
+        bad(".ic V(nowhere)=1").contains("not connected"),
+        "{}",
+        bad(".ic V(nowhere)=1")
+    );
+    assert!(
+        bad(".ic V(0)=1").contains("ground"),
+        "{}",
+        bad(".ic V(0)=1")
+    );
+    assert!(
+        bad(".ic V(a)=1 V(a)=2").contains("twice"),
+        "{}",
+        bad(".ic V(a)=1 V(a)=2")
+    );
+    assert!(bad(".ic V(a)").contains("expected"), "{}", bad(".ic V(a)"));
+    // And a good card survives writing and reading again.
+    let p = parse("t\nR1 a 0 1k\n.ic V(a)=1.5\n.nodeset V(a)=1\n.op\n").unwrap();
+    let again = parse(&p.netlist.to_string()).unwrap();
+    assert_eq!(
+        again.netlist.initial_conditions,
+        p.netlist.initial_conditions
+    );
+    assert_eq!(again.netlist.nodesets, p.netlist.nodesets);
+}
