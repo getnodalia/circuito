@@ -56,6 +56,10 @@ drawing and the code changes, edit the code and the drawing changes.
 <td width="50%" valign="top"><img src="docs/images/circuito-context-menu-es.png" alt="The schematic's context menu with cut, copy, paste, duplicate, delete, rotate, mirror, select all and fit to window" width="100%"><p align="center"><sub><b>The editor.</b> Select, move, rotate, mirror, copy and paste, with unlimited undo and redo.</sub></p></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><img src="docs/images/circuito-board-realistic-dark.png" alt="A two-layer amplifier board drawn like a finished one: green solder mask, copper under it, gold pads, chip bodies, ground pour and silkscreen" width="100%"><p align="center"><sub><b>The board as a finished one.</b> Solder mask, copper, gold pads, part bodies and silkscreen.</sub></p></td>
+<td width="50%" valign="top"><img src="docs/images/circuito-board-realistic-white-light.png" alt="The same board with a white solder mask in the light theme" width="100%"><p align="center"><sub><b>Six mask colours,</b> light and dark.</sub></p></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><img src="docs/images/circuito-board-dark.png" alt="A two-layer board with one net lit up, the layers panel on the left and the net's properties on the right" width="100%"><p align="center"><sub><b>The board view.</b> Click copper to light up its net.</sub></p></td>
 <td width="50%" valign="top"><img src="docs/images/circuito-board-route-dark.png" alt="A board with a track being routed from a pad, the preview leg following the pointer and the design rules check listed below it" width="100%"><p align="center"><sub><b>The board editor.</b> Drag footprints, route tracks and vias; the rules check runs as you edit.</sub></p></td>
 </tr>
@@ -101,6 +105,13 @@ drawing and the code changes, edit the code and the drawing changes.
   writer follows KiCad's public format and is tested by reading its own output back; KiCad has not
   opened these files yet. `import-kicad` also reads a library footprint (`.kicad_mod`, KiCad 6 and
   later) into a board holding just that footprint.
+- **A board that looks like a board** (egui app): the default view draws the board from above as
+  it would be built: solder mask in green, blue, red, black, white or purple, copper showing
+  through it, gold pads with plated holes, vias, the cut edge of the board with a soft shadow, the
+  silkscreen, and a body for each part (chip resistors and capacitors with end caps, ICs with a
+  pin-1 dot, headers, LEDs, transistors). The bodies are inferred blocks of the right size from
+  the footprint, not 3D models, and there is no bottom-side or 3D view yet. The **Layers**
+  appearance keeps one colour per layer. `examples/demo-board.circuito-pcb` is a board to try it on.
 - **A board view** (egui app): layers you can show, hide or see alone, nets you click to light up,
   footprints you can find and pick, copper pours, drill holes, the outline, and the design rules
   check listed with next and previous finding.

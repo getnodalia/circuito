@@ -212,6 +212,31 @@ fn editing_controls(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
             }
         });
     });
+    ui.add_space(4.0);
+    ui.label(caption(look, tr("Appearance")));
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 2.0;
+        for (shown, name) in [
+            (circuito_app::boardlook::Look::Realistic, tr("Realistic")),
+            (circuito_app::boardlook::Look::Layers, tr("Layers")),
+        ] {
+            if eng_ui::ribbon_tab(ui, look, name, doc.pcb.look == shown).clicked() {
+                doc.pcb.look = shown;
+            }
+        }
+    });
+    if doc.pcb.look == circuito_app::boardlook::Look::Realistic {
+        ui.add_space(4.0);
+        ui.label(caption(look, tr("Board colour")));
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 2.0;
+            for mask in circuito_app::boardlook::Mask::ALL {
+                if eng_ui::ribbon_tab(ui, look, tr(mask.name()), doc.pcb.mask == mask).clicked() {
+                    doc.pcb.mask = mask;
+                }
+            }
+        });
+    }
 }
 
 /// A grid step as millimetres without trailing zeros (`0.1`, `1.27`).

@@ -7,6 +7,7 @@
 //! change goes through [`Open`]'s editing methods (`boardedit`), which the tests cover; this file
 //! only turns the pointer into those calls and draws the result.
 
+use circuito_app::boardlook;
 use circuito_app::geometry::View;
 use circuito_app::i18n::{tr, trf};
 use circuito_app::pcbview::{self, BoardTool, Item, Prim, Role, Scene};
@@ -32,14 +33,14 @@ pub struct Out {
     pub message: Option<String>,
 }
 
-struct Frame {
+pub(crate) struct Frame {
     origin: Pos2,
     size: (f32, f32),
-    view: View,
+    pub(crate) view: View,
 }
 
 impl Frame {
-    fn at(&self, p: (f32, f32)) -> Pos2 {
+    pub(crate) fn at(&self, p: (f32, f32)) -> Pos2 {
         let s = self.view.to_screen(p, self.size);
         pos2(self.origin.x + s.0, self.origin.y + s.1)
     }
@@ -285,7 +286,7 @@ fn draw_grid(painter: &egui::Painter, rect: Rect, frame: &Frame, ink: Color32) {
     }
 }
 
-fn visible(frame: &Frame, rect: Rect, item: &Item) -> bool {
+pub(crate) fn visible(frame: &Frame, rect: Rect, item: &Item) -> bool {
     let a = frame.at(item.min);
     let b = frame.at(item.max);
     Rect::from_two_pos(a, b).intersects(rect)
@@ -319,63 +320,34 @@ fn draw_board(
 ) {
     let p = &look.palette;
     let state = &doc.pcb;
+    if state.look == boardlook::Look::Realistic {
+        crate::boardpaint::draw(painter, look, frame, rect, scene, doc, board);
+        // What the real board does not show, when asked: fabrication and courtyards.
+        for layer in [
+            Layer::BFab,
+            Layer::FFab,
+            Layer::BCourtyard,
+            Layer::FCourtyard,
+        ] {
+            if !state.hidden.contains(&layer) {
+                paint_layer(painter, look, frame, rect, scene, layer, state.net);
+            }
+        }
+        picked_footprint(painter, look, frame, scene, doc);
+        return;
+    }
     // The board's own surface, a step above the canvas.
     if !scene.body.is_empty() {
         let mut mesh = Mesh::with_texture(TextureId::default());
         fill(&mut mesh, frame, &scene.body, color(p.surface_panel));
         painter.add(Shape::mesh(mesh));
     }
-    let zoom = frame.view.zoom;
-    let lit = state.net;
     for layer in pcbview::drawn_layers(board) {
-        if state.hidden.contains(&layer) {
-            continue;
+        if !state.hidden.contains(&layer) {
+            paint_layer(painter, look, frame, rect, scene, layer, state.net);
         }
-        let Some(items) = scene.layers.get(&layer) else {
-            continue;
-        };
-        let base = ink(look, layer);
-        let mut mesh = Mesh::with_texture(TextureId::default());
-        let mut shapes: Vec<Shape> = Vec::new();
-        for item in items {
-            if !visible(frame, rect, item) {
-                continue;
-            }
-            // With a net lit, everything else steps back.
-            let mut c = base;
-            if layer.is_copper() {
-                c = match item.role {
-                    Role::Pour => dim(c, 0.55),
-                    _ => dim(c, 0.9),
-                };
-            }
-            if lit.is_some() {
-                c = if item.net == lit { base } else { dim(c, 0.22) };
-            }
-            match &item.prim {
-                Prim::Tris(t) => fill(&mut mesh, frame, t, c),
-                Prim::Line { a, b, width } => {
-                    let px = (width * zoom).max(1.0);
-                    let (pa, pb) = (frame.at(*a), frame.at(*b));
-                    shapes.push(Shape::line_segment([pa, pb], Stroke::new(px, c)));
-                    if px > 2.5 {
-                        shapes.push(Shape::circle_filled(pa, px / 2.0, c));
-                        shapes.push(Shape::circle_filled(pb, px / 2.0, c));
-                    }
-                }
-                Prim::Disc { c: at, d } => {
-                    shapes.push(Shape::circle_filled(
-                        frame.at(*at),
-                        (d * zoom / 2.0).max(0.7),
-                        c,
-                    ));
-                }
-            }
-        }
-        // Areas under, then the lines and discs over them (pours before tracks and pads).
-        painter.add(Shape::mesh(mesh));
-        painter.extend(shapes);
     }
+    let zoom = frame.view.zoom;
     let hole = color(p.surface_sunken);
     for item in &scene.holes {
         if !visible(frame, rect, item) {
@@ -395,8 +367,75 @@ fn draw_board(
             Prim::Tris(_) => {}
         }
     }
-    // The footprint that is picked.
-    if let Some(place) = state.footprint.and_then(|i| scene.place_of(i)) {
+    picked_footprint(painter, look, frame, scene, doc);
+}
+
+/// One layer painted in its own colour: areas under, then the lines and discs over them.
+fn paint_layer(
+    painter: &egui::Painter,
+    look: &Look,
+    frame: &Frame,
+    rect: Rect,
+    scene: &Scene,
+    layer: Layer,
+    lit: Option<circuito_pcb::board::NetId>,
+) {
+    let zoom = frame.view.zoom;
+    let Some(items) = scene.layers.get(&layer) else {
+        return;
+    };
+    let base = ink(look, layer);
+    let mut mesh = Mesh::with_texture(TextureId::default());
+    let mut shapes: Vec<Shape> = Vec::new();
+    for item in items {
+        if !visible(frame, rect, item) {
+            continue;
+        }
+        // With a net lit, everything else steps back.
+        let mut c = base;
+        if layer.is_copper() {
+            c = match item.role {
+                Role::Pour => dim(c, 0.55),
+                _ => dim(c, 0.9),
+            };
+        }
+        if lit.is_some() {
+            c = if item.net == lit { base } else { dim(c, 0.22) };
+        }
+        match &item.prim {
+            Prim::Tris(t) => fill(&mut mesh, frame, t, c),
+            Prim::Line { a, b, width } => {
+                let px = (width * zoom).max(1.0);
+                let (pa, pb) = (frame.at(*a), frame.at(*b));
+                shapes.push(Shape::line_segment([pa, pb], Stroke::new(px, c)));
+                if px > 2.5 {
+                    shapes.push(Shape::circle_filled(pa, px / 2.0, c));
+                    shapes.push(Shape::circle_filled(pb, px / 2.0, c));
+                }
+            }
+            Prim::Disc { c: at, d } => {
+                shapes.push(Shape::circle_filled(
+                    frame.at(*at),
+                    (d * zoom / 2.0).max(0.7),
+                    c,
+                ));
+            }
+        }
+    }
+    painter.add(Shape::mesh(mesh));
+    painter.extend(shapes);
+}
+
+/// A frame round the footprint that is picked.
+fn picked_footprint(
+    painter: &egui::Painter,
+    look: &Look,
+    frame: &Frame,
+    scene: &Scene,
+    doc: &Open,
+) {
+    let p = &look.palette;
+    if let Some(place) = doc.pcb.footprint.and_then(|i| scene.place_of(i)) {
         let r = Rect::from_two_pos(frame.at(place.min), frame.at(place.max)).expand(4.0);
         painter.rect_stroke(
             r,

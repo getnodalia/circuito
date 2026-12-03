@@ -1,0 +1,3630 @@
+{
+  "format": "circuito-pcb",
+  "format_version": 1,
+  "board": {
+    "name": "amplifier-demo",
+    "copper_layers": 2,
+    "stackup": {
+      "layers": [
+        {
+          "kind": "copper",
+          "layer": "F.Cu",
+          "thickness": 34800,
+          "weight_milli_oz": 1000
+        },
+        {
+          "kind": "dielectric",
+          "thickness": 1530400,
+          "epsilon_r_milli": 4500,
+          "material": "FR-4"
+        },
+        {
+          "kind": "copper",
+          "layer": "B.Cu",
+          "thickness": 34800,
+          "weight_milli_oz": 1000
+        }
+      ]
+    },
+    "outline": {
+      "outer": [
+        {
+          "kind": "line",
+          "start": [
+            3000000,
+            0
+          ],
+          "end": [
+            61000000,
+            0
+          ]
+        },
+        {
+          "kind": "arc",
+          "start": [
+            61000000,
+            0
+          ],
+          "end": [
+            64000000,
+            3000000
+          ],
+          "center": [
+            61000000,
+            3000000
+          ],
+          "ccw": true
+        },
+        {
+          "kind": "line",
+          "start": [
+            64000000,
+            3000000
+          ],
+          "end": [
+            64000000,
+            41000000
+          ]
+        },
+        {
+          "kind": "arc",
+          "start": [
+            64000000,
+            41000000
+          ],
+          "end": [
+            61000000,
+            44000000
+          ],
+          "center": [
+            61000000,
+            41000000
+          ],
+          "ccw": true
+        },
+        {
+          "kind": "line",
+          "start": [
+            61000000,
+            44000000
+          ],
+          "end": [
+            3000000,
+            44000000
+          ]
+        },
+        {
+          "kind": "arc",
+          "start": [
+            3000000,
+            44000000
+          ],
+          "end": [
+            0,
+            41000000
+          ],
+          "center": [
+            3000000,
+            41000000
+          ],
+          "ccw": true
+        },
+        {
+          "kind": "line",
+          "start": [
+            0,
+            41000000
+          ],
+          "end": [
+            0,
+            3000000
+          ]
+        },
+        {
+          "kind": "arc",
+          "start": [
+            0,
+            3000000
+          ],
+          "end": [
+            3000000,
+            0
+          ],
+          "center": [
+            3000000,
+            3000000
+          ],
+          "ccw": true
+        }
+      ],
+      "cutouts": []
+    },
+    "nets": [
+      {
+        "id": 1,
+        "name": "VCC",
+        "class": "Default"
+      },
+      {
+        "id": 2,
+        "name": "GND",
+        "class": "Default"
+      },
+      {
+        "id": 3,
+        "name": "IN",
+        "class": "Default"
+      },
+      {
+        "id": 4,
+        "name": "OUT",
+        "class": "Default"
+      },
+      {
+        "id": 5,
+        "name": "FB",
+        "class": "Default"
+      },
+      {
+        "id": 6,
+        "name": "LED",
+        "class": "Default"
+      },
+      {
+        "id": 7,
+        "name": "SIG",
+        "class": "Default"
+      }
+    ],
+    "net_classes": [],
+    "footprints": [
+      {
+        "id": 1,
+        "reference": "J1",
+        "value": "Input",
+        "package": "PinHeader_1x04",
+        "position": [
+          6000000,
+          22000000
+        ],
+        "rotation": 0,
+        "side": "front",
+        "pads": [
+          {
+            "id": 2,
+            "number": "1",
+            "kind": "through_hole",
+            "shape": {
+              "kind": "rect"
+            },
+            "position": [
+              0,
+              3810000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1700000,
+              "h": 1700000
+            },
+            "drill": {
+              "diameter": 1000000,
+              "slot_length": null
+            },
+            "net": 1,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 3,
+            "number": "2",
+            "kind": "through_hole",
+            "shape": {
+              "kind": "circle"
+            },
+            "position": [
+              0,
+              1270000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1700000,
+              "h": 1700000
+            },
+            "drill": {
+              "diameter": 1000000,
+              "slot_length": null
+            },
+            "net": 2,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 4,
+            "number": "3",
+            "kind": "through_hole",
+            "shape": {
+              "kind": "circle"
+            },
+            "position": [
+              0,
+              -1270000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1700000,
+              "h": 1700000
+            },
+            "drill": {
+              "diameter": 1000000,
+              "slot_length": null
+            },
+            "net": 3,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 5,
+            "number": "4",
+            "kind": "through_hole",
+            "shape": {
+              "kind": "circle"
+            },
+            "position": [
+              0,
+              -3810000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1700000,
+              "h": 1700000
+            },
+            "drill": {
+              "diameter": 1000000,
+              "slot_length": null
+            },
+            "net": null,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": {
+          "outer": [
+            [
+              -1350000,
+              -5160000
+            ],
+            [
+              1350000,
+              -5160000
+            ],
+            [
+              1350000,
+              5160000
+            ],
+            [
+              -1350000,
+              5160000
+            ]
+          ]
+        },
+        "graphics": [
+          {
+            "id": 6,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1150000,
+              -4960000
+            ],
+            "b": [
+              1150000,
+              -4960000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 7,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1150000,
+              -4960000
+            ],
+            "b": [
+              1150000,
+              4960000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 8,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1150000,
+              4960000
+            ],
+            "b": [
+              -1150000,
+              4960000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 9,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1150000,
+              4960000
+            ],
+            "b": [
+              -1150000,
+              -4960000
+            ],
+            "width": 150000,
+            "filled": false
+          }
+        ],
+        "texts": [
+          {
+            "id": 10,
+            "layer": "F.SilkS",
+            "text": "${REF}",
+            "position": [
+              0,
+              5760000
+            ],
+            "height": 800000,
+            "thickness": 150000,
+            "rotation": 0,
+            "mirrored": false,
+            "justify": "center"
+          }
+        ],
+        "exclude_from_bom": false,
+        "exclude_from_pos": false
+      },
+      {
+        "id": 11,
+        "reference": "U1",
+        "value": "LM358",
+        "package": "SOIC-8",
+        "position": [
+          30000000,
+          24000000
+        ],
+        "rotation": 0,
+        "side": "front",
+        "pads": [
+          {
+            "id": 12,
+            "number": "1",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 150000
+            },
+            "position": [
+              -2700000,
+              1905000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1550000,
+              "h": 600000
+            },
+            "drill": null,
+            "net": 4,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 13,
+            "number": "2",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 150000
+            },
+            "position": [
+              -2700000,
+              635000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1550000,
+              "h": 600000
+            },
+            "drill": null,
+            "net": 5,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 14,
+            "number": "3",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 150000
+            },
+            "position": [
+              -2700000,
+              -635000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1550000,
+              "h": 600000
+            },
+            "drill": null,
+            "net": 7,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 15,
+            "number": "4",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 150000
+            },
+            "position": [
+              -2700000,
+              -1905000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1550000,
+              "h": 600000
+            },
+            "drill": null,
+            "net": 2,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 16,
+            "number": "5",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 150000
+            },
+            "position": [
+              2700000,
+              -1905000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1550000,
+              "h": 600000
+            },
+            "drill": null,
+            "net": null,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 17,
+            "number": "6",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 150000
+            },
+            "position": [
+              2700000,
+              -635000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1550000,
+              "h": 600000
+            },
+            "drill": null,
+            "net": null,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 18,
+            "number": "7",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 150000
+            },
+            "position": [
+              2700000,
+              635000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1550000,
+              "h": 600000
+            },
+            "drill": null,
+            "net": null,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 19,
+            "number": "8",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 150000
+            },
+            "position": [
+              2700000,
+              1905000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1550000,
+              "h": 600000
+            },
+            "drill": null,
+            "net": 1,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": {
+          "outer": [
+            [
+              -3975000,
+              -2705000
+            ],
+            [
+              3975000,
+              -2705000
+            ],
+            [
+              3975000,
+              2705000
+            ],
+            [
+              -3975000,
+              2705000
+            ]
+          ]
+        },
+        "graphics": [
+          {
+            "id": 20,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -3775000,
+              -2505000
+            ],
+            "b": [
+              3775000,
+              -2505000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 21,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              3775000,
+              -2505000
+            ],
+            "b": [
+              3775000,
+              2505000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 22,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              3775000,
+              2505000
+            ],
+            "b": [
+              -3775000,
+              2505000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 23,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -3775000,
+              2505000
+            ],
+            "b": [
+              -3775000,
+              -2505000
+            ],
+            "width": 150000,
+            "filled": false
+          }
+        ],
+        "texts": [
+          {
+            "id": 24,
+            "layer": "F.SilkS",
+            "text": "${REF}",
+            "position": [
+              0,
+              3305000
+            ],
+            "height": 800000,
+            "thickness": 150000,
+            "rotation": 0,
+            "mirrored": false,
+            "justify": "center"
+          }
+        ],
+        "exclude_from_bom": false,
+        "exclude_from_pos": false
+      },
+      {
+        "id": 25,
+        "reference": "R1",
+        "value": "47k",
+        "package": "R_0603",
+        "position": [
+          23000000,
+          27000000
+        ],
+        "rotation": 0,
+        "side": "front",
+        "pads": [
+          {
+            "id": 26,
+            "number": "1",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 225000
+            },
+            "position": [
+              -825000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 900000,
+              "h": 950000
+            },
+            "drill": null,
+            "net": 5,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 27,
+            "number": "2",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 225000
+            },
+            "position": [
+              825000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 900000,
+              "h": 950000
+            },
+            "drill": null,
+            "net": 4,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": {
+          "outer": [
+            [
+              -1775000,
+              -975000
+            ],
+            [
+              1775000,
+              -975000
+            ],
+            [
+              1775000,
+              975000
+            ],
+            [
+              -1775000,
+              975000
+            ]
+          ]
+        },
+        "graphics": [
+          {
+            "id": 28,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1575000,
+              -775000
+            ],
+            "b": [
+              1575000,
+              -775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 29,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1575000,
+              -775000
+            ],
+            "b": [
+              1575000,
+              775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 30,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1575000,
+              775000
+            ],
+            "b": [
+              -1575000,
+              775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 31,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1575000,
+              775000
+            ],
+            "b": [
+              -1575000,
+              -775000
+            ],
+            "width": 150000,
+            "filled": false
+          }
+        ],
+        "texts": [
+          {
+            "id": 32,
+            "layer": "F.SilkS",
+            "text": "${REF}",
+            "position": [
+              0,
+              1575000
+            ],
+            "height": 800000,
+            "thickness": 150000,
+            "rotation": 0,
+            "mirrored": false,
+            "justify": "center"
+          }
+        ],
+        "exclude_from_bom": false,
+        "exclude_from_pos": false
+      },
+      {
+        "id": 33,
+        "reference": "R2",
+        "value": "4k7",
+        "package": "R_0603",
+        "position": [
+          20000000,
+          20000000
+        ],
+        "rotation": 90000,
+        "side": "front",
+        "pads": [
+          {
+            "id": 34,
+            "number": "1",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 225000
+            },
+            "position": [
+              -825000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 900000,
+              "h": 950000
+            },
+            "drill": null,
+            "net": 2,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 35,
+            "number": "2",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 225000
+            },
+            "position": [
+              825000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 900000,
+              "h": 950000
+            },
+            "drill": null,
+            "net": 5,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": {
+          "outer": [
+            [
+              -1775000,
+              -975000
+            ],
+            [
+              1775000,
+              -975000
+            ],
+            [
+              1775000,
+              975000
+            ],
+            [
+              -1775000,
+              975000
+            ]
+          ]
+        },
+        "graphics": [
+          {
+            "id": 36,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1575000,
+              -775000
+            ],
+            "b": [
+              1575000,
+              -775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 37,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1575000,
+              -775000
+            ],
+            "b": [
+              1575000,
+              775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 38,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1575000,
+              775000
+            ],
+            "b": [
+              -1575000,
+              775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 39,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1575000,
+              775000
+            ],
+            "b": [
+              -1575000,
+              -775000
+            ],
+            "width": 150000,
+            "filled": false
+          }
+        ],
+        "texts": [
+          {
+            "id": 40,
+            "layer": "F.SilkS",
+            "text": "${REF}",
+            "position": [
+              0,
+              1575000
+            ],
+            "height": 800000,
+            "thickness": 150000,
+            "rotation": 0,
+            "mirrored": false,
+            "justify": "center"
+          }
+        ],
+        "exclude_from_bom": false,
+        "exclude_from_pos": false
+      },
+      {
+        "id": 41,
+        "reference": "C2",
+        "value": "100n",
+        "package": "C_0603",
+        "position": [
+          12000000,
+          20730000
+        ],
+        "rotation": 0,
+        "side": "front",
+        "pads": [
+          {
+            "id": 42,
+            "number": "1",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 225000
+            },
+            "position": [
+              -825000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 900000,
+              "h": 950000
+            },
+            "drill": null,
+            "net": 3,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 43,
+            "number": "2",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 225000
+            },
+            "position": [
+              825000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 900000,
+              "h": 950000
+            },
+            "drill": null,
+            "net": 7,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": {
+          "outer": [
+            [
+              -1775000,
+              -975000
+            ],
+            [
+              1775000,
+              -975000
+            ],
+            [
+              1775000,
+              975000
+            ],
+            [
+              -1775000,
+              975000
+            ]
+          ]
+        },
+        "graphics": [
+          {
+            "id": 44,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1575000,
+              -775000
+            ],
+            "b": [
+              1575000,
+              -775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 45,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1575000,
+              -775000
+            ],
+            "b": [
+              1575000,
+              775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 46,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1575000,
+              775000
+            ],
+            "b": [
+              -1575000,
+              775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 47,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1575000,
+              775000
+            ],
+            "b": [
+              -1575000,
+              -775000
+            ],
+            "width": 150000,
+            "filled": false
+          }
+        ],
+        "texts": [
+          {
+            "id": 48,
+            "layer": "F.SilkS",
+            "text": "${REF}",
+            "position": [
+              0,
+              1575000
+            ],
+            "height": 800000,
+            "thickness": 150000,
+            "rotation": 0,
+            "mirrored": false,
+            "justify": "center"
+          }
+        ],
+        "exclude_from_bom": false,
+        "exclude_from_pos": false
+      },
+      {
+        "id": 49,
+        "reference": "C1",
+        "value": "10u",
+        "package": "C_0805",
+        "position": [
+          36000000,
+          22000000
+        ],
+        "rotation": 270000,
+        "side": "front",
+        "pads": [
+          {
+            "id": 50,
+            "number": "1",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 250000
+            },
+            "position": [
+              -1000000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1000000,
+              "h": 1450000
+            },
+            "drill": null,
+            "net": 1,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 51,
+            "number": "2",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 250000
+            },
+            "position": [
+              1000000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1000000,
+              "h": 1450000
+            },
+            "drill": null,
+            "net": 2,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": {
+          "outer": [
+            [
+              -2000000,
+              -1225000
+            ],
+            [
+              2000000,
+              -1225000
+            ],
+            [
+              2000000,
+              1225000
+            ],
+            [
+              -2000000,
+              1225000
+            ]
+          ]
+        },
+        "graphics": [
+          {
+            "id": 52,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1800000,
+              -1025000
+            ],
+            "b": [
+              1800000,
+              -1025000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 53,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1800000,
+              -1025000
+            ],
+            "b": [
+              1800000,
+              1025000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 54,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1800000,
+              1025000
+            ],
+            "b": [
+              -1800000,
+              1025000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 55,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1800000,
+              1025000
+            ],
+            "b": [
+              -1800000,
+              -1025000
+            ],
+            "width": 150000,
+            "filled": false
+          }
+        ],
+        "texts": [
+          {
+            "id": 56,
+            "layer": "F.SilkS",
+            "text": "${REF}",
+            "position": [
+              0,
+              1825000
+            ],
+            "height": 800000,
+            "thickness": 150000,
+            "rotation": 0,
+            "mirrored": false,
+            "justify": "center"
+          }
+        ],
+        "exclude_from_bom": false,
+        "exclude_from_pos": false
+      },
+      {
+        "id": 57,
+        "reference": "R3",
+        "value": "330",
+        "package": "R_0805",
+        "position": [
+          42000000,
+          31000000
+        ],
+        "rotation": 0,
+        "side": "front",
+        "pads": [
+          {
+            "id": 58,
+            "number": "1",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 250000
+            },
+            "position": [
+              -1000000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1000000,
+              "h": 1450000
+            },
+            "drill": null,
+            "net": 4,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 59,
+            "number": "2",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 250000
+            },
+            "position": [
+              1000000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1000000,
+              "h": 1450000
+            },
+            "drill": null,
+            "net": 6,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": {
+          "outer": [
+            [
+              -2000000,
+              -1225000
+            ],
+            [
+              2000000,
+              -1225000
+            ],
+            [
+              2000000,
+              1225000
+            ],
+            [
+              -2000000,
+              1225000
+            ]
+          ]
+        },
+        "graphics": [
+          {
+            "id": 60,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1800000,
+              -1025000
+            ],
+            "b": [
+              1800000,
+              -1025000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 61,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1800000,
+              -1025000
+            ],
+            "b": [
+              1800000,
+              1025000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 62,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1800000,
+              1025000
+            ],
+            "b": [
+              -1800000,
+              1025000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 63,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1800000,
+              1025000
+            ],
+            "b": [
+              -1800000,
+              -1025000
+            ],
+            "width": 150000,
+            "filled": false
+          }
+        ],
+        "texts": [
+          {
+            "id": 64,
+            "layer": "F.SilkS",
+            "text": "${REF}",
+            "position": [
+              0,
+              1825000
+            ],
+            "height": 800000,
+            "thickness": 150000,
+            "rotation": 0,
+            "mirrored": false,
+            "justify": "center"
+          }
+        ],
+        "exclude_from_bom": false,
+        "exclude_from_pos": false
+      },
+      {
+        "id": 65,
+        "reference": "D1",
+        "value": "LED red",
+        "package": "LED_0805",
+        "position": [
+          47000000,
+          31000000
+        ],
+        "rotation": 0,
+        "side": "front",
+        "pads": [
+          {
+            "id": 66,
+            "number": "1",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 250000
+            },
+            "position": [
+              -1000000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1000000,
+              "h": 1450000
+            },
+            "drill": null,
+            "net": 6,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 67,
+            "number": "2",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 250000
+            },
+            "position": [
+              1000000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1000000,
+              "h": 1450000
+            },
+            "drill": null,
+            "net": 2,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": {
+          "outer": [
+            [
+              -2000000,
+              -1225000
+            ],
+            [
+              2000000,
+              -1225000
+            ],
+            [
+              2000000,
+              1225000
+            ],
+            [
+              -2000000,
+              1225000
+            ]
+          ]
+        },
+        "graphics": [
+          {
+            "id": 68,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1800000,
+              -1025000
+            ],
+            "b": [
+              1800000,
+              -1025000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 69,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1800000,
+              -1025000
+            ],
+            "b": [
+              1800000,
+              1025000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 70,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1800000,
+              1025000
+            ],
+            "b": [
+              -1800000,
+              1025000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 71,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1800000,
+              1025000
+            ],
+            "b": [
+              -1800000,
+              -1025000
+            ],
+            "width": 150000,
+            "filled": false
+          }
+        ],
+        "texts": [
+          {
+            "id": 72,
+            "layer": "F.SilkS",
+            "text": "${REF}",
+            "position": [
+              0,
+              1825000
+            ],
+            "height": 800000,
+            "thickness": 150000,
+            "rotation": 0,
+            "mirrored": false,
+            "justify": "center"
+          }
+        ],
+        "exclude_from_bom": false,
+        "exclude_from_pos": false
+      },
+      {
+        "id": 73,
+        "reference": "Q1",
+        "value": "BC847",
+        "package": "SOT-23",
+        "position": [
+          44000000,
+          20000000
+        ],
+        "rotation": 0,
+        "side": "front",
+        "pads": [
+          {
+            "id": 74,
+            "number": "1",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 200000
+            },
+            "position": [
+              -950000,
+              1000000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 800000,
+              "h": 900000
+            },
+            "drill": null,
+            "net": null,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 75,
+            "number": "2",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 200000
+            },
+            "position": [
+              950000,
+              1000000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 800000,
+              "h": 900000
+            },
+            "drill": null,
+            "net": null,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 76,
+            "number": "3",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 200000
+            },
+            "position": [
+              0,
+              -1000000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 800000,
+              "h": 900000
+            },
+            "drill": null,
+            "net": null,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": {
+          "outer": [
+            [
+              -1850000,
+              -1950000
+            ],
+            [
+              1850000,
+              -1950000
+            ],
+            [
+              1850000,
+              1950000
+            ],
+            [
+              -1850000,
+              1950000
+            ]
+          ]
+        },
+        "graphics": [
+          {
+            "id": 77,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1650000,
+              -1750000
+            ],
+            "b": [
+              1650000,
+              -1750000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 78,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1650000,
+              -1750000
+            ],
+            "b": [
+              1650000,
+              1750000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 79,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1650000,
+              1750000
+            ],
+            "b": [
+              -1650000,
+              1750000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 80,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1650000,
+              1750000
+            ],
+            "b": [
+              -1650000,
+              -1750000
+            ],
+            "width": 150000,
+            "filled": false
+          }
+        ],
+        "texts": [
+          {
+            "id": 81,
+            "layer": "F.SilkS",
+            "text": "${REF}",
+            "position": [
+              0,
+              2550000
+            ],
+            "height": 800000,
+            "thickness": 150000,
+            "rotation": 0,
+            "mirrored": false,
+            "justify": "center"
+          }
+        ],
+        "exclude_from_bom": false,
+        "exclude_from_pos": false
+      },
+      {
+        "id": 82,
+        "reference": "U2",
+        "value": "NE555",
+        "package": "DIP-8",
+        "position": [
+          56000000,
+          24000000
+        ],
+        "rotation": 0,
+        "side": "front",
+        "pads": [
+          {
+            "id": 83,
+            "number": "1",
+            "kind": "through_hole",
+            "shape": {
+              "kind": "rect"
+            },
+            "position": [
+              -3810000,
+              3810000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1600000,
+              "h": 1600000
+            },
+            "drill": {
+              "diameter": 800000,
+              "slot_length": null
+            },
+            "net": null,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 84,
+            "number": "2",
+            "kind": "through_hole",
+            "shape": {
+              "kind": "circle"
+            },
+            "position": [
+              -3810000,
+              1270000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1600000,
+              "h": 1600000
+            },
+            "drill": {
+              "diameter": 800000,
+              "slot_length": null
+            },
+            "net": null,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 85,
+            "number": "3",
+            "kind": "through_hole",
+            "shape": {
+              "kind": "circle"
+            },
+            "position": [
+              -3810000,
+              -1270000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1600000,
+              "h": 1600000
+            },
+            "drill": {
+              "diameter": 800000,
+              "slot_length": null
+            },
+            "net": null,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 86,
+            "number": "4",
+            "kind": "through_hole",
+            "shape": {
+              "kind": "circle"
+            },
+            "position": [
+              -3810000,
+              -3810000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1600000,
+              "h": 1600000
+            },
+            "drill": {
+              "diameter": 800000,
+              "slot_length": null
+            },
+            "net": null,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 87,
+            "number": "5",
+            "kind": "through_hole",
+            "shape": {
+              "kind": "circle"
+            },
+            "position": [
+              3810000,
+              -3810000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1600000,
+              "h": 1600000
+            },
+            "drill": {
+              "diameter": 800000,
+              "slot_length": null
+            },
+            "net": null,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 88,
+            "number": "6",
+            "kind": "through_hole",
+            "shape": {
+              "kind": "circle"
+            },
+            "position": [
+              3810000,
+              -1270000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1600000,
+              "h": 1600000
+            },
+            "drill": {
+              "diameter": 800000,
+              "slot_length": null
+            },
+            "net": null,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 89,
+            "number": "7",
+            "kind": "through_hole",
+            "shape": {
+              "kind": "circle"
+            },
+            "position": [
+              3810000,
+              1270000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1600000,
+              "h": 1600000
+            },
+            "drill": {
+              "diameter": 800000,
+              "slot_length": null
+            },
+            "net": null,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 90,
+            "number": "8",
+            "kind": "through_hole",
+            "shape": {
+              "kind": "circle"
+            },
+            "position": [
+              3810000,
+              3810000
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 1600000,
+              "h": 1600000
+            },
+            "drill": {
+              "diameter": 800000,
+              "slot_length": null
+            },
+            "net": null,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": {
+          "outer": [
+            [
+              -5110000,
+              -5110000
+            ],
+            [
+              5110000,
+              -5110000
+            ],
+            [
+              5110000,
+              5110000
+            ],
+            [
+              -5110000,
+              5110000
+            ]
+          ]
+        },
+        "graphics": [
+          {
+            "id": 91,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -4910000,
+              -4910000
+            ],
+            "b": [
+              4910000,
+              -4910000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 92,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              4910000,
+              -4910000
+            ],
+            "b": [
+              4910000,
+              4910000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 93,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              4910000,
+              4910000
+            ],
+            "b": [
+              -4910000,
+              4910000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 94,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -4910000,
+              4910000
+            ],
+            "b": [
+              -4910000,
+              -4910000
+            ],
+            "width": 150000,
+            "filled": false
+          }
+        ],
+        "texts": [
+          {
+            "id": 95,
+            "layer": "F.SilkS",
+            "text": "${REF}",
+            "position": [
+              0,
+              5710000
+            ],
+            "height": 800000,
+            "thickness": 150000,
+            "rotation": 0,
+            "mirrored": false,
+            "justify": "center"
+          }
+        ],
+        "exclude_from_bom": false,
+        "exclude_from_pos": false
+      },
+      {
+        "id": 96,
+        "reference": "R4",
+        "value": "10k",
+        "package": "R_0603",
+        "position": [
+          42000000,
+          37000000
+        ],
+        "rotation": 0,
+        "side": "front",
+        "pads": [
+          {
+            "id": 97,
+            "number": "1",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 225000
+            },
+            "position": [
+              -825000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 900000,
+              "h": 950000
+            },
+            "drill": null,
+            "net": null,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 98,
+            "number": "2",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 225000
+            },
+            "position": [
+              825000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 900000,
+              "h": 950000
+            },
+            "drill": null,
+            "net": null,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": {
+          "outer": [
+            [
+              -1775000,
+              -975000
+            ],
+            [
+              1775000,
+              -975000
+            ],
+            [
+              1775000,
+              975000
+            ],
+            [
+              -1775000,
+              975000
+            ]
+          ]
+        },
+        "graphics": [
+          {
+            "id": 99,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1575000,
+              -775000
+            ],
+            "b": [
+              1575000,
+              -775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 100,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1575000,
+              -775000
+            ],
+            "b": [
+              1575000,
+              775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 101,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1575000,
+              775000
+            ],
+            "b": [
+              -1575000,
+              775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 102,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1575000,
+              775000
+            ],
+            "b": [
+              -1575000,
+              -775000
+            ],
+            "width": 150000,
+            "filled": false
+          }
+        ],
+        "texts": [
+          {
+            "id": 103,
+            "layer": "F.SilkS",
+            "text": "${REF}",
+            "position": [
+              0,
+              1575000
+            ],
+            "height": 800000,
+            "thickness": 150000,
+            "rotation": 0,
+            "mirrored": false,
+            "justify": "center"
+          }
+        ],
+        "exclude_from_bom": false,
+        "exclude_from_pos": false
+      },
+      {
+        "id": 104,
+        "reference": "C3",
+        "value": "1u",
+        "package": "C_0603",
+        "position": [
+          46000000,
+          37000000
+        ],
+        "rotation": 0,
+        "side": "front",
+        "pads": [
+          {
+            "id": 105,
+            "number": "1",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 225000
+            },
+            "position": [
+              -825000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 900000,
+              "h": 950000
+            },
+            "drill": null,
+            "net": null,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          },
+          {
+            "id": 106,
+            "number": "2",
+            "kind": "smd",
+            "shape": {
+              "kind": "round_rect",
+              "corner_radius": 225000
+            },
+            "position": [
+              825000,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 900000,
+              "h": 950000
+            },
+            "drill": null,
+            "net": null,
+            "mask": true,
+            "paste": true,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": {
+          "outer": [
+            [
+              -1775000,
+              -975000
+            ],
+            [
+              1775000,
+              -975000
+            ],
+            [
+              1775000,
+              975000
+            ],
+            [
+              -1775000,
+              975000
+            ]
+          ]
+        },
+        "graphics": [
+          {
+            "id": 107,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1575000,
+              -775000
+            ],
+            "b": [
+              1575000,
+              -775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 108,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1575000,
+              -775000
+            ],
+            "b": [
+              1575000,
+              775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 109,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              1575000,
+              775000
+            ],
+            "b": [
+              -1575000,
+              775000
+            ],
+            "width": 150000,
+            "filled": false
+          },
+          {
+            "id": 110,
+            "layer": "F.SilkS",
+            "kind": "line",
+            "a": [
+              -1575000,
+              775000
+            ],
+            "b": [
+              -1575000,
+              -775000
+            ],
+            "width": 150000,
+            "filled": false
+          }
+        ],
+        "texts": [
+          {
+            "id": 111,
+            "layer": "F.SilkS",
+            "text": "${REF}",
+            "position": [
+              0,
+              1575000
+            ],
+            "height": 800000,
+            "thickness": 150000,
+            "rotation": 0,
+            "mirrored": false,
+            "justify": "center"
+          }
+        ],
+        "exclude_from_bom": false,
+        "exclude_from_pos": false
+      },
+      {
+        "id": 112,
+        "reference": "H112",
+        "value": "M3",
+        "package": "MountingHole_3.2mm",
+        "position": [
+          4000000,
+          4000000
+        ],
+        "rotation": 0,
+        "side": "front",
+        "pads": [
+          {
+            "id": 113,
+            "number": "",
+            "kind": "npth",
+            "shape": {
+              "kind": "circle"
+            },
+            "position": [
+              0,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 3200000,
+              "h": 3200000
+            },
+            "drill": {
+              "diameter": 3200000,
+              "slot_length": null
+            },
+            "net": null,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": null,
+        "graphics": [],
+        "texts": [],
+        "exclude_from_bom": true,
+        "exclude_from_pos": true
+      },
+      {
+        "id": 114,
+        "reference": "H114",
+        "value": "M3",
+        "package": "MountingHole_3.2mm",
+        "position": [
+          60000000,
+          4000000
+        ],
+        "rotation": 0,
+        "side": "front",
+        "pads": [
+          {
+            "id": 115,
+            "number": "",
+            "kind": "npth",
+            "shape": {
+              "kind": "circle"
+            },
+            "position": [
+              0,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 3200000,
+              "h": 3200000
+            },
+            "drill": {
+              "diameter": 3200000,
+              "slot_length": null
+            },
+            "net": null,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": null,
+        "graphics": [],
+        "texts": [],
+        "exclude_from_bom": true,
+        "exclude_from_pos": true
+      },
+      {
+        "id": 116,
+        "reference": "H116",
+        "value": "M3",
+        "package": "MountingHole_3.2mm",
+        "position": [
+          4000000,
+          40000000
+        ],
+        "rotation": 0,
+        "side": "front",
+        "pads": [
+          {
+            "id": 117,
+            "number": "",
+            "kind": "npth",
+            "shape": {
+              "kind": "circle"
+            },
+            "position": [
+              0,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 3200000,
+              "h": 3200000
+            },
+            "drill": {
+              "diameter": 3200000,
+              "slot_length": null
+            },
+            "net": null,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": null,
+        "graphics": [],
+        "texts": [],
+        "exclude_from_bom": true,
+        "exclude_from_pos": true
+      },
+      {
+        "id": 118,
+        "reference": "H118",
+        "value": "M3",
+        "package": "MountingHole_3.2mm",
+        "position": [
+          60000000,
+          40000000
+        ],
+        "rotation": 0,
+        "side": "front",
+        "pads": [
+          {
+            "id": 119,
+            "number": "",
+            "kind": "npth",
+            "shape": {
+              "kind": "circle"
+            },
+            "position": [
+              0,
+              0
+            ],
+            "rotation": 0,
+            "size": {
+              "w": 3200000,
+              "h": 3200000
+            },
+            "drill": {
+              "diameter": 3200000,
+              "slot_length": null
+            },
+            "net": null,
+            "mask": true,
+            "paste": false,
+            "mask_margin": null,
+            "paste_margin": null
+          }
+        ],
+        "courtyard": null,
+        "graphics": [],
+        "texts": [],
+        "exclude_from_bom": true,
+        "exclude_from_pos": true
+      }
+    ],
+    "tracks": [
+      {
+        "id": 120,
+        "net": 1,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          6000000,
+          25810000
+        ],
+        "end": [
+          6000000,
+          33300000
+        ]
+      },
+      {
+        "id": 121,
+        "net": 1,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          6000000,
+          33300000
+        ],
+        "end": [
+          6700000,
+          34000000
+        ]
+      },
+      {
+        "id": 122,
+        "net": 1,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          6700000,
+          34000000
+        ],
+        "end": [
+          33800000,
+          34000000
+        ]
+      },
+      {
+        "id": 123,
+        "net": 1,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          33800000,
+          34000000
+        ],
+        "end": [
+          34500000,
+          33300000
+        ]
+      },
+      {
+        "id": 124,
+        "net": 1,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          34500000,
+          33300000
+        ],
+        "end": [
+          34500000,
+          23700000
+        ]
+      },
+      {
+        "id": 125,
+        "net": 1,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          34500000,
+          23700000
+        ],
+        "end": [
+          35200000,
+          23000000
+        ]
+      },
+      {
+        "id": 126,
+        "net": 1,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          35200000,
+          23000000
+        ],
+        "end": [
+          36000000,
+          23000000
+        ]
+      },
+      {
+        "id": 127,
+        "net": 1,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          34500000,
+          25905000
+        ],
+        "end": [
+          32700000,
+          25905000
+        ]
+      },
+      {
+        "id": 128,
+        "net": 5,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          22175000,
+          27000000
+        ],
+        "end": [
+          22175000,
+          24635000
+        ]
+      },
+      {
+        "id": 129,
+        "net": 5,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          22175000,
+          24635000
+        ],
+        "end": [
+          27300000,
+          24635000
+        ]
+      },
+      {
+        "id": 130,
+        "net": 5,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          20000000,
+          20825000
+        ],
+        "end": [
+          20000000,
+          23935000
+        ]
+      },
+      {
+        "id": 131,
+        "net": 5,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          20000000,
+          23935000
+        ],
+        "end": [
+          20700000,
+          24635000
+        ]
+      },
+      {
+        "id": 132,
+        "net": 5,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          20700000,
+          24635000
+        ],
+        "end": [
+          22175000,
+          24635000
+        ]
+      },
+      {
+        "id": 133,
+        "net": 4,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          23825000,
+          27000000
+        ],
+        "end": [
+          25500000,
+          27000000
+        ]
+      },
+      {
+        "id": 134,
+        "net": 4,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          25500000,
+          27000000
+        ],
+        "end": [
+          25500000,
+          26452500
+        ]
+      },
+      {
+        "id": 135,
+        "net": 4,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          25500000,
+          26452500
+        ],
+        "end": [
+          26200000,
+          25905000
+        ]
+      },
+      {
+        "id": 136,
+        "net": 4,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          26200000,
+          25905000
+        ],
+        "end": [
+          27300000,
+          25905000
+        ]
+      },
+      {
+        "id": 137,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          20000000,
+          19175000
+        ],
+        "end": [
+          20000000,
+          17700000
+        ]
+      },
+      {
+        "id": 138,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          20000000,
+          17700000
+        ],
+        "end": [
+          20700000,
+          17000000
+        ]
+      },
+      {
+        "id": 139,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          20700000,
+          17000000
+        ],
+        "end": [
+          23800000,
+          17000000
+        ]
+      },
+      {
+        "id": 140,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          23800000,
+          17000000
+        ],
+        "end": [
+          24500000,
+          17700000
+        ]
+      },
+      {
+        "id": 141,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          24500000,
+          17700000
+        ],
+        "end": [
+          24500000,
+          21395000
+        ]
+      },
+      {
+        "id": 142,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          24500000,
+          21395000
+        ],
+        "end": [
+          25200000,
+          22095000
+        ]
+      },
+      {
+        "id": 143,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          25200000,
+          22095000
+        ],
+        "end": [
+          27300000,
+          22095000
+        ]
+      },
+      {
+        "id": 144,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          36000000,
+          21000000
+        ],
+        "end": [
+          36000000,
+          18000000
+        ]
+      },
+      {
+        "id": 145,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          36000000,
+          18000000
+        ],
+        "end": [
+          24500000,
+          18000000
+        ]
+      },
+      {
+        "id": 146,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          36000000,
+          18000000
+        ],
+        "end": [
+          37800000,
+          18000000
+        ]
+      },
+      {
+        "id": 147,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          37800000,
+          18000000
+        ],
+        "end": [
+          38500000,
+          17300000
+        ]
+      },
+      {
+        "id": 148,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          38500000,
+          17300000
+        ],
+        "end": [
+          38500000,
+          15000000
+        ]
+      },
+      {
+        "id": 149,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          6000000,
+          23270000
+        ],
+        "end": [
+          9000000,
+          23270000
+        ]
+      },
+      {
+        "id": 151,
+        "net": 2,
+        "layer": "B.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          9000000,
+          23270000
+        ],
+        "end": [
+          9000000,
+          14700000
+        ]
+      },
+      {
+        "id": 152,
+        "net": 2,
+        "layer": "B.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          9000000,
+          14700000
+        ],
+        "end": [
+          9700000,
+          14000000
+        ]
+      },
+      {
+        "id": 153,
+        "net": 2,
+        "layer": "B.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          9700000,
+          14000000
+        ],
+        "end": [
+          40000000,
+          14000000
+        ]
+      },
+      {
+        "id": 155,
+        "net": 3,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          6000000,
+          20730000
+        ],
+        "end": [
+          11175000,
+          20730000
+        ]
+      },
+      {
+        "id": 156,
+        "net": 7,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          12825000,
+          20730000
+        ],
+        "end": [
+          15000000,
+          20730000
+        ]
+      },
+      {
+        "id": 158,
+        "net": 7,
+        "layer": "B.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          15000000,
+          20730000
+        ],
+        "end": [
+          15000000,
+          22665000
+        ]
+      },
+      {
+        "id": 159,
+        "net": 7,
+        "layer": "B.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          15000000,
+          22665000
+        ],
+        "end": [
+          15700000,
+          23365000
+        ]
+      },
+      {
+        "id": 160,
+        "net": 7,
+        "layer": "B.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          15700000,
+          23365000
+        ],
+        "end": [
+          24000000,
+          23365000
+        ]
+      },
+      {
+        "id": 162,
+        "net": 7,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          24000000,
+          23365000
+        ],
+        "end": [
+          27300000,
+          23365000
+        ]
+      },
+      {
+        "id": 163,
+        "net": 4,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          25500000,
+          27000000
+        ],
+        "end": [
+          25500000,
+          29000000
+        ]
+      },
+      {
+        "id": 165,
+        "net": 4,
+        "layer": "B.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          25500000,
+          29000000
+        ],
+        "end": [
+          38800000,
+          29000000
+        ]
+      },
+      {
+        "id": 166,
+        "net": 4,
+        "layer": "B.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          38800000,
+          29000000
+        ],
+        "end": [
+          39500000,
+          29700000
+        ]
+      },
+      {
+        "id": 167,
+        "net": 4,
+        "layer": "B.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          39500000,
+          29700000
+        ],
+        "end": [
+          39500000,
+          31000000
+        ]
+      },
+      {
+        "id": 169,
+        "net": 4,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          39500000,
+          31000000
+        ],
+        "end": [
+          41000000,
+          31000000
+        ]
+      },
+      {
+        "id": 170,
+        "net": 6,
+        "layer": "F.Cu",
+        "width": 250000,
+        "geometry": "segment",
+        "start": [
+          43000000,
+          31000000
+        ],
+        "end": [
+          46000000,
+          31000000
+        ]
+      },
+      {
+        "id": 171,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          48000000,
+          31000000
+        ],
+        "end": [
+          49300000,
+          31000000
+        ]
+      },
+      {
+        "id": 172,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          49300000,
+          31000000
+        ],
+        "end": [
+          50000000,
+          30300000
+        ]
+      },
+      {
+        "id": 173,
+        "net": 2,
+        "layer": "F.Cu",
+        "width": 400000,
+        "geometry": "segment",
+        "start": [
+          50000000,
+          30300000
+        ],
+        "end": [
+          50000000,
+          15000000
+        ]
+      }
+    ],
+    "vias": [
+      {
+        "id": 150,
+        "net": 2,
+        "position": [
+          9000000,
+          23270000
+        ],
+        "diameter": 800000,
+        "drill": 400000,
+        "kind": "through",
+        "from": "F.Cu",
+        "to": "B.Cu",
+        "tented": true
+      },
+      {
+        "id": 154,
+        "net": 2,
+        "position": [
+          40000000,
+          14000000
+        ],
+        "diameter": 800000,
+        "drill": 400000,
+        "kind": "through",
+        "from": "F.Cu",
+        "to": "B.Cu",
+        "tented": true
+      },
+      {
+        "id": 157,
+        "net": 7,
+        "position": [
+          15000000,
+          20730000
+        ],
+        "diameter": 800000,
+        "drill": 400000,
+        "kind": "through",
+        "from": "F.Cu",
+        "to": "B.Cu",
+        "tented": true
+      },
+      {
+        "id": 161,
+        "net": 7,
+        "position": [
+          24000000,
+          23365000
+        ],
+        "diameter": 800000,
+        "drill": 400000,
+        "kind": "through",
+        "from": "F.Cu",
+        "to": "B.Cu",
+        "tented": true
+      },
+      {
+        "id": 164,
+        "net": 4,
+        "position": [
+          25500000,
+          29000000
+        ],
+        "diameter": 800000,
+        "drill": 400000,
+        "kind": "through",
+        "from": "F.Cu",
+        "to": "B.Cu",
+        "tented": true
+      },
+      {
+        "id": 168,
+        "net": 4,
+        "position": [
+          39500000,
+          31000000
+        ],
+        "diameter": 800000,
+        "drill": 400000,
+        "kind": "through",
+        "from": "F.Cu",
+        "to": "B.Cu",
+        "tented": true
+      },
+      {
+        "id": 175,
+        "net": 2,
+        "position": [
+          42000000,
+          8000000
+        ],
+        "diameter": 800000,
+        "drill": 400000,
+        "kind": "through",
+        "from": "F.Cu",
+        "to": "B.Cu",
+        "tented": true
+      },
+      {
+        "id": 176,
+        "net": 2,
+        "position": [
+          48000000,
+          8000000
+        ],
+        "diameter": 800000,
+        "drill": 400000,
+        "kind": "through",
+        "from": "F.Cu",
+        "to": "B.Cu",
+        "tented": true
+      },
+      {
+        "id": 177,
+        "net": 2,
+        "position": [
+          54000000,
+          8000000
+        ],
+        "diameter": 800000,
+        "drill": 400000,
+        "kind": "through",
+        "from": "F.Cu",
+        "to": "B.Cu",
+        "tented": true
+      }
+    ],
+    "zones": [
+      {
+        "id": 174,
+        "net": 2,
+        "layer": "F.Cu",
+        "outline": {
+          "outer": [
+            [
+              38000000,
+              6000000
+            ],
+            [
+              56000000,
+              6000000
+            ],
+            [
+              56000000,
+              16000000
+            ],
+            [
+              38000000,
+              16000000
+            ]
+          ]
+        },
+        "clearance": 300000,
+        "min_width": 250000,
+        "thermal": {
+          "mode": "relief",
+          "gap": 500000,
+          "spoke_width": 500000
+        },
+        "priority": 0,
+        "filled": [
+          {
+            "outer": [
+              [
+                38000000,
+                6000000
+              ],
+              [
+                56000000,
+                6000000
+              ],
+              [
+                56000000,
+                16000000
+              ],
+              [
+                38000000,
+                16000000
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "keepouts": [],
+    "graphics": [],
+    "texts": [
+      {
+        "id": 178,
+        "layer": "F.SilkS",
+        "text": "AMPLIFIER DEMO",
+        "position": [
+          32000000,
+          40000000
+        ],
+        "height": 1600000,
+        "thickness": 250000,
+        "rotation": 0,
+        "mirrored": false,
+        "justify": "center"
+      },
+      {
+        "id": 179,
+        "layer": "F.SilkS",
+        "text": "Circuito",
+        "position": [
+          32000000,
+          3200000
+        ],
+        "height": 1200000,
+        "thickness": 200000,
+        "rotation": 0,
+        "mirrored": false,
+        "justify": "center"
+      }
+    ]
+  }
+}

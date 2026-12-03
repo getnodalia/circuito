@@ -104,6 +104,8 @@ pub struct Scene {
     pub body: Vec<[Pt; 3]>,
     /// Where the footprints are.
     pub places: Vec<Place>,
+    /// The bodies of the parts on the top side, for the realistic look.
+    pub bodies: Vec<crate::boardlook::Body>,
     /// The extent of the board (its edge, or all it holds when it has none).
     pub bounds: Option<Bounds>,
     /// What was approximated or left out, in English.
@@ -362,6 +364,7 @@ impl Scene {
         b.vias();
         b.art();
         let mut scene = b.scene;
+        scene.bodies = crate::boardlook::bodies(board);
         for items in scene.layers.values_mut() {
             items.sort_by_key(|i| i.role);
         }
@@ -761,6 +764,10 @@ pub struct State {
     pub finding: Option<usize>,
     /// What is typed in the list's filter.
     pub filter: String,
+    /// Drawn like a real board, or one colour per layer.
+    pub look: crate::boardlook::Look,
+    /// The colour of the solder mask in the realistic look.
+    pub mask: crate::boardlook::Mask,
 }
 
 impl Default for State {
@@ -779,6 +786,8 @@ impl Default for State {
             footprint: None,
             finding: None,
             filter: String::new(),
+            look: crate::boardlook::Look::default(),
+            mask: crate::boardlook::Mask::default(),
         }
     }
 }

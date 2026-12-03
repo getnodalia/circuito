@@ -19,6 +19,7 @@
 
 mod app;
 mod boardcanvas;
+mod boardpaint;
 mod boardpanels;
 mod canvas;
 mod chrome;
