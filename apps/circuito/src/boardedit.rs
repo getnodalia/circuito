@@ -451,6 +451,7 @@ impl Open {
             net: route.net,
             layer: route.layer,
             width: route.width,
+            any_angle: self.pcb.walk_any,
             from: route.tail,
             to: end,
         }
@@ -462,6 +463,14 @@ impl Open {
         self.pcb.walk_want = None;
         self.pcb.walk_found = None;
         self.pcb.walk
+    }
+
+    /// Switch walkaround between 0/45/90 degrees and any angle.
+    pub fn toggle_walk_angle(&mut self) -> bool {
+        self.pcb.walk_any = !self.pcb.walk_any;
+        self.pcb.walk_want = None;
+        self.pcb.walk_found = None;
+        self.pcb.walk_any
     }
 
     /// The pointer is at `world`: note the search it needs (none with the mode off, no track going
@@ -701,7 +710,14 @@ pub fn walk_route(board: &Board, key: &WalkKey) -> Result<Vec<Point>, String> {
         board,
         &rules,
         &req,
-        &circuito_pcb::walkaround::WalkOptions::default(),
+        &circuito_pcb::walkaround::WalkOptions {
+            angles: if key.any_angle {
+                circuito_pcb::walkaround::Angles::Any
+            } else {
+                circuito_pcb::walkaround::Angles::Octilinear
+            },
+            ..circuito_pcb::walkaround::WalkOptions::default()
+        },
     )
     .map_err(|e| e.to_string())
 }
@@ -1035,6 +1051,36 @@ mod tests {
         );
         assert!(d.undo_board().is_some());
         assert_eq!(board(d), before, "the whole track is one step");
+    }
+
+    #[test]
+    fn walkaround_goes_at_45_degrees_unless_told_otherwise() {
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        d.set_board_tool(BoardTool::Route);
+        d.toggle_walk();
+        assert_eq!(
+            d.route_press((15.0, -8.73), 100_000),
+            Ok(RouteStep::Started)
+        );
+        let end = (24.0, -13.0);
+        let found = |d: &mut crate::workspace::Open| {
+            d.walk_hover(end, 100_000);
+            let (b, key) = d.walk_wanted().expect("a search is wanted");
+            let path = walk_route(&b, &key);
+            d.walk_done(key, path.clone());
+            path.unwrap()
+        };
+        let at_45 = found(d);
+        assert!(circuito_pcb::walkaround::is_octilinear(&at_45), "{at_45:?}");
+        assert!(d.toggle_walk_angle());
+        let any = found(d);
+        assert!(!circuito_pcb::walkaround::is_octilinear(&any), "{any:?}");
+        assert!(!d.toggle_walk_angle());
+        assert!(
+            d.pcb.walk_found.is_none(),
+            "the answer of the other mode is forgotten"
+        );
     }
 
     #[test]
