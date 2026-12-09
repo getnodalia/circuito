@@ -93,6 +93,12 @@ enum Msg {
         rev: u64,
         result: Box<Result<circuito_pcb::board::Board, String>>,
     },
+    /// The shortest track round the obstacles that `key` asked for on board `id`.
+    WalkFound {
+        id: u64,
+        key: circuito_app::pcbview::WalkKey,
+        result: Result<Vec<circuito_pcb::geom::Point>, String>,
+    },
     /// The rules check of a board, made for revision `rev`.
     BoardChecked {
         id: u64,
@@ -779,6 +785,11 @@ impl App {
                         Some(Ok(FillOutcome::Quiet) | Err(_)) | None => {}
                     }
                 }
+                Msg::WalkFound { id, key, result } => {
+                    if let Some(doc) = self.ws.docs_mut().iter_mut().find(|d| d.id == id) {
+                        doc.walk_done(key, result);
+                    }
+                }
                 Msg::BoardChecked { id, rev, report } => {
                     if let Some(doc) = self.ws.docs_mut().iter_mut().find(|d| d.id == id) {
                         doc.drc_done(rev, report);
@@ -890,6 +901,13 @@ impl App {
                 Err(e) => say = Some(e),
             },
             Cmd::RouteFlip => doc.flip_route(),
+            Cmd::RouteWalk => {
+                say = Some(if doc.toggle_walk() {
+                    tr("Tracks now go round the copper in the way.").to_owned()
+                } else {
+                    tr("Tracks go with the elbow again.").to_owned()
+                });
+            }
             // The schematic's own editing has no meaning on a board.
             Cmd::Cut
             | Cmd::Copy
@@ -1059,7 +1077,7 @@ impl App {
             Cmd::ToolPower => self.use_tool(Tool::Power("GND".to_owned())),
             Cmd::ToolNoConnect => self.use_tool(Tool::NoConnect),
             // Only a board has tracks to route.
-            Cmd::ToolRoute | Cmd::ToolPlace | Cmd::RouteVia | Cmd::RouteFlip => {}
+            Cmd::ToolRoute | Cmd::ToolPlace | Cmd::RouteVia | Cmd::RouteFlip | Cmd::RouteWalk => {}
             Cmd::ToggleScript => self.toggle(|s| &mut s.show_script),
             Cmd::Home => self.home = true,
             Cmd::FitView => {
@@ -1156,6 +1174,7 @@ impl App {
             self.check_boards(ctx);
             self.fill_boards(ctx);
         }
+        self.walk_boards(ctx);
         let Some(doc) = self.ws.active_mut() else {
             return;
         };
@@ -1201,6 +1220,26 @@ impl App {
                 });
             if spawned.is_err() {
                 doc.drc_done(rev, None);
+            }
+        }
+    }
+
+    /// Start the walkaround search the pointer asks for on each board, on a thread of its own.
+    fn walk_boards(&mut self, ctx: &egui::Context) {
+        for doc in self.ws.docs_mut() {
+            let Some((board, key)) = doc.walk_wanted() else {
+                continue;
+            };
+            let (tx, id, wake) = (self.tx.clone(), doc.id, ctx.clone());
+            let spawned = std::thread::Builder::new()
+                .name("walkaround".into())
+                .spawn(move || {
+                    let result = circuito_app::boardedit::walk_route(&board, &key);
+                    let _ = tx.send(Msg::WalkFound { id, key, result });
+                    wake.request_repaint();
+                });
+            if spawned.is_err() {
+                doc.walk_done(key, Err(tr("Could not start the search.").to_owned()));
             }
         }
     }

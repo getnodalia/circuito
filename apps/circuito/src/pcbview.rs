@@ -731,6 +731,17 @@ pub struct Route {
     pub flip: bool,
 }
 
+/// What a walkaround search is asked: the revision of the board it is for and the track to lay.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WalkKey {
+    pub rev: u64,
+    pub net: Option<NetId>,
+    pub layer: Layer,
+    pub width: i64,
+    pub from: circuito_pcb::geom::Point,
+    pub to: circuito_pcb::geom::Point,
+}
+
 /// A footprint being dragged.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Drag {
@@ -748,6 +759,14 @@ pub struct State {
     /// The copper layer tracks are laid on.
     pub layer: Layer,
     pub route: Option<Route>,
+    /// Lay tracks round the copper in the way instead of with a fixed elbow.
+    pub walk: bool,
+    /// The search the pointer asks for now (made on a thread, see `Open::walk_wanted`).
+    pub walk_want: Option<WalkKey>,
+    /// The last search that finished, and what it found.
+    pub walk_found: Option<(WalkKey, Result<Vec<circuito_pcb::geom::Point>, String>)>,
+    /// A search is running.
+    pub walk_busy: bool,
     /// The library package the place tool puts down.
     pub package: String,
     pub drag: Option<Drag>,
@@ -777,6 +796,10 @@ impl Default for State {
             grid: 100_000,
             layer: Layer::FCu,
             route: None,
+            walk: false,
+            walk_want: None,
+            walk_found: None,
+            walk_busy: false,
             package: "R_0603".to_owned(),
             drag: None,
             picked: None,

@@ -1233,3 +1233,86 @@ fn fill_refuses_bad_usage_and_bad_files() {
     assert_eq!(code(&o), 1);
     assert!(errtext(&o).contains("unknown profile"));
 }
+
+// ---- route ----------------------------------------------------------------------------------
+
+/// A 40 x 20 mm board with a via of net B in the middle and nets A and B.
+fn board_with_a_via(name: &str) -> String {
+    use circuito_pcb::board::{Board, Net, NetId, Outline, DEFAULT_CLASS};
+    use circuito_pcb::geom::Point;
+    let mut board = Board::new("route", 2).unwrap();
+    board.outline = Some(Outline::rectangle(0, 0, 40_000_000, 20_000_000));
+    for (i, n) in ["A", "B"].iter().enumerate() {
+        board.nets.push(Net {
+            id: NetId(i as u32 + 1),
+            name: n.to_string(),
+            class: DEFAULT_CLASS.to_string(),
+        });
+    }
+    circuito_pcb::edit::add_via(
+        &mut board,
+        Some(NetId(2)),
+        Point::new(20_000_000, 10_000_000),
+        800_000,
+        400_000,
+    )
+    .unwrap();
+    let path = scratch(name);
+    std::fs::write(&path, board.to_json().unwrap()).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+#[test]
+fn route_goes_round_a_via_and_the_result_passes_the_design_rules() {
+    let input = board_with_a_via("route-in.circuito-pcb");
+    let output = scratch("route-out.circuito-pcb");
+    let o = run(&[
+        "route",
+        &input,
+        "--out",
+        output.to_str().unwrap(),
+        "--net",
+        "A",
+        "--from",
+        "5,10",
+        "--to",
+        "35,10",
+    ]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(out(&o).contains("track(s)"), "{}", out(&o));
+    let routed =
+        circuito_pcb::board::Board::from_json(&std::fs::read_to_string(&output).unwrap()).unwrap();
+    assert!(routed.tracks.len() >= 3, "it went round the via");
+    let o = run(&["drc", output.to_str().unwrap(), "--json"]);
+    let text = out(&o);
+    assert!(!text.contains("clearance.track_via"), "{text}");
+    assert!(!text.contains("short.circuit"), "{text}");
+}
+
+#[test]
+fn route_refuses_bad_usage_and_blocked_ends() {
+    let input = board_with_a_via("route-bad.circuito-pcb");
+    let output = scratch("route-bad-out.circuito-pcb");
+    let out_path = output.to_str().unwrap();
+    // missing --to
+    assert_eq!(
+        code(&run(&["route", &input, "--out", out_path, "--from", "1,1"])),
+        2
+    );
+    // an unknown net, a bad point, a bad layer
+    for args in [
+        vec!["--net", "NOPE", "--from", "5,10", "--to", "35,10"],
+        vec!["--from", "5;10", "--to", "35,10"],
+        vec!["--layer", "Nope", "--from", "5,10", "--to", "35,10"],
+        // an end on top of the via
+        vec!["--net", "A", "--from", "20,10", "--to", "35,10"],
+        // outside the board
+        vec!["--net", "A", "--from", "-5,10", "--to", "35,10"],
+    ] {
+        let mut a = vec!["route", input.as_str(), "--out", out_path];
+        a.extend(args.iter().copied());
+        let o = run(&a);
+        assert_eq!(code(&o), 1, "{args:?}: {}", errtext(&o));
+        assert!(!errtext(&o).is_empty());
+    }
+}

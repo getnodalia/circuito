@@ -72,6 +72,7 @@ pub enum Cmd {
     ToolPlace,
     RouteVia,
     RouteFlip,
+    RouteWalk,
     Home,
     FitView,
     ZoomIn,
@@ -116,7 +117,7 @@ const CMD_SHIFT: Modifiers = Modifiers {
 };
 
 impl Cmd {
-    pub const ALL: [Cmd; 54] = [
+    pub const ALL: [Cmd; 55] = [
         Cmd::New,
         Cmd::Open,
         Cmd::Save,
@@ -145,6 +146,7 @@ impl Cmd {
         Cmd::ToolPlace,
         Cmd::RouteVia,
         Cmd::RouteFlip,
+        Cmd::RouteWalk,
         Cmd::Home,
         Cmd::FitView,
         Cmd::ZoomIn,
@@ -202,6 +204,7 @@ impl Cmd {
             Cmd::ToolPlace => "draw.place",
             Cmd::RouteVia => "draw.via",
             Cmd::RouteFlip => "draw.route_flip",
+            Cmd::RouteWalk => "draw.route_walk",
             Cmd::ToggleScript => "view.script",
             Cmd::Reload => "file.reload",
             Cmd::CloseDocument => "file.close",
@@ -266,6 +269,7 @@ impl Cmd {
             Cmd::ToolPlace => "Place a footprint",
             Cmd::RouteVia => "Change layer with a via",
             Cmd::RouteFlip => "Turn the track's elbow",
+            Cmd::RouteWalk => "Route round obstacles",
             Cmd::ToggleScript => "Show the code",
             Cmd::Reload => "Reload from disk",
             Cmd::CloseDocument => "Close circuit",
@@ -326,7 +330,8 @@ impl Cmd {
             | Cmd::ToolRoute
             | Cmd::ToolPlace
             | Cmd::RouteVia
-            | Cmd::RouteFlip => Category::Draw,
+            | Cmd::RouteFlip
+            | Cmd::RouteWalk => Category::Draw,
             Cmd::FitView
             | Cmd::ZoomIn
             | Cmd::ZoomOut
@@ -383,6 +388,7 @@ impl Cmd {
             Cmd::ToolPlace => s(SHIFT, Key::P),
             Cmd::RouteVia => s(SHIFT, Key::V),
             Cmd::RouteFlip => s(NONE, Key::Slash),
+            Cmd::RouteWalk => s(SHIFT, Key::W),
             Cmd::ToggleScript => s(CMD, Key::E),
             Cmd::Reload => s(CMD, Key::R),
             Cmd::CloseDocument => s(CMD, Key::W),
@@ -448,6 +454,7 @@ impl Cmd {
             Cmd::ToolPlace => "symbol",
             Cmd::RouteVia => "hole",
             Cmd::RouteFlip => "polyline",
+            Cmd::RouteWalk => "connector-curved",
             Cmd::ToggleScript => "code",
             Cmd::Reload => "refresh",
             Cmd::CloseDocument => "close",
@@ -619,6 +626,6 @@ mod tests {
     #[test]
     fn the_command_list_is_complete() {
         // Adding a command without listing it in ALL would leave it with no menu entry.
-        assert_eq!(Cmd::ALL.len(), 54);
+        assert_eq!(Cmd::ALL.len(), 55);
     }
 }

@@ -32,6 +32,7 @@ USAGE
   circuito netlist <file.circuito|file.circ> [-o <out>]
   circuito drc <board.circuito-pcb> [--profile <name>] [--json] [--deny-warnings]
   circuito fill <board.circuito-pcb> --out <board.circuito-pcb> [--profile <name>] [--keep-islands]
+  circuito route <board.circuito-pcb> --out <board.circuito-pcb> --from <x,y> --to <x,y> [--net <name>] [--layer <name>] [--width <mm>] [--profile <name>]
   circuito gerber <board.circuito-pcb> --out <dir>
   circuito import-kicad <board.kicad_pcb> --out <board.circuito-pcb>
   circuito import-kicad <schematic.kicad_sch> --out <schematic.circuito>
@@ -53,6 +54,8 @@ COMMANDS
   drc      Design rules check of a board against a manufacturer profile (generic-2layer or
            generic-4layer; by default the one that fits the board's copper layers). Exit 1 if it
            has errors (or warnings with --deny-warnings).
+  route    Lay the shortest track between two points (in mm) that keeps the clearances of the
+           profile from the copper of other nets and from the board edge, and write the board.
   fill     Fill the copper zones of a board (clearances, board edge, thermal relief, minimum width,
            islands) with the rules of a manufacturer profile and write the board with the fills.
            Zones that touch no copper of their net are dropped as islands unless --keep-islands.
@@ -153,6 +156,30 @@ pub fn run_with_stdin(
             &output,
             profile.as_deref(),
             keep_islands,
+            stdin,
+            out,
+            err,
+        ),
+        Command::Route {
+            file,
+            output,
+            net,
+            layer,
+            from,
+            to,
+            width,
+            profile,
+        } => pcb::cmd_route(
+            &pcb::RouteArgs {
+                file: &file,
+                output: &output,
+                net: net.as_deref(),
+                layer: &layer,
+                from: &from,
+                to: &to,
+                width: width.as_deref(),
+                profile: profile.as_deref(),
+            },
             stdin,
             out,
             err,

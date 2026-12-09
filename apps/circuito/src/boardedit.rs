@@ -18,7 +18,7 @@ use circuito_pcb::units::MAX_COORD;
 
 use crate::document::board_profile;
 use crate::i18n::tr;
-use crate::pcbview::{BoardTool, Drag, Route};
+use crate::pcbview::{BoardTool, Drag, Route, WalkKey};
 use crate::workspace::Open;
 
 /// A point of the canvas (millimetres, Y down) as a board point (nanometres, Y up). `None` for a
@@ -396,8 +396,18 @@ impl Open {
         let end = anchor.map_or_else(|| edit::snap(raw, self.pcb.grid), |a| a.at);
         let finishing = anchor.is_some_and(|a| a.net.is_some() && a.net == route.net);
         if end != route.tail {
-            let points =
-                connector_points(route.tail, end, shape(route.flip)).map_err(|e| e.to_string())?;
+            let points = if self.pcb.walk {
+                let key = self.walk_key(&route, end);
+                match &self.pcb.walk_found {
+                    Some((k, Ok(points))) if *k == key => points.clone(),
+                    Some((k, Err(e))) if *k == key => return Err(e.clone()),
+                    _ => {
+                        return Err(tr("Still finding the way; click again in a moment.").to_owned())
+                    }
+                }
+            } else {
+                connector_points(route.tail, end, shape(route.flip)).map_err(|e| e.to_string())?
+            };
             self.edit_board("Route", Some("route"), |b| {
                 edit::add_route(b, route.net, route.layer, route.width, &points).map(|_| ())
             })?;
@@ -422,8 +432,83 @@ impl Open {
         let anchor = edit::anchor_at(board, raw, route.layer, slack);
         let joins = anchor.is_some_and(|a| a.net.is_some() && a.net == route.net);
         let end = anchor.map_or_else(|| edit::snap(raw, self.pcb.grid), |a| a.at);
+        if self.pcb.walk {
+            let key = self.walk_key(&route, end);
+            return match &self.pcb.walk_found {
+                Some((k, Ok(points))) if *k == key => Some((points.clone(), joins)),
+                _ => None,
+            };
+        }
         let points = connector_points(route.tail, end, shape(route.flip)).ok()?;
         Some((points, joins))
+    }
+
+    // --- Walkaround, off the window's thread ----------------------------------------------
+
+    fn walk_key(&self, route: &Route, end: Point) -> WalkKey {
+        WalkKey {
+            rev: self.rev,
+            net: route.net,
+            layer: route.layer,
+            width: route.width,
+            from: route.tail,
+            to: end,
+        }
+    }
+
+    /// Switch laying tracks round obstacles on or off.
+    pub fn toggle_walk(&mut self) -> bool {
+        self.pcb.walk = !self.pcb.walk;
+        self.pcb.walk_want = None;
+        self.pcb.walk_found = None;
+        self.pcb.walk
+    }
+
+    /// The pointer is at `world`: note the search it needs (none with the mode off, no track going
+    /// or the answer already known).
+    pub fn walk_hover(&mut self, world: (f32, f32), slack: i64) {
+        self.pcb.walk_want = None;
+        if !self.pcb.walk {
+            return;
+        }
+        let (Some(route), Some(board), Some(raw)) =
+            (self.pcb.route, self.circuit.board.as_ref(), to_board(world))
+        else {
+            return;
+        };
+        let anchor = edit::anchor_at(board, raw, route.layer, slack);
+        let end = anchor.map_or_else(|| edit::snap(raw, self.pcb.grid), |a| a.at);
+        if end == route.tail {
+            return;
+        }
+        let key = self.walk_key(&route, end);
+        if self.pcb.walk_found.as_ref().is_some_and(|(k, _)| *k == key) {
+            return;
+        }
+        self.pcb.walk_want = Some(key);
+    }
+
+    /// The board and the search to make, when the pointer asks for one and none is running. The
+    /// caller runs [`walk_route`] on a thread and hands the result to
+    /// [`walk_done`](Self::walk_done).
+    pub fn walk_wanted(&mut self) -> Option<(Arc<Board>, WalkKey)> {
+        if self.pcb.walk_busy {
+            return None;
+        }
+        let key = self.pcb.walk_want?;
+        if key.rev != self.rev {
+            return None;
+        }
+        let board = self.circuit.board.clone()?;
+        self.pcb.walk_busy = true;
+        Some((board, key))
+    }
+
+    /// A search finished; it only matters while the pointer and the board are still where it
+    /// was made for.
+    pub fn walk_done(&mut self, key: WalkKey, result: Result<Vec<Point>, String>) {
+        self.pcb.walk_busy = false;
+        self.pcb.walk_found = Some((key, result));
     }
 
     /// The copper a track would start from at `world`, to ring while the pointer is over it.
@@ -596,6 +681,29 @@ pub enum FillOutcome {
     Unchanged,
     /// A fill an edit started: nothing to say.
     Quiet,
+}
+
+/// The shortest track round the copper in the way (the engine's walkaround, with the rules of
+/// the board's manufacturer profile). Run it on a thread.
+///
+/// # Errors
+/// An end is too close to other copper, no way exists, or the board is too crowded to search.
+pub fn walk_route(board: &Board, key: &WalkKey) -> Result<Vec<Point>, String> {
+    let rules = board_profile(board).rules();
+    let req = circuito_pcb::walkaround::WalkRequest {
+        net: key.net,
+        layer: key.layer,
+        width: key.width,
+        from: key.from,
+        to: key.to,
+    };
+    circuito_pcb::walkaround::walkaround(
+        board,
+        &rules,
+        &req,
+        &circuito_pcb::walkaround::WalkOptions::default(),
+    )
+    .map_err(|e| e.to_string())
 }
 
 /// The board with every pour filled by the rules of its manufacturer profile (what the fill
@@ -875,6 +983,76 @@ mod tests {
         assert!(d.pcb.route.is_none());
         assert!(d.undo_board().is_some());
         assert_eq!(board(d), before, "the whole track is one step");
+    }
+
+    #[test]
+    fn walkaround_routing_waits_for_the_search_and_lays_what_it_found_as_one_step() {
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        let before = board(d);
+        d.set_board_tool(BoardTool::Route);
+        assert!(d.toggle_walk());
+        assert_eq!(
+            d.route_press((15.0, -8.73), 100_000),
+            Ok(RouteStep::Started)
+        );
+        let end = (20.0, -15.0);
+        // The pointer asks for a search, and a click before it is back is told to wait.
+        d.walk_hover(end, 100_000);
+        assert!(d.route_preview(end, 100_000).is_none());
+        assert!(d.route_press(end, 100_000).is_err());
+        assert!(d
+            .pcb
+            .route
+            .is_some_and(|r| r.tail != Point::new(20_000_000, 15_000_000)));
+        let (b, key) = d.walk_wanted().expect("a search is wanted");
+        assert!(d.walk_wanted().is_none(), "one search at a time");
+        d.walk_done(key, walk_route(&b, &key));
+        d.walk_hover(end, 100_000);
+        assert!(d.pcb.walk_want.is_none(), "the answer is known");
+        let (points, _) = d.route_preview(end, 100_000).expect("a preview");
+        assert!(points.len() >= 2);
+        assert_eq!(d.route_press(end, 100_000), Ok(RouteStep::Laid));
+        d.finish_route();
+        let after = board(d);
+        assert!(after.tracks.len() > before.tracks.len());
+        let clearance = |b: &Board| {
+            let r = drc::run_drc(b, &board_profile(b).rules()).unwrap();
+            [
+                drc::ViolationCode::ShortCircuit,
+                drc::ViolationCode::ClearanceTrackTrack,
+                drc::ViolationCode::ClearanceTrackPad,
+                drc::ViolationCode::ClearanceTrackVia,
+            ]
+            .iter()
+            .map(|c| r.count(*c))
+            .sum::<usize>()
+        };
+        assert_eq!(
+            clearance(&after),
+            clearance(&before),
+            "no new clearance problem"
+        );
+        assert!(d.undo_board().is_some());
+        assert_eq!(board(d), before, "the whole track is one step");
+    }
+
+    #[test]
+    fn walkaround_off_asks_for_nothing_and_switching_it_forgets_the_answer() {
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        d.set_board_tool(BoardTool::Route);
+        assert_eq!(
+            d.route_press((15.0, -8.73), 100_000),
+            Ok(RouteStep::Started)
+        );
+        d.walk_hover((20.0, -15.0), 100_000);
+        assert!(d.walk_wanted().is_none());
+        assert!(d.toggle_walk());
+        d.walk_hover((20.0, -15.0), 100_000);
+        assert!(d.pcb.walk_want.is_some());
+        assert!(!d.toggle_walk());
+        assert!(d.pcb.walk_want.is_none() && d.pcb.walk_found.is_none());
     }
 
     #[test]
