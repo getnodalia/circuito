@@ -32,7 +32,7 @@ USAGE
   circuito netlist <file.circuito|file.circ> [-o <out>]
   circuito drc <board.circuito-pcb> [--profile <name>] [--json] [--deny-warnings]
   circuito fill <board.circuito-pcb> --out <board.circuito-pcb> [--profile <name>] [--keep-islands]
-  circuito route <board.circuito-pcb> --out <board.circuito-pcb> --from <x,y> --to <x,y> [--net <name>] [--layer <name>] [--width <mm>] [--any-angle] [--profile <name>]
+  circuito route <board.circuito-pcb> --out <board.circuito-pcb> --from <x,y> --to <x,y> [--net <name>] [--layer <name>] [--width <mm>] [--any-angle] [--shove] [--profile <name>]
   circuito gerber <board.circuito-pcb> --out <dir>
   circuito import-kicad <board.kicad_pcb> --out <board.circuito-pcb>
   circuito import-kicad <schematic.kicad_sch> --out <schematic.circuito>
@@ -56,7 +56,9 @@ COMMANDS
            has errors (or warnings with --deny-warnings).
   route    Lay the shortest track between two points (in mm) that keeps the clearances of the
            profile from the copper of other nets and from the board edge, at 0, 45 and 90 degrees
-           unless --any-angle is given, and write the board.
+           unless --any-angle is given, and write the board. With --shove, when no way is
+           found, straight tracks of other nets in the way are laid again around the new one
+           (the board's rules check decides; nothing else moves) and listed.
   fill     Fill the copper zones of a board (clearances, board edge, thermal relief, minimum width,
            islands) with the rules of a manufacturer profile and write the board with the fills.
            Zones that touch no copper of their net are dropped as islands unless --keep-islands.
@@ -171,6 +173,7 @@ pub fn run_with_stdin(
             width,
             profile,
             any_angle,
+            shove,
         } => pcb::cmd_route(
             &pcb::RouteArgs {
                 file: &file,
@@ -182,6 +185,7 @@ pub fn run_with_stdin(
                 width: width.as_deref(),
                 profile: profile.as_deref(),
                 any_angle,
+                shove,
             },
             stdin,
             out,

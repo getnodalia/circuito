@@ -6,6 +6,7 @@ use circuito_pcb::board::Board;
 use circuito_pcb::drc::{self, CapabilityProfile, Severity, Violation};
 use circuito_pcb::geom::Point;
 use circuito_pcb::layer::Layer;
+use circuito_pcb::shove::{apply as apply_shove, shove as shove_route};
 use circuito_pcb::units::{format_mm, parse_mm};
 use circuito_pcb::walkaround::{is_octilinear, walkaround, Angles, WalkOptions, WalkRequest};
 use std::io::{self, Read, Write};
@@ -220,6 +221,7 @@ pub(crate) struct RouteArgs<'a> {
     pub width: Option<&'a str>,
     pub profile: Option<&'a str>,
     pub any_angle: bool,
+    pub shove: bool,
 }
 
 /// `x,y` in millimetres.
@@ -291,13 +293,26 @@ pub(crate) fn cmd_route(
         },
         ..WalkOptions::default()
     };
-    let path = match walkaround(&board, &rules, &req, &opts) {
-        Ok(p) => p,
-        Err(e) => return fail(err, &format!("{}: {e}", a.file)),
-    };
-    let ids = match circuito_pcb::edit::add_route(&mut board, net, layer, width, &path) {
-        Ok(i) => i,
-        Err(e) => return fail(err, &format!("{}: {e}", a.file)),
+    let (path, ids, moved) = if a.shove {
+        let result = match shove_route(&board, &rules, &req, &opts) {
+            Ok(r) => r,
+            Err(e) => return fail(err, &format!("{}: {e}", a.file)),
+        };
+        let ids = match apply_shove(&mut board, &req, &result) {
+            Ok(i) => i,
+            Err(e) => return fail(err, &format!("{}: {e}", a.file)),
+        };
+        (result.path, ids, result.relaid.len())
+    } else {
+        let path = match walkaround(&board, &rules, &req, &opts) {
+            Ok(p) => p,
+            Err(e) => return fail(err, &format!("{}: {e}", a.file)),
+        };
+        let ids = match circuito_pcb::edit::add_route(&mut board, net, layer, width, &path) {
+            Ok(i) => i,
+            Err(e) => return fail(err, &format!("{}: {e}", a.file)),
+        };
+        (path, ids, 0)
     };
     let json = match board.to_json() {
         Ok(j) => j,
@@ -329,6 +344,12 @@ pub(crate) fn cmd_route(
         let _ = writeln!(
             err,
             "circuito: a leg of this track is not at 0, 45 or 90 degrees (the gap is too tight for an elbow)"
+        );
+    }
+    if moved > 0 {
+        let _ = writeln!(
+            err,
+            "circuito: {moved} track(s) of other nets were laid again to make room"
         );
     }
     let _ = writeln!(

@@ -1289,6 +1289,63 @@ fn route_goes_round_a_via_and_the_result_passes_the_design_rules() {
     assert!(!text.contains("short.circuit"), "{text}");
 }
 
+/// A 50 x 50 mm board: a wall of GND tracks at x = 25 with a 1.2 mm gap, and a track of net B
+/// running through the middle of the gap.
+fn board_with_a_channel(name: &str) -> String {
+    use circuito_pcb::board::{Board, Net, NetId, Outline, DEFAULT_CLASS};
+    use circuito_pcb::geom::Point;
+    use circuito_pcb::layer::Layer;
+    let mut board = Board::new("shove", 2).unwrap();
+    board.outline = Some(Outline::rectangle(0, 0, 50_000_000, 50_000_000));
+    for (i, n) in ["A", "B", "GND"].iter().enumerate() {
+        board.nets.push(Net {
+            id: NetId(i as u32 + 1),
+            name: n.to_string(),
+            class: DEFAULT_CLASS.to_string(),
+        });
+    }
+    let mm = 1_000_000;
+    for (net, a, b) in [
+        (3, (25 * mm, 600_000), (25 * mm, 24_400_000)),
+        (3, (25 * mm, 25_600_000), (25 * mm, 49_400_000)),
+        (2, (15 * mm, 25 * mm), (35 * mm, 25 * mm)),
+    ] {
+        circuito_pcb::edit::add_route(
+            &mut board,
+            Some(NetId(net)),
+            Layer::FCu,
+            200_000,
+            &[Point::new(a.0, a.1), Point::new(b.0, b.1)],
+        )
+        .unwrap();
+    }
+    let path = scratch(name);
+    std::fs::write(&path, board.to_json().unwrap()).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+#[test]
+fn route_shove_lays_a_track_in_the_way_again_and_plain_route_refuses() {
+    let input = board_with_a_channel("shove-in.circuito-pcb");
+    let output = scratch("shove-out.circuito-pcb");
+    let out_path = output.to_str().unwrap();
+    let base = [
+        "route", &input, "--out", out_path, "--net", "A", "--width", "0.2", "--from", "5,25",
+        "--to", "45,25",
+    ];
+    let plain = run(&base);
+    assert_ne!(code(&plain), 0, "no way without the shove");
+    let mut shoved = base.to_vec();
+    shoved.push("--shove");
+    let o = run(&shoved);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(errtext(&o).contains("laid again"), "{}", errtext(&o));
+    let o = run(&["drc", out_path, "--json"]);
+    let text = out(&o);
+    assert!(!text.contains("clearance.track_track"), "{text}");
+    assert!(!text.contains("short.circuit"), "{text}");
+}
+
 #[test]
 fn route_refuses_bad_usage_and_blocked_ends() {
     let input = board_with_a_via("route-bad.circuito-pcb");
