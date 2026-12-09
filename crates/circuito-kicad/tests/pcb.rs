@@ -73,8 +73,8 @@ fn a_kicad_8_board_is_imported() {
     // Y is mirrored: KiCad's (20, 10) is (20 mm, -10 mm) here.
     assert_eq!(
         b.footprints.len(),
-        2,
-        "the bottom-side footprint is skipped"
+        3,
+        "the bottom-side footprint is imported"
     );
     let r1 = &b.footprints[0];
     assert_eq!(
@@ -169,7 +169,7 @@ fn a_kicad_8_board_is_imported() {
 
     // What was not imported is said, not dropped silently.
     let w = imp.warnings.join("\n");
-    assert!(w.contains("R9") && w.contains("bottom side"), "{w}");
+    assert!(!w.contains("bottom side"), "{w}");
     assert!(w.contains("dimension"), "{w}");
 }
 
@@ -306,4 +306,100 @@ fn a_blind_via_from_top_to_bottom_is_a_through_via() {
     let imported = import(&board, "blind-through").expect("a top-to-bottom blind via imports");
     let via = imported.board.vias.last().expect("the via is imported");
     assert_eq!(via.kind, ViaKind::Through);
+}
+
+#[test]
+fn a_bottom_footprint_lands_where_the_file_puts_it() {
+    use circuito_pcb::layer::Side;
+    use circuito_pcb::transform::pad_center;
+    // Pad 2 is stored 2 mm along x from the footprint origin, which is at (10, 10) turned 90
+    // degrees; KiCad's Y points down, so the pad is at (10, 8) in the file and (10, -8) here.
+    // Pad 1 has its angle in the file as 30 degrees, the footprint's 90 included.
+    let text = r#"(kicad_pcb (version 20240108) (generator "pcbnew")
+  (general (thickness 1.6))
+  (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (36 "B.SilkS" user) (37 "F.SilkS" user)
+    (38 "B.Mask" user) (39 "F.Mask" user) (44 "Edge.Cuts" user))
+  (net 0 "")
+  (footprint "Test:Back" (layer "B.Cu") (at 10 10 90)
+    (property "Reference" "U9" (at 0 0) (layer "B.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+    (fp_arc (start 1 0) (mid 0 1) (end -1 0) (stroke (width 0.1) (type solid)) (layer "B.SilkS"))
+    (pad "1" smd rect (at 0 0 30) (size 1 2) (layers "B.Cu" "B.Paste" "B.Mask"))
+    (pad "2" smd rect (at 2 0 90) (size 1 1) (layers "B.Cu" "B.Paste" "B.Mask"))))"#;
+    let imp = import(text, "back").unwrap();
+    assert!(
+        imp.warnings.iter().all(|w| !w.contains("arc")),
+        "{:?}",
+        imp.warnings
+    );
+    let fp = &imp.board.footprints[0];
+    assert_eq!(fp.side, Side::Back);
+    let p2 = fp.pads.iter().find(|p| p.number == "2").unwrap();
+    let c = pad_center(fp, p2).unwrap();
+    assert_eq!((c.x, c.y), (10_000_000, -8_000_000));
+    // Its copper is on the bottom layer, and the arc is a drawing of the front, flipped on placement.
+    assert_eq!(fp.graphics.len(), 1);
+    assert!(matches!(fp.graphics[0].kind, GraphicKind::Arc(_)));
+    assert_eq!(fp.graphics[0].layer, Layer::FSilk);
+    imp.board.validate().unwrap();
+}
+
+const HEAD: &str = r#"(kicad_pcb (version 20240108) (generator "pcbnew")
+  (general (thickness 1.6))
+  (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (37 "F.SilkS" user) (39 "F.Mask" user)
+    (35 "F.Paste" user) (44 "Edge.Cuts" user) (41 "User.1" user) (17 "Dwgs.User" user))
+  (net 0 "")"#;
+
+#[test]
+fn real_world_shapes_are_kept_not_dropped() {
+    let text = format!(
+        r#"{HEAD}
+  (footprint "T:X" (layer "F.Cu") (at 0 0)
+    (property "Reference" "X1" (at 0 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+    (fp_poly (pts (xy 0 0) (xy 2 2) (xy 2 0) (xy 0 2)) (stroke (width 0.1) (type solid)) (fill yes) (layer "F.SilkS"))
+    (fp_poly (pts (xy 0 0) (xy 2 2) (xy 2 0) (xy 0 2)) (stroke (width 0.1) (type solid)) (fill no) (layer "F.SilkS"))
+    (fp_rect (start 0 0) (end 1 1) (stroke (width 0) (type solid)) (fill yes) (layer "F.Mask"))
+    (pad "1" smd custom (at 0 0) (size 0.2 0.2) (layers "F.Cu" "F.Mask")
+      (options (clearance outline) (anchor circle))
+      (primitives (gr_poly (pts (xy 0 0) (xy 1 0) (xy 1 1) (xy 0 1)) (width 0) (fill yes))))
+    (pad "" smd rect (at 3 0) (size 1 1) (layers "F.Paste")))
+  (gr_line (start 0 0) (end 5 0) (stroke (width 0.1) (type solid)) (layer "User.1"))
+  (gr_text "{note}" (at 1 1) (layer "Dwgs.User") (effects (font (size 1 1) (thickness 0.15)))))"#,
+        note = "n".repeat(600)
+    );
+    let imp = import(&text, "shapes").unwrap();
+    let b = &imp.board;
+    let fp = &b.footprints[0];
+    // The bow tie is two filled triangles and four outline lines; the rectangle one polygon.
+    assert_eq!(
+        fp.graphics
+            .iter()
+            .filter(|g| matches!(g.kind, GraphicKind::Polygon(_)))
+            .count(),
+        3
+    );
+    assert_eq!(
+        fp.graphics
+            .iter()
+            .filter(|g| matches!(g.kind, GraphicKind::Line { .. }))
+            .count(),
+        4
+    );
+    // The custom pad keeps its polygon; the pad with no copper is said, not made into copper.
+    assert_eq!(fp.pads.len(), 1);
+    assert!(matches!(fp.pads[0].shape, PadShape::Custom { .. }));
+    let w = imp.warnings.join("\n");
+    assert!(w.contains("no copper"), "{w}");
+    // Drawing layers and long notes survive.
+    assert!(b.graphics.iter().any(|g| g.layer == Layer::User(7)));
+    assert_eq!(b.texts.len(), 1);
+    assert_eq!(b.texts[0].layer, Layer::User(0));
+    assert_eq!(b.texts[0].text.len(), 600);
+    // And they come back out.
+    let out = circuito_kicad::write_pcb::export(b).unwrap();
+    let back = import(&out.text, "again").unwrap().board;
+    assert!(back.graphics.iter().any(|g| g.layer == Layer::User(7)));
+    assert!(matches!(
+        back.footprints[0].pads[0].shape,
+        PadShape::Custom { .. }
+    ));
 }

@@ -22,7 +22,7 @@ pub const MAX_OBJECTS: usize = 1_000_000;
 /// Most pads in one footprint.
 pub const MAX_PADS_PER_FOOTPRINT: usize = 20_000;
 /// Longest accepted name, reference, value or text, in bytes.
-pub const MAX_STRING: usize = 512;
+pub const MAX_STRING: usize = 16_384;
 
 /// Stable identifier of any board object (unique across the whole board).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -180,15 +180,8 @@ fn zero_size() -> Size {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum GraphicKind {
-    Line {
-        a: Point,
-        b: Point,
-    },
-    Circle {
-        center: Point,
-        radius: Nm,
-    },
-    /// Board-level graphics only.
+    Line { a: Point, b: Point },
+    Circle { center: Point, radius: Nm },
     Arc(Arc),
     Polygon(Region),
 }
@@ -850,7 +843,7 @@ impl Board {
         }
         for g in &self.graphics {
             claim(g.id, "graphic")?;
-            self.validate_graphic(g, false)?;
+            self.validate_graphic(g)?;
         }
         for t in &self.texts {
             claim(t.id, "text")?;
@@ -972,7 +965,7 @@ impl Board {
         }
         for g in &fp.graphics {
             claim(g.id, "footprint graphic")?;
-            self.validate_graphic(g, true)?;
+            self.validate_graphic(g)?;
         }
         for t in &fp.texts {
             claim(t.id, "footprint text")?;
@@ -981,7 +974,7 @@ impl Board {
         Ok(())
     }
 
-    fn validate_graphic(&self, g: &Graphic, in_footprint: bool) -> Result<()> {
+    fn validate_graphic(&self, g: &Graphic) -> Result<()> {
         let what = format!("graphic {}", g.id.0);
         if g.layer.is_copper() && g.layer.copper_index(self.copper_layers).is_none() {
             return Err(PcbError::invalid(format!(
@@ -1011,9 +1004,6 @@ impl Board {
                 check_positive(*radius, &format!("{what} radius"))?;
             }
             GraphicKind::Arc(a) => {
-                if in_footprint {
-                    return Err(PcbError::Unsupported(format!("{what}: arcs are not supported inside footprints; use a polygon or a board-level graphic")));
-                }
                 a.validate(&what)?;
             }
             GraphicKind::Polygon(r) => r.validate(&what)?,
