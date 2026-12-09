@@ -31,6 +31,8 @@ pub enum Unit {
     RadPerSecond,
     /// Hertz.
     Hertz,
+    /// Volts per ohm: a sensitivity to a resistance.
+    VoltPerOhm,
 }
 
 /// One named trace, `V(out)` or `I(V1)`.
@@ -132,6 +134,8 @@ pub enum Kind {
     Tf,
     /// `.pz`.
     Pz,
+    /// `.sens`.
+    Sens,
 }
 
 /// How the numbers were produced: enough to reproduce or question them.

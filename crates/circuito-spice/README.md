@@ -21,7 +21,7 @@ PULSE, PWL and EXP.
 `.meas` (`.measure`) is read: `MAX MIN PP AVG RMS INTEG`, `FIND ... AT`, `FIND ... WHEN`, `WHEN` and `TRIG/TARG`, for `.dc`, `.ac` and `.tran`
 (see `circuito_core::measure`). `.print .plot .probe .save .width` are ignored with a warning. `.ic V(node)=value`
 and `.nodeset V(node)=value` are read (node voltages only, top level only).
-`.tf V(node) SRC`, `.pz V(node) SRC` and `.four freq [harmonics] V(node) ...` are read (see
+`.tf V(node) SRC`, `.pz V(node) SRC`, `.sens V(node)` and `.four freq [harmonics] V(node) ...` are read (see
 `circuito_core::fourier`). `.include .lib .global` and anything else are errors, never silently
 skipped. A netlist can never make the reader open a file. Input is limited to 16 MiB and 64 KiB per
 logical line.

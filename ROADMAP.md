@@ -34,6 +34,7 @@ functional, validated (against analytic or published references), production-mat
 | `.meas` | Validated: max, min, pp, avg, rms, integ over a window, find at / when, when, trig/targ, on `.dc`, `.ac` and `.tran` results (also stepped runs). Checked against the RC step and low pass, the series RLC (resonance and bandwidth) and the rms of a sine; `sim` prints them and exits 1 when one cannot be taken. Linear interpolation between samples, so accuracy follows the sample density |
 | `.tf` | Validated against closed forms: dividers, a finite-gain inverting amplifier (gain, input and output resistance), a diode's dynamic resistance; linearised at the operating point, one output node and one source. `sim` prints `V(OUT)/SRC`, `Rin(SRC)` and `Rout(V(OUT))` |
 | `.pz` | Validated against closed forms: RC and RLC networks, a lead network's zero, a double zero at the origin, a ladder against its polynomial, a diode's small-signal pole; poles and zeros of one `V(out)/SRC` at the operating point, listed in the app and by `sim` |
+| `.sens` | Validated against closed forms: a divider, a current source into a resistance, a bridge and a diode circuit's implicit derivative; central differences of the operating point for every resistor and independent source, listed in the app and by `sim`. Device model parameters are not perturbed |
 | `.four` | Validated: Fourier components and THD of the last period of a transient, checked on the square wave (2/(nπ)), an RC filter's transfer function and a pure sine. Exact for the piecewise-linear curve through the samples; warns when there are fewer than 20 samples per harmonic and fails the run when the run is shorter than a period |
 | Monte Carlo and corner runs | Validated: `mc(x,tol)`, `flat(x)`, `gauss(sigma)` and `wc(x,tol)` inside `{ }` with `.param run=0` and `.step param run 1 N 1` (N up to 1000); the draw is a hash of seed, run and the call's place in the netlist, so a netlist always draws the same circuits, and run 0 is the nominal one. Checked against the analytic spread of a divider, a Gaussian resistor and an RC time constant, and the four corners of two tolerances. `circuito sim` prints mean, sigma, min and max of every signal and `.meas` over the runs (`--summary` only those). Uniform and normal draws only; `wc` is the worst case only for results monotonic in each tolerance |
 | Zone fill, push-and-shove routing, autorouting, differential-pair rules | Planned (zone fill and push-and-shove need a polygon boolean engine of our own, which does not exist yet) |
@@ -48,7 +49,7 @@ The row-by-row comparison with what engineers expect from the established tools 
 1. PCB editor: push-and-shove routing, bottom-side flip, zones, a larger and verified footprint library; sheet management and hierarchy in the schematic editor, wire dragging
    with live rerouting, and your own parts.
 2. Validate Gerber output with an external viewer and publish the result here.
-3. Simulation: Gummel-Poon, transistor noise, `.sens`.
+3. Simulation: Gummel-Poon, transistor noise, device-parameter sensitivities.
 4. Zone fill and routing aids.
 
 ## Known limitations

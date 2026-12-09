@@ -99,9 +99,12 @@ fn quantity(unit: Unit) -> Quantity {
     match unit {
         // A `.tf` result is listed like an operating point and never plotted; its gain and
         // resistances have no axis of their own, so they borrow the voltage axis if asked.
-        Unit::Volt | Unit::Ratio | Unit::Ohm | Unit::RadPerSecond | Unit::Hertz => {
-            Quantity::Voltage
-        }
+        Unit::Volt
+        | Unit::Ratio
+        | Unit::Ohm
+        | Unit::RadPerSecond
+        | Unit::Hertz
+        | Unit::VoltPerOhm => Quantity::Voltage,
         Unit::Ampere => Quantity::Current,
         Unit::VoltPerRootHz => Quantity::NoiseVoltage,
         Unit::AmpPerRootHz => Quantity::NoiseCurrent,
@@ -235,10 +238,10 @@ pub fn build(result: &AnalysisResult, hidden: &HashSet<String>) -> Plot {
                 "V"
             }
         }
-        Kind::Op | Kind::Tf | Kind::Pz => "",
+        Kind::Op | Kind::Tf | Kind::Pz | Kind::Sens => "",
     };
     let mut panels = Vec::new();
-    if !matches!(result.kind, Kind::Op | Kind::Tf | Kind::Pz) {
+    if !matches!(result.kind, Kind::Op | Kind::Tf | Kind::Pz | Kind::Sens) {
         let roles: &[Role] = if ac {
             &[Role::Gain, Role::Phase]
         } else {

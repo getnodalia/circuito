@@ -881,6 +881,18 @@ impl Reader {
                     Analysis::Tf { output, source }
                 }
             }
+            ".sens" => {
+                // `V(out)` reaches here as `V out`.
+                if toks.len() != 3 || !toks[1].eq_ignore_ascii_case("v") {
+                    return err(
+                        line,
+                        ".sens: expected `.sens V(node)` (only a node voltage is supported as the output)",
+                    );
+                }
+                Analysis::Sens {
+                    output: toks[2].clone(),
+                }
+            }
             ".tran" => {
                 let mut pos: Vec<&String> = Vec::new();
                 let mut uic = false;
@@ -1166,7 +1178,7 @@ impl Reader {
                 self.nl.options.insert("TEMP".into(), x);
                 Ok(())
             }
-            ".op" | ".dc" | ".ac" | ".tran" | ".noise" | ".tf" | ".pz" => {
+            ".op" | ".dc" | ".ac" | ".tran" | ".noise" | ".tf" | ".pz" | ".sens" => {
                 if self.current.is_some() {
                     return err(line, format!("{cmd} is not allowed inside .subckt"));
                 }
@@ -1234,7 +1246,7 @@ impl Reader {
                 }
                 self.step(line, toks)
             }
-            ".global" | ".sens" | ".disto" | ".func" | ".if" | ".control" => err(
+            ".global" | ".disto" | ".func" | ".if" | ".control" => err(
                 line,
                 format!("{cmd} is not supported by this version"),
             ),
