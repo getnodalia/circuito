@@ -627,7 +627,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-app"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "circuito-core",
  "circuito-erc",
@@ -656,7 +656,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-cli"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "circuito-core",
  "circuito-erc",
@@ -670,7 +670,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-core"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "proptest",
  "serde",
@@ -680,7 +680,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-erc"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "circuito-core",
  "serde",
@@ -689,7 +689,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-kicad"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "circuito-core",
  "circuito-erc",
@@ -699,7 +699,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-pcb"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "proptest",
  "serde",
@@ -709,7 +709,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-script"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "circuito-core",
  "circuito-erc",
@@ -719,7 +719,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-sim"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "circuito-core",
  "circuito-spice",
@@ -730,7 +730,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-spice"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "circuito-core",
  "proptest",
