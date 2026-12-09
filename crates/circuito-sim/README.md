@@ -110,9 +110,21 @@ temperature scaling. **Not modelled:** BJT and MOSFET channel and base shot nois
 noise; a netlist with such a device gets a warning that names it. Not compared with another
 simulator.
 
+## Measurements (`.meas`)
+
+`measure(&netlist, &result)` evaluates the netlist's `.meas` cards on a `.dc`, `.ac` or `.tran`
+result: MAX, MIN, PP, AVG, RMS and INTEG over `FROM`/`TO`, FIND at a position, FIND/WHEN and WHEN at
+the n-th RISE, FALL or CROSS of a level, and TRIG/TARG for a delay or a width. Signals are read as
+piecewise linear between samples; the integrals (and the square under RMS) are exact for that
+curve, so the error is the sample density's. A measurement that cannot be taken (no such signal,
+no n-th crossing, a window outside the sweep) says so and never returns a number. Checked in
+`tests/measure.rs` against the RC step (63.2 % time, 10-90 % rise time, windowed integral, mean and
+RMS), the RC low pass (-3 dB and -45 degree frequencies, gain at the corner), the series RLC
+(resonance from the zero phase, bandwidth R/2πL) and the RMS of a sine, with each tolerance stated.
+
 ## Not implemented
 
-`.tf`, Monte Carlo, the Gummel-Poon extras (high
+`.tf`, `.four`, Monte Carlo, the Gummel-Poon extras (high
 injection, Kirk effect), Meyer gate capacitances and bulk junction diodes in the MOSFET, temperature
 scaling of capacitances and junction potentials. Convergence is judged on the solution vector only.
 Transient output is at the solver's own accepted time points, not resampled to `tstep`. Not compared

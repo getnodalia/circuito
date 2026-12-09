@@ -20,7 +20,7 @@ mod pcb;
 use args::{Command, Format};
 use circuito_core::value::format_value;
 use circuito_erc::Severity;
-use circuito_sim::{simulate, simulate_steps, AnalysisResult, Control, Options};
+use circuito_sim::{measure, simulate, simulate_steps, AnalysisResult, Control, Options};
 use std::io::{self, Read, Write};
 
 const USAGE: &str = "\
@@ -40,7 +40,8 @@ USAGE
 
 COMMANDS
   sim      Run the analysis cards (.op .dc .ac .tran) of a SPICE netlist or a .circuito
-           schematic. --csv and --json are shorthands for --format. -a N runs only the N-th
+           schematic, then the .meas cards on each result (exit 1 if one cannot be taken).
+           --csv and --json are shorthands for --format. -a N runs only the N-th
            card (1-based). Without -o the results go to standard output.
   erc      Electrical rules check of a schematic. Exit 1 if it has errors (or warnings with
            --deny-warnings).
@@ -244,6 +245,24 @@ fn cmd_sim(
     if failed && results.is_empty() {
         return 1;
     }
+    // The `.meas` cards, evaluated on each result; one that cannot be taken fails the run.
+    let measured: Vec<Vec<circuito_sim::MeasureOutcome>> =
+        results.iter().map(|(_, r)| measure(netlist, r)).collect();
+    for (m, (step, r)) in measured.iter().zip(&results) {
+        for o in m {
+            if let Err(e) = &o.value {
+                failed = true;
+                let at = step.as_ref().map_or(String::new(), |(t, v)| {
+                    format!(" [{t} = {}]", format_value(*v))
+                });
+                let _ = writeln!(
+                    err,
+                    "circuito: {}{at}: .meas {}: {e}",
+                    r.info.analysis, o.name
+                );
+            }
+        }
+    }
     let written = with_output(output, out, &mut |w| match format {
         Format::Table => {
             for (i, (step, r)) in results.iter().enumerate() {
@@ -252,6 +271,9 @@ fn cmd_sim(
                 }
                 output::step_line(w, "*", step.as_ref())?;
                 output::table(w, r)?;
+                if let Some(m) = measured.get(i) {
+                    output::measures(w, "*", m)?;
+                }
             }
             Ok(())
         }
@@ -262,6 +284,9 @@ fn cmd_sim(
                 }
                 output::step_line(w, "#", step.as_ref())?;
                 output::csv(w, r)?;
+                if let Some(m) = measured.get(i) {
+                    output::measures(w, "#", m)?;
+                }
             }
             Ok(())
         }
@@ -270,7 +295,14 @@ fn cmd_sim(
                 "title": netlist.title,
                 "results": results
                     .iter()
-                    .map(|(step, r)| output::result_json(r, step.as_ref()))
+                    .zip(&measured)
+                    .map(|((step, r), m)| {
+                        let mut v = output::result_json(r, step.as_ref());
+                        if let Some(o) = v.as_object_mut() {
+                            o.insert("measures".into(), output::measures_json(m));
+                        }
+                        v
+                    })
                     .collect::<Vec<_>>(),
             });
             let text = serde_json::to_string_pretty(&doc).map_err(io::Error::other)?;
