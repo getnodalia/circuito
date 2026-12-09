@@ -90,22 +90,27 @@ drawing and the code changes, edit the code and the drawing changes.
   RS-274X/X2, Excellon drill, pick-and-place and BOM CSV, all built in one go
   (`package::manufacturing`); the app writes them from **File ▸ Export manufacturing files…**.
 - **KiCad files** (`circuito-kicad`, experimental): imports a `.kicad_pcb` (KiCad 7 and 8
-  syntax) into a board: nets, top-side footprints and pads, tracks, vias, zones, outline and
-  graphics; and a `.kicad_sch` (KiCad 6 to 9) into a schematic: every placed symbol with its pins
-  and outline, wires, junctions, labels, power ports, no-connect flags and hierarchical sheets.
-  The wiring is rebuilt from KiCad's own geometry, so the imported design checks and extracts like
-  a drawn one; KiCad's plain resistors, capacitors, inductors, diodes, LEDs, zeners, bipolar
-  transistors and MOSFETs also simulate, and every other part takes part in the rules check only.
-  What is not imported (buses, text, graphics, symbol libraries outside the file) is listed, never
-  dropped silently. Both importers were written from KiCad's public file-format documentation and
-  tested on files written by hand, not yet on files made by KiCad. The app opens a `.kicad_sch`
-  directly and draws and edits its symbols, and opens a `.kicad_pcb` or a `.circuito-pcb` board to
-  look at it. A board also goes the other way: `export-kicad` writes a KiCad 8 `.kicad_pcb` (nets,
-  footprints and pads, tracks and arcs, vias, zones, keepouts, outline and graphics) and lists what
-  the file cannot hold: bottom-side footprints, net classes, tenting and fills with holes. The
-  writer follows KiCad's public format and is tested by reading its own output back; KiCad has not
-  opened these files yet. `import-kicad` also reads a library footprint (`.kicad_mod`, KiCad 6 and
-  later) into a board holding just that footprint.
+  syntax) into a board: nets, footprints on both sides and their pads (including custom-shaped
+  ones), tracks, vias, zones, outline, graphics and user layers; and a `.kicad_sch` (KiCad 6 to 9)
+  into a schematic: every placed symbol with its pins and outline, wires, junctions, labels, power
+  ports, no-connect flags and hierarchical sheets. The wiring is rebuilt from KiCad's own
+  geometry, so the imported design checks and extracts like a drawn one. Parts simulate from
+  KiCad's `Sim.*` properties: resistors, capacitors, inductors, voltage and current sources (DC,
+  sine, pulse, piece-wise linear), diodes and transistors with the `.model` card they name in
+  their library file, in KiCad's own `Device` library or in a project's own, and the `.tran`,
+  `.ac`, `.dc` and `.op` cards written on the sheet. A part whose model Circuito cannot run
+  (sub-circuits, IBIS, digital drivers, behavioural expressions) stays in the wiring and makes
+  the netlist report why instead of leaving it out. What is not imported (buses, graphics,
+  symbol libraries outside the file) is listed, never dropped silently. Boards were checked on 16
+  real KiCad boards and schematics on 15 real simulation demos (see `docs/parity.md`), not on
+  files KiCad opened after us. The app opens a `.kicad_sch` directly and draws and edits its
+  symbols, and opens a `.kicad_pcb` or a `.circuito-pcb` board to look at it. A board also goes
+  the other way: `export-kicad` writes a KiCad 8 `.kicad_pcb` (nets, footprints on both sides
+  and pads, tracks and arcs, vias, zones, keepouts, outline and graphics) and lists what the
+  file cannot hold: net classes, tenting and fills with holes. The writer follows KiCad's public
+  format and is tested by reading its own output back; KiCad has not opened these files yet.
+  `import-kicad` also reads a library footprint (`.kicad_mod`, KiCad 6 and later) into a board
+  holding just that footprint.
 - **A board that looks like a board** (egui app): the default view draws the board from above as
   it would be built: solder mask in green, blue, red, black, white or purple, copper showing
   through it, gold pads with plated holes, vias, the cut edge of the board with a soft shadow, the

@@ -441,3 +441,218 @@ fn files_that_are_not_schematics_or_are_hostile_fail_with_an_error() {
     );
     assert!(import(&odd, "t").is_ok());
 }
+
+/// A two-pin symbol of a project's own library, with extra properties. KiCad copies them onto
+/// every placed symbol, which is where the importer reads them.
+fn project_symbol(name: &str, prefix: &str) -> String {
+    format!(
+        r#"(symbol "proj:{name}" (pin_numbers hide) (pin_names (offset 0)) (in_bom yes) (on_board yes)
+      (property "Reference" "{prefix}" (at 2.032 0 90) (effects (font (size 1.27 1.27))))
+      (property "Value" "{name}" (at 0 0 90) (effects (font (size 1.27 1.27))))
+      (symbol "{name}_0_1" (rectangle (start -1.016 -2.54) (end 1.016 2.54) (stroke (width 0.254) (type default)) (fill (type none))))
+      (symbol "{name}_1_1"
+        (pin passive line (at 0 3.81 270) (length 1.27) (name "~" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+        (pin passive line (at 0 -3.81 90) (length 1.27) (name "~" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))))"#
+    )
+}
+
+/// A placed symbol of the project library with `Sim.*` properties.
+fn simulated(
+    name: &str,
+    reference: &str,
+    value: &str,
+    x: f64,
+    y: f64,
+    sim: &[(&str, &str)],
+) -> String {
+    let props: String = sim
+        .iter()
+        .map(|(k, v)| {
+            format!(
+                r#"(property "{k}" "{}" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))"#,
+                v.replace('"', "\\\"")
+            )
+        })
+        .collect();
+    format!(
+        r#"(symbol (lib_id "proj:{name}") (at {x} {y} 0) (unit 1) (in_bom yes) (on_board yes) (uuid "{reference}")
+    (property "Reference" "{reference}" (at 0 0 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "{value}" (at 0 0 0) (effects (font (size 1.27 1.27))))
+    {props}
+    (pin "1" (uuid "a")) (pin "2" (uuid "b")))"#
+    )
+}
+
+/// A source, a resistor whose value is a `Sim.Params` reference and a diode with a model library,
+/// in a project library of its own (nothing here is in KiCad's `Device` library).
+fn simulation_properties() -> String {
+    let libs = [
+        project_symbol("V", "V"),
+        project_symbol("RX", "R"),
+        project_symbol("DX", "D"),
+        GND_SYMBOL.to_string(),
+    ]
+    .join("\n    ");
+    let body = [
+        // The top pin (1) is the minus: `Sim.Pins` puts the plus on pin 2.
+        simulated(
+            "V",
+            "V1",
+            "${SIM.PARAMS}",
+            101.6,
+            101.6,
+            &[
+                ("Sim.Device", "V"),
+                ("Sim.Type", "DC"),
+                ("Sim.Params", "dc=5"),
+                ("Sim.Pins", "1=- 2=+"),
+            ],
+        ),
+        simulated(
+            "RX",
+            "R1",
+            "${SIM.PARAMS}",
+            101.6,
+            114.3,
+            &[("Sim.Device", "R"), ("Sim.Params", "r=2k")],
+        ),
+        simulated(
+            "DX",
+            "D1",
+            "DX",
+            114.3,
+            101.6,
+            &[
+                ("Sim.Device", "D"),
+                ("Sim.Library", "diodes.lib"),
+                ("Sim.Name", "dx"),
+                ("Sim.Pins", "1=K 2=A"),
+            ],
+        ),
+        power("power:GND", "#PWR01", 101.6, 97.79),
+        power("power:GND", "#PWR02", 101.6, 118.11),
+        power("power:GND", "#PWR03", 114.3, 97.79),
+        r#"(wire (pts (xy 101.6 105.41) (xy 101.6 110.49)) (stroke (width 0) (type default)) (uuid "w1"))"#.to_string(),
+        r#"(label "a" (at 101.6 105.41 0) (effects (font (size 1.27 1.27))) (uuid "l1"))"#.to_string(),
+        r#"(label "a" (at 114.3 105.41 0) (effects (font (size 1.27 1.27))) (uuid "l2"))"#.to_string(),
+        r#"(text ".tran 10u 2m\n*.ac dec 10 1 1Meg\n.options reltol=1e-4\n" (exclude_from_sim no) (at 120 90 0) (effects (font (size 1.27 1.27))) (uuid "t1"))"#.to_string(),
+    ]
+    .join("\n  ");
+    sheet(&libs, &body)
+}
+
+#[test]
+fn sim_properties_of_a_projects_own_library_become_a_simulation() {
+    let mut read: Vec<String> = Vec::new();
+    let mut loader = |file: &str| -> Result<String, String> {
+        read.push(file.to_string());
+        Ok("* two models\n.model DX D(IS=2e-14 N=1.1)\n.model QX NPN(BF=50)\n".to_string())
+    };
+    let imp = import_with(&simulation_properties(), "sim", Some(&mut loader)).unwrap();
+    assert_eq!(read, ["diodes.lib"], "the library is read once");
+    let s = &imp.schematic;
+    // The model was found in the library, in its own spelling of the name.
+    assert_eq!(s.models.len(), 1, "{:?}", imp.warnings);
+    assert_eq!(s.models[0].name, "DX");
+    assert_eq!(s.models[0].get("IS", 0.0), 2e-14);
+    // `.tran` is kept, the commented `.ac` is not, `.options` is reported.
+    assert_eq!(s.analyses.len(), 1);
+    assert!(
+        imp.warnings.iter().any(|w| w.contains(".options")),
+        "{:?}",
+        imp.warnings
+    );
+    let x = extract(s).unwrap();
+    assert!(x.issues.is_empty(), "{:?}", x.issues);
+    let text = x.netlist.to_string();
+    // Pin 2 is the plus, so the plus is on net `a` and the minus on ground.
+    assert!(text.lines().any(|l| l.starts_with("V1 a 0 DC 5")), "{text}");
+    assert!(text.lines().any(|l| l == "R1 a 0 2k"), "{text}");
+    // The diode's pin 1 is its cathode, which is on ground.
+    assert!(text.lines().any(|l| l == "D1 a 0 DX"), "{text}");
+    assert!(text.lines().any(|l| l.starts_with(".model DX D")), "{text}");
+}
+
+#[test]
+fn a_type_with_no_plain_spice_form_is_kept_for_the_wiring_and_said() {
+    let libs = [project_symbol("V", "V"), project_symbol("U", "U")].join("\n    ");
+    let body = [
+        simulated(
+            "V",
+            "V1",
+            "x",
+            101.6,
+            101.6,
+            &[
+                ("Sim.Device", "V"),
+                ("Sim.Type", "RECTDRIVER"),
+                ("Sim.Pins", "1=+ 2=-"),
+            ],
+        ),
+        simulated(
+            "U",
+            "U1",
+            "x",
+            114.3,
+            101.6,
+            &[("Sim.Device", "SUBCKT"), ("Sim.Name", "OPA")],
+        ),
+    ]
+    .join("\n  ");
+    let imp = import(&sheet(&libs, &body), "x").unwrap();
+    let w = imp.warnings.join("\n");
+    assert!(w.contains("RECTDRIVER"), "{w}");
+    assert!(w.contains("SUBCKT"), "{w}");
+    // Both parts are still on the sheet, wired but not simulated.
+    assert_eq!(imp.schematic.sheets[0].parts.len(), 2);
+    assert!(imp
+        .schematic
+        .symbols
+        .iter()
+        .all(|d| d.device == Device::Generic));
+    // The netlist says so instead of quietly leaving the parts out.
+    let x = extract(&imp.schematic).unwrap();
+    let issues: Vec<_> = x.issues.iter().map(|i| i.message.as_str()).collect();
+    assert_eq!(issues.len(), 2, "{issues:?}");
+    assert!(issues.iter().any(|m| m.contains("SUBCKT")), "{issues:?}");
+}
+
+#[test]
+fn a_part_switched_off_for_simulation_is_not_an_error() {
+    let libs = project_symbol("U", "U");
+    let body = simulated(
+        "U",
+        "U1",
+        "x",
+        101.6,
+        101.6,
+        &[
+            ("Sim.Device", "SUBCKT"),
+            ("Sim.Name", "OPA"),
+            ("Sim.Enable", "0"),
+        ],
+    );
+    let imp = import(&sheet(&libs, &body), "x").unwrap();
+    let x = extract(&imp.schematic).unwrap();
+    assert!(x.issues.is_empty(), "{:?}", x.issues);
+}
+
+#[test]
+fn european_values_and_notes_after_a_semicolon_are_read() {
+    let body = [
+        resistor("R1", "100R", 101.6, 101.6, ""),
+        resistor("R2", "5k6;1W", 101.6, 114.3, ""),
+    ]
+    .join("\n  ");
+    let imp = import(&sheet(R_SYMBOL, &body), "x").unwrap();
+    let parts = &imp.schematic.sheets[0].parts;
+    assert_eq!(parts[1].value, "5k6");
+    assert_eq!(
+        parts[1].fields.get("kicad:Value").map(String::as_str),
+        Some("5k6;1W")
+    );
+    let x = extract(&imp.schematic).unwrap();
+    let text = x.netlist.to_string();
+    assert!(text.contains(" 100\n") || text.contains(" 100"), "{text}");
+    assert!(text.contains("5.6k"), "{text}");
+}

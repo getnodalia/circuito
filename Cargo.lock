@@ -694,6 +694,7 @@ dependencies = [
  "circuito-core",
  "circuito-erc",
  "circuito-pcb",
+ "circuito-spice",
  "thiserror 2.0.21",
 ]
 

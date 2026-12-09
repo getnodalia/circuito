@@ -169,6 +169,9 @@ pub fn parse_value(text: &str) -> Result<f64, ValueError> {
                 }
                 tail = after;
             }
+        } else if rest.eq_ignore_ascii_case("r") {
+            // `100R`: the R is the ohm, written the European way.
+            tail = "";
         } else if (rest.starts_with('R') || rest.starts_with('r'))
             && rest.len() > 1
             && rest[1..].bytes().all(|b| b.is_ascii_digit())
@@ -277,6 +280,15 @@ mod tests {
 
     fn p(s: &str) -> f64 {
         parse_value(s).unwrap()
+    }
+
+    #[test]
+    fn a_bare_r_is_the_ohm() {
+        assert_eq!(parse_value("100R"), Ok(100.0));
+        assert_eq!(parse_value("0.5r"), Ok(0.5));
+        assert_eq!(parse_value("4R7"), Ok(4.7));
+        assert!(parse_value("R").is_err());
+        assert!(parse_value("10Rx").is_err());
     }
 
     #[test]

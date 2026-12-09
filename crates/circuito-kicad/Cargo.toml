@@ -11,6 +11,7 @@ authors.workspace = true
 [dependencies]
 circuito-core = { path = "../circuito-core" }
 circuito-pcb = { path = "../circuito-pcb" }
+circuito-spice = { path = "../circuito-spice" }
 thiserror.workspace = true
 
 [dev-dependencies]

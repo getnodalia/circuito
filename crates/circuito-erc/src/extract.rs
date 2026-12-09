@@ -294,7 +294,12 @@ fn convert(
     let node = |i: usize| n.get(i).copied().unwrap_or(NodeId::GROUND);
     match def.device {
         // Parts with no simulation behaviour take part in connectivity and rules only.
-        Device::Generic => Ok(()),
+        Device::Generic => match part.fields.get("sim_unsupported") {
+            // The file asks for a simulation model this program cannot run. Leaving the part out
+            // would give a plausible circuit that is not the one drawn.
+            Some(why) => Err((IssueKind::UnknownModel, why.clone())),
+            None => Ok(()),
+        },
         Device::Resistor => {
             let value = value_of(part, "resistance")?;
             add(

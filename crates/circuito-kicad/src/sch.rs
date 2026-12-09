@@ -28,6 +28,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use circuito_core::library::{Device, PartDef, PinDef, Shape};
+use circuito_core::netlist::{Analysis, Model, ModelKind};
 use circuito_core::schematic::{
     Junction, Label, LabelScope, NoConnect, Part, PinType, Point, PowerPort, PowerStyle, Rotation,
     Schematic, Sheet, Wire, MAX_COORD, MAX_SHEETS, MAX_SYMBOLS, MAX_TEXT, MAX_WIRE_VERTICES,
@@ -35,6 +36,7 @@ use circuito_core::schematic::{
 
 use crate::error::{Error, Result};
 use crate::sexpr::{self, Node};
+use crate::sim;
 
 /// What an import produced.
 #[derive(Debug)]
@@ -90,6 +92,11 @@ pub fn import_with<'a>(
         symbol_ids: HashSet::new(),
         skipped: BTreeMap::new(),
         unannotated: 0,
+        models: Vec::new(),
+        analyses: Vec::new(),
+        libs: HashMap::new(),
+        sim_warned: HashSet::new(),
+        sim_failed: None,
         loader,
     };
     let mut stack = vec![String::new()];
@@ -103,6 +110,8 @@ pub fn import_with<'a>(
     let mut schematic = Schematic::new(&clip(&title));
     schematic.sheets = cx.sheets;
     schematic.symbols = cx.symbols;
+    schematic.models = cx.models;
+    schematic.analyses = cx.analyses;
     if let Some(first) = schematic.sheets.first_mut() {
         if first.name == "Sheet1" && !name.is_empty() {
             first.name = clip(name);
@@ -132,6 +141,16 @@ struct Ctx<'a> {
     symbol_ids: HashSet<String>,
     skipped: BTreeMap<&'static str, usize>,
     unannotated: usize,
+    /// The `.model` cards of the libraries the parts name, each once.
+    models: Vec<Model>,
+    /// The analysis cards written as text on the sheets (`.tran 1u 10m`).
+    analyses: Vec<Analysis>,
+    /// Model libraries already read, by file name (`None`: could not be read).
+    libs: HashMap<String, Option<BTreeMap<String, Model>>>,
+    /// Simulation warnings already given, so a part used fifty times says it once.
+    sim_warned: HashSet<String>,
+    /// Why the symbol being placed has simulation properties that are not simulated.
+    sim_failed: Option<String>,
     loader: Option<&'a mut Loader<'a>>,
 }
 
@@ -499,10 +518,8 @@ fn ordered(pins: &[PinDef], order: &[&str]) -> Option<Vec<PinDef>> {
 /// What a symbol of KiCad's `Device` library does in a simulation, when it is one of the plain
 /// two- and three-terminal ones.
 fn behaviour(key: &str, pins: &[PinDef]) -> Option<Behaviour> {
-    let (library, base) = key.split_once(':')?;
-    if library != "Device" {
-        return None;
-    }
+    // The names of KiCad's `Device` library mean the same in a project's own library.
+    let (_, base) = key.split_once(':')?;
     let two = |device, order: &[&str], model| {
         ordered(pins, order).map(|pins| Behaviour {
             device,
@@ -566,14 +583,357 @@ fn transistor(base: &str, pins: &[PinDef]) -> Option<Behaviour> {
     })
 }
 
+/// What KiCad's `Sim.*` properties say a placed symbol is in a simulation.
+struct Sim {
+    device: Device,
+    /// The symbol's pin numbers in the order the device wants its pins.
+    order: Vec<String>,
+    /// The value to simulate with, when the properties give one.
+    value: Option<String>,
+    /// The `.model` the part uses, when the properties name one.
+    model: Option<String>,
+    /// Whether the symbol behaves differently from what its name already says (a plain `R` with
+    /// its pins in order does not), so it needs a symbol of its own.
+    variant: bool,
+}
+
+impl Sim {
+    /// The symbol's pins with the device's own first, in its order; the others follow so they
+    /// stay connected.
+    fn arrange(&self, pins: &[PinDef]) -> Vec<PinDef> {
+        let mut out: Vec<PinDef> = self
+            .order
+            .iter()
+            .filter_map(|n| pins.iter().find(|p| p.number == n.as_str()).cloned())
+            .collect();
+        out.extend(
+            pins.iter()
+                .filter(|p| !self.order.iter().any(|n| p.number == n.as_str()))
+                .cloned(),
+        );
+        out
+    }
+
+    /// The built-in model a transistor or diode falls back to when no model is named.
+    fn default_model(&self) -> Option<&'static str> {
+        match self.device {
+            Device::Diode => Some("D"),
+            Device::Npn => Some("NPN"),
+            Device::Pnp => Some("PNP"),
+            Device::Nmos => Some("NMOS"),
+            Device::Pmos => Some("PMOS"),
+            _ => None,
+        }
+    }
+}
+
+/// The names the pins of a device are called in `Sim.Pins`, in the order Circuito wants them.
+fn device_pins(device: Device) -> &'static [&'static str] {
+    match device {
+        Device::VSource | Device::ISource => &["+", "-"],
+        Device::Diode => &["A", "K"],
+        Device::Npn | Device::Pnp => &["C", "B", "E"],
+        Device::Nmos | Device::Pmos => &["D", "G", "S"],
+        _ => &[],
+    }
+}
+
+/// The symbol pin numbers in the order a device wants them. By name when `Sim.Pins` uses the
+/// device's own pin names; otherwise the model's pins are taken to be in SPICE's order and
+/// numbered, as KiCad reads `1=1 2=2` or `2=1 1=2`; with no `Sim.Pins` at all, the symbol's own pin
+/// numbers in order.
+fn device_order(device: Device, map: &[(String, String)], pins: &[PinDef]) -> Option<Vec<String>> {
+    let want = device_pins(device);
+    if map.is_empty() {
+        let mut numbers: Vec<&PinDef> = pins.iter().collect();
+        numbers.sort_by_key(|p| p.number.parse::<u32>().unwrap_or(u32::MAX));
+        return (numbers.len() >= want.len()).then(|| {
+            numbers
+                .iter()
+                .take(want.len())
+                .map(|p| p.number.to_string())
+                .collect()
+        });
+    }
+    let named: Option<Vec<String>> = want
+        .iter()
+        .map(|w| {
+            map.iter()
+                .find(|(_, name)| name.eq_ignore_ascii_case(w))
+                .map(|(n, _)| n.clone())
+        })
+        .collect();
+    if named.is_some() {
+        return named;
+    }
+    let mut numbered: Vec<(u32, &String)> = map
+        .iter()
+        .map(|(n, name)| name.parse::<u32>().ok().map(|k| (k, n)))
+        .collect::<Option<_>>()?;
+    numbered.sort();
+    (numbered.len() >= want.len()).then(|| {
+        numbered
+            .iter()
+            .take(want.len())
+            .map(|(_, n)| (*n).clone())
+            .collect()
+    })
+}
+
+/// Whether the symbol is switched off for simulation (`Sim.Enable` 0 or `exclude_from_sim`).
+fn excluded_from_sim(props: &HashMap<String, String>, item: &Node) -> bool {
+    sim::prop(props, "Enable") == Some("0") || item.arg_text("exclude_from_sim") == Some("yes")
+}
+
+/// Say that a part's simulation properties cannot be run, and remember why for the part.
+fn sim_skip(cx: &mut Ctx<'_>, msg: String) {
+    cx.sim_failed = Some(msg.clone());
+    sim_warn(cx, msg);
+}
+
+/// Say a simulation problem once per distinct text.
+fn sim_warn(cx: &mut Ctx<'_>, msg: String) {
+    if cx.sim_warned.insert(msg.clone()) {
+        cx.warn(msg);
+    }
+}
+
+/// The behaviour KiCad's `Sim.*` properties give a placed symbol, or `None` when it has none or
+/// one Circuito cannot run (a sub-circuit, a raw SPICE line, a digital driver): that part then
+/// takes part in the wiring only, and the reason is a warning.
+fn read_sim(
+    cx: &mut Ctx<'_>,
+    props: &HashMap<String, String>,
+    what: &str,
+    lib: &LibSym,
+    unit: u32,
+) -> Option<Sim> {
+    let letter = what.chars().next().map(|c| c.to_ascii_uppercase());
+    let pins: Vec<PinDef> = [0, unit]
+        .iter()
+        .filter_map(|u| lib.units.get(u))
+        .flat_map(|u| u.pins.iter().cloned())
+        .collect();
+    let raw_params = sim::prop(props, "Params").unwrap_or_default();
+    let mut params = sim::parse_params(raw_params);
+    let mut device_name = sim::prop(props, "Device").map(str::to_uppercase);
+    // A raw SPICE line of a plain passive (`type="C" model="100n"`) is that passive.
+    if device_name.as_deref() == Some("SPICE") {
+        if let Some(t) = sim::param(&params, "type").map(str::to_uppercase) {
+            if matches!(t.as_str(), "R" | "C" | "L") {
+                if let Some(v) = sim::param(&params, "model").map(str::to_string) {
+                    params = vec![(t.to_lowercase(), v)];
+                    device_name = Some(t);
+                }
+            }
+        }
+    }
+    // Plain R, C and L need no property: KiCad itself reads them from the reference.
+    let device_name = device_name.or_else(|| match letter {
+        Some('R') => Some("R".into()),
+        Some('C') => Some("C".into()),
+        Some('L') => Some("L".into()),
+        _ => None,
+    })?;
+    let device = match device_name.as_str() {
+        "R" => Device::Resistor,
+        "C" => Device::Capacitor,
+        "L" => Device::Inductor,
+        "V" => Device::VSource,
+        "I" => Device::ISource,
+        "D" => Device::Diode,
+        "NPN" => Device::Npn,
+        "PNP" => Device::Pnp,
+        "NMOS" => Device::Nmos,
+        "PMOS" => Device::Pmos,
+        other => {
+            let name = sim::prop(props, "Name").unwrap_or_default();
+            sim_skip(cx, format!(
+                "{what}: the simulation model type `{other}` {name} is not simulated here; the part is kept for the wiring only"
+            ));
+            return None;
+        }
+    };
+    let map = sim::prop(props, "Pins")
+        .map(sim::pin_map)
+        .unwrap_or_default();
+    let order: Vec<String> = match device {
+        Device::Resistor | Device::Capacitor | Device::Inductor => {
+            let numbers: Vec<String> = if map.is_empty() {
+                pins.iter().map(|p| p.number.to_string()).collect()
+            } else {
+                map.iter().map(|(n, _)| n.clone()).collect()
+            };
+            if numbers.len() != 2 {
+                sim_skip(
+                    cx,
+                    format!(
+                        "{what}: a two-terminal part with {} pins is not simulated",
+                        numbers.len()
+                    ),
+                );
+                return None;
+            }
+            numbers
+        }
+        _ => match device_order(device, &map, &pins) {
+            Some(order) => order,
+            None => {
+                sim_skip(
+                    cx,
+                    format!(
+                        "{what}: `Sim.Pins` does not say which pins are {}; the part is kept for the wiring only",
+                        device_pins(device).join(", ")
+                    ),
+                );
+                return None;
+            }
+        },
+    };
+    if order
+        .iter()
+        .any(|n| !pins.iter().any(|p| p.number == n.as_str()))
+    {
+        sim_skip(
+            cx,
+            format!("{what}: `Sim.Pins` names a pin the symbol does not have; not simulated"),
+        );
+        return None;
+    }
+    let mut sim = Sim {
+        device,
+        order,
+        value: None,
+        model: None,
+        variant: true,
+    };
+    match device {
+        Device::Resistor | Device::Capacitor | Device::Inductor => {
+            let key = match device {
+                Device::Resistor => "r",
+                Device::Capacitor => "c",
+                _ => "l",
+            };
+            sim.value = sim::param(&params, key).map(clip);
+        }
+        Device::VSource | Device::ISource => {
+            match sim::source_text(sim::prop(props, "Type"), &params) {
+                Ok(text) => sim.value = Some(clip(&text)),
+                Err(why) => {
+                    sim_skip(
+                        cx,
+                        format!("{what}: {why}; the part is kept for the wiring only"),
+                    );
+                    return None;
+                }
+            }
+        }
+        _ => read_model(cx, props, what, &mut sim),
+    }
+    sim.variant = match behaviour(&lib.key, &pins) {
+        Some(b) => !(b.device == sim.device && sim.arrange(&pins) == b.pins),
+        None => true,
+    };
+    Some(sim)
+}
+
+/// The `.model` a diode or transistor names in `Sim.Library` and `Sim.Name`, read through the
+/// loader. Without one the part uses the built-in model of its kind, which is said.
+fn read_model(cx: &mut Ctx<'_>, props: &HashMap<String, String>, what: &str, sim: &mut Sim) {
+    let (Some(file), Some(name)) = (sim::prop(props, "Library"), sim::prop(props, "Name")) else {
+        sim_skip(
+            cx,
+            format!("{what}: no model library named; the built-in generic model is used"),
+        );
+        return;
+    };
+    let file = file
+        .strip_prefix("${KIPRJMOD}/")
+        .unwrap_or(file)
+        .to_string();
+    if !cx.libs.contains_key(&file) {
+        let parsed = read_library(cx, &file);
+        cx.libs.insert(file.clone(), parsed);
+    }
+    let found = cx
+        .libs
+        .get(&file)
+        .and_then(Option::as_ref)
+        .and_then(|m| m.get(&name.to_uppercase()))
+        .cloned();
+    let Some(model) = found else {
+        sim_warn(cx, format!(
+            "{what}: model `{name}` is not a plain .model card in `{file}` (a sub-circuit or an unsupported kind?); the built-in generic model is used"
+        ));
+        return;
+    };
+    let fits = matches!(
+        (sim.device, model.kind),
+        (Device::Diode, ModelKind::D)
+            | (Device::Npn, ModelKind::Npn)
+            | (Device::Pnp, ModelKind::Pnp)
+            | (Device::Nmos, ModelKind::Nmos)
+            | (Device::Pmos, ModelKind::Pmos)
+    );
+    if !fits {
+        sim_warn(cx, format!(
+            "{what}: model `{name}` in `{file}` is a {} model, which does not fit this part; the built-in generic model is used",
+            model.kind
+        ));
+        return;
+    }
+    sim.model = Some(model.name.clone());
+    if !cx.models.iter().any(|m| m.name == model.name) {
+        cx.models.push(model);
+    }
+}
+
+/// The `.model` cards of a library file, by upper-case name.
+fn read_library(cx: &mut Ctx<'_>, file: &str) -> Option<BTreeMap<String, Model>> {
+    if !safe_relative(file) {
+        sim_warn(
+            cx,
+            format!("model library `{file}` cannot be read from here"),
+        );
+        return None;
+    }
+    let Some(loader) = cx.loader.as_mut() else {
+        sim_warn(cx, format!("model library `{file}`: files are not read here; the built-in generic models are used"));
+        return None;
+    };
+    let text = match loader(file) {
+        Ok(t) => t,
+        Err(why) => {
+            sim_warn(cx, format!("model library `{file}` was not read: {why}"));
+            return None;
+        }
+    };
+    // A library has no title line of its own, so one is put first.
+    match circuito_spice::parse(&format!("library\n{text}\n.end\n")) {
+        Ok(p) => Some(p.netlist.models),
+        Err(e) => {
+            sim_warn(
+                cx,
+                format!("model library `{file}` was not understood: {e}"),
+            );
+            None
+        }
+    }
+}
+
 /// The symbol of one unit of a library symbol, added to the schematic once.
-fn symbol_for(cx: &mut Ctx<'_>, lib: &LibSym, unit: u32) -> Result<String> {
+fn symbol_for(cx: &mut Ctx<'_>, lib: &LibSym, unit: u32, sim: Option<&Sim>) -> Result<String> {
     let multi = lib.units.keys().filter(|&&u| u > 0).count() > 1;
-    let id = if multi {
+    let mut id = if multi {
         clip(&format!("{}#{unit}", lib.key))
     } else {
         clip(&lib.key)
     };
+    // The same drawing behaves differently with a different `Sim.Device` or pin order, so each
+    // behaviour is its own symbol.
+    if let Some(s) = sim {
+        id = clip(&format!("{id}~{:?}~{}", s.device, s.order.join(",")));
+    }
     if cx.symbol_ids.contains(&id) {
         return Ok(id);
     }
@@ -595,9 +955,10 @@ fn symbol_for(cx: &mut Ctx<'_>, lib: &LibSym, unit: u32) -> Result<String> {
         }
     }
     let name = lib.key.split_once(':').map_or(lib.key.as_str(), |(_, n)| n);
-    let (device, pins, model) = match behaviour(&lib.key, &pins) {
-        Some(b) => (b.device, b.pins, b.model),
-        None => (Device::Generic, pins, None),
+    let (device, pins, model) = match (sim, behaviour(&lib.key, &pins)) {
+        (Some(s), _) => (s.device, s.arrange(&pins), s.default_model()),
+        (None, Some(b)) => (b.device, b.pins, b.model),
+        (None, None) => (Device::Generic, pins, None),
     };
     cx.symbols.push(PartDef {
         id: id.clone().into(),
@@ -729,6 +1090,7 @@ fn import_sheet(
             Some("bus_entry") => cx.skip("bus entrie(s)"),
             Some("symbol") => place_symbol(cx, &mut sheet, item, &libs)?,
             Some("sheet") => place_sheet(cx, &mut sheet, item, hier, dir, stack)?,
+            Some("text") => read_text(cx, item),
             _ => {}
         }
     }
@@ -736,6 +1098,43 @@ fn import_sheet(
         *slot = sheet;
     }
     Ok(())
+}
+
+/// SPICE directives written as text on a sheet: the analysis cards are kept; any other directive
+/// (`.options`, `.param`, `.control` blocks) is said to be left out. A line that starts with `*`
+/// is a comment, which is how KiCad users switch a card off.
+fn read_text(cx: &mut Ctx<'_>, item: &Node) {
+    let Some(text) = item.args().first().and_then(Node::text) else {
+        return;
+    };
+    for line in text.lines().map(str::trim) {
+        let word = line.split_whitespace().next().unwrap_or("").to_lowercase();
+        if !word.starts_with('.') {
+            continue;
+        }
+        if !matches!(
+            word.as_str(),
+            ".op" | ".dc" | ".ac" | ".tran" | ".noise" | ".tf"
+        ) {
+            if matches!(word.as_str(), ".end" | ".endc") {
+                continue;
+            }
+            let msg = format!("the SPICE directive `{word}` on a sheet is not imported");
+            sim_warn(cx, msg);
+            continue;
+        }
+        let card: String = line.chars().take(MAX_TEXT).collect();
+        match circuito_spice::parse(&format!("t\n{card}\n.end\n")) {
+            Ok(p) => {
+                for a in p.netlist.analyses {
+                    if cx.analyses.len() < 1000 && !cx.analyses.contains(&a) {
+                        cx.analyses.push(a);
+                    }
+                }
+            }
+            Err(e) => sim_warn(cx, format!("the card `{card}` was not understood: {e}")),
+        }
+    }
 }
 
 fn read_wire(cx: &mut Ctx<'_>, sheet: &mut Sheet, item: &Node) -> Result<()> {
@@ -854,7 +1253,9 @@ fn place_symbol(
         return Ok(());
     }
 
-    let lib_id_for_part = symbol_for(cx, lib, unit)?;
+    cx.sim_failed = None;
+    let sim = read_sim(cx, &props, what, lib, unit);
+    let lib_id_for_part = symbol_for(cx, lib, unit, sim.as_ref().filter(|s| s.variant))?;
     let mut fields: BTreeMap<String, String> = BTreeMap::new();
     if lib.units.keys().filter(|&&u| u > 0).count() > 1 {
         fields.insert("unit".into(), unit.to_string());
@@ -880,6 +1281,14 @@ fn place_symbol(
         };
         fields.insert(field, v.clone());
     }
+    if sim.is_none() && !excluded_from_sim(&props, item) {
+        if let Some(why) = cx.sim_failed.take() {
+            fields.insert("sim_unsupported".into(), clip(&why));
+        }
+    }
+    if let Some(v) = props.get("Value").filter(|v| v.contains(';')) {
+        fields.insert("kicad:Value".into(), clip(v));
+    }
     let refdes = if reference.is_empty() { "?" } else { reference };
     if refdes.ends_with('?') {
         cx.unannotated += 1;
@@ -887,11 +1296,19 @@ fn place_symbol(
     sheet.parts.push(Part {
         refdes: clip(refdes),
         lib_id: lib_id_for_part,
-        value: props.get("Value").map(|v| clip(v)).unwrap_or_default(),
+        value: sim
+            .as_ref()
+            .and_then(|s| s.value.clone())
+            .or_else(|| {
+                props
+                    .get("Value")
+                    .map(|v| clip(v.split(';').next().unwrap_or(v).trim()))
+            })
+            .unwrap_or_default(),
         position: Point::new(cx.grid(x)?, cx.grid(y)?),
         rotation,
         mirror: mirrored,
-        model: None,
+        model: sim.as_ref().and_then(|s| s.model.clone()),
         fields,
     });
     Ok(())
@@ -1031,6 +1448,11 @@ mod tests {
             symbol_ids: HashSet::new(),
             skipped: BTreeMap::new(),
             unannotated: 0,
+            models: Vec::new(),
+            analyses: Vec::new(),
+            libs: HashMap::new(),
+            sim_warned: HashSet::new(),
+            sim_failed: None,
             loader: None,
         };
         assert_eq!(
