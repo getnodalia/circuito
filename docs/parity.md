@@ -4,7 +4,7 @@ What Circuito does today against what an engineer expects from the established t
 area, one row per capability. It is the work list for the next releases and is updated in the same
 pull request that changes a row.
 
-**Revision 9, 2026-12-09, against Circuito 0.10.0 plus the unreleased automatic refill.** (0.9.0 added `.pz` and `.sens`; 0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
+**Revision 10, 2026-12-09, against Circuito 0.10.0 plus the unreleased automatic refill and walkaround routing.** (0.9.0 added `.pz` and `.sens`; 0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
 and is tested here, not by whether a menu exists. Grades are our own estimates unless the evidence
 column cites a test.
 
@@ -74,7 +74,7 @@ safety-critical use, and no output has been compared with another simulator's.
 |---|---|---|
 | Board model, layers, footprints, tracks, vias | Functional | `circuito_pcb` tests |
 | Design rules check | Functional | Boundary-tested at the rule value and 1 nm below |
-| Interactive routing | Partial | Corner flip and vias; no push-and-shove or walkaround |
+| Interactive routing | Partial | Corner flip and vias, and a walkaround mode (`circuito route`, "Walkaround" in the app): the shortest track at any angle round other nets' copper, holes, keepouts and the board edge, kept at the rule clearance. Checked against the closed-form length round a via, a wall with a gap just wide enough and one just too narrow, and by the rules check on 30 random obstacle fields and on the demo board (no new clearance or short finding). Not push-and-shove (it never moves existing copper); any angle, not 0/45/90; pours of other nets are not avoided; gives up above 2,500 corners to go round; the search runs on a thread and is about 15 to 130 ms on the demo board in a release build, longer in a debug build |
 | Autorouter | Planned | |
 | Polygon boolean and offsets (own engine) | Validated | `circuito_pcb::geom::boolean` and `offset`, integer nanometre geometry with exact predicates: union, intersection, difference and xor of regions with holes. Checked against exact grid areas on random rectangle sets (all four operations), the circle-lens area formula, point sampling of random star polygons with holes, and an exact winding-number oracle on self-intersecting rings. Offsets are polygon approximations of the round shape, within the stated tolerance; a crossing is rounded to the nearest nanometre (at most 0.71 nm) |
 | Copper zones | Functional | `circuito fill` and the app's "Fill the pours": a pour is the outline minus other nets' copper plus clearance, the board edge, keepouts, holes and higher-priority pours of other nets, with thermal relief on its own net's pads, minimum width and island removal. Checked against closed-form hole and relief areas and by the rules check on a busy random board and the demo board (no zone findings). Not compared with another tool's fill; spokes are axis-aligned and minimum-width corners are rounded to the tool radius; pours are refilled in the background after each edit (a setting, on by default; the fill is derived data and is not an undo step; a board that was only opened keeps its file's fills), about 1.3 s for the 64 × 44 mm demo board in a release build, longer in a debug build; no hatched pours, no per-pad relief settings |
@@ -116,7 +116,7 @@ Ranked by how many engineers each unblocks:
 
 1. Simulation completeness that LTspice users rely on: device-parameter sensitivities, a loss-aware power-converter example validated against its textbook
    averages.
-2. Board editing: push-and-shove (the polygon boolean it needs now exists), bottom side, a datasheet-checked footprint library.
+2. Board editing: push-and-shove on top of the walkaround finder, 45° walkaround paths, bottom side, a datasheet-checked footprint library.
 3. Opening a Gerber set in an external viewer and recording the result, then a comparison table
    against another simulator's output on the same netlists.
 4. Hierarchical sheets, buses, user parts and a symbol library editor.
@@ -136,3 +136,4 @@ Ranked by how many engineers each unblocks:
 | 7 | 2026-12-09 | Matrix re-based on 0.9.0 (`.pz` and `.sens` released); no row changed |
 | 8 | 2026-12-09 | Own polygon boolean and offsets added and validated; copper zone fill added (Functional), with `circuito fill` and the app action |
 | 9 | 2026-12-09 | Pours refill in the background after each edit (a setting); no grade changed |
+| 10 | 2026-12-09 | Walkaround routing added (engine, `circuito route`, app mode); interactive routing stays Partial |

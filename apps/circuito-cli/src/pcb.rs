@@ -4,7 +4,10 @@
 use crate::{fail, load};
 use circuito_pcb::board::Board;
 use circuito_pcb::drc::{self, CapabilityProfile, Severity, Violation};
-use circuito_pcb::units::format_mm;
+use circuito_pcb::geom::Point;
+use circuito_pcb::layer::Layer;
+use circuito_pcb::units::{format_mm, parse_mm};
+use circuito_pcb::walkaround::{walkaround, WalkOptions, WalkRequest};
 use std::io::{self, Read, Write};
 use std::path::Path;
 
@@ -202,6 +205,125 @@ pub(crate) fn cmd_fill(
         "{output}: {} zone(s) filled with the rules of {}",
         reports.len(),
         profile.name
+    );
+    0
+}
+
+/// What `route` was asked.
+pub(crate) struct RouteArgs<'a> {
+    pub file: &'a str,
+    pub output: &'a str,
+    pub net: Option<&'a str>,
+    pub layer: &'a str,
+    pub from: &'a str,
+    pub to: &'a str,
+    pub width: Option<&'a str>,
+    pub profile: Option<&'a str>,
+}
+
+/// `x,y` in millimetres.
+fn parse_point(s: &str) -> Result<Point, String> {
+    let (x, y) = s
+        .split_once(',')
+        .ok_or_else(|| format!("`{s}` is not a point (write x,y in mm)"))?;
+    let one = |v: &str| parse_mm(v.trim()).map_err(|e| format!("`{s}`: {e}"));
+    Ok(Point::new(one(x)?, one(y)?))
+}
+
+pub(crate) fn cmd_route(
+    a: &RouteArgs,
+    stdin: &mut dyn Read,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let mut board = match load_board(a.file, stdin) {
+        Ok(b) => b,
+        Err(e) => return fail(err, &e),
+    };
+    let profile = match a.profile {
+        None => default_profile(&board),
+        Some(n) => match find_profile(n) {
+            Some(p) => p,
+            None => {
+                return fail(
+                    err,
+                    &format!("unknown profile `{n}` (built in: {})", profile_names()),
+                )
+            }
+        },
+    };
+    let net = match a.net {
+        None => None,
+        Some(name) => match board.nets.iter().find(|n| n.name == name) {
+            Some(n) => Some(n.id),
+            None => return fail(err, &format!("{}: no net called `{name}`", a.file)),
+        },
+    };
+    let layer = match Layer::parse(a.layer) {
+        Ok(l) => l,
+        Err(e) => return fail(err, &format!("--layer: {e}")),
+    };
+    let (from, to) = match (parse_point(a.from), parse_point(a.to)) {
+        (Ok(f), Ok(t)) => (f, t),
+        (Err(e), _) | (_, Err(e)) => return fail(err, &e),
+    };
+    let width = match a.width {
+        Some(w) => match parse_mm(w) {
+            Ok(v) => v,
+            Err(e) => return fail(err, &format!("--width: {e}")),
+        },
+        None => circuito_pcb::edit::track_width_for(&board, net),
+    };
+    let req = WalkRequest {
+        net,
+        layer,
+        width,
+        from,
+        to,
+    };
+    let rules = profile.rules();
+    let path = match walkaround(&board, &rules, &req, &WalkOptions::default()) {
+        Ok(p) => p,
+        Err(e) => return fail(err, &format!("{}: {e}", a.file)),
+    };
+    let ids = match circuito_pcb::edit::add_route(&mut board, net, layer, width, &path) {
+        Ok(i) => i,
+        Err(e) => return fail(err, &format!("{}: {e}", a.file)),
+    };
+    let json = match board.to_json() {
+        Ok(j) => j,
+        Err(e) => return fail(err, &format!("{}: {e}", a.file)),
+    };
+    let path_out = Path::new(a.output);
+    let (dir, name) = match (
+        path_out.parent(),
+        path_out.file_name().and_then(|n| n.to_str()),
+    ) {
+        (Some(d), Some(n)) => (
+            if d.as_os_str().is_empty() {
+                Path::new(".")
+            } else {
+                d
+            },
+            n,
+        ),
+        _ => return fail(err, &format!("{} is not a file name", a.output)),
+    };
+    if let Err(e) = write_file(dir, name, &json) {
+        return fail(err, &e);
+    }
+    let corners: Vec<String> = path
+        .iter()
+        .map(|p| format!("({}, {})", format_mm(p.x), format_mm(p.y)))
+        .collect();
+    let _ = writeln!(
+        out,
+        "{}: {} track(s) of {} mm on {} through {}",
+        a.output,
+        ids.len(),
+        format_mm(width),
+        a.layer,
+        corners.join(" -> ")
     );
     0
 }

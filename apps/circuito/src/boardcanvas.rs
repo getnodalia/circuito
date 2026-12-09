@@ -171,6 +171,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool) -> Out {
         }
     }
     if let Some(world) = hover_world {
+        doc.walk_hover(world, slack_nm);
         let over_footprint = scene.footprint_at(world).is_some();
         ui.ctx()
             .set_cursor_icon(if doc.pcb.drag.is_some() || response.dragged() {

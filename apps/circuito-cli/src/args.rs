@@ -53,6 +53,17 @@ pub enum Command {
         profile: Option<String>,
         keep_islands: bool,
     },
+    /// `route`.
+    Route {
+        file: String,
+        output: String,
+        net: Option<String>,
+        layer: String,
+        from: String,
+        to: String,
+        width: Option<String>,
+        profile: Option<String>,
+    },
     /// `gerber`.
     Gerber { file: String, out_dir: String },
     /// `import-kicad`.
@@ -86,11 +97,12 @@ pub fn parse(args: &[String]) -> Result<Command, UsageError> {
         "netlist" => parse_netlist(rest),
         "drc" => parse_drc(rest),
         "fill" => parse_fill(rest),
+        "route" => parse_route(rest),
         "gerber" => parse_gerber(rest),
         "import-kicad" => parse_import_kicad(rest),
         "export-kicad" => parse_export_kicad(rest),
         other => usage(format!(
-            "unknown command `{other}` (commands: sim, erc, netlist, drc, fill, gerber, import-kicad, export-kicad; try `circuito --help`)"
+            "unknown command `{other}` (commands: sim, erc, netlist, drc, fill, route, gerber, import-kicad, export-kicad; try `circuito --help`)"
         )),
     }
 }
@@ -288,6 +300,49 @@ fn parse_fill(args: &[String]) -> Result<Command, UsageError> {
     })
 }
 
+fn parse_route(args: &[String]) -> Result<Command, UsageError> {
+    let mut c = Cursor { args, i: 0 };
+    let (mut file, mut output, mut net, mut layer) = (None, None, None, None);
+    let (mut from, mut to, mut width, mut profile) = (None, None, None, None);
+    while let Some(a) = c.next() {
+        let (name, inline) = split_eq(a);
+        let slot = match name {
+            "--out" | "-o" => &mut output,
+            "--net" => &mut net,
+            "--layer" => &mut layer,
+            "--from" => &mut from,
+            "--to" => &mut to,
+            "--width" => &mut width,
+            "--profile" | "-p" => &mut profile,
+            _ if name.starts_with('-') && name != "-" => {
+                return usage(format!("unknown option `{name}` for `route`"));
+            }
+            _ => {
+                set_once(&mut file, "the input file", a.to_string())?;
+                continue;
+            }
+        };
+        let v = c.value(name, inline)?;
+        set_once(slot, name, v.to_string())?;
+    }
+    let file = file.ok_or_else(|| {
+        UsageError("`route` needs a .circuito-pcb file (or `-` for stdin)".into())
+    })?;
+    let need = |v: Option<String>, what: &str| {
+        v.ok_or_else(|| UsageError(format!("`route` needs {what}")))
+    };
+    Ok(Command::Route {
+        file,
+        output: need(output, "--out <file> for the routed board")?,
+        net,
+        layer: layer.unwrap_or_else(|| "F.Cu".to_string()),
+        from: need(from, "--from <x,y> in mm")?,
+        to: need(to, "--to <x,y> in mm")?,
+        width,
+        profile,
+    })
+}
+
 fn parse_import_kicad(args: &[String]) -> Result<Command, UsageError> {
     let mut c = Cursor { args, i: 0 };
     let (mut file, mut output) = (None, None);
@@ -434,6 +489,25 @@ mod tests {
     }
 
     #[test]
+    fn parses_route() {
+        assert_eq!(
+            p("route b.json -o c.json --net GND --from 1,2 --to 3.5,4 --width 0.25").unwrap(),
+            Command::Route {
+                file: "b.json".into(),
+                output: "c.json".into(),
+                net: Some("GND".into()),
+                layer: "F.Cu".into(),
+                from: "1,2".into(),
+                to: "3.5,4".into(),
+                width: Some("0.25".into()),
+                profile: None
+            }
+        );
+        assert!(p("route b.json -o c.json --from 1,2").is_err());
+        assert!(p("route b.json --from 1,2 --to 3,4").is_err());
+    }
+
+    #[test]
     fn rejects_bad_command_lines_with_a_reason() {
         for bad in [
             "frobnicate",
@@ -456,6 +530,7 @@ mod tests {
             "fill a",
             "fill a --out",
             "fill a -o b --nope",
+            "route a -o b --from 1,2",
             "gerber a",
             "gerber --out d",
             "gerber a --out d --out e",

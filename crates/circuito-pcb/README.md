@@ -168,7 +168,7 @@ IPC-2581 is not implemented.
 90 degrees (four shapes), exactly, in integers. `route::connect` builds the tracks and runs the DRC
 on a copy of the board, returning the violations that involve the new tracks (clearance, shorts,
 width, edge, keepout). It does not change the board and it is not an autorouter: there is no search,
-no obstacle avoidance and no multi-layer routing.
+no obstacle avoidance and no multi-layer routing. Obstacle avoidance is `walkaround` (below).
 
 ## Zone fill
 
@@ -236,3 +236,25 @@ Tests are in `tests/` (model and file round trips, geometry properties, DRC boun
 and on hostile input, Gerber, Excellon, golden files, assembly and routing, reader fuzzing) next to
 the unit tests in `src/`. To regenerate the golden files after a deliberate change to the output:
 `CIRCUITO_BLESS=1 cargo test -p circuito-pcb --test gerber_golden`, then review the diff.
+
+## Walkaround
+
+`walkaround::walkaround(&board, &rules, &WalkRequest, &WalkOptions)` returns the corner points of the
+shortest track from one point to another that keeps its clearance:
+
+```text
+free = board region − (other nets' copper + required clearance + half the track width)
+       − non-plated holes − keepouts (no tracks) − board edge clearance − half the track width
+```
+
+computed with the polygon engine above (every offset circumscribed, plus 2 nm), then A* over the
+visibility graph of the reflex corners of `free`. Copper of the track's own net is not an obstacle.
+`circuito route board.circuito-pcb --out out.circuito-pcb --net GND --from 5,5 --to 40,30` lays it
+from the command line, and the app's "Walkaround" mode previews it under the pointer (the search
+runs on a thread) and lays it on click as one undo step.
+
+Checked in `tests/walkaround.rs`: the closed-form length round a via (tangents plus arc), a wall
+of vias with a gap just wide enough and one just too narrow, ends inside a clearance, the board
+edge, hostile requests, and the rules check on 30 random obstacle fields. Not done: push-and-shove
+(existing copper never moves), 0/45/90° paths, avoiding pours of other nets, boards with more than
+2,500 corners to go round (an error says so).

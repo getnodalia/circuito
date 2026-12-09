@@ -32,5 +32,6 @@ pub mod route;
 pub mod stackup;
 pub mod transform;
 pub mod units;
+pub mod walkaround;
 
 pub use error::{PcbError, Result};

@@ -402,6 +402,7 @@ fn ribbon_tools(ui: &mut Ui, look: &Look, app: &App, cmds: &mut Vec<Cmd>) {
     let board_editing = has && board;
     let board_tool = doc.map(|d| d.pcb.tool);
     let routing = doc.is_some_and(|d| d.pcb.route.is_some());
+    let walking = doc.is_some_and(|d| d.pcb.walk);
     let can_run = doc.is_some_and(|d| d.circuit.blocked.is_none() && !d.runs.is_empty());
     let busy = app.ws.busy();
     let s = &app.settings;
@@ -465,6 +466,7 @@ fn ribbon_tools(ui: &mut Ui, look: &Look, app: &App, cmds: &mut Vec<Cmd>) {
                         );
                         tool(ui, Cmd::RouteVia, board_editing && routing, false, cmds);
                         tool(ui, Cmd::RouteFlip, board_editing && routing, false, cmds);
+                        tool(ui, Cmd::RouteWalk, board_editing, walking, cmds);
                         tool(ui, Cmd::RotateRight, board_editing, false, cmds);
                     });
                 }
@@ -580,6 +582,7 @@ fn short_label(cmd: Cmd) -> &'static str {
         Cmd::ToolPlace => tr("Place"),
         Cmd::RouteVia => tr("Via"),
         Cmd::RouteFlip => tr("Elbow"),
+        Cmd::RouteWalk => tr("Walkaround"),
         Cmd::RotateRight => tr("Rotate"),
         Cmd::MirrorHorizontal => tr("Mirror"),
         Cmd::ToggleScript => tr("Code"),
