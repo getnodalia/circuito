@@ -138,7 +138,7 @@ pub fn simulate_steps(
             )))
         } else {
             netlist
-                .with_step_value(&step.target, value)
+                .step_run(index)
                 .map_err(|e| SimError::Netlist(e.to_string()))
                 .and_then(|n| {
                     let options = Options::from_netlist(&n)?;

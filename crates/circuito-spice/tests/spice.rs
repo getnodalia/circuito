@@ -190,8 +190,11 @@ fn errors_carry_line_numbers_and_say_what_to_do() {
     assert!(e.contains("SUB"), "{e}");
     let e = fail("t\n.subckt S a b\n.subckt T c\n");
     assert!(e.contains("nested"), "{e}");
+    // Parameters are read now; an unclosed parametrised definition is still an error.
     let e = fail("t\n.subckt S a b params: w=1\n");
-    assert!(e.contains("parameters"), "{e}");
+    assert!(e.contains("never closed"), "{e}");
+    let e = fail("t\n.subckt S a b params: w=\n.ends\n");
+    assert!(e.contains("empty value"), "{e}");
     let e = fail("t\nR1 a 0 0\n");
     assert!(e.contains("zero"), "{e}");
 }

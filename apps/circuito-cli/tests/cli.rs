@@ -918,6 +918,25 @@ fn a_step_card_runs_the_analysis_once_per_value_and_labels_each_run() {
 }
 
 #[test]
+fn a_step_param_card_runs_the_circuit_read_for_each_parameter_value() {
+    let text = "divider\n.param RL=1k\nV1 in 0 10\nR1 in out 1k\nR2 out 0 {RL}\n.step param RL list 1k 3k\n.op\n";
+    let o = run_stdin(&["sim", "-", "--json"], text.as_bytes());
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    let results = v["results"].as_array().unwrap();
+    assert_eq!(results.len(), 2);
+    assert_eq!(results[1]["step"]["target"], "RL");
+    let sig = results[1]["signals"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["name"] == "V(out)")
+        .unwrap();
+    let got = sig["values"][0].as_f64().unwrap();
+    assert!((got - 7.5).abs() < 1e-9, "{got}");
+}
+
+#[test]
 fn a_step_run_that_fails_is_reported_and_the_others_still_print() {
     let text = "divider\nV1 in 0 10\nR1 in out 1k\nR2 out 0 1k\n.step R2 list 1k 0 3k\n.op\n";
     let o = run_stdin(&["sim", "-", "--csv"], text.as_bytes());
