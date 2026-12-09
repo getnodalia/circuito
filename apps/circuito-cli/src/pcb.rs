@@ -135,6 +135,77 @@ pub(crate) fn cmd_drc(
     i32::from(errors > 0 || (deny_warnings && warnings > 0))
 }
 
+pub(crate) fn cmd_fill(
+    file: &str,
+    output: &str,
+    profile: Option<&str>,
+    keep_islands: bool,
+    stdin: &mut dyn Read,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let mut board = match load_board(file, stdin) {
+        Ok(b) => b,
+        Err(e) => return fail(err, &e),
+    };
+    let profile = match profile {
+        None => default_profile(&board),
+        Some(n) => match find_profile(n) {
+            Some(p) => p,
+            None => {
+                return fail(
+                    err,
+                    &format!("unknown profile `{n}` (built in: {})", profile_names()),
+                )
+            }
+        },
+    };
+    let opts = circuito_pcb::fill::FillOptions {
+        remove_islands: !keep_islands,
+        ..circuito_pcb::fill::FillOptions::default()
+    };
+    let reports = match circuito_pcb::fill::fill_zones(&mut board, &profile.rules(), &opts) {
+        Ok(r) => r,
+        Err(e) => return fail(err, &format!("{file}: {e}")),
+    };
+    let json = match board.to_json() {
+        Ok(j) => j,
+        Err(e) => return fail(err, &format!("{file}: {e}")),
+    };
+    let path = Path::new(output);
+    let (dir, name) = match (path.parent(), path.file_name().and_then(|n| n.to_str())) {
+        (Some(d), Some(n)) => (
+            if d.as_os_str().is_empty() {
+                Path::new(".")
+            } else {
+                d
+            },
+            n,
+        ),
+        _ => return fail(err, &format!("{output} is not a file name")),
+    };
+    if let Err(e) = write_file(dir, name, &json) {
+        return fail(err, &e);
+    }
+    for r in &reports {
+        let _ = writeln!(
+            out,
+            "{output}: zone {}: {} piece(s), {} island(s) removed, {:.3} mm2 of copper",
+            r.zone.0,
+            r.pieces,
+            r.islands_removed,
+            r.area as f64 / 1e12
+        );
+    }
+    let _ = writeln!(
+        out,
+        "{output}: {} zone(s) filled with the rules of {}",
+        reports.len(),
+        profile.name
+    );
+    0
+}
+
 /// A file name that stays inside the output directory.
 fn safe_name(name: &str) -> bool {
     !name.is_empty() && !name.starts_with('.') && !name.contains(['/', '\\', '\0']) && name != ".."

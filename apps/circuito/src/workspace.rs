@@ -127,6 +127,10 @@ pub struct Open {
     pub drc_rev: u64,
     /// A rules check of the board is running on its own thread.
     pub drc_busy: bool,
+    /// The person asked for the pours to be filled and no thread has taken the job yet.
+    pub fill_asked: bool,
+    /// The pours are being filled on a thread of their own.
+    pub fill_busy: bool,
 }
 
 /// A part, as the properties panel lists it.
@@ -184,6 +188,8 @@ impl Open {
             airwires: Vec::new(),
             drc_rev: 0,
             drc_busy: false,
+            fill_asked: false,
+            fill_busy: false,
         }
     }
 

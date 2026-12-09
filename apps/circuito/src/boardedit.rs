@@ -63,6 +63,8 @@ pub enum BoardAction {
     },
     /// A new net, by name.
     NewNet(String),
+    /// Fill every pour of the board (on a thread of its own, see [`Open::fill_wanted`]).
+    FillZones,
 }
 
 fn shape(flip: bool) -> ConnectorShape {
@@ -190,6 +192,18 @@ impl Open {
             }),
             BoardAction::NewNet(name) => {
                 self.edit_board("Add net", None, |b| edit::add_net(b, &name).map(|_| ()))
+            }
+            BoardAction::FillZones => {
+                if self
+                    .circuit
+                    .board
+                    .as_ref()
+                    .is_none_or(|b| b.zones.is_empty())
+                {
+                    return Err(tr("The board has no pours to fill.").to_owned());
+                }
+                self.fill_asked = true;
+                Ok(false)
             }
         }
     }
@@ -482,6 +496,41 @@ impl Open {
         Some((board, self.rev))
     }
 
+    // --- Filling the pours, off the window's thread ----------------------------------------
+
+    /// The board and its revision, when the person asked for the pours to be filled and no fill
+    /// is running. The caller runs [`fill_board`] on a thread and hands the result to
+    /// [`fill_done`](Self::fill_done).
+    pub fn fill_wanted(&mut self) -> Option<(Arc<Board>, u64)> {
+        if !self.fill_asked || self.fill_busy {
+            return None;
+        }
+        self.fill_asked = false;
+        let board = self.circuit.board.clone()?;
+        self.fill_busy = true;
+        Some((board, self.rev))
+    }
+
+    /// A fill finished. It replaces the board, as one step that can be undone, only if the board
+    /// is still the one it was made for.
+    ///
+    /// # Errors
+    /// The fill failed, or the board changed while it ran (nothing is changed).
+    pub fn fill_done(&mut self, rev: u64, result: Result<Board, String>) -> Result<bool, String> {
+        self.fill_busy = false;
+        let filled = result?;
+        if rev != self.rev {
+            return Err(tr(
+                "The board changed while its pours were being filled; fill them again.",
+            )
+            .to_owned());
+        }
+        self.edit_board("Fill pours", None, |b| {
+            *b = filled;
+            Ok(())
+        })
+    }
+
     /// A rules check finished. It counts only if the board is still the one it was made for;
     /// otherwise another is asked for.
     pub fn drc_done(&mut self, rev: u64, report: Option<DrcReport>) {
@@ -492,6 +541,23 @@ impl Open {
             self.pcb.finding = None;
         }
     }
+}
+
+/// The board with every pour filled by the rules of its manufacturer profile (what the fill
+/// thread runs).
+///
+/// # Errors
+/// The engine refused the board or the fill, in its own words.
+pub fn fill_board(board: &Board) -> Result<Board, String> {
+    let mut next = board.clone();
+    let rules = board_profile(board).rules();
+    circuito_pcb::fill::fill_zones(
+        &mut next,
+        &rules,
+        &circuito_pcb::fill::FillOptions::default(),
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(next)
 }
 
 #[cfg(test)]
@@ -510,6 +576,61 @@ mod tests {
 
     fn board(d: &Open) -> Board {
         (**d.circuit.board.as_ref().unwrap()).clone()
+    }
+
+    #[test]
+    fn filling_the_pours_is_one_step_that_can_be_undone_and_is_dropped_when_stale() {
+        use circuito_pcb::board::{Id, Thermal, Zone};
+        use circuito_pcb::geom::Region;
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        assert!(
+            d.apply_board(BoardAction::FillZones).is_err(),
+            "no pours, nothing to fill"
+        );
+        let outline = Region::polygon(vec![
+            Point::new(MM, MM),
+            Point::new(29 * MM, MM),
+            Point::new(29 * MM, 19 * MM),
+            Point::new(MM, 19 * MM),
+        ])
+        .unwrap();
+        d.edit_board("Add pour", None, |b| {
+            b.zones.push(Zone {
+                id: Id(9_000),
+                net: Some(NetId(2)),
+                layer: Layer::FCu,
+                outline,
+                clearance: 300_000,
+                min_width: 200_000,
+                thermal: Thermal::default(),
+                priority: 0,
+                filled: vec![],
+            });
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(d.apply_board(BoardAction::FillZones), Ok(false));
+        let (board, rev) = d.fill_wanted().unwrap();
+        assert!(d.fill_wanted().is_none(), "one at a time");
+        let filled = fill_board(&board).unwrap();
+        assert!(!filled.zones[0].filled.is_empty());
+        assert_eq!(d.fill_done(rev, Ok(filled)), Ok(true));
+        assert!(!d.circuit.board.as_ref().unwrap().zones[0].filled.is_empty());
+        assert_eq!(d.undo_board().as_deref(), Some("Fill pours"));
+        assert!(d.circuit.board.as_ref().unwrap().zones[0].filled.is_empty());
+
+        // A fill made for an older revision is thrown away.
+        assert_eq!(d.apply_board(BoardAction::FillZones), Ok(false));
+        let (board, rev) = d.fill_wanted().unwrap();
+        let filled = fill_board(&board).unwrap();
+        d.edit_board("Move", None, |b| {
+            edit::move_footprint(b, b.footprints[0].id, Point::new(6 * MM, 10 * MM))
+        })
+        .unwrap();
+        assert!(d.fill_done(rev, Ok(filled)).is_err());
+        assert!(d.circuit.board.as_ref().unwrap().zones[0].filled.is_empty());
+        assert!(!d.fill_busy);
     }
 
     #[test]

@@ -684,7 +684,15 @@ pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open, asked: &mut Asked) {
                     read_only(ui, look, &board.vias.len().to_string());
                 });
                 eng_ui::property(ui, look, tr("Pours"), |ui| {
-                    read_only(ui, look, &board.zones.len().to_string());
+                    ui.horizontal(|ui| {
+                        read_only(ui, look, &board.zones.len().to_string());
+                        if !board.zones.is_empty()
+                            && icon_button(ui, look, "fill", tr("Fill the pours"), 24.0, false)
+                                .clicked()
+                        {
+                            asked.board.push(BoardAction::FillZones);
+                        }
+                    });
                 });
                 eng_ui::property(ui, look, tr("Nets"), |ui| {
                     read_only(ui, look, &board.nets.len().to_string());

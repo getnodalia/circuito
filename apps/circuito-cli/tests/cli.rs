@@ -1158,3 +1158,78 @@ fn a_four_card_on_a_run_shorter_than_a_period_fails_the_run() {
     assert!(errtext(&o).contains(".four V(in)"), "{}", errtext(&o));
     assert!(out(&o).contains("four V(in) FAILED"), "{}", out(&o));
 }
+
+// ---- fill -----------------------------------------------------------------------------------
+
+/// The sample board with a GND zone over its whole top layer.
+fn board_with_gnd_zone(name: &str) -> String {
+    use circuito_pcb::board::{Board, Id, NetId, Thermal, Zone};
+    use circuito_pcb::geom::{Point, Region};
+    use circuito_pcb::layer::Layer;
+    let mut board =
+        Board::from_json(&std::fs::read_to_string(sample_board_path()).unwrap()).unwrap();
+    let id = Id(board.next_id().0 + 100);
+    let outline = Region::polygon(vec![
+        Point::new(0, 0),
+        Point::new(30_000_000, 0),
+        Point::new(30_000_000, 20_000_000),
+        Point::new(0, 20_000_000),
+    ])
+    .unwrap();
+    board.zones.push(Zone {
+        id,
+        net: Some(NetId(2)),
+        layer: Layer::FCu,
+        outline,
+        clearance: 300_000,
+        min_width: 200_000,
+        thermal: Thermal::default(),
+        priority: 0,
+        filled: vec![],
+    });
+    let path = scratch(name);
+    std::fs::write(&path, board.to_json().unwrap()).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+#[test]
+fn fill_writes_a_board_that_passes_the_design_rules() {
+    let input = board_with_gnd_zone("zone-in.circuito-pcb");
+    let output = scratch("zone-out.circuito-pcb");
+    let o = run(&["fill", &input, "--out", output.to_str().unwrap()]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(out(&o).contains("1 zone(s) filled"), "{}", out(&o));
+    assert!(out(&o).contains("1 piece(s)"), "{}", out(&o));
+    let filled =
+        circuito_pcb::board::Board::from_json(&std::fs::read_to_string(&output).unwrap()).unwrap();
+    assert!(!filled.zones[0].filled.is_empty());
+    let o = run(&["drc", output.to_str().unwrap()]);
+    assert_eq!(code(&o), 0, "{}\n{}", out(&o), errtext(&o));
+}
+
+#[test]
+fn fill_refuses_bad_usage_and_bad_files() {
+    let o = run(&["fill", &sample_board_path()]);
+    assert_eq!(code(&o), 2);
+    assert!(errtext(&o).contains("--out"));
+    let o = run_stdin(
+        &[
+            "fill",
+            "-",
+            "--out",
+            scratch("never.json").to_str().unwrap(),
+        ],
+        b"{ not json",
+    );
+    assert_eq!(code(&o), 1);
+    let o = run(&[
+        "fill",
+        &sample_board_path(),
+        "--out",
+        "x",
+        "--profile",
+        "nope",
+    ]);
+    assert_eq!(code(&o), 1);
+    assert!(errtext(&o).contains("unknown profile"));
+}

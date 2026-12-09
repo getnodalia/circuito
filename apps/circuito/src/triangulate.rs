@@ -8,7 +8,7 @@
 pub type P = (f64, f64);
 
 /// The most vertices (outline plus holes) one polygon may have.
-pub const MAX_VERTICES: usize = 10_000;
+pub const MAX_VERTICES: usize = 60_000;
 /// How many outline vertices are tried as the other end of a bridge to a hole.
 const BRIDGE_TRIES: usize = 256;
 
@@ -103,6 +103,80 @@ fn bridge_clear(from: P, to: P, rings: &[&[P]]) -> bool {
     true
 }
 
+/// Whether `q` lies inside the corner of the counter-clockwise ring at index `i`.
+fn locally_inside(poly: &[P], i: usize, q: P) -> bool {
+    let n = poly.len();
+    let (Some(p), Some(a), Some(b)) = (
+        poly.get(i),
+        poly.get((i + n - 1) % n),
+        poly.get((i + 1) % n),
+    ) else {
+        return false;
+    };
+    let left_of_in = cross(*a, *p, q) > 0.0;
+    let left_of_out = cross(*p, *b, q) > 0.0;
+    if cross(*a, *p, *b) > 0.0 {
+        left_of_in && left_of_out
+    } else {
+        left_of_in || left_of_out
+    }
+}
+
+/// The outline vertex a bridge from `mp` should end at: cast a ray to the right, take the edge it
+/// leaves the material through, and of the corners inside the triangle that cuts off, the one
+/// seen at the smallest angle. Holes are joined rightmost first, so no hole still waiting can be
+/// in the ray's way.
+fn ray_bridge(poly: &[P], mp: P) -> Option<usize> {
+    let n = poly.len();
+    let mut hit: Option<(usize, f64)> = None;
+    for i in 0..n {
+        let (a, b) = (*poly.get(i)?, *poly.get((i + 1) % n)?);
+        // The material is to the left of every edge, so the ray leaves it through an edge that
+        // climbs; the half-open test counts a corner on the ray once.
+        if !(a.1 <= mp.1 && mp.1 < b.1) {
+            continue;
+        }
+        let x = a.0 + (mp.1 - a.1) * (b.0 - a.0) / (b.1 - a.1);
+        if x >= mp.0 && hit.is_none_or(|(_, best)| x < best) {
+            hit = Some((if a.0 > b.0 { i } else { (i + 1) % n }, x));
+        }
+    }
+    let (mut best, qx) = hit?;
+    let end = *poly.get(best)?;
+    if end.0 <= mp.0 {
+        return Some(best);
+    }
+    let tri = (mp, (qx, mp.1), end);
+    let mut tan_min = f64::INFINITY;
+    for (i, p) in poly.iter().enumerate() {
+        if i == best || p.0 <= mp.0 || p.0 > end.0 {
+            continue;
+        }
+        if !in_triangle(tri.0, tri.1, tri.2, *p) || !locally_inside(poly, i, mp) {
+            continue;
+        }
+        let tan = (p.1 - mp.1).abs() / (p.0 - mp.0);
+        if tan < tan_min {
+            tan_min = tan;
+            best = i;
+        }
+    }
+    Some(best)
+}
+
+/// `poly` with `hole` (starting at its vertex `m`) joined to its vertex `v` by a bridge.
+fn splice(poly: &[P], hole: &[P], m: usize, v: usize) -> Option<Vec<P>> {
+    let vp = *poly.get(v)?;
+    let mut out = Vec::with_capacity(poly.len() + hole.len() + 2);
+    out.extend_from_slice(poly.get(..=v)?);
+    for k in 0..=hole.len() {
+        out.push(*hole.get((m + k) % hole.len())?);
+    }
+    out.push(vp);
+    out.extend_from_slice(poly.get(v + 1..)?);
+    Some(out)
+}
+
 /// Join `hole` (clockwise) to `poly` (counter-clockwise) by one bridge. `others` are the holes
 /// still to be joined.
 fn join_hole(poly: &[P], hole: &[P], others: &[Vec<P>]) -> Option<Vec<P>> {
@@ -112,31 +186,29 @@ fn join_hole(poly: &[P], hole: &[P], others: &[Vec<P>]) -> Option<Vec<P>> {
         .copied()
         .enumerate()
         .max_by(|a, b| a.1 .0.total_cmp(&b.1 .0))?;
+    let mut rings: Vec<&[P]> = vec![poly, hole];
+    rings.extend(others.iter().map(Vec::as_slice));
+    let usable = |v: usize| -> Option<bool> {
+        let vp = *poly.get(v)?;
+        let mid = ((mp.0 + vp.0) / 2.0, (mp.1 + vp.1) / 2.0);
+        Some(bridge_clear(mp, vp, &rings) && inside(poly, mid))
+    };
+    if let Some(v) = ray_bridge(poly, mp) {
+        if usable(v) == Some(true) {
+            return splice(poly, hole, m, v);
+        }
+    }
+    // The ray found nothing usable (a corner on the ray, a pinch): try the nearest corners.
     let mut order: Vec<(usize, f64)> = poly
         .iter()
         .enumerate()
         .map(|(i, p)| (i, (p.0 - mp.0).powi(2) + (p.1 - mp.1).powi(2)))
         .collect();
     order.sort_by(|a, b| a.1.total_cmp(&b.1));
-    let mut rings: Vec<&[P]> = vec![poly, hole];
-    rings.extend(others.iter().map(Vec::as_slice));
     for (v, _) in order.into_iter().take(BRIDGE_TRIES) {
-        let vp = *poly.get(v)?;
-        if !bridge_clear(mp, vp, &rings) {
-            continue;
+        if usable(v) == Some(true) {
+            return splice(poly, hole, m, v);
         }
-        let mid = ((mp.0 + vp.0) / 2.0, (mp.1 + vp.1) / 2.0);
-        if !inside(poly, mid) {
-            continue;
-        }
-        let mut out = Vec::with_capacity(poly.len() + hole.len() + 2);
-        out.extend_from_slice(poly.get(..=v)?);
-        for k in 0..=hole.len() {
-            out.push(*hole.get((m + k) % hole.len())?);
-        }
-        out.push(vp);
-        out.extend_from_slice(poly.get(v + 1..)?);
-        return Some(out);
     }
     None
 }
@@ -174,6 +246,75 @@ pub fn triangulate(outer: &[P], holes: &[Vec<P>]) -> Option<Vec<[P; 3]>> {
     ear_clip(&poly)
 }
 
+/// The reflex corners of a ring, bucketed by position, so an ear test looks only at the corners
+/// near its triangle instead of walking the whole ring. Corners only ever turn from reflex to
+/// convex as ears are cut, so the buckets are filled once and stale entries are skipped.
+struct Grid {
+    min: P,
+    cell: f64,
+    cols: i64,
+    rows: i64,
+    cells: Vec<Vec<usize>>,
+}
+
+impl Grid {
+    fn new(ring: &[P], reflex: impl Iterator<Item = usize>) -> Grid {
+        let (mut lo, mut hi) = (
+            (f64::INFINITY, f64::INFINITY),
+            (f64::NEG_INFINITY, f64::NEG_INFINITY),
+        );
+        for p in ring {
+            lo = (lo.0.min(p.0), lo.1.min(p.1));
+            hi = (hi.0.max(p.0), hi.1.max(p.1));
+        }
+        let span = (hi.0 - lo.0).max(hi.1 - lo.1).max(1e-9);
+        let side = (ring.len() as f64).sqrt().ceil().clamp(1.0, 1024.0);
+        let cell = span / side;
+        let cols = (((hi.0 - lo.0) / cell).floor() as i64 + 1).max(1);
+        let rows = (((hi.1 - lo.1) / cell).floor() as i64 + 1).max(1);
+        let mut g = Grid {
+            min: lo,
+            cell,
+            cols,
+            rows,
+            cells: vec![Vec::new(); (cols * rows) as usize],
+        };
+        for k in reflex {
+            if let Some(p) = ring.get(k) {
+                let (c, r) = g.at(*p);
+                if let Some(slot) = g.cells.get_mut((r * g.cols + c) as usize) {
+                    slot.push(k);
+                }
+            }
+        }
+        g
+    }
+
+    fn at(&self, p: P) -> (i64, i64) {
+        let c = (((p.0 - self.min.0) / self.cell).floor() as i64).clamp(0, self.cols - 1);
+        let r = (((p.1 - self.min.1) / self.cell).floor() as i64).clamp(0, self.rows - 1);
+        (c, r)
+    }
+
+    /// Every vertex stored in a bucket the box `a`–`b`–`c` touches.
+    fn near(&self, a: P, b: P, c: P, mut each: impl FnMut(usize) -> bool) {
+        let lo = (a.0.min(b.0).min(c.0), a.1.min(b.1).min(c.1));
+        let hi = (a.0.max(b.0).max(c.0), a.1.max(b.1).max(c.1));
+        let ((c0, r0), (c1, r1)) = (self.at(lo), self.at(hi));
+        for r in r0..=r1 {
+            for col in c0..=c1 {
+                if let Some(cell) = self.cells.get((r * self.cols + col) as usize) {
+                    for k in cell {
+                        if each(*k) {
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Ear clipping of one weakly simple counter-clockwise ring.
 fn ear_clip(ring: &[P]) -> Option<Vec<[P; 3]>> {
     let n = ring.len();
@@ -199,6 +340,8 @@ fn ear_clip(ring: &[P]) -> Option<Vec<[P; 3]>> {
     for i in 0..n {
         update(i, &prev, &next, &mut convex);
     }
+    let grid = Grid::new(ring, (0..n).filter(|i| convex.get(*i).is_some_and(|v| !*v)));
+    let mut gone = vec![false; n];
     let mut tris = Vec::with_capacity(n.saturating_sub(2));
     let mut left = n;
     let mut cur = 0usize;
@@ -210,20 +353,23 @@ fn ear_clip(ring: &[P]) -> Option<Vec<[P; 3]>> {
         if ear {
             // Any reflex vertex inside the triangle spoils it (one that sits on a bridge copy of
             // a corner does not).
-            let mut k = *next.get(ni)?;
-            while k != pi {
-                if !convex.get(k).copied().unwrap_or(true) {
-                    let p = at(k)?;
-                    if p != a && p != b && p != c && in_triangle(a, b, c, p) {
-                        ear = false;
-                        break;
-                    }
+            grid.near(a, b, c, |k| {
+                let alive = gone.get(k).is_some_and(|g| !*g);
+                let reflex = convex.get(k).is_some_and(|v| !*v);
+                if !alive || !reflex {
+                    return false;
                 }
-                k = *next.get(k)?;
-            }
+                let Some(p) = at(k) else { return false };
+                if p != a && p != b && p != c && in_triangle(a, b, c, p) {
+                    ear = false;
+                    return true;
+                }
+                false
+            });
         }
         if ear {
             tris.push([a, b, c]);
+            *gone.get_mut(cur)? = true;
             *next.get_mut(pi)? = ni;
             *prev.get_mut(ni)? = pi;
             left -= 1;
@@ -254,6 +400,7 @@ fn ear_clip(ring: &[P]) -> Option<Vec<[P; 3]>> {
             if cross(tri[0], tri[1], tri[2]) > 0.0 {
                 tris.push(tri);
             }
+            *gone.get_mut(k)? = true;
             *next.get_mut(pk)? = nk;
             *prev.get_mut(nk)? = pk;
             left -= 1;
@@ -367,5 +514,93 @@ mod tests {
         assert_eq!(t.len(), n as usize - 2);
         let want = area2(&ring) / 2.0;
         assert!((total(&t) - want).abs() < 1e-6);
+    }
+
+    /// A pour round a busy board: tens of holes, every one drawn with hundreds of points. It used
+    /// to be refused for having more than 10 000 points, and the board showed its outline only.
+    #[test]
+    fn a_busy_pour_with_many_round_holes_fills() {
+        let circle = |cx: f64, cy: f64, r: f64, n: u32| -> Vec<P> {
+            (0..n)
+                .map(|i| {
+                    let a = f64::from(i) / f64::from(n) * std::f64::consts::TAU;
+                    (cx + r * a.cos(), cy + r * a.sin())
+                })
+                .collect()
+        };
+        let outer = [(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (0.0, 60.0)];
+        let mut holes = Vec::new();
+        let mut want = 100.0 * 60.0;
+        for row in 0..5 {
+            for col in 0..8 {
+                let h = circle(
+                    6.0 + 12.0 * f64::from(col),
+                    6.0 + 12.0 * f64::from(row),
+                    4.0,
+                    400,
+                );
+                want -= area2(&h).abs() / 2.0;
+                holes.push(h);
+            }
+        }
+        assert!(holes.iter().map(Vec::len).sum::<usize>() > 10_000);
+        let started = std::time::Instant::now();
+        let t = triangulate(&outer, &holes).unwrap_or_default();
+        assert!(!t.is_empty(), "the pour was refused");
+        assert!((total(&t) - want).abs() < 1e-3, "{} vs {want}", total(&t));
+        assert!(started.elapsed().as_secs_f64() < 20.0);
+    }
+
+    /// Dense, elongated holes (the clearance round a long track) beside small ones. The corners
+    /// nearest a small hole all belong to a neighbour that hides the rest, so a bridge has to be
+    /// found by looking along a ray rather than at the closest corners.
+    #[test]
+    fn holes_crowded_by_dense_neighbours_are_all_joined() {
+        // A deterministic scatter, so the test is the same everywhere.
+        let mut seed = 0x2545_f491_4f6c_dd1d_u64;
+        let mut rnd = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 11) as f64 / (1u64 << 53) as f64
+        };
+        let stadium = |cx: f64, cy: f64, len: f64, r: f64, n: u32| -> Vec<P> {
+            // A long hole with a round end at each side, `n` points in all.
+            let half = n / 2;
+            let mut out = Vec::new();
+            for i in 0..=half {
+                let a = -std::f64::consts::FRAC_PI_2
+                    + std::f64::consts::PI * f64::from(i) / f64::from(half);
+                out.push((cx + len / 2.0 + r * a.cos(), cy + r * a.sin()));
+            }
+            for i in 0..=half {
+                let a = std::f64::consts::FRAC_PI_2
+                    + std::f64::consts::PI * f64::from(i) / f64::from(half);
+                out.push((cx - len / 2.0 + r * a.cos(), cy + r * a.sin()));
+            }
+            out
+        };
+        let mut holes: Vec<Vec<P>> = Vec::new();
+        let mut want = 200.0 * 120.0;
+        for row in 0..6 {
+            for col in 0..8 {
+                let (cx, cy) = (12.0 + 25.0 * f64::from(col), 10.0 + 20.0 * f64::from(row));
+                let h = if rnd() < 0.5 {
+                    stadium(cx, cy, 14.0 + 4.0 * rnd(), 1.0, 1200)
+                } else {
+                    stadium(cx, cy, 0.0, 1.0 + rnd(), 30)
+                };
+                want -= area2(&h).abs() / 2.0;
+                holes.push(h);
+            }
+        }
+        for mirror in [1.0, -1.0] {
+            let flip = |r: &[P]| -> Vec<P> { r.iter().map(|p| (p.0, mirror * p.1)).collect() };
+            let outer = flip(&[(0.0, 0.0), (200.0, 0.0), (200.0, 120.0), (0.0, 120.0)]);
+            let hs: Vec<Vec<P>> = holes.iter().map(|h| flip(h)).collect();
+            let t = triangulate(&outer, &hs).unwrap_or_default();
+            assert!(!t.is_empty(), "refused (mirror {mirror})");
+            assert!((total(&t) - want).abs() < 1e-3, "{} vs {want}", total(&t));
+        }
     }
 }

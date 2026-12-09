@@ -20,6 +20,7 @@ pub mod drc;
 pub mod edit;
 pub mod error;
 pub mod excellon;
+pub mod fill;
 pub mod font;
 pub mod geom;
 pub mod gerber;

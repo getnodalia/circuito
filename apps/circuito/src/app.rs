@@ -86,6 +86,12 @@ enum Msg {
     },
     /// The manufacturing files were written (the folder and how many), or could not be.
     Exported(Result<(PathBuf, usize), String>),
+    /// The pours of board `id` were filled for revision `rev` (the board with the fills), or could not be.
+    ZonesFilled {
+        id: u64,
+        rev: u64,
+        result: Box<Result<circuito_pcb::board::Board, String>>,
+    },
     /// The rules check of a board, made for revision `rev`.
     BoardChecked {
         id: u64,
@@ -756,6 +762,20 @@ impl App {
                     )),
                     Err(e) => self.toast(trf("Could not export: {}", &[&e])),
                 },
+                Msg::ZonesFilled { id, rev, result } => {
+                    let said = self
+                        .ws
+                        .docs_mut()
+                        .iter_mut()
+                        .find(|d| d.id == id)
+                        .map(|d| d.fill_done(rev, *result));
+                    match said {
+                        Some(Ok(true)) => self.toast(tr("Pours filled.")),
+                        Some(Ok(false)) => self.toast(tr("The pours were already filled.")),
+                        Some(Err(message)) => self.toast(message),
+                        None => {}
+                    }
+                }
                 Msg::BoardChecked { id, rev, report } => {
                     if let Some(doc) = self.ws.docs_mut().iter_mut().find(|d| d.id == id) {
                         doc.drc_done(rev, report);
@@ -1131,6 +1151,7 @@ impl App {
         let auto_run = self.settings.auto_run;
         if !holding {
             self.check_boards(ctx);
+            self.fill_boards(ctx);
         }
         let Some(doc) = self.ws.active_mut() else {
             return;
@@ -1178,6 +1199,35 @@ impl App {
             if spawned.is_err() {
                 doc.drc_done(rev, None);
             }
+        }
+    }
+
+    /// Start filling the pours of the boards that were asked to, each on a thread of its own.
+    fn fill_boards(&mut self, ctx: &egui::Context) {
+        let mut failed = false;
+        for doc in self.ws.docs_mut() {
+            let Some((board, rev)) = doc.fill_wanted() else {
+                continue;
+            };
+            let (tx, id, wake) = (self.tx.clone(), doc.id, ctx.clone());
+            let spawned = std::thread::Builder::new()
+                .name("zone-fill".into())
+                .spawn(move || {
+                    let result = circuito_app::boardedit::fill_board(&board);
+                    let _ = tx.send(Msg::ZonesFilled {
+                        id,
+                        rev,
+                        result: Box::new(result),
+                    });
+                    wake.request_repaint();
+                });
+            if spawned.is_err() {
+                let _ = doc.fill_done(rev, Err(String::new()));
+                failed = true;
+            }
+        }
+        if failed {
+            self.toast(tr("Could not start filling the pours."));
         }
     }
 
