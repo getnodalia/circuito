@@ -55,6 +55,7 @@ pub fn simulate(
             netlist, *tstep, *tstop, *tstart, *tmax, *uic, options, control,
         ),
         Analysis::Tf { output, source } => run_tf(netlist, output, source, options, control),
+        Analysis::Pz { output, source } => run_pz(netlist, output, source, options, control),
         Analysis::Noise {
             output,
             reference,
@@ -791,6 +792,160 @@ fn run_tf(
                 signal(format!("{out_name}/{upper}"), Unit::Ratio, gain),
                 signal(format!("Rin({upper})"), Unit::Ohm, rin),
                 signal(format!("Rout({out_name})"), Unit::Ohm, rout),
+            ],
+        },
+        info,
+    })
+}
+
+/// The most unknowns `.pz` accepts: it forms and solves dense eigenproblems of that order.
+const MAX_PZ_ORDER: usize = 400;
+
+/// `.pz V(out) source`: the poles and zeros of the small-signal transfer function from `source`
+/// to `V(out)` at the DC operating point, reduced to its energy-storing states by [`crate::pz`].
+fn run_pz(
+    netlist: &Netlist,
+    output: &str,
+    source: &str,
+    opts: &Options,
+    ctl: &Control,
+) -> Result<AnalysisResult, SimError> {
+    let ckt = Circuit::compile(netlist, opts, false)?;
+    ckt.check_topology(true)?;
+    let out_i = node_unknown(&ckt, output)
+        .map_err(|_| SimError::Invalid(format!(".pz: there is no node `{output}`")))?;
+    if out_i == NONE {
+        return Err(SimError::Invalid(
+            ".pz: the output node is ground, which is always 0 V".into(),
+        ));
+    }
+    let src_dev = ckt
+        .sources
+        .get(&source.to_uppercase())
+        .and_then(|&i| ckt.devs.get(i))
+        .ok_or_else(|| {
+            SimError::Invalid(format!(
+                ".pz: `{source}` is not a voltage or current source of the circuit"
+            ))
+        })?;
+    let n = ckt.n;
+    if n > MAX_PZ_ORDER {
+        return Err(SimError::TooLarge(format!(
+            ".pz works on circuits of up to {MAX_PZ_ORDER} unknowns; this one has {n}"
+        )));
+    }
+    let mut stim = vec![0.0; n];
+    match src_dev {
+        Dev::V { br, .. } => {
+            if let Some(slot) = stim.get_mut(*br) {
+                *slot = 1.0;
+            }
+        }
+        Dev::I { p, n: nn, .. } => {
+            if *p != NONE {
+                if let Some(slot) = stim.get_mut(*p) {
+                    *slot -= 1.0;
+                }
+            }
+            if *nn != NONE {
+                if let Some(slot) = stim.get_mut(*nn) {
+                    *slot += 1.0;
+                }
+            }
+        }
+        _ => {
+            return Err(SimError::Invalid(format!(
+                ".pz: `{source}` is not a voltage or current source"
+            )))
+        }
+    }
+    let mut s = Solver::new(&ckt, opts, ctl);
+    let mut st = State::new(&ckt);
+    let base = Ctx::dc(opts.gmin);
+    s.dc_op(&mut st, &base, ".pz (operating point)")?;
+    s.asm.clear();
+    let mut lim = st.lim.clone();
+    let lin = Ctx {
+        limit: false,
+        ..base
+    };
+    ckt.assemble(&st.x, &mut lim, &st.sw_on, &lin, &mut s.asm);
+    let (g, c) = (s.asm.g.clone(), s.asm.c.clone());
+    let mut warnings = model_warnings(netlist);
+    let roots = crate::pz::poles_zeros(&g, &c, n, &stim, out_i)
+        .map_err(|e| SimError::Invalid(format!(".pz: {e}")))?;
+    if roots.order == 0 {
+        warnings
+            .push("the circuit has no reactive elements: it has no finite poles or zeros".into());
+    }
+    if roots.null_transfer {
+        warnings.push(format!(
+            "no signal passes from {source} to V({output}): the transfer function is zero"
+        ));
+    }
+    if ckt.devs.iter().any(|d| {
+        !matches!(
+            d,
+            Dev::R { .. } | Dev::V { .. } | Dev::I { .. } | Dev::C { .. } | Dev::L { .. }
+        )
+    }) {
+        warnings.push(
+            "nonlinear devices are replaced by their small-signal model at the operating point"
+                .into(),
+        );
+    }
+    let (mut poles, mut zeros) = (roots.poles, roots.zeros);
+    let key = |z: &Complex64| (z.norm(), -z.re);
+    let order = |a: &Complex64, b: &Complex64| {
+        let (ka, kb) = (key(a), key(b));
+        ka.0.total_cmp(&kb.0).then(ka.1.total_cmp(&kb.1))
+    };
+    poles.sort_by(order);
+    zeros.sort_by(order);
+    let total = poles.len() + zeros.len();
+    let mut axis = Vec::with_capacity(total);
+    let (mut re, mut im, mut hz, mut kind) = (
+        Vec::with_capacity(total),
+        Vec::with_capacity(total),
+        Vec::with_capacity(total),
+        Vec::with_capacity(total),
+    );
+    for (i, (z, is_zero)) in poles
+        .iter()
+        .map(|z| (z, 0.0))
+        .chain(zeros.iter().map(|z| (z, 1.0)))
+        .enumerate()
+    {
+        axis.push((i + 1) as f64);
+        re.push(z.re);
+        im.push(z.im);
+        hz.push(z.norm() / std::f64::consts::TAU);
+        kind.push(is_zero);
+    }
+    let info = make_info(
+        opts,
+        format!(".pz V({output}) {}", source.to_uppercase()),
+        &s.stats,
+        dc_method_name(s.stats.dc_rank).into(),
+        None,
+        None,
+        warnings,
+    );
+    let signal = |name: &str, unit: Unit, values: Vec<f64>| Signal {
+        name: name.into(),
+        unit,
+        values: Values::Real(values),
+    };
+    Ok(AnalysisResult {
+        kind: Kind::Pz,
+        table: Table {
+            axis_name: "pz".into(),
+            axis,
+            signals: vec![
+                signal("Re(s)", Unit::RadPerSecond, re),
+                signal("Im(s)", Unit::RadPerSecond, im),
+                signal("|s|/2pi", Unit::Hertz, hz),
+                signal("zero", Unit::Ratio, kind),
             ],
         },
         info,

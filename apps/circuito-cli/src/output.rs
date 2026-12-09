@@ -97,6 +97,8 @@ pub fn table(w: &mut dyn Write, r: &AnalysisResult) -> io::Result<()> {
                     circuito_sim::Unit::AmpPerRootHz => " A/√Hz",
                     circuito_sim::Unit::Ratio => "",
                     circuito_sim::Unit::Ohm => " Ω",
+                    circuito_sim::Unit::RadPerSecond => " rad/s",
+                    circuito_sim::Unit::Hertz => " Hz",
                 });
             writeln!(
                 w,
@@ -183,6 +185,8 @@ fn signal_json(s: &Signal) -> Value {
         circuito_sim::Unit::AmpPerRootHz => "A/sqrt(Hz)",
         circuito_sim::Unit::Ratio => "",
         circuito_sim::Unit::Ohm => "ohm",
+        circuito_sim::Unit::RadPerSecond => "rad/s",
+        circuito_sim::Unit::Hertz => "Hz",
     };
     match &s.values {
         Values::Real(v) => json!({

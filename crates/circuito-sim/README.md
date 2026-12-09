@@ -135,6 +135,23 @@ with a warning, never as a non-finite number, and a non-finite solution is an er
 Checked in `tests/tf.rs` against a divider, a current-source input (transresistance), the
 feedback formulas of a finite-gain inverting amplifier and a diode's dynamic resistance.
 
+## Poles and zeros (`.pz`)
+
+`.pz V(out) SRC` linearises the circuit at its DC operating point and lists the poles (natural
+frequencies) and the transmission zeros of `V(out)/SRC` in rad/s, with each one's `|s|/2π` in Hz.
+The linearised circuit `(G + sC) x = b u` is not a state-space model, because rows and unknowns
+without capacitance or inductance are algebraic. A full-pivot elimination of `C` separates the
+`r` energy-storing states, the algebraic block is eliminated exactly and the poles are the
+eigenvalues of the resulting `r × r` matrix, so no roots at infinity appear. The zeros are those of
+`C (sI − A)⁻¹ B + D`: when `D ≠ 0` the eigenvalues of `A − B C/D`; otherwise, with relative
+degree `k`, the eigenvalues of the closed loop that cancels the integrator chain, less the `k`
+that sit at the origin. A circuit without reactive parts has none and says so; a loop of voltage
+sources and capacitors or a cut set of current sources and inductors (an impulsive response) is an
+error; more than 400 unknowns is `TooLarge`. Checked in `tests/pz.rs` against first- and
+second-order networks, a finite zero, a double zero at the origin, relative degree 1, a
+three-stage ladder (the roots of its polynomial, solved by an independent routine) and a diode's
+small-signal pole. A multiple root is found to about the square root of the rounding error.
+
 ## Fourier analysis (`.four`)
 
 `.four freq [harmonics] V(node) [I(elem) ...]` analyses the last full period

@@ -864,18 +864,21 @@ impl Reader {
                     fstop: val(self, "fstop", &rest[4])?,
                 }
             }
-            ".tf" => {
-                const USAGE: &str = ".tf: expected `.tf V(node) source`";
+            ".tf" | ".pz" => {
+                let card = toks[0].to_ascii_lowercase();
+                let usage = format!("{card}: expected `{card} V(node) source`");
                 // `V(out)` reaches here as `V out`.
                 if toks.len() != 4 || !toks[1].eq_ignore_ascii_case("v") {
                     return err(
                         line,
-                        format!("{USAGE} (only a node voltage is supported as the output)"),
+                        format!("{usage} (only a node voltage is supported as the output)"),
                     );
                 }
-                Analysis::Tf {
-                    output: toks[2].clone(),
-                    source: toks[3].to_uppercase(),
+                let (output, source) = (toks[2].clone(), toks[3].to_uppercase());
+                if card == ".pz" {
+                    Analysis::Pz { output, source }
+                } else {
+                    Analysis::Tf { output, source }
                 }
             }
             ".tran" => {
@@ -1163,7 +1166,7 @@ impl Reader {
                 self.nl.options.insert("TEMP".into(), x);
                 Ok(())
             }
-            ".op" | ".dc" | ".ac" | ".tran" | ".noise" | ".tf" => {
+            ".op" | ".dc" | ".ac" | ".tran" | ".noise" | ".tf" | ".pz" => {
                 if self.current.is_some() {
                     return err(line, format!("{cmd} is not allowed inside .subckt"));
                 }
@@ -1231,7 +1234,7 @@ impl Reader {
                 }
                 self.step(line, toks)
             }
-            ".global" | ".sens" | ".pz" | ".disto" | ".func" | ".if" | ".control" => err(
+            ".global" | ".sens" | ".disto" | ".func" | ".if" | ".control" => err(
                 line,
                 format!("{cmd} is not supported by this version"),
             ),

@@ -462,7 +462,9 @@ pub fn simulation(ui: &mut Ui, look: &Look, ws: &mut Workspace, cmds: &mut Vec<C
         RunState::Cancelled => centred_message(ui, look, tr("Stopped before it finished.")),
         RunState::Done { result, elapsed } => {
             let footer = footer_text(&result, elapsed);
-            if matches!(result.kind, circuito_sim::Kind::Op | circuito_sim::Kind::Tf) {
+            if result.kind == circuito_sim::Kind::Pz {
+                pole_zero_list(ui, look, &result);
+            } else if matches!(result.kind, circuito_sim::Kind::Op | circuito_sim::Kind::Tf) {
                 operating_point(ui, look, &result);
             } else {
                 let signals = plot::signals(&result);
@@ -570,6 +572,8 @@ fn operating_point(ui: &mut Ui, look: &Look, result: &circuito_sim::AnalysisResu
                 Unit::AmpPerRootHz => "A/√Hz",
                 Unit::Ratio => "",
                 Unit::Ohm => "Ω",
+                Unit::RadPerSecond => "rad/s",
+                Unit::Hertz => "Hz",
             };
             let half = rows.len().div_ceil(2).max(4);
             ui.columns(if rows.len() > 6 { 2 } else { 1 }, |cols| {
@@ -582,6 +586,44 @@ fn operating_point(ui: &mut Ui, look: &Look, result: &circuito_sim::AnalysisResu
                             });
                         }
                     });
+                }
+            });
+        });
+}
+
+/// The poles, then the zeros, of a `.pz` result: position in rad/s and the frequency it means.
+fn pole_zero_list(ui: &mut Ui, look: &Look, result: &circuito_sim::AnalysisResult) {
+    let table = &result.table;
+    let col = |name: &str, i: usize| table.signal(name).and_then(|s| s.real(i)).unwrap_or(0.0);
+    if table.axis.is_empty() {
+        centred_message(ui, look, tr("No poles or zeros."));
+        return;
+    }
+    let h = (ui.available_height() - 22.0).max(40.0);
+    egui::ScrollArea::vertical()
+        .id_salt("pz-scroll")
+        .max_height(h)
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            eng_ui::properties(ui, "pz-table", |ui| {
+                let (mut poles, mut zeros) = (0, 0);
+                for i in 0..table.axis.len() {
+                    let is_zero = col("zero", i) > 0.5;
+                    let label = if is_zero {
+                        zeros += 1;
+                        trf("Zero {}", &[&zeros.to_string()])
+                    } else {
+                        poles += 1;
+                        trf("Pole {}", &[&poles.to_string()])
+                    };
+                    let (re, im) = (col("Re(s)", i), col("Im(s)", i));
+                    let mut text = eng(re, "rad/s");
+                    if im != 0.0 {
+                        let sign = if im < 0.0 { "−" } else { "+" };
+                        text.push_str(&format!(" {sign} j{}", eng(im.abs(), "rad/s")));
+                    }
+                    text.push_str(&format!("  ·  {}", eng(col("|s|/2pi", i), "Hz")));
+                    eng_ui::property(ui, look, &label, |ui| value(ui, look, &text));
                 }
             });
         });
