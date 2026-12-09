@@ -464,7 +464,10 @@ pub fn simulation(ui: &mut Ui, look: &Look, ws: &mut Workspace, cmds: &mut Vec<C
             let footer = footer_text(&result, elapsed);
             if result.kind == circuito_sim::Kind::Pz {
                 pole_zero_list(ui, look, &result);
-            } else if matches!(result.kind, circuito_sim::Kind::Op | circuito_sim::Kind::Tf) {
+            } else if matches!(
+                result.kind,
+                circuito_sim::Kind::Op | circuito_sim::Kind::Tf | circuito_sim::Kind::Sens
+            ) {
                 operating_point(ui, look, &result);
             } else {
                 let signals = plot::signals(&result);
@@ -574,6 +577,7 @@ fn operating_point(ui: &mut Ui, look: &Look, result: &circuito_sim::AnalysisResu
                 Unit::Ohm => "Ω",
                 Unit::RadPerSecond => "rad/s",
                 Unit::Hertz => "Hz",
+                Unit::VoltPerOhm => "V/Ω",
             };
             let half = rows.len().div_ceil(2).max(4);
             ui.columns(if rows.len() > 6 { 2 } else { 1 }, |cols| {

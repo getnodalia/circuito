@@ -56,6 +56,7 @@ pub fn simulate(
         ),
         Analysis::Tf { output, source } => run_tf(netlist, output, source, options, control),
         Analysis::Pz { output, source } => run_pz(netlist, output, source, options, control),
+        Analysis::Sens { output } => run_sens(netlist, output, options, control),
         Analysis::Noise {
             output,
             reference,
@@ -793,6 +794,137 @@ fn run_tf(
                 signal(format!("Rin({upper})"), Unit::Ohm, rin),
                 signal(format!("Rout({out_name})"), Unit::Ohm, rout),
             ],
+        },
+        info,
+    })
+}
+
+/// The most parameters `.sens` perturbs: each costs two operating-point solutions.
+const MAX_SENS_PARAMS: usize = 500;
+/// The relative perturbation of a parameter in `.sens`.
+const SENS_STEP: f64 = 1.0e-4;
+
+/// `.sens V(out)`: the DC sensitivity of a node voltage to the value of every resistor and every
+/// independent source.
+///
+/// Each parameter is moved by `±SENS_STEP` of its value (an absolute 1e-4 V or 1e-7 A step for a
+/// source that is zero) and the operating point solved again with tightened tolerances; the
+/// sensitivity is the central difference. That is the derivative of the full nonlinear solution,
+/// not of a linearisation, and it needs no knowledge of the device models. The truncation error
+/// of a central difference is of order `SENS_STEP²`. Capacitors and inductors have no effect at
+/// DC and semiconductor model parameters are not perturbed.
+fn run_sens(
+    netlist: &Netlist,
+    output: &str,
+    opts: &Options,
+    ctl: &Control,
+) -> Result<AnalysisResult, SimError> {
+    use circuito_core::netlist::Element;
+    let tight = Options {
+        reltol: opts.reltol.min(1.0e-9),
+        vntol: opts.vntol.min(1.0e-12),
+        abstol: opts.abstol.min(1.0e-15),
+        ..opts.clone()
+    };
+    let work = std::cell::Cell::new((0_usize, 0_usize));
+    let read = |n: &Netlist| -> Result<f64, SimError> {
+        let r = simulate(n, &Analysis::Op, &tight, ctl)?;
+        let (it, fa) = work.get();
+        work.set((it + r.info.newton_iterations, fa + r.info.factorizations));
+        let want = format!("V({output})");
+        r.table
+            .signal(&want)
+            .and_then(|s| s.real(0))
+            .ok_or_else(|| SimError::Invalid(format!(".sens: there is no node `{output}`")))
+    };
+    let base_netlist = Netlist {
+        step: None,
+        ..netlist.clone()
+    };
+    let base_value = read(&base_netlist)?;
+    // The parameters: name, value, unit of the sensitivity.
+    let mut params: Vec<(String, f64, Unit)> = Vec::new();
+    for e in &netlist.elements {
+        match e {
+            Element::Resistor { name, value, .. } => {
+                params.push((name.clone(), *value, Unit::VoltPerOhm));
+            }
+            Element::VSource { name, source, .. } => {
+                params.push((name.clone(), source.dc_value(), Unit::Ratio));
+            }
+            Element::ISource { name, source, .. } => {
+                params.push((name.clone(), source.dc_value(), Unit::Ohm));
+            }
+            _ => {}
+        }
+    }
+    if params.len() > MAX_SENS_PARAMS {
+        return Err(SimError::TooLarge(format!(
+            ".sens perturbs up to {MAX_SENS_PARAMS} resistors and sources; this circuit has {}",
+            params.len()
+        )));
+    }
+    let out_name = format!("V({})", output.to_uppercase());
+    let mut signals = vec![Signal {
+        name: out_name.clone(),
+        unit: Unit::Volt,
+        values: Values::Real(vec![base_value]),
+    }];
+    let mut warnings = model_warnings(netlist);
+    for (name, value, unit) in &params {
+        ctl.check()?;
+        let h = if *value != 0.0 {
+            SENS_STEP * value.abs()
+        } else if *unit == Unit::Ohm {
+            1.0e-7
+        } else {
+            1.0e-4
+        };
+        let vary = |v: f64| -> Result<f64, SimError> {
+            let n = base_netlist
+                .with_step_value(name, v)
+                .map_err(|e| SimError::Invalid(format!(".sens: {name}: {e}")))?;
+            read(&n)
+        };
+        let d = (vary(value + h)? - vary(value - h)?) / (2.0 * h);
+        if !d.is_finite() {
+            return Err(SimError::NonFinite(format!("the sensitivity to {name}")));
+        }
+        signals.push(Signal {
+            name: format!("d{out_name}/d{name}"),
+            unit: *unit,
+            values: Values::Real(vec![d]),
+        });
+        signals.push(Signal {
+            name: format!("{name}*d{out_name}/d{name}"),
+            unit: Unit::Volt,
+            values: Values::Real(vec![d * value]),
+        });
+    }
+    if params.is_empty() {
+        warnings.push("the circuit has no resistors or independent sources to perturb".into());
+    }
+    let (newton_iterations, factorizations) = work.get();
+    let stats = Stats {
+        newton_iterations,
+        factorizations,
+        ..Stats::default()
+    };
+    let info = make_info(
+        opts,
+        format!(".sens V({output})"),
+        &stats,
+        "newton".into(),
+        None,
+        None,
+        warnings,
+    );
+    Ok(AnalysisResult {
+        kind: Kind::Sens,
+        table: Table {
+            axis_name: "sens".into(),
+            axis: vec![0.0],
+            signals,
         },
         info,
     })

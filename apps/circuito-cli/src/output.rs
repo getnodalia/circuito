@@ -76,7 +76,7 @@ pub fn table(w: &mut dyn Write, r: &AnalysisResult) -> io::Result<()> {
     }
     let cols = columns(r);
     let rows = cols.first().map_or(0, |c| c.cells.len());
-    if matches!(r.table.axis_name.as_str(), "op" | "tf") {
+    if matches!(r.table.axis_name.as_str(), "op" | "tf" | "sens") {
         let width = r
             .table
             .signals
@@ -99,6 +99,7 @@ pub fn table(w: &mut dyn Write, r: &AnalysisResult) -> io::Result<()> {
                     circuito_sim::Unit::Ohm => " Ω",
                     circuito_sim::Unit::RadPerSecond => " rad/s",
                     circuito_sim::Unit::Hertz => " Hz",
+                    circuito_sim::Unit::VoltPerOhm => " V/Ω",
                 });
             writeln!(
                 w,
@@ -187,6 +188,7 @@ fn signal_json(s: &Signal) -> Value {
         circuito_sim::Unit::Ohm => "ohm",
         circuito_sim::Unit::RadPerSecond => "rad/s",
         circuito_sim::Unit::Hertz => "Hz",
+        circuito_sim::Unit::VoltPerOhm => "V/ohm",
     };
     match &s.values {
         Values::Real(v) => json!({

@@ -1106,6 +1106,22 @@ fn sim_lists_the_poles_and_zeros_of_a_high_pass() {
     assert!(out(&t).contains("Re(s)"), "{}", out(&t));
 }
 
+// ---- sim: .sens ---------------------------------------------------------------------------------
+
+#[test]
+fn sim_prints_the_sensitivities_of_a_divider() {
+    let net = "div\nV1 in 0 10\nR1 in out 3k\nR2 out 0 1k\n.sens V(out)\n";
+    let o = run_stdin(&["sim", "-", "--json"], net.as_bytes());
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    let v: serde_json::Value = serde_json::from_str(&out(&o)).unwrap();
+    let sigs = v["results"][0]["signals"].as_array().unwrap();
+    let d = sigs.iter().find(|s| s["name"] == "dV(OUT)/dR1").unwrap();
+    assert!(rel(d["values"][0].as_f64().unwrap(), -10.0 * 1e3 / 16e6) < 1e-6);
+    assert_eq!(d["unit"], "V/ohm");
+    let t = run_stdin(&["sim", "-"], net.as_bytes());
+    assert!(out(&t).contains("dV(OUT)/dR2"), "{}", out(&t));
+}
+
 // ---- sim: .four ---------------------------------------------------------------------------------
 
 const SQUARE_FOUR: &str =

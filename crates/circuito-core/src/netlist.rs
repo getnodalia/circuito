@@ -830,6 +830,12 @@ pub enum Analysis {
         /// The independent source that is the input.
         source: String,
     },
+    /// DC sensitivity of a node voltage to the value of every resistor and every independent
+    /// source, at the operating point.
+    Sens {
+        /// The node whose voltage is the output.
+        output: String,
+    },
 }
 
 impl Analysis {
@@ -845,7 +851,9 @@ impl Analysis {
             })
         };
         match self {
-            Analysis::Op | Analysis::Tf { .. } | Analysis::Pz { .. } => Ok(()),
+            Analysis::Op | Analysis::Tf { .. } | Analysis::Pz { .. } | Analysis::Sens { .. } => {
+                Ok(())
+            }
             Analysis::Dc {
                 start, stop, step, ..
             } => {
@@ -924,6 +932,7 @@ impl Analysis {
             Analysis::Noise { .. } => ".noise",
             Analysis::Tf { .. } => ".tf",
             Analysis::Pz { .. } => ".pz",
+            Analysis::Sens { .. } => ".sens",
         }
     }
 }
@@ -981,6 +990,7 @@ impl fmt::Display for Analysis {
             }
             Analysis::Tf { output, source } => write!(f, ".tf V({output}) {source}"),
             Analysis::Pz { output, source } => write!(f, ".pz V({output}) {source}"),
+            Analysis::Sens { output } => write!(f, ".sens V({output})"),
             Analysis::Tran {
                 tstep,
                 tstop,
@@ -1454,6 +1464,14 @@ impl Netlist {
                 if self.nodes.lookup(output).is_none() {
                     return Err(NetlistError::BadValue {
                         element: card.into(),
+                        message: format!("there is no node `{output}` in the circuit"),
+                    });
+                }
+            }
+            if let Analysis::Sens { output } = a {
+                if self.nodes.lookup(output).is_none() {
+                    return Err(NetlistError::BadValue {
+                        element: ".sens".into(),
                         message: format!("there is no node `{output}` in the circuit"),
                     });
                 }

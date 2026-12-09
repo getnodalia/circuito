@@ -152,6 +152,20 @@ second-order networks, a finite zero, a double zero at the origin, relative degr
 three-stage ladder (the roots of its polynomial, solved by an independent routine) and a diode's
 small-signal pole. A multiple root is found to about the square root of the rounding error.
 
+## DC sensitivity (`.sens`)
+
+`.sens V(out)` reports the derivative of a node voltage with respect to the value of every
+resistor and every independent source, in volts per ohm, per volt (a pure ratio) or per ampere
+(ohms), and the same times the value (volts for a 100 % change). Each parameter is moved by
+±1e-4 of its value (an absolute 1e-4 V or 1e-7 A for a source that is zero), the operating point
+is solved again with the tolerances tightened to at most 1e-9 relative, 1e-12 V and 1e-15 A, and
+the sensitivity is the central difference. It therefore differentiates the full nonlinear
+solution, with truncation error of order 1e-8 relative, at the cost of two solutions per
+parameter (at most 500 parameters). Capacitors and inductors have no DC effect; device model
+parameters, the temperature and controlled-source gains are not perturbed. Checked in
+`tests/sens.rs` against a divider, a current source into a resistance, a bridge and the implicit
+derivative of a diode circuit.
+
 ## Fourier analysis (`.four`)
 
 `.four freq [harmonics] V(node) [I(elem) ...]` analyses the last full period
