@@ -1,0 +1,124 @@
+# Parity matrix
+
+What Circuito does today against what an engineer expects from the established tools in each
+area, one row per capability. It is the work list for the next releases and is updated in the same
+pull request that changes a row.
+
+**Revision 1, 2026-12-09, against Circuito 0.7.1 plus `.meas`.** Every row is graded by what runs
+and is tested here, not by whether a menu exists. Grades are our own estimates unless the evidence
+column cites a test.
+
+Reference tools by area: schematic and board (KiCad, Altium Designer, OrCAD), simulation (LTspice,
+ngspice, OrCAD PSpice, Proteus), electrical documentation (EPLAN), control and PLC (EPLAN,
+Proteus). They are named only to say which behaviour a row is measured against. Nothing from them
+is read, copied or run; the references used are the public file-format and model documentation and
+the textbooks cited in each crate README.
+
+## Grades
+
+| Grade | Meaning |
+|---|---|
+| Not started | Nothing exists |
+| Planned | Designed or listed, no code |
+| Experimental | Runs, tested on hand-written inputs only; do not rely on it |
+| Partial | Useful for part of the job; the missing part is named |
+| Functional | Does the job for the supported scope, with tests |
+| Validated | Functional, and checked against analytic or published reference values |
+
+No row is graded above Validated: nothing here is production-mature, certified or fit for
+safety-critical use, and no output has been compared with another simulator's.
+
+## Schematic capture
+
+| Capability | Grade | Evidence and gaps |
+|---|---|---|
+| Place, wire, move, rotate, mirror, copy, undo | Partial | Editing steps unit-tested; mouse interaction checked by hand on Linux only |
+| Net labels, power ports, no-connect flags | Functional | ERC and extraction tests |
+| Hierarchical sheets and buses | Not started | One sheet at a time; KiCad hierarchical sheets are read on import only |
+| Symbol library | Partial | Built-in parts only; no library editor, no user parts |
+| Symbol libraries from other tools (`.kicad_sym`) | Planned | |
+| Electrical rules check | Functional | 25 rules with stable codes |
+| Annotation, cross-probing to the board | Not started | |
+| Circuit as code (`.circ`) | Functional | Round trip and simulation tests |
+
+## Simulation
+
+| Capability | Grade | Evidence and gaps |
+|---|---|---|
+| DC operating point, DC sweep | Validated | Dividers, bridge, controlled sources, diode, BJT, MOSFET, op-amp (`tests/dc.rs`) |
+| AC small-signal | Validated | RC, series RLC, transformer, small-signal gain (`tests/ac.rs`) |
+| Transient | Validated | RC, RL, RLC, LC closed forms; measured order 2 and 1 (`tests/tran.rs`) |
+| Noise | Validated for resistors and diodes | Thermal, kT/C, shot; transistor and flicker noise not modelled |
+| `.step` parametric sweeps | Functional | One card, one target |
+| `.meas` measurements (max, min, pp, avg, rms, integ, find/at, find/when, when, trig/targ) | Validated | RC step, RC low pass and series RLC closed forms, sine rms (`tests/measure.rs`); no `FROM/TO` on trig/targ, no `LAST`, no expressions of several signals |
+| `.tf`, `.four`, `.sens`, `.pz`, `.disto` | Not started | Parsed as errors, never skipped |
+| Monte Carlo and worst case | Planned | |
+| `.param` stepping, subcircuit parameters, `.include`, `.lib` | Not started | A netlist never reads another file; paste the contents |
+| Devices: R C L K V I E G F H, D, BJT, MOSFET level 1, switch, op-amp | Functional | Gummel-Poon extras, Meyer capacitances, bulk diodes, BSIM not modelled |
+| Vendor SPICE model files | Not started | Needs `.include`/`.lib` design that keeps the no-file-access rule |
+| Digital and mixed-signal simulation | Not started | |
+| Power electronics (switched converters, magnetics, losses) | Partial | Switch and diode models exist; no converter library, no loss analysis, not checked against a converter reference |
+| Signal and power integrity | Not started | |
+| Comparison with another simulator's output | Not done | |
+
+## PCB design
+
+| Capability | Grade | Evidence and gaps |
+|---|---|---|
+| Board model, layers, footprints, tracks, vias | Functional | `circuito_pcb` tests |
+| Design rules check | Functional | Boundary-tested at the rule value and 1 nm below |
+| Interactive routing | Partial | Corner flip and vias; no push-and-shove or walkaround |
+| Autorouter | Planned | |
+| Copper zones | Partial | Shown from imported fills; no zone fill engine (needs our own polygon boolean) |
+| Footprint library | Partial | 12 packages, dimensions nominal and not compared with datasheets or IPC |
+| Bottom-side placement and flip | Not started | |
+| 3D models and 3D view | Not started | The realistic top view is inferred bodies, not 3D |
+| Differential pairs, length matching, impedance control | Not started | |
+| Forward and back annotation from the schematic | Not started | |
+
+## Manufacturing outputs
+
+| Capability | Grade | Evidence and gaps |
+|---|---|---|
+| Gerber RS-274X/X2, Excellon, pick-and-place, BOM CSV | Experimental | Round-trips through our own readers; never opened in an external CAM viewer |
+| IPC-2581, ODB++, assembly drawings, fabrication notes | Not started | |
+
+## Interchange
+
+| Capability | Grade | Evidence and gaps |
+|---|---|---|
+| KiCad `.kicad_pcb` import and export, `.kicad_sch` import, `.kicad_mod` import | Experimental | Hand-written inputs from the public format; KiCad has not opened our output |
+| LTspice `.asc`, Eagle, EasyEDA, Altium formats | Planned | |
+| SPICE netlist read and write | Functional | Round-trip tests |
+
+## Electrical, control and embedded
+
+| Capability | Grade | Evidence and gaps |
+|---|---|---|
+| Electrical installation design, single-line and multi-line diagrams | Not started | |
+| Cable and wiring documentation, terminal plans | Not started | |
+| Aircraft electrical systems | Not started | |
+| Control systems design | Not started | Lives in Ábaco (block diagrams, state space); not linked to Circuito |
+| PLC programming and simulation (IEC 61131-3) | Not started | |
+| Embedded and FPGA workflows | Not started | |
+
+## What the next releases target
+
+Ranked by how many engineers each unblocks:
+
+1. Simulation completeness that LTspice users rely on: `.tf`, `.four`, `.step param`, subcircuit
+   parameters, Monte Carlo, a loss-aware power-converter example validated against its textbook
+   averages.
+2. Board editing: push-and-shove, zone fill (own polygon boolean), bottom side, a datasheet-checked
+   footprint library.
+3. Opening a Gerber set in an external viewer and recording the result, then a comparison table
+   against another simulator's output on the same netlists.
+4. Hierarchical sheets, buses, user parts and a symbol library editor.
+5. The electrical-documentation and PLC rows: designed with Ábaco's control engines before any
+   code is written.
+
+## Revision history
+
+| Revision | Date | Change |
+|---|---|---|
+| 1 | 2026-12-09 | First matrix; `.meas` added to simulation |

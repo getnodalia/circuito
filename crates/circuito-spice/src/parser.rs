@@ -3,11 +3,11 @@
 //!
 //! Supported: the title line, comments (`*` at line start, `;` and ` $` inline), continuation lines
 //! (`+`), case-insensitive input, SI suffixes, `.param` with `{expr}`, `.model`, `.subckt`/`.ends`
-//! (no parameters, no nested definitions), `.options`, `.temp`, `.op`, `.dc`, `.ac`, `.tran`, `.end`,
-//! and elements R C L V I D E G F H K S Q M U X.
+//! (no parameters, no nested definitions), `.options`, `.temp`, `.op`, `.dc`, `.ac`, `.tran`, `.noise`, `.step`, `.meas`, `.ic`, `.nodeset`,
+//! `.end`, and elements R C L V I D E G F H K S Q M U X.
 //!
-//! `.print`, `.plot`, `.probe`, `.save`, `.width`, `.meas` and `.measure` are ignored
-//! with a warning. `.include`, `.lib`, `.global`, `.noise`, `.step`, `.tf`, `.four` and other
+//! `.print`, `.plot`, `.probe`, `.save` and `.width` are ignored
+//! with a warning. `.include`, `.lib`, `.global`, `.tf`, `.four` and other
 //! unsupported commands are errors, never silently skipped. A netlist can never make this reader
 //! open a file.
 
@@ -792,6 +792,41 @@ impl Reader {
         Ok(())
     }
 
+    /// `.meas [tran|ac|dc] NAME ...`; see `circuito_core::measure` for the grammar.
+    fn measure(&mut self, line: usize, cmd: &str, raw: &str) -> Result<(), ParseError> {
+        if self.nl.measures.len() >= circuito_core::measure::MAX_MEASURES {
+            return err(
+                line,
+                format!(
+                    "{cmd}: at most {} measurements are supported",
+                    circuito_core::measure::MAX_MEASURES
+                ),
+            );
+        }
+        let words = measure_words(raw);
+        let m =
+            parse_measure(&words, |what, t| self.value(line, cmd, what, t)).map_err(|message| {
+                ParseError {
+                    line,
+                    message: format!("{cmd}: {message}"),
+                }
+            })?;
+        if self
+            .nl
+            .measures
+            .iter()
+            .any(|o| o.name.eq_ignore_ascii_case(&m.name))
+        {
+            return err(line, format!("{cmd}: `{}` is defined twice", m.name));
+        }
+        m.validate().map_err(|message| ParseError {
+            line,
+            message: format!("{cmd}: {message}"),
+        })?;
+        self.nl.measures.push(m);
+        Ok(())
+    }
+
     fn options(&mut self, line: usize, toks: &[String]) -> Result<(), ParseError> {
         for t in &toks[1..] {
             match split_kv(t) {
@@ -863,7 +898,13 @@ impl Reader {
                 }
                 None => err(line, ".ends without a matching .subckt"),
             },
-            ".print" | ".plot" | ".probe" | ".save" | ".width" | ".meas" | ".measure" | ".title" => {
+            ".meas" | ".measure" => {
+                if self.current.is_some() {
+                    return err(line, format!("{cmd} is not allowed inside .subckt"));
+                }
+                self.measure(line, &cmd, raw)
+            }
+            ".print" | ".plot" | ".probe" | ".save" | ".width" | ".title" => {
                 self.warn(line, format!("{cmd} is ignored: every node voltage and branch current is always returned"));
                 Ok(())
             }
@@ -890,6 +931,253 @@ impl Reader {
             _ => err(line, format!("unknown command `{}`", toks[0])),
         }
     }
+}
+
+/// The words of a `.meas` line after the card name. Unlike the other cards, parentheses stay
+/// (`db(v(out))` is one word), spaces inside them are dropped, and `a = b` becomes `a=b`.
+fn measure_words(raw: &str) -> Vec<String> {
+    let body = raw.trim_start();
+    let body = body
+        .split_once(char::is_whitespace)
+        .map_or("", |(_, rest)| rest);
+    let mut text = String::with_capacity(body.len());
+    let mut depth = 0usize;
+    for c in body.chars() {
+        match c {
+            '(' => depth += 1,
+            ')' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+        if c.is_whitespace() && depth > 0 {
+            continue;
+        }
+        text.push(c);
+    }
+    let mut spaced = String::with_capacity(text.len() + 8);
+    for c in text.chars() {
+        if c == '=' {
+            spaced.push('=');
+            spaced.push('\u{1}');
+        } else {
+            spaced.push(c);
+        }
+    }
+    // `a = b`: drop the white space on both sides of the equals sign.
+    let mut out = String::with_capacity(spaced.len());
+    let mut chars = spaced.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '\u{1}' {
+            while chars.peek().is_some_and(|n| n.is_whitespace()) {
+                chars.next();
+            }
+        } else if c.is_whitespace() && chars.peek() == Some(&'=') {
+            continue;
+        } else {
+            out.push(c);
+        }
+    }
+    out.replace('\u{1}', "")
+        .split_whitespace()
+        .map(str::to_string)
+        .collect()
+}
+
+/// `key=value` with the key compared ignoring case; `None` when `t` is not that key.
+fn key_value<'a>(t: &'a str, key: &str) -> Option<&'a str> {
+    let (k, v) = t.split_once('=')?;
+    k.eq_ignore_ascii_case(key).then_some(v)
+}
+
+/// Read the words of a `.meas` card after the card name.
+fn parse_measure(
+    words: &[String],
+    value: impl Fn(&str, &str) -> Result<f64, ParseError>,
+) -> Result<circuito_core::measure::Measure, String> {
+    use circuito_core::measure::{Crossing, Expr, Func, Measure, MeasureOn, Spec};
+    let num = |what: &str, t: &str| value(what, t).map_err(|e| e.message);
+    let mut i = 0;
+    let on = match words.first().map(|w| w.to_ascii_lowercase()).as_deref() {
+        Some("tran") => Some(MeasureOn::Tran),
+        Some("ac") => Some(MeasureOn::Ac),
+        Some("dc") => Some(MeasureOn::Dc),
+        Some("op" | "noise") => {
+            return Err("measurements read .dc, .ac and .tran results".into());
+        }
+        _ => None,
+    };
+    if on.is_some() {
+        i += 1;
+    }
+    let usage = "expected `.meas [tran|ac|dc] NAME MAX|MIN|PP|AVG|RMS|INTEG expr [FROM= TO=]`, `FIND expr AT=x`, `FIND expr WHEN expr=level [RISE|FALL|CROSS=n]`, `WHEN expr=level [RISE|FALL|CROSS=n]` or `TRIG expr VAL=a ... TARG expr VAL=b ...`";
+    let Some(name) = words.get(i) else {
+        return Err(usage.into());
+    };
+    let name = name.clone();
+    i += 1;
+    let Some(kind) = words.get(i).map(|w| w.to_ascii_lowercase()) else {
+        return Err(usage.into());
+    };
+    i += 1;
+    let rest = &words[i..];
+    // `expr=level` (WHEN) and the optional edge words that follow it.
+    let crossing = |rest: &[String], first: &str| -> Result<(Crossing, usize), String> {
+        let (lhs, level) = first
+            .split_once('=')
+            .ok_or_else(|| format!("`{first}`: expected `signal=level`"))?;
+        let expr = Expr::parse(lhs)?;
+        let level = num("level", level)?;
+        let (edge, n, used) = edge_words(rest, num)?;
+        Ok((
+            Crossing {
+                expr,
+                level,
+                edge,
+                n,
+            },
+            used,
+        ))
+    };
+    let spec = match kind.as_str() {
+        "max" | "min" | "pp" | "avg" | "rms" | "integ" => {
+            let func = match kind.as_str() {
+                "max" => Func::Max,
+                "min" => Func::Min,
+                "pp" => Func::Pp,
+                "avg" => Func::Avg,
+                "rms" => Func::Rms,
+                _ => Func::Integ,
+            };
+            let Some(e) = rest.first() else {
+                return Err(format!("{kind} needs a signal: {usage}"));
+            };
+            let expr = Expr::parse(e)?;
+            let (mut from, mut to) = (None, None);
+            for t in &rest[1..] {
+                if let Some(v) = key_value(t, "from") {
+                    from = Some(num("FROM", v)?);
+                } else if let Some(v) = key_value(t, "to") {
+                    to = Some(num("TO", v)?);
+                } else {
+                    return Err(format!(
+                        "`{t}` is not understood after the signal: use FROM= and TO="
+                    ));
+                }
+            }
+            Spec::Stat {
+                func,
+                expr,
+                from,
+                to,
+            }
+        }
+        "find" => {
+            let Some(e) = rest.first() else {
+                return Err(format!("find needs a signal: {usage}"));
+            };
+            let expr = Expr::parse(e)?;
+            match rest.get(1) {
+                Some(t) if key_value(t, "at").is_some() => {
+                    if rest.len() != 2 {
+                        return Err(format!("`{}` follows AT= but nothing can", rest[2]));
+                    }
+                    Spec::FindAt {
+                        expr,
+                        at: num("AT", key_value(t, "at").unwrap_or(""))?,
+                    }
+                }
+                Some(t) if t.eq_ignore_ascii_case("when") => {
+                    let Some(first) = rest.get(2) else {
+                        return Err("WHEN needs `signal=level`".into());
+                    };
+                    let (when, used) = crossing(&rest[3..], first)?;
+                    if 3 + used != rest.len() {
+                        return Err(format!("`{}` is not understood after WHEN", rest[3 + used]));
+                    }
+                    Spec::FindWhen { expr, when }
+                }
+                _ => return Err(format!("find needs AT= or WHEN: {usage}")),
+            }
+        }
+        "when" => {
+            let Some(first) = rest.first() else {
+                return Err("WHEN needs `signal=level`".into());
+            };
+            let (when, used) = crossing(&rest[1..], first)?;
+            if 1 + used != rest.len() {
+                return Err(format!("`{}` is not understood after WHEN", rest[1 + used]));
+            }
+            Spec::When(when)
+        }
+        "trig" => {
+            // TRIG expr VAL=a [edge]  TARG expr VAL=b [edge]
+            let read = |at: usize, word: &str| -> Result<(Crossing, usize), String> {
+                let e = rest
+                    .get(at)
+                    .ok_or_else(|| format!("{word} needs a signal"))?;
+                let expr = Expr::parse(e)?;
+                let v = rest
+                    .get(at + 1)
+                    .and_then(|t| key_value(t, "val"))
+                    .ok_or_else(|| format!("{word} {e} needs VAL=level"))?;
+                let level = num("VAL", v)?;
+                let (edge, n, used) = edge_words(rest.get(at + 2..).unwrap_or(&[]), num)?;
+                Ok((
+                    Crossing {
+                        expr,
+                        level,
+                        edge,
+                        n,
+                    },
+                    at + 2 + used,
+                ))
+            };
+            let (trig, next) = read(0, "TRIG")?;
+            if !rest
+                .get(next)
+                .is_some_and(|t| t.eq_ignore_ascii_case("targ"))
+            {
+                return Err("TRIG must be followed by TARG".into());
+            }
+            let (targ, end) = read(next + 1, "TARG")?;
+            if end != rest.len() {
+                return Err(format!("`{}` is not understood after TARG", rest[end]));
+            }
+            Spec::TrigTarg { trig, targ }
+        }
+        other => return Err(format!("`{other}` is not a measurement: {usage}")),
+    };
+    Ok(Measure { name, on, spec })
+}
+
+/// `RISE=n`, `FALL=n` or `CROSS=n` at the start of `words`: the edge, the number and how many
+/// words were used. Nothing there means the first crossing of either edge.
+fn edge_words(
+    words: &[String],
+    num: impl Fn(&str, &str) -> Result<f64, String>,
+) -> Result<(circuito_core::measure::Edge, u32, usize), String> {
+    use circuito_core::measure::Edge;
+    let Some(w) = words.first() else {
+        return Ok((Edge::Cross, 1, 0));
+    };
+    for (key, edge) in [
+        ("rise", Edge::Rise),
+        ("fall", Edge::Fall),
+        ("cross", Edge::Cross),
+    ] {
+        if let Some(v) = key_value(w, key) {
+            let x = num(key, v)?;
+            if x < 1.0 || x.fract() != 0.0 || x > f64::from(circuito_core::measure::MAX_CROSSING) {
+                return Err(format!(
+                    "{key} must be a whole number from 1 to {}",
+                    circuito_core::measure::MAX_CROSSING
+                ));
+            }
+            // The check above bounds `x` to 1..=MAX_CROSSING, so the cast cannot lose anything.
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            return Ok((edge, x as u32, 1));
+        }
+    }
+    Ok((Edge::Cross, 1, 0))
 }
 
 /// Read a SPICE netlist.

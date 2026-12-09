@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Printing analysis results as aligned tables, CSV or JSON.
 
-use circuito_sim::{AnalysisResult, Signal, Values};
+use circuito_sim::{AnalysisResult, MeasureOutcome, Signal, Values};
 use serde_json::{json, Value};
 use std::io::{self, Write};
 
@@ -228,6 +228,34 @@ pub fn result_json(r: &AnalysisResult, step: Option<&(String, f64)>) -> Value {
         );
     }
     v
+}
+
+fn measure_value(v: f64) -> String {
+    num(v)
+}
+
+/// Print the `.meas` outcomes after a table or a CSV block; `comment` is `*` or `#`.
+pub fn measures(w: &mut dyn Write, comment: &str, list: &[MeasureOutcome]) -> io::Result<()> {
+    for m in list {
+        match &m.value {
+            Ok(v) => writeln!(w, "{comment} meas {} = {}", m.name, measure_value(*v))?,
+            Err(e) => writeln!(w, "{comment} meas {} FAILED: {e}", m.name)?,
+        }
+    }
+    Ok(())
+}
+
+/// The JSON for the `.meas` outcomes of one result.
+#[must_use]
+pub fn measures_json(list: &[MeasureOutcome]) -> Value {
+    Value::Array(
+        list.iter()
+            .map(|m| match &m.value {
+                Ok(v) => json!({ "name": m.name, "card": m.card, "value": f(*v) }),
+                Err(e) => json!({ "name": m.name, "card": m.card, "value": null, "error": e }),
+            })
+            .collect(),
+    )
 }
 
 /// The line that says which `.step` value the table after it was run at (nothing without one).

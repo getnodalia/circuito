@@ -7,6 +7,7 @@
 
 pub mod edit;
 pub mod library;
+pub mod measure;
 pub mod netlist;
 pub mod schematic;
 pub mod source;

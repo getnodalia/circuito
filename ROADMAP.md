@@ -30,10 +30,14 @@ functional, validated (against analytic or published references), production-mat
 | `.ic V(node)=` and `.nodeset V(node)=` | Functional for node voltages: checked against the RC charge and discharge closed forms; `.nodeset` only seeds Newton and is not a way to choose a state of a bistable circuit |
 | `.step` | Functional: one card per netlist, linear/decade/octave sweeps or a list over R, C, L, a source value or `TEMP`, at most 1000 values; the analysis runs once per value (cancelable) and the app draws a family of curves. Stepped transients are resampled onto one axis (the result says so); `.step param` and elements inside subcircuits are not supported |
 | `.noise` | Validated against closed forms: the thermal noise of a divider (4kT·R1‖R2), an RC low pass (4kTR/(1+(ωRC)²), 1e-9 relative), kT/C, diode shot noise and temperature scaling. Resistors, parasitic series resistances and diode shot noise only: transistor channel and flicker noise are not modelled and the result warns. Not compared with another simulator |
+| `.meas` | Validated: max, min, pp, avg, rms, integ over a window, find at / when, when, trig/targ, on `.dc`, `.ac` and `.tran` results (also stepped runs). Checked against the RC step and low pass, the series RLC (resonance and bandwidth) and the rms of a sine; `sim` prints them and exits 1 when one cannot be taken. Linear interpolation between samples, so accuracy follows the sample density |
 | Monte Carlo | Planned |
 | Zone fill, push-and-shove routing, autorouting, differential-pair rules | Planned (zone fill and push-and-shove need a polygon boolean engine of our own, which does not exist yet) |
 | Comparison with another simulator's output | Not done |
 | PLC, industrial electrical, FPGA, embedded | Planned |
+
+The row-by-row comparison with what engineers expect from the established tools is in
+[`docs/parity.md`](docs/parity.md).
 
 ## Next
 

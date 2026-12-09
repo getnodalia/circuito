@@ -18,7 +18,8 @@ SI suffixes, `.param` with `{expr}`, `.model` (D, NPN, PNP, NMOS, PMOS, SW, OPAM
 (text after it is ignored), elements R C L V I D E G F H K S Q M U X, sources with DC, AC, SIN,
 PULSE, PWL and EXP.
 
-`.print .plot .probe .save .width .meas .measure` are ignored with a warning. `.ic V(node)=value`
+`.meas` (`.measure`) is read: `MAX MIN PP AVG RMS INTEG`, `FIND ... AT`, `FIND ... WHEN`, `WHEN` and `TRIG/TARG`, for `.dc`, `.ac` and `.tran`
+(see `circuito_core::measure`). `.print .plot .probe .save .width` are ignored with a warning. `.ic V(node)=value`
 and `.nodeset V(node)=value` are read (node voltages only, top level only).
 `.include .lib .global .tf .four` and anything else are errors, never silently
 skipped. A netlist can never make the reader open a file. Input is limited to 16 MiB and 64 KiB per

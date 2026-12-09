@@ -8,6 +8,7 @@
 //! `Display` on [`Netlist`] writes canonical SPICE text that the reader in `circuito-spice` parses
 //! back to an equal netlist.
 
+use crate::measure::Measure;
 use crate::source::Source;
 use crate::value::format_value;
 use serde::{Deserialize, Serialize};
@@ -1166,6 +1167,8 @@ pub struct Netlist {
     pub nodesets: Vec<(NodeId, f64)>,
     /// `.step`: run every analysis once per value of one element (or of the temperature).
     pub step: Option<Step>,
+    /// `.meas` cards in file order.
+    pub measures: Vec<Measure>,
 }
 
 impl Default for Netlist {
@@ -1189,6 +1192,7 @@ impl Netlist {
             options: BTreeMap::new(),
             initial_conditions: Vec::new(),
             nodesets: Vec::new(),
+            measures: Vec::new(),
             step: None,
         }
     }
@@ -1293,6 +1297,26 @@ impl Netlist {
                 if !self.elements.iter().any(|e| e.nodes().contains(node)) {
                     return bad(format!("node `{name}` is not connected to any element"));
                 }
+            }
+        }
+        if self.measures.len() > crate::measure::MAX_MEASURES {
+            return Err(NetlistError::BadValue {
+                element: ".meas".into(),
+                message: format!(
+                    "at most {} measurements are supported",
+                    crate::measure::MAX_MEASURES
+                ),
+            });
+        }
+        let mut measure_names = std::collections::HashSet::new();
+        for m in &self.measures {
+            let bad = |message: String| NetlistError::BadValue {
+                element: ".meas".into(),
+                message,
+            };
+            m.validate().map_err(bad)?;
+            if !measure_names.insert(m.name.to_uppercase()) {
+                return Err(bad(format!("`{}` is defined twice", m.name)));
             }
         }
         if let Some(step) = &self.step {
@@ -1446,6 +1470,7 @@ impl Netlist {
             initial_conditions: self.initial_conditions.clone(),
             nodesets: self.nodesets.clone(),
             step: self.step.clone(),
+            measures: self.measures.clone(),
         };
         let mut stack: Vec<String> = Vec::new();
         for e in &self.elements {
@@ -1982,6 +2007,9 @@ impl fmt::Display for Netlist {
         }
         for a in &self.analyses {
             let _ = writeln!(s, "{a}");
+        }
+        for m in &self.measures {
+            let _ = writeln!(s, "{m}");
         }
         s.push_str(".end\n");
         f.write_str(&s)

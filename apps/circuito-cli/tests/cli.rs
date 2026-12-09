@@ -951,3 +951,47 @@ fn a_noise_card_prints_the_density_in_volts_per_root_hertz() {
         "{table}"
     );
 }
+
+// ---- sim: .meas ---------------------------------------------------------------------------------
+
+const RC_MEAS: &str = "rc\nV1 in 0 AC 1\nR1 in out 1k\nC1 out 0 1u\n.ac dec 400 1 100k\n\
+.meas ac fc when db(v(out))=-3.0102999566398 fall=1\n";
+
+fn meas_value(text: &str, name: &str) -> f64 {
+    let prefix = format!("meas {name} = ");
+    let line = text
+        .lines()
+        .find(|l| l.contains(&prefix))
+        .unwrap_or_else(|| panic!("no `{prefix}` line in:\n{text}"));
+    line.split(" = ").nth(1).unwrap().trim().parse().unwrap()
+}
+
+#[test]
+fn sim_prints_measurements_after_each_result_in_every_format() {
+    let fc = 1.0 / (2.0 * std::f64::consts::PI * 1e3 * 1e-6);
+    for (flag, comment) in [("table", "* meas"), ("csv", "# meas")] {
+        let o = run_stdin(&["sim", "-", "--format", flag], RC_MEAS.as_bytes());
+        assert_eq!(code(&o), 0, "{}", errtext(&o));
+        let text = out(&o);
+        assert!(text.contains(comment), "{text}");
+        assert!(rel(meas_value(&text, "fc"), fc) < 1e-6, "{text}");
+    }
+    let o = run_stdin(&["sim", "-", "--json"], RC_MEAS.as_bytes());
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    let v: serde_json::Value = serde_json::from_str(&out(&o)).unwrap();
+    let m = &v["results"][0]["measures"][0];
+    assert_eq!(m["name"], "fc");
+    assert!(rel(m["value"].as_f64().unwrap(), fc) < 1e-6);
+    assert!(m["card"].as_str().unwrap().starts_with(".meas ac fc when"));
+}
+
+#[test]
+fn a_measurement_that_cannot_be_taken_fails_the_run_but_still_prints_the_rest() {
+    let text = format!("{RC_MEAS}.meas ac never when v(out)=5 rise=1\n");
+    let o = run_stdin(&["sim", "-", "--csv"], text.as_bytes());
+    assert_eq!(code(&o), 1);
+    assert!(errtext(&o).contains(".meas never"), "{}", errtext(&o));
+    let s = out(&o);
+    assert!(s.contains("# meas fc = "), "{s}");
+    assert!(s.contains("# meas never FAILED"), "{s}");
+}
