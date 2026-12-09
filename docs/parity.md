@@ -4,7 +4,7 @@ What Circuito does today against what an engineer expects from the established t
 area, one row per capability. It is the work list for the next releases and is updated in the same
 pull request that changes a row.
 
-**Revision 4, 2026-12-09, against Circuito 0.7.1 plus `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.** Every row is graded by what runs
+**Revision 4, 2026-12-09, against Circuito 0.8.0, which includes `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.** Every row is graded by what runs
 and is tested here, not by whether a menu exists. Grades are our own estimates unless the evidence
 column cites a test.
 
