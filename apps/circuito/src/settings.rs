@@ -36,6 +36,8 @@ pub struct Settings {
     pub language: String,
     /// Run a circuit's analyses as soon as it opens.
     pub auto_run: bool,
+    /// Fill a board's pours again as it is edited (once it has been edited, never on opening).
+    pub auto_fill: bool,
     pub show_grid: bool,
     pub show_navigator: bool,
     pub show_properties: bool,
@@ -58,6 +60,7 @@ impl Default for Settings {
             native_window_controls: false,
             language: "auto".into(),
             auto_run: true,
+            auto_fill: true,
             show_grid: true,
             show_navigator: true,
             show_properties: true,

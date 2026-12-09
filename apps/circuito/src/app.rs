@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::time::Duration;
 
+use circuito_app::boardedit::FillOutcome;
 use circuito_app::commands::Cmd;
 use circuito_app::document::{self, Circuit, Sample};
 use circuito_app::editing::Tool;
@@ -770,10 +771,12 @@ impl App {
                         .find(|d| d.id == id)
                         .map(|d| d.fill_done(rev, *result));
                     match said {
-                        Some(Ok(true)) => self.toast(tr("Pours filled.")),
-                        Some(Ok(false)) => self.toast(tr("The pours were already filled.")),
-                        Some(Err(message)) => self.toast(message),
-                        None => {}
+                        Some(Ok(FillOutcome::Filled)) => self.toast(tr("Pours filled.")),
+                        Some(Ok(FillOutcome::Unchanged)) => {
+                            self.toast(tr("The pours were already filled."));
+                        }
+                        Some(Err(message)) if !message.is_empty() => self.toast(message),
+                        Some(Ok(FillOutcome::Quiet) | Err(_)) | None => {}
                     }
                 }
                 Msg::BoardChecked { id, rev, report } => {
@@ -1204,9 +1207,10 @@ impl App {
 
     /// Start filling the pours of the boards that were asked to, each on a thread of its own.
     fn fill_boards(&mut self, ctx: &egui::Context) {
+        let auto = self.settings.auto_fill;
         let mut failed = false;
         for doc in self.ws.docs_mut() {
-            let Some((board, rev)) = doc.fill_wanted() else {
+            let Some((board, rev)) = doc.fill_wanted(auto) else {
                 continue;
             };
             let (tx, id, wake) = (self.tx.clone(), doc.id, ctx.clone());

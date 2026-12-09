@@ -131,6 +131,11 @@ pub struct Open {
     pub fill_asked: bool,
     /// The pours are being filled on a thread of their own.
     pub fill_busy: bool,
+    /// The fill running now was started by an edit, not asked for: it makes no step to undo and
+    /// says nothing when it is done.
+    pub fill_auto: bool,
+    /// The value of `rev` the pours were last filled (or looked at) for.
+    pub fill_rev: u64,
 }
 
 /// A part, as the properties panel lists it.
@@ -190,6 +195,8 @@ impl Open {
             drc_busy: false,
             fill_asked: false,
             fill_busy: false,
+            fill_auto: false,
+            fill_rev: 0,
         }
     }
 

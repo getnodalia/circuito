@@ -134,8 +134,8 @@ Limits of the geometry written:
 * Silkscreen is not clipped against pads or the mask: the DRC warns about silk over pads, the Gerber
   does not remove it.
 * A zone is written from its `filled` regions; a zone with none is reported as a warning and left
-  out. [`fill::fill_zones`] computes them (see Zone fill below), but only when asked: nothing refills
-  a pour when the board changes.
+  out. [`fill::fill_zones`] computes them (see Zone fill below), but only when called: the app calls it
+  after each edit, in the background; the library never refills by itself.
 * Silkscreen text is drawn with a small stroke font of Circuito's own (capital letters, digits and
   common punctuation). Other characters are drawn as a box and counted in a warning.
 

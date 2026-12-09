@@ -97,6 +97,10 @@ pub const SPANISH: &[(&str, &str)] = &[
     ("Export manufacturing files…", "Exportar archivos de fabricación…"),
     ("File", "Archivo"),
     ("Fill the pours", "Rellenar las zonas de cobre"),
+    (
+        "Fill the pours again when the board is edited",
+        "Volver a rellenar las zonas de cobre al editar la placa",
+    ),
     ("Filter commands…", "Filtrar comandos…"),
     ("Filter footprints", "Filtrar huellas"),
     ("Filter nets", "Filtrar redes"),

@@ -38,7 +38,7 @@ functional, validated (against analytic or published references), production-mat
 | `.four` | Validated: Fourier components and THD of the last period of a transient, checked on the square wave (2/(nπ)), an RC filter's transfer function and a pure sine. Exact for the piecewise-linear curve through the samples; warns when there are fewer than 20 samples per harmonic and fails the run when the run is shorter than a period |
 | Monte Carlo and corner runs | Validated: `mc(x,tol)`, `flat(x)`, `gauss(sigma)` and `wc(x,tol)` inside `{ }` with `.param run=0` and `.step param run 1 N 1` (N up to 1000); the draw is a hash of seed, run and the call's place in the netlist, so a netlist always draws the same circuits, and run 0 is the nominal one. Checked against the analytic spread of a divider, a Gaussian resistor and an RC time constant, and the four corners of two tolerances. `circuito sim` prints mean, sigma, min and max of every signal and `.meas` over the runs (`--summary` only those). Uniform and normal draws only; `wc` is the worst case only for results monotonic in each tolerance |
 | Polygon boolean and offsets (own engine) | Validated against exact areas, the circle-lens formula, point sampling and an exact winding oracle (see `docs/parity.md`); integer nanometre geometry |
-| Copper zone fill (`circuito fill`, "Fill the pours" in the app) | Functional: clearances, thermal relief, minimum width, islands, priorities; checked by closed-form areas and the rules check. Not refilled automatically after an edit; not compared with another tool's fill |
+| Copper zone fill (`circuito fill`, "Fill the pours" in the app) | Functional: clearances, thermal relief, minimum width, islands, priorities; checked by closed-form areas and the rules check. Refilled in the background after each edit (a setting); not compared with another tool's fill |
 | Push-and-shove routing, autorouting, differential-pair rules | Planned (the polygon boolean push-and-shove needs now exists) |
 | Comparison with another simulator's output | Not done |
 | PLC, industrial electrical, FPGA, embedded | Planned |
@@ -48,7 +48,7 @@ The row-by-row comparison with what engineers expect from the established tools 
 
 ## Next
 
-1. PCB editor: push-and-shove routing, bottom-side flip, refilling pours as you edit, a larger and verified footprint library; sheet management and hierarchy in the schematic editor, wire dragging
+1. PCB editor: push-and-shove routing, bottom-side flip, a larger and verified footprint library; sheet management and hierarchy in the schematic editor, wire dragging
    with live rerouting, and your own parts.
 2. Validate Gerber output with an external viewer and publish the result here.
 3. Simulation: Gummel-Poon, transistor noise, device-parameter sensitivities.
