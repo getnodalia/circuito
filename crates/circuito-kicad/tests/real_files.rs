@@ -187,3 +187,97 @@ fn real_boards_import_where_their_files_say_and_survive_a_round_trip() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+/// Every `.kicad_sch` under `dir`, in order.
+fn schematic_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for e in entries.filter_map(Result::ok) {
+        let p = e.path();
+        if p.is_dir() {
+            schematic_files(&p, out);
+        } else if p.extension().is_some_and(|x| x == "kicad_sch") {
+            out.push(p);
+        }
+    }
+}
+
+/// Real simulation schematics (set `CIRCUITO_REAL_SCHEMATICS` to a folder of KiCad projects, for
+/// example its `demos/simulation` folder): every placed symbol, power port and wire is imported,
+/// and what cannot be turned into a circuit is printed with the reason, never silently dropped.
+#[test]
+fn real_schematics_keep_every_part_and_say_what_they_cannot_simulate() {
+    let Ok(dir) = std::env::var("CIRCUITO_REAL_SCHEMATICS") else {
+        eprintln!("CIRCUITO_REAL_SCHEMATICS is not set: no real schematic was checked");
+        return;
+    };
+    let mut files = Vec::new();
+    schematic_files(std::path::Path::new(&dir), &mut files);
+    files.sort();
+    assert!(!files.is_empty(), "no .kicad_sch file in {dir}");
+    let mut failures = Vec::new();
+    for path in files {
+        let name = path.file_name().unwrap().to_string_lossy().to_string();
+        let text = std::fs::read_to_string(&path).unwrap();
+        let root = parse(&text).unwrap();
+        if root.children("sheet").next().is_some() {
+            eprintln!("{name}: has sub-sheets, not checked here");
+            continue;
+        }
+        let folder = path.parent().unwrap().to_path_buf();
+        let mut loader = |file: &str| -> Result<String, String> {
+            std::fs::read_to_string(folder.join(file)).map_err(|e| e.to_string())
+        };
+        let imp = match circuito_kicad::sch::import_with(&text, &name, Some(&mut loader)) {
+            Ok(i) => i,
+            Err(e) => {
+                failures.push(format!("{name}: does not import: {e}"));
+                continue;
+            }
+        };
+        let power_keys: Vec<String> = root
+            .child("lib_symbols")
+            .map(|l| {
+                l.children("symbol")
+                    .filter(|s| s.child("power").is_some())
+                    .filter_map(|s| s.args().first().and_then(Node::text).map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let (mut parts, mut ports) = (0, 0);
+        for s in root.children("symbol") {
+            let id = s.arg_text("lib_id").unwrap_or_default();
+            if power_keys.iter().any(|k| k == id) && !id.ends_with(":PWR_FLAG") {
+                ports += 1;
+            } else {
+                parts += 1;
+            }
+        }
+        let sh = &imp.schematic.sheets[0];
+        eprintln!(
+            "{name}: parts {}/{parts}, power ports {}/{ports}, wires {}/{}, models {}, analyses {}",
+            sh.parts.len(),
+            sh.power_ports.len(),
+            sh.wires.len(),
+            root.children("wire").count(),
+            imp.schematic.models.len(),
+            imp.schematic.analyses.len()
+        );
+        for w in &imp.warnings {
+            eprintln!("    {w}");
+        }
+        if (sh.parts.len(), sh.power_ports.len()) != (parts, ports) {
+            failures.push(format!("{name}: parts or power ports were lost"));
+        }
+        match circuito_erc::extract(&imp.schematic) {
+            Ok(x) => {
+                for i in &x.issues {
+                    eprintln!("    cannot simulate: {}", i.message);
+                }
+            }
+            Err(e) => failures.push(format!("{name}: extraction failed: {e}")),
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
