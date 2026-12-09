@@ -21,6 +21,7 @@ mod error;
 mod fourier;
 mod measure;
 mod options;
+mod pz;
 mod result;
 mod stats;
 

@@ -4,7 +4,7 @@ What Circuito does today against what an engineer expects from the established t
 area, one row per capability. It is the work list for the next releases and is updated in the same
 pull request that changes a row.
 
-**Revision 4, 2026-12-09, against Circuito 0.8.0, which includes `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.** Every row is graded by what runs
+**Revision 5, 2026-12-09, against Circuito 0.8.0 plus `.pz`.** (0.8.0 includes `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
 and is tested here, not by whether a menu exists. Grades are our own estimates unless the evidence
 column cites a test.
 
@@ -55,7 +55,8 @@ safety-critical use, and no output has been compared with another simulator's.
 | `.meas` measurements (max, min, pp, avg, rms, integ, find/at, find/when, when, trig/targ) | Validated | RC step, RC low pass and series RLC closed forms, sine rms (`tests/measure.rs`); no `FROM/TO` on trig/targ, no `LAST`, no expressions of several signals |
 | `.tf` (gain, input and output resistance) | Validated | Divider, current-source input, capacitor open / inductor short, finite-gain inverting amplifier against its feedback formulas, a diode's dynamic resistance (`tests/tf.rs`); linearised at the DC operating point, one output node and one source |
 | `.four` (Fourier components and THD of the last period) | Validated | Square wave 2/(nπ) harmonics, an RC filter scaling each harmonic by its transfer function, a pure sine (`tests/four.rs`); exact for the piecewise-linear curve through the samples, so accuracy follows the time step, and a warning appears under 20 samples per harmonic; needs a run of at least one period |
-| `.sens`, `.pz`, `.disto` | Not started | Parsed as errors, never skipped |
+| `.pz` (poles and zeros) | Validated | RC low and high pass, series RLC complex pair, a lead network's finite zero, a double zero at the origin, a buffered lead into a low pass (relative degree 1), a three-stage ladder against the roots of its polynomial, a diode shunt's small-signal pole (`tests/pz.rs`); one output node and one source, at most 400 unknowns, linearised at the operating point; a circuit with a loop of voltage sources and capacitors (impulsive response) is an error, and a multiple root at the origin is found to about 1e-6 of the pole scale |
+| `.sens`, `.disto` | Not started | Parsed as errors, never skipped |
 | Monte Carlo (`mc`, `flat`, `gauss` with `.step param run`) | Validated | Divider of two 5 % resistors against the linearised sigma (0.102 V), a Gaussian resistor against its slope, the spread of an RC time constant read with `.meas` (`tests/monte_carlo.rs`, each with its statistical bound); reproducible by seed and run, run 0 is the nominal circuit, at most 1000 runs, `circuito sim` prints mean, sigma, min and max per signal and `.meas` (`--summary` prints only those). Uniform and normal draws only; no correlated parameters, no per-instance draws inside a shared subcircuit |
 | Corner runs (`wc` with `.step param run`) | Validated | All four corners of two tolerances (`tests/monte_carlo.rs`); it visits the extremes of the listed tolerances, which is the worst case only when the result is monotonic in each of them |
 | `.include`, `.lib` | Not started | A netlist never reads another file; paste the contents |
@@ -111,7 +112,7 @@ safety-critical use, and no output has been compared with another simulator's.
 
 Ranked by how many engineers each unblocks:
 
-1. Simulation completeness that LTspice users rely on: `.sens`/`.pz`, a loss-aware power-converter example validated against its textbook
+1. Simulation completeness that LTspice users rely on: `.sens`, a loss-aware power-converter example validated against its textbook
    averages.
 2. Board editing: push-and-shove, zone fill (own polygon boolean), bottom side, a datasheet-checked
    footprint library.
@@ -129,3 +130,4 @@ Ranked by how many engineers each unblocks:
 | 2 | 2026-12-09 | `.tf` and `.four` added and validated |
 | 3 | 2026-12-09 | `.step param` and subcircuit parameters added and validated |
 | 4 | 2026-12-09 | Monte Carlo and corner runs added and validated |
+| 5 | 2026-12-09 | `.pz` poles and zeros added and validated |

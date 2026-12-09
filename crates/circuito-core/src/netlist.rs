@@ -822,6 +822,14 @@ pub enum Analysis {
         /// The independent source that is the input.
         source: String,
     },
+    /// Poles and zeros of the small-signal transfer function from one source to a node voltage,
+    /// at the DC operating point.
+    Pz {
+        /// The node whose voltage is the output.
+        output: String,
+        /// The independent source that is the input.
+        source: String,
+    },
 }
 
 impl Analysis {
@@ -837,7 +845,7 @@ impl Analysis {
             })
         };
         match self {
-            Analysis::Op | Analysis::Tf { .. } => Ok(()),
+            Analysis::Op | Analysis::Tf { .. } | Analysis::Pz { .. } => Ok(()),
             Analysis::Dc {
                 start, stop, step, ..
             } => {
@@ -915,6 +923,7 @@ impl Analysis {
             Analysis::Tran { .. } => ".tran",
             Analysis::Noise { .. } => ".noise",
             Analysis::Tf { .. } => ".tf",
+            Analysis::Pz { .. } => ".pz",
         }
     }
 }
@@ -971,6 +980,7 @@ impl fmt::Display for Analysis {
                 )
             }
             Analysis::Tf { output, source } => write!(f, ".tf V({output}) {source}"),
+            Analysis::Pz { output, source } => write!(f, ".pz V({output}) {source}"),
             Analysis::Tran {
                 tstep,
                 tstop,
@@ -1424,25 +1434,26 @@ impl Netlist {
                     }
                 }
             }
-            if let Analysis::Tf { output, source } = a {
+            if let Analysis::Tf { output, source } | Analysis::Pz { output, source } = a {
+                let card = a.keyword();
                 match self.element(source) {
                     Some(Element::VSource { .. } | Element::ISource { .. }) => {}
                     Some(_) => {
                         return Err(NetlistError::BadValue {
-                            element: ".tf".into(),
+                            element: card.into(),
                             message: format!("{source} is not a voltage or current source"),
                         })
                     }
                     None => {
                         return Err(NetlistError::UnknownControl {
-                            element: ".tf".into(),
+                            element: card.into(),
                             control: source.clone(),
                         })
                     }
                 }
                 if self.nodes.lookup(output).is_none() {
                     return Err(NetlistError::BadValue {
-                        element: ".tf".into(),
+                        element: card.into(),
                         message: format!("there is no node `{output}` in the circuit"),
                     });
                 }

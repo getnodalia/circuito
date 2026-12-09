@@ -27,6 +27,10 @@ pub enum Unit {
     Ratio,
     /// Ohms.
     Ohm,
+    /// Radians per second: a pole or zero position.
+    RadPerSecond,
+    /// Hertz.
+    Hertz,
 }
 
 /// One named trace, `V(out)` or `I(V1)`.
@@ -126,6 +130,8 @@ pub enum Kind {
     Noise,
     /// `.tf`.
     Tf,
+    /// `.pz`.
+    Pz,
 }
 
 /// How the numbers were produced: enough to reproduce or question them.

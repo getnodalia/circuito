@@ -1079,6 +1079,33 @@ fn sim_prints_a_transfer_function_as_one_line_per_number() {
     assert_eq!(rin["unit"], "ohm");
 }
 
+// ---- sim: .pz -----------------------------------------------------------------------------------
+
+#[test]
+fn sim_lists_the_poles_and_zeros_of_a_high_pass() {
+    // C in series then R to ground: pole -1/RC = -1000 rad/s and a zero at the origin.
+    let net = "hp\nV1 in 0 1\nC1 in out 1u\nR1 out 0 1k\n.pz V(out) V1\n";
+    let o = run_stdin(&["sim", "-", "--json"], net.as_bytes());
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    let v: serde_json::Value = serde_json::from_str(&out(&o)).unwrap();
+    let sigs = v["results"][0]["signals"].as_array().unwrap();
+    let col = |name: &str| -> Vec<f64> {
+        sigs.iter().find(|s| s["name"] == name).unwrap()["values"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_f64().unwrap())
+            .collect()
+    };
+    let (re, zero) = (col("Re(s)"), col("zero"));
+    assert_eq!(re.len(), 2);
+    assert!(rel(re[0], -1000.0) < 1e-9, "{re:?}");
+    assert_eq!(zero, vec![0.0, 1.0]);
+    assert!(re[1].abs() < 1e-6, "{re:?}");
+    let t = run_stdin(&["sim", "-"], net.as_bytes());
+    assert!(out(&t).contains("Re(s)"), "{}", out(&t));
+}
+
 // ---- sim: .four ---------------------------------------------------------------------------------
 
 const SQUARE_FOUR: &str =
