@@ -5,9 +5,32 @@
 //! left), parentheses, numbers with SI suffixes, parameter names (case-insensitive), the constant
 //! `pi`, and the functions `sqrt abs exp ln log log10 sin cos tan asin acos atan atan2 sinh cosh
 //! tanh min max pow floor ceil`. Nesting depth, length and result are bounded.
+//!
+//! Random values for Monte Carlo and corner runs, reproducible by construction: `flat(x)` is
+//! uniform in [-x, x], `gauss(s)` is normal with standard deviation s, `mc(x, tol)` is
+//! `x * (1 + flat(tol))` and `wc(x, tol)` is `x * (1 ± tol)`. They read the parameter `run`
+//! (required, a whole number: 0 is the nominal circuit, every value from 1 draws again) and the
+//! optional `seed`; the draw is a hash of seed, run and the call's position in the netlist, so the
+//! same netlist and the same run always give the same numbers, whatever the order of evaluation.
+//! `wc` takes its sign from bit `n` of `run - 1` for the n-th `wc` call, so `run` from 1 to 2^n
+//! visits every corner of n tolerances.
 
 use circuito_core::value::parse_value;
+use std::cell::Cell;
 use std::collections::BTreeMap;
+
+/// Counters of the random calls evaluated while one netlist is read: a draw depends on which call
+/// of the text it is, so equal text always draws equal numbers.
+#[derive(Debug, Default)]
+pub struct Sites {
+    random: Cell<u32>,
+    corner: Cell<u32>,
+}
+
+/// Most random calls in one netlist, and most `wc` calls (2^30 corners is already far beyond the
+/// values a `.step` may run).
+const MAX_RANDOM_SITES: u32 = 1_000_000;
+const MAX_CORNER_SITES: u32 = 30;
 
 const MAX_LEN: usize = 4096;
 const MAX_DEPTH: usize = 64;
@@ -16,7 +39,7 @@ const MAX_DEPTH: usize = 64;
 ///
 /// # Errors
 /// A message naming what is wrong: unknown name, bad number, arity, non-finite result.
-pub fn evaluate(text: &str, params: &BTreeMap<String, f64>) -> Result<f64, String> {
+pub fn evaluate(text: &str, params: &BTreeMap<String, f64>, sites: &Sites) -> Result<f64, String> {
     if text.len() > MAX_LEN {
         return Err(format!("expression is longer than {MAX_LEN} characters"));
     }
@@ -24,6 +47,7 @@ pub fn evaluate(text: &str, params: &BTreeMap<String, f64>) -> Result<f64, Strin
         s: text.as_bytes(),
         pos: 0,
         params,
+        sites,
         depth: 0,
         src: text,
     };
@@ -49,6 +73,7 @@ struct Parser<'a> {
     s: &'a [u8],
     pos: usize,
     params: &'a BTreeMap<String, f64>,
+    sites: &'a Sites,
     depth: usize,
     src: &'a str,
 }
@@ -216,6 +241,100 @@ impl Parser<'_> {
         parse_value(tok).map_err(|e| e.to_string())
     }
 
+    /// `flat`, `gauss`, `mc` and `wc`: see the module documentation.
+    fn random(&self, name: &str, a: &[f64]) -> Result<f64, String> {
+        let lower = name.to_lowercase();
+        let want = if matches!(name, "FLAT" | "GAUSS") {
+            1
+        } else {
+            2
+        };
+        if a.len() != want {
+            return Err(format!("{lower} takes {want} argument(s), got {}", a.len()));
+        }
+        let whole = |key: &str| -> Result<Option<u64>, String> {
+            match self.params.get(key) {
+                None => Ok(None),
+                Some(v) if v.is_finite() && *v >= 0.0 && v.fract() == 0.0 && *v < 9.0e15 => {
+                    // Checked to be a whole number in range just above.
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    Ok(Some(*v as u64))
+                }
+                Some(v) => Err(format!(
+                    "{lower}: the parameter {} must be a whole number of at least 0, not {v}",
+                    key.to_lowercase()
+                )),
+            }
+        };
+        let Some(run) = whole("RUN")? else {
+            return Err(format!(
+                "{lower} needs `.param run=0` (0 is the nominal circuit); step it with `.step param run 1 N 1` so every run is reproducible"
+            ));
+        };
+        let seed = whole("SEED")?.unwrap_or(0);
+        let x = a.first().copied().unwrap_or(0.0);
+        let y = a.get(1).copied().unwrap_or(0.0);
+        let site = self.sites.random.get();
+        if site >= MAX_RANDOM_SITES {
+            return Err(format!(
+                "more than {MAX_RANDOM_SITES} random values in one netlist"
+            ));
+        }
+        self.sites.random.set(site + 1);
+        let tol = |t: f64| -> Result<f64, String> {
+            if t.is_finite() && t >= 0.0 {
+                Ok(t)
+            } else {
+                Err(format!(
+                    "{lower}: the tolerance must be zero or positive, not {t}"
+                ))
+            }
+        };
+        match name {
+            "FLAT" => Ok(if run == 0 {
+                0.0
+            } else {
+                x * flat(seed, run, site, 0)
+            }),
+            "GAUSS" => {
+                let sigma = tol(x)?;
+                if run == 0 {
+                    return Ok(0.0);
+                }
+                let u1 = 1.0 - unit(seed, run, site, 0);
+                let u2 = unit(seed, run, site, 1);
+                Ok(sigma * (-2.0 * u1.ln()).sqrt() * (std::f64::consts::TAU * u2).cos())
+            }
+            "MC" => {
+                let t = tol(y)?;
+                Ok(if run == 0 {
+                    x
+                } else {
+                    x * (1.0 + t * flat(seed, run, site, 0))
+                })
+            }
+            _ => {
+                let t = tol(y)?;
+                let bit = self.sites.corner.get();
+                if bit >= MAX_CORNER_SITES {
+                    return Err(format!(
+                        "more than {MAX_CORNER_SITES} wc() calls in one netlist"
+                    ));
+                }
+                self.sites.corner.set(bit + 1);
+                if run == 0 {
+                    return Ok(x);
+                }
+                let sign = if ((run - 1) >> bit) & 1 == 1 {
+                    1.0
+                } else {
+                    -1.0
+                };
+                Ok(x * (1.0 + sign * t))
+            }
+        }
+    }
+
     fn name(&mut self) -> Result<f64, String> {
         let start = self.pos;
         while self
@@ -254,6 +373,9 @@ impl Parser<'_> {
                     }
                 }
             }
+            if matches!(name.as_str(), "FLAT" | "GAUSS" | "MC" | "WC") {
+                return self.random(&name, &args);
+            }
             return call(&name, &args);
         }
         if let Some(v) = self.params.get(&name) {
@@ -267,6 +389,26 @@ impl Parser<'_> {
             name.to_lowercase()
         ))
     }
+}
+
+/// SplitMix64: a well-mixed 64-bit hash of its input.
+fn mix(mut x: u64) -> u64 {
+    x = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    x = (x ^ (x >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    x = (x ^ (x >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    x ^ (x >> 31)
+}
+
+/// A number in [0, 1) that depends only on the seed, the run, the call and the draw.
+fn unit(seed: u64, run: u64, site: u32, draw: u64) -> f64 {
+    let h = mix(mix(mix(seed) ^ run) ^ (u64::from(site) << 1 | draw));
+    // The top 53 bits: exactly the mantissa of an f64.
+    (h >> 11) as f64 / (1u64 << 53) as f64
+}
+
+/// A number in [-1, 1).
+fn flat(seed: u64, run: u64, site: u32, draw: u64) -> f64 {
+    2.0 * unit(seed, run, site, draw) - 1.0
 }
 
 fn call(name: &str, a: &[f64]) -> Result<f64, String> {
@@ -338,7 +480,7 @@ mod tests {
         let mut p = BTreeMap::new();
         p.insert("R1".to_string(), 1000.0);
         p.insert("C".to_string(), 1e-7);
-        evaluate(s, &p)
+        evaluate(s, &p, &Sites::default())
     }
 
     #[test]
@@ -360,6 +502,79 @@ mod tests {
         assert_eq!(ev("sqrt(16)+max(1,2)").unwrap(), 6.0);
         assert_eq!(ev("min(3, 2)").unwrap(), 2.0);
         assert!((ev("log10(1000)").unwrap() - 3.0).abs() < 1e-12);
+    }
+
+    fn with(run: f64, seed: Option<f64>, s: &str) -> Result<f64, String> {
+        let mut p = BTreeMap::new();
+        p.insert("RUN".to_string(), run);
+        if let Some(sd) = seed {
+            p.insert("SEED".to_string(), sd);
+        }
+        evaluate(s, &p, &Sites::default())
+    }
+
+    #[test]
+    fn random_values_need_a_run_and_run_zero_is_the_nominal_circuit() {
+        let e = ev("mc(1k, 0.05)").unwrap_err();
+        assert!(e.contains("run"), "{e}");
+        assert_eq!(with(0.0, None, "mc(1k, 0.05)").unwrap(), 1000.0);
+        assert_eq!(with(0.0, None, "flat(3)").unwrap(), 0.0);
+        assert_eq!(with(0.0, None, "gauss(2)").unwrap(), 0.0);
+        assert_eq!(with(0.0, None, "wc(1k, 0.1)").unwrap(), 1000.0);
+        for bad in ["flat()", "mc(1)", "gauss(-1)", "mc(1,-0.1)", "wc(1,2,3)"] {
+            assert!(with(1.0, None, bad).is_err(), "{bad}");
+        }
+        for run in [-1.0, 1.5, f64::NAN, 1e30] {
+            assert!(with(run, None, "flat(1)").is_err(), "run {run}");
+        }
+    }
+
+    #[test]
+    fn a_draw_depends_only_on_seed_run_and_which_call_it_is() {
+        let a = with(7.0, None, "mc(1k, 0.05)").unwrap();
+        assert_eq!(a, with(7.0, None, "mc(1k, 0.05)").unwrap());
+        assert_ne!(a, with(8.0, None, "mc(1k, 0.05)").unwrap());
+        assert_ne!(a, with(7.0, Some(1.0), "mc(1k, 0.05)").unwrap());
+        // Two calls in one expression draw different numbers.
+        let two = with(7.0, None, "flat(1) - flat(1)").unwrap();
+        assert_ne!(two, 0.0);
+        assert!((a - 1000.0).abs() <= 50.0, "{a}");
+    }
+
+    #[test]
+    fn flat_and_gauss_have_the_stated_mean_and_spread() {
+        // 20 000 runs: the mean of a flat(1) is within 5 sigma = 0.02 of 0 and its variance is
+        // within 4 % of 1/3; for gauss(2) the mean is within 0.07 of 0 and the deviation within 3 % of 2.
+        let n = 20_000;
+        for (card, sd) in [("flat(1)", (1.0f64 / 3.0).sqrt()), ("gauss(2)", 2.0)] {
+            let xs: Vec<f64> = (1..=n)
+                .map(|r| with(f64::from(r), None, card).unwrap())
+                .collect();
+            let mean = xs.iter().sum::<f64>() / f64::from(n);
+            let var = xs.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / f64::from(n - 1);
+            assert!(mean.abs() < 0.035 * sd.max(1.0), "{card}: mean {mean}");
+            assert!(
+                (var.sqrt() / sd - 1.0).abs() < 0.03,
+                "{card}: sd {} vs {sd}",
+                var.sqrt()
+            );
+            if card == "flat(1)" {
+                assert!(xs.iter().all(|x| (-1.0..1.0).contains(x)));
+            }
+        }
+    }
+
+    #[test]
+    fn wc_visits_every_corner_of_its_tolerances() {
+        let mut seen: Vec<f64> = (1..=4)
+            .map(|r| with(f64::from(r), None, "wc(100, 0.1)*1000 + wc(10, 0.5)").unwrap())
+            .collect();
+        for (got, want) in seen.iter().zip([90_005.0, 110_005.0, 90_015.0, 110_015.0]) {
+            assert!((got - want).abs() < 1e-6, "{got} vs {want}");
+        }
+        seen.sort_by(f64::total_cmp);
+        seen.dedup_by(|a, b| (*a - *b).abs() < 1e-6);
+        assert_eq!(seen.len(), 4);
     }
 
     #[test]

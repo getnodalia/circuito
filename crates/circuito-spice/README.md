@@ -13,7 +13,7 @@ A SPICE netlist reader and writer for `circuito_core::netlist::Netlist`.
 ## Supported
 
 Title line, comments (`*`, inline `;` and ` $`), continuation lines (`+`), case-insensitive input,
-SI suffixes, `.param` with `{expr}`, `.model` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP), `.subckt` /
+SI suffixes, `.param` with `{expr}` (including `mc`, `flat`, `gauss`, `wc` for Monte Carlo and corner runs with `.param run=0` and `.step param run`), `.model` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP), `.subckt` /
 `.ends` (with `PARAMS: K=V` parameters, no nesting), `.options`, `.temp`, `.op`, `.dc`, `.ac`, `.tran`, `.noise`, `.step` (also `.step param`), `.end`
 (text after it is ignored), elements R C L V I D E G F H K S Q M U X, sources with DC, AC, SIN,
 PULSE, PWL and EXP.

@@ -22,6 +22,7 @@ mod fourier;
 mod measure;
 mod options;
 mod result;
+mod stats;
 
 pub use analysis::{
     ac_frequencies, combine_steps, simulate, simulate_all, simulate_steps, StepRun, MAX_SAMPLES,
@@ -32,3 +33,4 @@ pub use fourier::{fourier, FourierOutcome, FourierSeries, Harmonic};
 pub use measure::{measure, MeasureOutcome};
 pub use options::{Control, Integration, Options};
 pub use result::{AnalysisResult, Kind, RunInfo, Signal, Table, Unit, Values};
+pub use stats::{measure_statistics, point_statistics, Statistics};

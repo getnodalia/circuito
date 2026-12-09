@@ -148,9 +148,27 @@ Checked in `tests/four.rs`: a square wave's 2/(nπ) harmonics and phases (includ
 from the 1 ns edges), an RC filter scaling each harmonic by its transfer function and a pure
 sine's lone component. Not compared with another simulator.
 
+## Monte Carlo and corner runs
+
+Tolerances are written in the netlist as `{mc(1k, 0.05)}` (1 kΩ ± 5 %, uniform), `{1k + gauss(10)}`
+(normal, σ = 10 Ω), `{flat(x)}` (uniform in ± x) and `{wc(1k, 0.05)}` (a corner: 950 Ω or 1050 Ω).
+They read the parameter `run` and the optional `seed`; with `.param run=0` and `.step param run 1 N 1`
+(N up to 1000) every run is a different, reproducible circuit, and run 0 is the nominal one. For
+`wc`, run k visits the corner k - 1 of the n `wc` calls, so `run` from 1 to 2^n covers every corner.
+`statistics` (`point_statistics`, `measure_statistics`) reduce the runs to the mean, sample
+standard deviation, extremes and the count of failed runs per signal at an operating point and per
+`.meas`; `circuito sim` prints them after the runs (`--summary`: only them). Checked in
+`tests/monte_carlo.rs` against the linearised spread of a divider of two 5 % resistors (σ = 0.102 V),
+a Gaussian resistor (σ = 0.025 V through the divider slope), the spread of an RC's 63 % time read with
+`.meas`, and the four corners of two tolerances, each with the statistical bound it was compared
+with; the generator itself against the mean and spread of `flat` and `gauss` over 20 000 runs.
+Only uniform and normal draws, no correlation between parameters, and an instance of a parametrised
+subcircuit shares its draws with every instance given the same values. `wc` is the worst case only
+when the result is monotonic in each tolerance.
+
 ## Not implemented
 
-Monte Carlo, `.sens`, `.pz`, `.disto`, the Gummel-Poon extras (high
+`.sens`, `.pz`, `.disto`, the Gummel-Poon extras (high
 injection, Kirk effect), Meyer gate capacitances and bulk junction diodes in the MOSFET, temperature
 scaling of capacitances and junction potentials. Convergence is judged on the solution vector only.
 Transient output is at the solver's own accepted time points, not resampled to `tstep`. Not compared

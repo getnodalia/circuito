@@ -142,6 +142,7 @@ fn substitute(
     line: usize,
     text: &str,
     params: &BTreeMap<String, f64>,
+    sites: &expr::Sites,
 ) -> Result<String, ParseError> {
     if !text.contains('{') && !text.contains('}') {
         return Ok(text.to_string());
@@ -174,8 +175,8 @@ fn substitute(
         if count > 1000 {
             return err(line, "more than 1000 {expressions} on one line");
         }
-        let v =
-            expr::evaluate(&after[..end], params).map_err(|m| ParseError { line, message: m })?;
+        let v = expr::evaluate(&after[..end], params, sites)
+            .map_err(|m| ParseError { line, message: m })?;
         out.push_str(&format!("{v:e}"));
         rest = &after[end + 1..];
     }
@@ -252,6 +253,8 @@ struct Reader {
     defs: HashMap<String, SubcktDef>,
     /// The parametrised `.subckt` being collected, up to its `.ends`.
     capture: Option<(String, SubcktDef)>,
+    /// Which random call of the text is being evaluated (see `expr`).
+    sites: expr::Sites,
     /// Circuits already made from a definition: name and parameter values to the new name.
     specialised: HashMap<String, String>,
     warnings: Vec<Warning>,
@@ -448,7 +451,7 @@ impl Reader {
             d.used = true;
         }
         for l in &def.body {
-            let text = substitute(l.line, &l.text, &scope)?;
+            let text = substitute(l.line, &l.text, &scope, &self.sites)?;
             let toks = tokens(&text);
             let Some(first) = toks.first() else { continue };
             if first.starts_with('.') {
@@ -760,9 +763,11 @@ impl Reader {
             }
             let val = match parse_value(expr_text) {
                 Ok(x) => x,
-                Err(_) => expr::evaluate(expr_text, &self.params).map_err(|m| ParseError {
-                    line,
-                    message: format!(".param {k}: {m}"),
+                Err(_) => expr::evaluate(expr_text, &self.params, &self.sites).map_err(|m| {
+                    ParseError {
+                        line,
+                        message: format!(".param {k}: {m}"),
+                    }
                 })?,
             };
             if self.nl.params.len() >= MAX_PARAMS {
@@ -1570,6 +1575,7 @@ fn read(
         nl: Netlist::new(&title),
         defs: HashMap::new(),
         capture: None,
+        sites: expr::Sites::default(),
         specialised: HashMap::new(),
         warnings: Vec::new(),
         params: BTreeMap::new(),
@@ -1628,7 +1634,7 @@ fn read(
         let text = if is_param {
             l.text.clone()
         } else {
-            substitute(l.line, &l.text, &r.params)?
+            substitute(l.line, &l.text, &r.params, &r.sites)?
         };
         let toks = tokens(&text);
         let Some(first) = toks.first() else { continue };

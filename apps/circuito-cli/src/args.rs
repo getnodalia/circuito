@@ -25,6 +25,8 @@ pub enum Command {
         format: Format,
         output: Option<String>,
         analysis: Option<usize>,
+        /// Print only the statistics of a Monte Carlo run (`.step param run ...`).
+        summary: bool,
     },
     /// `erc`.
     Erc {
@@ -126,9 +128,11 @@ fn set_once<T>(slot: &mut Option<T>, name: &str, v: T) -> Result<(), UsageError>
 fn parse_sim(args: &[String]) -> Result<Command, UsageError> {
     let mut c = Cursor { args, i: 0 };
     let (mut file, mut format, mut output, mut analysis) = (None, None, None, None);
+    let mut summary = false;
     while let Some(a) = c.next() {
         let (name, inline) = split_eq(a);
         match name {
+            "--summary" => summary = true,
             "--format" | "-f" => {
                 let v = c.value(name, inline)?;
                 let f = match v {
@@ -166,6 +170,7 @@ fn parse_sim(args: &[String]) -> Result<Command, UsageError> {
         format: format.unwrap_or(Format::Table),
         output,
         analysis,
+        summary,
     })
 }
 
@@ -333,7 +338,8 @@ mod tests {
                 file: "a.cir".into(),
                 format: Format::Csv,
                 output: Some("out.csv".into()),
-                analysis: Some(2)
+                analysis: Some(2),
+                summary: false
             }
         );
         assert_eq!(

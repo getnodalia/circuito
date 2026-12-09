@@ -27,7 +27,7 @@ const USAGE: &str = "\
 circuito: simulate circuits, check schematics and boards, export netlists and Gerber files
 
 USAGE
-  circuito sim <file> [--format table|csv|json] [-o <out>] [-a <n>]
+  circuito sim <file> [--format table|csv|json] [-o <out>] [-a <n>] [--summary]
   circuito erc <file.circuito|file.circ> [--json] [--deny-warnings]
   circuito netlist <file.circuito|file.circ> [-o <out>]
   circuito drc <board.circuito-pcb> [--profile <name>] [--json] [--deny-warnings]
@@ -42,7 +42,9 @@ COMMANDS
   sim      Run the analysis cards (.op .dc .ac .tran .noise .tf) of a SPICE netlist or a .circuito
            schematic, then the .meas and .four cards on each result (exit 1 if one cannot be taken).
            --csv and --json are shorthands for --format. -a N runs only the N-th
-           card (1-based). Without -o the results go to standard output.
+           card (1-based). Without -o the results go to standard output. A `.step param run`
+           (Monte Carlo or corner runs) also prints the mean, standard deviation and extremes
+           of every result over the runs; --summary prints only those.
   erc      Electrical rules check of a schematic. Exit 1 if it has errors (or warnings with
            --deny-warnings).
   netlist  Write the SPICE netlist extracted from a schematic. Exit 1 if some parts could not
@@ -106,7 +108,17 @@ pub fn run_with_stdin(
             format,
             output,
             analysis,
-        } => cmd_sim(&file, format, output.as_deref(), analysis, stdin, out, err),
+            summary,
+        } => {
+            let request = SimRequest {
+                file: &file,
+                format,
+                output: output.as_deref(),
+                which: analysis,
+                summary,
+            };
+            cmd_sim(&request, stdin, out, err)
+        }
         Command::Erc {
             file,
             json,
@@ -164,15 +176,28 @@ fn with_output(
     }
 }
 
-fn cmd_sim(
-    file: &str,
+/// What `circuito sim` was asked for.
+struct SimRequest<'a> {
+    file: &'a str,
     format: Format,
-    output: Option<&str>,
+    output: Option<&'a str>,
     which: Option<usize>,
+    summary: bool,
+}
+
+fn cmd_sim(
+    request: &SimRequest<'_>,
     stdin: &mut dyn Read,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
+    let SimRequest {
+        file,
+        format,
+        output,
+        which,
+        summary,
+    } = *request;
     let loaded = match load::load_netlist(file, stdin) {
         Ok(l) => l,
         Err(e) => return fail(err, &e),
@@ -280,9 +305,57 @@ fn cmd_sim(
             }
         }
     }
+    // Monte Carlo and corner runs: `.step param run ...` also reduces the runs to statistics.
+    let monte_carlo = netlist
+        .step
+        .as_ref()
+        .filter(|s| s.target.eq_ignore_ascii_case("RUN") && !s.variants.is_empty());
+    if summary && monte_carlo.is_none() {
+        return fail(
+            err,
+            "--summary needs a `.step param run ...` card (Monte Carlo or corner runs)",
+        );
+    }
+    let groups = monte_carlo.map_or_else(Vec::new, |step| {
+        let mut names: Vec<&str> = Vec::new();
+        for (_, r) in &results {
+            if !names.contains(&r.info.analysis.as_str()) {
+                names.push(&r.info.analysis);
+            }
+        }
+        names
+            .iter()
+            .map(|name| {
+                let idx: Vec<usize> = (0..results.len())
+                    .filter(|i| {
+                        results
+                            .get(*i)
+                            .is_some_and(|(_, r)| r.info.analysis == *name)
+                    })
+                    .collect();
+                let refs: Vec<&AnalysisResult> = idx
+                    .iter()
+                    .filter_map(|i| results.get(*i).map(|(_, r)| r))
+                    .collect();
+                let meas: Vec<Vec<circuito_sim::MeasureOutcome>> = idx
+                    .iter()
+                    .filter_map(|i| measured.get(*i).cloned())
+                    .collect();
+                let mut stats = circuito_sim::point_statistics(&refs);
+                stats.extend(circuito_sim::measure_statistics(&meas));
+                output::StatGroup {
+                    analysis: (*name).to_string(),
+                    runs: idx.len(),
+                    asked: step.values.len(),
+                    stats,
+                }
+            })
+            .collect::<Vec<_>>()
+    });
+    let shown = if summary { &results[..0] } else { &results[..] };
     let written = with_output(output, out, &mut |w| match format {
         Format::Table => {
-            for (i, (step, r)) in results.iter().enumerate() {
+            for (i, (step, r)) in shown.iter().enumerate() {
                 if i > 0 {
                     writeln!(w)?;
                 }
@@ -295,10 +368,16 @@ fn cmd_sim(
                     output::fourier(w, "*", m)?;
                 }
             }
+            if !groups.is_empty() {
+                if !shown.is_empty() {
+                    writeln!(w)?;
+                }
+                output::statistics(w, "*", &groups)?;
+            }
             Ok(())
         }
         Format::Csv => {
-            for (i, (step, r)) in results.iter().enumerate() {
+            for (i, (step, r)) in shown.iter().enumerate() {
                 if i > 0 {
                     writeln!(w)?;
                 }
@@ -311,12 +390,18 @@ fn cmd_sim(
                     output::fourier(w, "#", m)?;
                 }
             }
+            if !groups.is_empty() {
+                if !shown.is_empty() {
+                    writeln!(w)?;
+                }
+                output::statistics(w, "#", &groups)?;
+            }
             Ok(())
         }
         Format::Json => {
             let doc = serde_json::json!({
                 "title": netlist.title,
-                "results": results
+                "results": shown
                     .iter()
                     .zip(measured.iter().zip(&analysed))
                     .map(|((step, r), (m, four))| {
@@ -328,6 +413,7 @@ fn cmd_sim(
                         v
                     })
                     .collect::<Vec<_>>(),
+                "statistics": output::statistics_json(&groups),
             });
             let text = serde_json::to_string_pretty(&doc).map_err(io::Error::other)?;
             writeln!(w, "{text}")
