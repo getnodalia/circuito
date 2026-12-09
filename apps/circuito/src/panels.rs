@@ -462,7 +462,7 @@ pub fn simulation(ui: &mut Ui, look: &Look, ws: &mut Workspace, cmds: &mut Vec<C
         RunState::Cancelled => centred_message(ui, look, tr("Stopped before it finished.")),
         RunState::Done { result, elapsed } => {
             let footer = footer_text(&result, elapsed);
-            if result.kind == circuito_sim::Kind::Op {
+            if matches!(result.kind, circuito_sim::Kind::Op | circuito_sim::Kind::Tf) {
                 operating_point(ui, look, &result);
             } else {
                 let signals = plot::signals(&result);
@@ -568,6 +568,8 @@ fn operating_point(ui: &mut Ui, look: &Look, result: &circuito_sim::AnalysisResu
                 Unit::Ampere => "A",
                 Unit::VoltPerRootHz => "V/√Hz",
                 Unit::AmpPerRootHz => "A/√Hz",
+                Unit::Ratio => "",
+                Unit::Ohm => "Ω",
             };
             let half = rows.len().div_ceil(2).max(4);
             ui.columns(if rows.len() > 6 { 2 } else { 1 }, |cols| {

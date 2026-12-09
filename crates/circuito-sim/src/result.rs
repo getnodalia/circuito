@@ -23,6 +23,10 @@ pub enum Unit {
     VoltPerRootHz,
     /// Amperes per square root of hertz: a noise current density.
     AmpPerRootHz,
+    /// A pure number: a gain.
+    Ratio,
+    /// Ohms.
+    Ohm,
 }
 
 /// One named trace, `V(out)` or `I(V1)`.
@@ -120,6 +124,8 @@ pub enum Kind {
     Tran,
     /// `.noise`.
     Noise,
+    /// `.tf`.
+    Tf,
 }
 
 /// How the numbers were produced: enough to reproduce or question them.

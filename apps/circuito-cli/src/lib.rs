@@ -20,7 +20,7 @@ mod pcb;
 use args::{Command, Format};
 use circuito_core::value::format_value;
 use circuito_erc::Severity;
-use circuito_sim::{measure, simulate, simulate_steps, AnalysisResult, Control, Options};
+use circuito_sim::{fourier, measure, simulate, simulate_steps, AnalysisResult, Control, Options};
 use std::io::{self, Read, Write};
 
 const USAGE: &str = "\
@@ -39,8 +39,8 @@ USAGE
   circuito --help | --version
 
 COMMANDS
-  sim      Run the analysis cards (.op .dc .ac .tran) of a SPICE netlist or a .circuito
-           schematic, then the .meas cards on each result (exit 1 if one cannot be taken).
+  sim      Run the analysis cards (.op .dc .ac .tran .noise .tf) of a SPICE netlist or a .circuito
+           schematic, then the .meas and .four cards on each result (exit 1 if one cannot be taken).
            --csv and --json are shorthands for --format. -a N runs only the N-th
            card (1-based). Without -o the results go to standard output.
   erc      Electrical rules check of a schematic. Exit 1 if it has errors (or warnings with
@@ -263,6 +263,23 @@ fn cmd_sim(
             }
         }
     }
+    let analysed: Vec<Vec<circuito_sim::FourierOutcome>> =
+        results.iter().map(|(_, r)| fourier(netlist, r)).collect();
+    for (m, (step, r)) in analysed.iter().zip(&results) {
+        for o in m {
+            if let Err(e) = &o.series {
+                failed = true;
+                let at = step.as_ref().map_or(String::new(), |(t, v)| {
+                    format!(" [{t} = {}]", format_value(*v))
+                });
+                let _ = writeln!(
+                    err,
+                    "circuito: {}{at}: .four {}: {e}",
+                    r.info.analysis, o.signal
+                );
+            }
+        }
+    }
     let written = with_output(output, out, &mut |w| match format {
         Format::Table => {
             for (i, (step, r)) in results.iter().enumerate() {
@@ -273,6 +290,9 @@ fn cmd_sim(
                 output::table(w, r)?;
                 if let Some(m) = measured.get(i) {
                     output::measures(w, "*", m)?;
+                }
+                if let Some(m) = analysed.get(i) {
+                    output::fourier(w, "*", m)?;
                 }
             }
             Ok(())
@@ -287,6 +307,9 @@ fn cmd_sim(
                 if let Some(m) = measured.get(i) {
                     output::measures(w, "#", m)?;
                 }
+                if let Some(m) = analysed.get(i) {
+                    output::fourier(w, "#", m)?;
+                }
             }
             Ok(())
         }
@@ -295,11 +318,12 @@ fn cmd_sim(
                 "title": netlist.title,
                 "results": results
                     .iter()
-                    .zip(&measured)
-                    .map(|((step, r), m)| {
+                    .zip(measured.iter().zip(&analysed))
+                    .map(|((step, r), (m, four))| {
                         let mut v = output::result_json(r, step.as_ref());
                         if let Some(o) = v.as_object_mut() {
                             o.insert("measures".into(), output::measures_json(m));
+                            o.insert("fourier".into(), output::fourier_json(four));
                         }
                         v
                     })

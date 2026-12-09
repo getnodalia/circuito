@@ -102,7 +102,7 @@ fn take(m: &Measure, table: &Table) -> Result<f64, String> {
 }
 
 /// The samples of `e` along the axis, as real numbers.
-fn signal_series(table: &Table, e: &Expr) -> Result<Vec<f64>, String> {
+pub(crate) fn signal_series(table: &Table, e: &Expr) -> Result<Vec<f64>, String> {
     let Some(sig) = table.signal(&e.signal) else {
         let names: Vec<&str> = table.signals.iter().map(|s| s.name.as_str()).collect();
         let shown = names.iter().take(8).copied().collect::<Vec<_>>().join(", ");
@@ -215,7 +215,7 @@ fn crossing(x: &[f64], y: &[f64], c: &Crossing) -> Result<f64, String> {
 }
 
 /// The curve clipped to `[from, to]`, with interpolated end points.
-fn window(
+pub(crate) fn window(
     x: &[f64],
     y: &[f64],
     from: Option<f64>,

@@ -18,6 +18,7 @@ mod compile;
 pub mod devices;
 mod engine;
 mod error;
+mod fourier;
 mod measure;
 mod options;
 mod result;
@@ -27,6 +28,7 @@ pub use analysis::{
 };
 pub use compile::MAX_UNKNOWNS;
 pub use error::SimError;
+pub use fourier::{fourier, FourierOutcome, FourierSeries, Harmonic};
 pub use measure::{measure, MeasureOutcome};
 pub use options::{Control, Integration, Options};
 pub use result::{AnalysisResult, Kind, RunInfo, Signal, Table, Unit, Values};

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Printing analysis results as aligned tables, CSV or JSON.
 
-use circuito_sim::{AnalysisResult, MeasureOutcome, Signal, Values};
+use circuito_sim::{AnalysisResult, FourierOutcome, MeasureOutcome, Signal, Values};
 use serde_json::{json, Value};
 use std::io::{self, Write};
 
@@ -76,7 +76,7 @@ pub fn table(w: &mut dyn Write, r: &AnalysisResult) -> io::Result<()> {
     }
     let cols = columns(r);
     let rows = cols.first().map_or(0, |c| c.cells.len());
-    if r.table.axis_name == "op" {
+    if matches!(r.table.axis_name.as_str(), "op" | "tf") {
         let width = r
             .table
             .signals
@@ -95,6 +95,8 @@ pub fn table(w: &mut dyn Write, r: &AnalysisResult) -> io::Result<()> {
                     circuito_sim::Unit::Ampere => " A",
                     circuito_sim::Unit::VoltPerRootHz => " V/√Hz",
                     circuito_sim::Unit::AmpPerRootHz => " A/√Hz",
+                    circuito_sim::Unit::Ratio => "",
+                    circuito_sim::Unit::Ohm => " Ω",
                 });
             writeln!(
                 w,
@@ -179,6 +181,8 @@ fn signal_json(s: &Signal) -> Value {
         circuito_sim::Unit::Ampere => "A",
         circuito_sim::Unit::VoltPerRootHz => "V/sqrt(Hz)",
         circuito_sim::Unit::AmpPerRootHz => "A/sqrt(Hz)",
+        circuito_sim::Unit::Ratio => "",
+        circuito_sim::Unit::Ohm => "ohm",
     };
     match &s.values {
         Values::Real(v) => json!({
@@ -243,6 +247,73 @@ pub fn measures(w: &mut dyn Write, comment: &str, list: &[MeasureOutcome]) -> io
         }
     }
     Ok(())
+}
+
+/// Print the `.four` components after a table or a CSV block; `comment` is `*` or `#`.
+pub fn fourier(w: &mut dyn Write, comment: &str, list: &[FourierOutcome]) -> io::Result<()> {
+    for o in list {
+        match &o.series {
+            Err(e) => writeln!(w, "{comment} four {} FAILED: {e}", o.signal)?,
+            Ok(s) => {
+                writeln!(
+                    w,
+                    "{comment} four {}: fundamental {} Hz, dc {}, thd {} %",
+                    s.signal,
+                    num(s.fundamental),
+                    num(s.dc),
+                    num(s.thd_percent)
+                )?;
+                for warn in &s.warnings {
+                    writeln!(w, "{comment} four {}: warning: {warn}", s.signal)?;
+                }
+                writeln!(
+                    w,
+                    "{comment}   n  frequency  magnitude  phase_deg  norm_magnitude  norm_phase_deg"
+                )?;
+                for h in &s.harmonics {
+                    writeln!(
+                        w,
+                        "{comment}   {}  {}  {}  {}  {}  {}",
+                        h.n,
+                        num(h.frequency),
+                        num(h.magnitude),
+                        num(h.phase_deg),
+                        num(h.normalized_magnitude),
+                        num(h.normalized_phase_deg)
+                    )?;
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The JSON for the `.four` outcomes of one result.
+#[must_use]
+pub fn fourier_json(list: &[FourierOutcome]) -> Value {
+    Value::Array(
+        list.iter()
+            .map(|o| match &o.series {
+                Err(e) => json!({ "signal": o.signal, "card": o.card, "error": e }),
+                Ok(s) => json!({
+                    "signal": s.signal,
+                    "card": o.card,
+                    "fundamental": f(s.fundamental),
+                    "dc": f(s.dc),
+                    "thd_percent": f(s.thd_percent),
+                    "warnings": s.warnings,
+                    "harmonics": s.harmonics.iter().map(|h| json!({
+                        "n": h.n,
+                        "frequency": f(h.frequency),
+                        "magnitude": f(h.magnitude),
+                        "phase_deg": f(h.phase_deg),
+                        "normalized_magnitude": f(h.normalized_magnitude),
+                        "normalized_phase_deg": f(h.normalized_phase_deg),
+                    })).collect::<Vec<_>>(),
+                }),
+            })
+            .collect(),
+    )
 }
 
 /// The JSON for the `.meas` outcomes of one result.

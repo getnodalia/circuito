@@ -995,3 +995,59 @@ fn a_measurement_that_cannot_be_taken_fails_the_run_but_still_prints_the_rest() 
     assert!(s.contains("# meas fc = "), "{s}");
     assert!(s.contains("# meas never FAILED"), "{s}");
 }
+
+// ---- sim: .tf -----------------------------------------------------------------------------------
+
+#[test]
+fn sim_prints_a_transfer_function_as_one_line_per_number() {
+    let net = "div\nV1 in 0 10\nR1 in out 3k\nR2 out 0 1k\n.tf V(out) V1\n";
+    let o = run_stdin(&["sim", "-"], net.as_bytes());
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    let text = out(&o);
+    for want in ["V(OUT)/V1", "Rin(V1)", "Rout(V(OUT))"] {
+        assert!(text.contains(want), "{text}");
+    }
+    let o = run_stdin(&["sim", "-", "--json"], net.as_bytes());
+    let v: serde_json::Value = serde_json::from_str(&out(&o)).unwrap();
+    let sigs = v["results"][0]["signals"].as_array().unwrap();
+    let rin = sigs.iter().find(|s| s["name"] == "Rin(V1)").unwrap();
+    assert!(rel(rin["values"][0].as_f64().unwrap(), 4e3) < 1e-9);
+    assert_eq!(rin["unit"], "ohm");
+}
+
+// ---- sim: .four ---------------------------------------------------------------------------------
+
+const SQUARE_FOUR: &str =
+    "sq\nV1 in 0 PULSE(0 1 0 1n 1n 499.999u 1m)\nR1 in 0 1k\n.tran 1u 5m\n.four 1k 5 V(in)\n";
+
+#[test]
+fn sim_reports_the_fourier_components_of_the_last_period() {
+    let o = run_stdin(&["sim", "-", "--json"], SQUARE_FOUR.as_bytes());
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    let v: serde_json::Value = serde_json::from_str(&out(&o)).unwrap();
+    let f = &v["results"][0]["fourier"][0];
+    assert_eq!(f["signal"], "V(in)");
+    assert!(rel(f["dc"].as_f64().unwrap(), 0.5) < 1e-6);
+    let h = f["harmonics"].as_array().unwrap();
+    assert_eq!(h.len(), 5);
+    assert!(
+        rel(
+            h[0]["magnitude"].as_f64().unwrap(),
+            2.0 / std::f64::consts::PI
+        ) < 1e-6
+    );
+    // Harmonics 2 to 5 of a square wave: odd ones 1/3 and 1/5 of the fundamental.
+    let thd = (1.0f64 / 9.0 + 1.0 / 25.0).sqrt() * 100.0;
+    assert!(rel(f["thd_percent"].as_f64().unwrap(), thd) < 1e-5);
+    let t = run_stdin(&["sim", "-"], SQUARE_FOUR.as_bytes());
+    assert!(out(&t).contains("* four V(in): fundamental"), "{}", out(&t));
+}
+
+#[test]
+fn a_four_card_on_a_run_shorter_than_a_period_fails_the_run() {
+    let net = SQUARE_FOUR.replace(".tran 1u 5m", ".tran 1u 200u");
+    let o = run_stdin(&["sim", "-"], net.as_bytes());
+    assert_eq!(code(&o), 1);
+    assert!(errtext(&o).contains(".four V(in)"), "{}", errtext(&o));
+    assert!(out(&o).contains("four V(in) FAILED"), "{}", out(&o));
+}
