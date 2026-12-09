@@ -45,7 +45,7 @@ drawing and the code changes, edit the code and the drawing changes.
 
 > [!IMPORTANT]
 > **Circuito is at an early stage.** The board editor is basic (no push-and-shove routing, no
-> autorouter, no zone fill), and nothing here is certified or fit for safety-critical use. Keep a copy of
+> autorouter, and pours are filled on request, not as you edit), and nothing here is certified or fit for safety-critical use. Keep a copy of
 > circuits that matter.
 
 ## Screenshots
@@ -119,7 +119,8 @@ drawing and the code changes, edit the code and the drawing changes.
 - **A board editor** (egui app): drag a footprint, rotate or delete what you picked, route tracks
   from a pad, a via or a track end (click to lay a corner, double-click to finish, `/` flips the
   corner, `Shift+V` drops a via and changes layer), a grid you can change, airwires for what is
-  still unconnected, undo and redo that merge a drag or a route into one step, the rules check
+  still unconnected, copper pours filled with one button (clearances, thermal relief, minimum width,
+  islands removed; filled again on request, not as you edit), undo and redo that merge a drag or a route into one step, the rules check
   running in the background after each edit, and Save as `.circuito-pcb` or `.kicad_pcb`. The Place
   tool (`Shift+P`) drops a footprint from a small library of twelve packages (0402 to 1206 chips,
   SOT-23, SOIC-8, DIP-8, pin headers) with a ghost under the pointer, and the panels create nets
@@ -133,7 +134,7 @@ drawing and the code changes, edit the code and the drawing changes.
 What the engines were checked against is written in each crate's README. Simulation results were
 compared with analytic solutions and the published model equations, not with another simulator, and
 the Gerber and Excellon files were read back by our own readers, not opened in an external viewer.
-What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): push-and-shove routing, zone fill, hierarchical sheets in
+What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): push-and-shove routing, hierarchical sheets in
 the editor, editing the symbols an import brings, a library of your own parts, KiCad schematic export, autorouting, a
 3D board, and PLC and FPGA tools.
 
@@ -178,7 +179,7 @@ cargo fmt --all -- --check && cargo clippy --workspace --all-targets --locked --
 
 ## Command line
 
-`circuito` runs the same engines without the interface: `sim`, `erc`, `netlist`, `drc`,
+`circuito` runs the same engines without the interface: `sim`, `erc`, `netlist`, `drc`, `fill`,
 `gerber`, `import-kicad` and `export-kicad`, with table, CSV or JSON output.
 
 ```console

@@ -46,6 +46,13 @@ pub enum Command {
         json: bool,
         deny_warnings: bool,
     },
+    /// `fill`.
+    Fill {
+        file: String,
+        output: String,
+        profile: Option<String>,
+        keep_islands: bool,
+    },
     /// `gerber`.
     Gerber { file: String, out_dir: String },
     /// `import-kicad`.
@@ -78,11 +85,12 @@ pub fn parse(args: &[String]) -> Result<Command, UsageError> {
         "erc" => parse_erc(rest),
         "netlist" => parse_netlist(rest),
         "drc" => parse_drc(rest),
+        "fill" => parse_fill(rest),
         "gerber" => parse_gerber(rest),
         "import-kicad" => parse_import_kicad(rest),
         "export-kicad" => parse_export_kicad(rest),
         other => usage(format!(
-            "unknown command `{other}` (commands: sim, erc, netlist, drc, gerber, import-kicad, export-kicad; try `circuito --help`)"
+            "unknown command `{other}` (commands: sim, erc, netlist, drc, fill, gerber, import-kicad, export-kicad; try `circuito --help`)"
         )),
     }
 }
@@ -247,6 +255,39 @@ fn parse_drc(args: &[String]) -> Result<Command, UsageError> {
     })
 }
 
+fn parse_fill(args: &[String]) -> Result<Command, UsageError> {
+    let mut c = Cursor { args, i: 0 };
+    let (mut file, mut output, mut profile, mut keep) = (None, None, None, false);
+    while let Some(a) = c.next() {
+        let (name, inline) = split_eq(a);
+        match name {
+            "--out" | "-o" => {
+                let v = c.value(name, inline)?;
+                set_once(&mut output, "--out", v.to_string())?;
+            }
+            "--profile" | "-p" => {
+                let v = c.value(name, inline)?;
+                set_once(&mut profile, "--profile", v.to_string())?;
+            }
+            "--keep-islands" => keep = true,
+            _ if name.starts_with('-') && name != "-" => {
+                return usage(format!("unknown option `{name}` for `fill`"));
+            }
+            _ => set_once(&mut file, "the input file", a.to_string())?,
+        }
+    }
+    let file = file
+        .ok_or_else(|| UsageError("`fill` needs a .circuito-pcb file (or `-` for stdin)".into()))?;
+    let output = output
+        .ok_or_else(|| UsageError("`fill` needs --out <file> for the filled board".into()))?;
+    Ok(Command::Fill {
+        file,
+        output,
+        profile,
+        keep_islands: keep,
+    })
+}
+
 fn parse_import_kicad(args: &[String]) -> Result<Command, UsageError> {
     let mut c = Cursor { args, i: 0 };
     let (mut file, mut output) = (None, None);
@@ -380,6 +421,19 @@ mod tests {
     }
 
     #[test]
+    fn parses_fill() {
+        assert_eq!(
+            p("fill b.json --out c.json --profile generic-4layer --keep-islands").unwrap(),
+            Command::Fill {
+                file: "b.json".into(),
+                output: "c.json".into(),
+                profile: Some("generic-4layer".into()),
+                keep_islands: true
+            }
+        );
+    }
+
+    #[test]
     fn rejects_bad_command_lines_with_a_reason() {
         for bad in [
             "frobnicate",
@@ -398,6 +452,10 @@ mod tests {
             "drc",
             "drc a --profile",
             "drc a --nope",
+            "fill",
+            "fill a",
+            "fill a --out",
+            "fill a -o b --nope",
             "gerber a",
             "gerber --out d",
             "gerber a --out d --out e",

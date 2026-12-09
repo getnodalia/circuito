@@ -133,8 +133,9 @@ Limits of the geometry written:
   differ by at most about 1 nm.
 * Silkscreen is not clipped against pads or the mask: the DRC warns about silk over pads, the Gerber
   does not remove it.
-* **Zones are not filled by this crate.** A zone is written from its `filled` regions; a zone with
-  none is reported as a warning and left out. There is no thermal relief generator.
+* A zone is written from its `filled` regions; a zone with none is reported as a warning and left
+  out. [`fill::fill_zones`] computes them (see Zone fill below), but only when asked: nothing refills
+  a pour when the board changes.
 * Silkscreen text is drawn with a small stroke font of Circuito's own (capital letters, digits and
   common punctuation). Other characters are drawn as a box and counted in a warning.
 
@@ -169,9 +170,38 @@ on a copy of the board, returning the violations that involve the new tracks (cl
 width, edge, keepout). It does not change the board and it is not an autorouter: there is no search,
 no obstacle avoidance and no multi-layer routing.
 
+## Zone fill
+
+`geom::boolean::combine(a, b, op)` is an integer-nanometre polygon boolean (union, intersection,
+difference, xor of regions with holes): the edges are noded to a fixed point with exact `i128`
+predicates (a proper crossing is rounded to the nearest nanometre), a sweep gives the winding
+number on each side of every edge, and the result is traced into rings and assigned to holes.
+`geom::offset` grows shapes by a clearance with circle polygons that are circumscribed (clearances,
+erosion) or inscribed (dilation) within a tolerance, so a clearance is never under-kept.
+
+`fill::fill_zones(&mut board, &rules, &FillOptions)` fills each zone with, for pieces of copper on
+the zone's layers:
+
+```text
+(outline ∩ board region) − (other nets' copper + required clearance) − board edge clearance
+  − keepouts (no zones) − non-plated holes − pours of other nets with a higher priority
+  + thermal spokes for the zone's own pads, minus the relief gap
+```
+
+then opens the result by the minimum width (rounded corners of radius `min_width / 2`) and, when
+the zone has a net and `remove_islands` is on, drops pieces that touch no copper of that net. The
+required clearance is the largest of the rule, the object's own and the zone's. `circuito fill
+board.circuito-pcb` does it from the command line and writes the board back.
+
+Checked in `tests/boolean.rs` and `tests/fill.rs`: exact grid areas on random rectangle sets, the
+circle-lens area, point sampling of random polygons with holes, an exact winding oracle on
+self-intersecting rings, closed-form hole and thermal relief areas, and the design rules check on
+a busy random board and on the demo board. Not done: comparing the fill with another tool's,
+axis-aligned spokes only (no 45° spokes), no hatched pours.
+
 ## Limits and honest gaps
 
-* No zone fill, no thermal relief, no teardrops; differential-pair rules (gap, width) are stored on
+* No teardrops, no hatched pours; differential-pair rules (gap, width) are stored on
   the net class but **not enforced** by the DRC; no length matching or impedance checks.
 * The DRC approximates arcs by polylines within `Rules::arc_tolerance` (default 1 um sagitta); a
   clearance to an arc can therefore be off by up to that tolerance plus 1 nm. The Gerber keeps

@@ -31,6 +31,7 @@ USAGE
   circuito erc <file.circuito|file.circ> [--json] [--deny-warnings]
   circuito netlist <file.circuito|file.circ> [-o <out>]
   circuito drc <board.circuito-pcb> [--profile <name>] [--json] [--deny-warnings]
+  circuito fill <board.circuito-pcb> --out <board.circuito-pcb> [--profile <name>] [--keep-islands]
   circuito gerber <board.circuito-pcb> --out <dir>
   circuito import-kicad <board.kicad_pcb> --out <board.circuito-pcb>
   circuito import-kicad <schematic.kicad_sch> --out <schematic.circuito>
@@ -52,6 +53,9 @@ COMMANDS
   drc      Design rules check of a board against a manufacturer profile (generic-2layer or
            generic-4layer; by default the one that fits the board's copper layers). Exit 1 if it
            has errors (or warnings with --deny-warnings).
+  fill     Fill the copper zones of a board (clearances, board edge, thermal relief, minimum width,
+           islands) with the rules of a manufacturer profile and write the board with the fills.
+           Zones that touch no copper of their net are dropped as islands unless --keep-islands.
   gerber   Write the manufacturing files of a board into <dir>: Gerber RS-274X/X2 for every
            layer, Excellon drills, pick-and-place and bill of materials CSV.
 
@@ -135,6 +139,20 @@ pub fn run_with_stdin(
             profile.as_deref(),
             json,
             deny_warnings,
+            stdin,
+            out,
+            err,
+        ),
+        Command::Fill {
+            file,
+            output,
+            profile,
+            keep_islands,
+        } => pcb::cmd_fill(
+            &file,
+            &output,
+            profile.as_deref(),
+            keep_islands,
             stdin,
             out,
             err,

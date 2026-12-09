@@ -2,7 +2,9 @@
 //! Exact integer geometry: points, distances, regions, arcs and clearance shapes.
 
 pub mod arc;
+pub mod boolean;
 pub mod dist;
+pub mod offset;
 pub mod point;
 pub mod region;
 pub mod shape;
