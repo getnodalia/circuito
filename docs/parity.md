@@ -4,7 +4,7 @@ What Circuito does today against what an engineer expects from the established t
 area, one row per capability. It is the work list for the next releases and is updated in the same
 pull request that changes a row.
 
-**Revision 6, 2026-12-09, against Circuito 0.8.0 plus `.pz` and `.sens`.** (0.8.0 includes `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
+**Revision 7, 2026-12-09, against Circuito 0.9.0.** (0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
 and is tested here, not by whether a menu exists. Grades are our own estimates unless the evidence
 column cites a test.
 
@@ -133,3 +133,4 @@ Ranked by how many engineers each unblocks:
 | 4 | 2026-12-09 | Monte Carlo and corner runs added and validated |
 | 5 | 2026-12-09 | `.pz` poles and zeros added and validated |
 | 6 | 2026-12-09 | `.sens` DC sensitivity added and validated |
+| 7 | 2026-12-09 | Matrix re-based on 0.9.0 (`.pz` and `.sens` released); no row changed |
