@@ -6,7 +6,7 @@ use circuito_core::schematic::Schematic;
 use std::io::Read;
 
 /// Largest input read, in bytes. The parsers enforce their own, stricter limits too.
-pub const MAX_INPUT: u64 = 64 * 1024 * 1024;
+pub const MAX_INPUT: u64 = 512 * 1024 * 1024;
 
 /// Read a file (or stdin for `-`) as UTF-8 text, never more than [`MAX_INPUT`] bytes.
 ///

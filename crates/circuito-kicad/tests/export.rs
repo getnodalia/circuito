@@ -406,15 +406,19 @@ fn what_kicad_cannot_hold_is_reported() {
     });
     let out = export(&board).unwrap();
     let joined = out.warnings.join("\n");
-    assert!(joined.contains("bottom side"), "{joined}");
+    assert!(!joined.contains("bottom side"), "{joined}");
     assert!(joined.contains("has holes"), "{joined}");
     assert!(joined.contains("net class"), "{joined}");
     let back = import(&out.text, "x").unwrap();
     assert_eq!(
         back.board.footprints.len(),
-        2,
-        "the bottom footprint is not in the file"
+        3,
+        "the bottom footprint is in the file"
     );
+    let n = back.board.footprints.len();
+    let written = back.board.footprints.get(n - 1).unwrap();
+    assert_eq!(written.side, Side::Back);
+    assert_eq!(written.pads.len(), board.footprints[n - 1].pads.len());
     assert!(
         back.board.zones[0].filled.is_empty(),
         "the holed fill was left for KiCad to redo"

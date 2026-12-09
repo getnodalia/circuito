@@ -30,7 +30,23 @@ pub enum Layer {
     EdgeCuts,
     /// Drill drawing layer (annotations only; drill data comes from pads and vias).
     Drill,
+    /// A drawing layer that is not manufactured: `0..=6` are `Dwgs.User`, `Cmts.User`,
+    /// `Eco1.User`, `Eco2.User`, `Margin`, `F.Adhes` and `B.Adhes`, and `7..=51` are `User.1` to
+    /// `User.45`.
+    User(u8),
 }
+
+/// How many drawing layers [`Layer::User`] has.
+pub const USER_LAYERS: u8 = 52;
+const USER_NAMES: [&str; 7] = [
+    "Dwgs.User",
+    "Cmts.User",
+    "Eco1.User",
+    "Eco2.User",
+    "Margin",
+    "F.Adhes",
+    "B.Adhes",
+];
 
 /// Top or bottom of the board.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -171,6 +187,10 @@ impl Layer {
             Layer::BFab => "B.Fab".into(),
             Layer::EdgeCuts => "Edge.Cuts".into(),
             Layer::Drill => "Drill".into(),
+            Layer::User(n) => match USER_NAMES.get(usize::from(n)) {
+                Some(s) => (*s).to_string(),
+                None => format!("User.{}", n.saturating_sub(6)),
+            },
         }
     }
 
@@ -191,6 +211,19 @@ impl Layer {
             "B.Fab" => Layer::BFab,
             "Edge.Cuts" => Layer::EdgeCuts,
             "Drill" => Layer::Drill,
+            other if USER_NAMES.contains(&other) => {
+                Layer::User(USER_NAMES.iter().position(|n| *n == other).unwrap_or(0) as u8)
+            }
+            other
+                if other.strip_prefix("User.").is_some_and(|d| {
+                    d.bytes().all(|c| c.is_ascii_digit())
+                        && !d.starts_with('0')
+                        && d.parse::<u8>().is_ok_and(|k| (1..=45).contains(&k))
+                }) =>
+            {
+                let k: u8 = other["User.".len()..].parse().unwrap_or(1);
+                Layer::User(k + 6)
+            }
             other => {
                 let inner = other
                     .strip_prefix("In")
@@ -204,7 +237,7 @@ impl Layer {
                     });
                 match inner {
                     Some(n) if (1..=MAX_COPPER_LAYERS - 2).contains(&n) => Layer::InnerCu(n),
-                    _ => return Err(PcbError::Parse { what: "layer name", detail: format!("`{s}` is not a layer name (expected F.Cu, In1.Cu..In30.Cu, B.Cu, F.Mask, B.Mask, F.Paste, B.Paste, F.SilkS, B.SilkS, F.CrtYd, B.CrtYd, F.Fab, B.Fab, Edge.Cuts or Drill)") }),
+                    _ => return Err(PcbError::Parse { what: "layer name", detail: format!("`{s}` is not a layer name (expected F.Cu, In1.Cu..In30.Cu, B.Cu, F.Mask, B.Mask, F.Paste, B.Paste, F.SilkS, B.SilkS, F.CrtYd, B.CrtYd, F.Fab, B.Fab, Edge.Cuts, Drill or a user layer such as Dwgs.User or User.1)") }),
                 }
             }
         };
@@ -252,6 +285,7 @@ mod tests {
             Layer::EdgeCuts,
             Layer::Drill,
         ]);
+        all.extend((0..USER_LAYERS).map(Layer::User));
         for l in all {
             assert_eq!(Layer::parse(&l.name()).unwrap(), l);
         }

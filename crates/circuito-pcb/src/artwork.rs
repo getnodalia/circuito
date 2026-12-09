@@ -92,7 +92,13 @@ fn graphic_prim(g: &Graphic, fp: Option<&Footprint>) -> Result<ArtPrim> {
                 }
             }
         }
-        GraphicKind::Arc(a) => ArtGeom::Arc(*a),
+        GraphicKind::Arc(a) => ArtGeom::Arc(Arc {
+            start: map(a.start)?,
+            end: map(a.end)?,
+            center: map(a.center)?,
+            // A mirrored footprint reverses the sense of rotation.
+            ccw: a.ccw != pl.is_some_and(|p| p.mirror),
+        }),
         GraphicKind::Polygon(r) => {
             let mapped = Region::new(
                 r.outer

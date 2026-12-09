@@ -4,12 +4,16 @@
 //! KiCad's Y axis points down and Circuito's points up, so every Y coordinate is negated; angles
 //! keep their sign because a counter-clockwise turn stays counter-clockwise under that mirror.
 //!
-//! What is imported: copper layer count, nets, footprints on the top side with their pads and
-//! graphics, tracks (segments and arcs), vias, copper zones (outline and the fills the file
-//! stores), keepout areas, the `Edge.Cuts` outline, and board graphics and text. What is not, and
-//! is reported in [`Import::warnings`] rather than dropped silently: footprints on the bottom side,
-//! pad shapes other than circle, rect, oval and roundrect (they become rectangles), footprint arcs,
-//! net classes, dimensions, groups, images and anything on a layer this model has no name for.
+//! What is imported: copper layer count, nets, footprints on either side with their pads (custom
+//! shapes included) and graphics (arcs and self-crossing polygons included), tracks (segments and
+//! arcs), vias, copper zones (outline and the fills the file stores), keepout areas, the
+//! `Edge.Cuts` outline, and board graphics and text on every layer, the drawing layers
+//! (`Dwgs.User`, `User.1`..) too. A bottom footprint is stored mirrored, as for the front, and
+//! placed mirrored. What is not, and is reported in [`Import::warnings`] rather than dropped
+//! silently: pads with no copper, drill offsets, zero-length tracks, net classes, dimensions,
+//! groups, images, `generated` items and anything else this model has no name for.
+//!
+//! Checked against real boards: `tests/real_files.rs` (set `CIRCUITO_REAL_FILES`).
 
 use std::collections::HashMap;
 
@@ -19,6 +23,8 @@ use circuito_pcb::board::{
     Via, ViaKind, Zone, DEFAULT_CLASS,
 };
 use circuito_pcb::geom::arc::Arc;
+use circuito_pcb::geom::boolean::{combine_rings, Op};
+use circuito_pcb::geom::offset::{disc_ring, region_rings, stadium_ring};
 use circuito_pcb::geom::point::Point;
 use circuito_pcb::geom::region::{ring_area2, Region};
 use circuito_pcb::layer::{Layer, Side};
@@ -202,6 +208,7 @@ fn layer_named(name: &str) -> Option<Layer> {
         "F.Fab" => Layer::FFab,
         "B.Fab" => Layer::BFab,
         "Edge.Cuts" => Layer::EdgeCuts,
+        other if matches!(Layer::parse(other), Ok(Layer::User(_))) => Layer::parse(other).ok()?,
         other => {
             let n: u8 = other
                 .strip_prefix("In")?
@@ -512,13 +519,7 @@ fn footprint(cx: &mut Ctx, item: &Node, in_library: bool) -> Result<Option<Footp
             _ => {}
         }
     }
-    if layer == "B.Cu" {
-        cx.warn(format!(
-            "footprint {} is on the bottom side and was not imported (its placement is unverified)",
-            label(&reference, &package)
-        ));
-        return Ok(None);
-    }
+    let back = layer == "B.Cu";
     let attr: Vec<&str> = item
         .child("attr")
         .map(|a| a.args().iter().filter_map(Node::text).collect())
@@ -539,17 +540,16 @@ fn footprint(cx: &mut Ctx, item: &Node, in_library: bool) -> Result<Option<Footp
         exclude_from_bom: attr.contains(&"exclude_from_bom"),
         exclude_from_pos: attr.contains(&"exclude_from_pos_files"),
     };
-    let mut arcs = 0usize;
     for c in item.items().iter().skip(1) {
         match c.head() {
             Some("pad") => {
-                let p = pad(cx, c, angle, &fp.reference)?;
-                fp.pads.push(p);
+                if let Some(p) = pad(cx, c, angle, &fp.reference, back)? {
+                    fp.pads.push(p);
+                }
             }
-            Some(h @ ("fp_line" | "fp_circle" | "fp_rect" | "fp_poly")) => {
+            Some(h @ ("fp_line" | "fp_circle" | "fp_rect" | "fp_poly" | "fp_arc")) => {
                 footprint_graphic(cx, h, c, &mut fp)?
             }
-            Some("fp_arc") => arcs += 1,
             Some("fp_text") => {
                 let kind = c.args().first().and_then(Node::text).unwrap_or("user");
                 let text = match kind {
@@ -571,24 +571,16 @@ fn footprint(cx: &mut Ctx, item: &Node, in_library: bool) -> Result<Option<Footp
             _ => {}
         }
     }
-    if arcs > 0 {
-        cx.warn(format!(
-            "footprint {}: {arcs} arc(s) in its drawing were not imported",
-            label(&fp.reference, &fp.package)
-        ));
+    if back {
+        // The file stores a bottom footprint as it lies on the board; the model stores it as for
+        // the front and mirrors it when placed.
+        fp.side = Side::Back;
+        mirror_footprint(&mut fp);
     }
     Ok(Some(fp))
 }
 
-fn label(reference: &str, package: &str) -> String {
-    if reference.is_empty() {
-        format!("`{package}`")
-    } else {
-        reference.to_string()
-    }
-}
-
-fn pad(cx: &mut Ctx, item: &Node, fp_angle: f64, owner: &str) -> Result<Pad> {
+fn pad(cx: &mut Ctx, item: &Node, fp_angle: f64, owner: &str, back: bool) -> Result<Option<Pad>> {
     let args = item.args();
     let number = args.first().and_then(Node::text).unwrap_or("").to_string();
     let kind = match args.get(1).and_then(Node::text) {
@@ -632,6 +624,15 @@ fn pad(cx: &mut Ctx, item: &Node, fp_angle: f64, owner: &str) -> Result<Pad> {
                 Size { w, h },
             )
         }
+        "custom" => match custom_pad(item, w, h) {
+            Ok((polygon, size)) => (PadShape::Custom { polygon }, size),
+            Err(why) => {
+                cx.warn(format!(
+                    "{owner}: pad {number} is a custom shape ({why}), imported as a rectangle"
+                ));
+                (PadShape::Rect, Size { w, h })
+            }
+        },
         other => {
             cx.warn(format!(
                 "{owner}: pad {number} has shape `{other}`, imported as a rectangle"
@@ -668,9 +669,18 @@ fn pad(cx: &mut Ctx, item: &Node, fp_angle: f64, owner: &str) -> Result<Pad> {
         .map(|l| l.args().iter().filter_map(Node::text).collect())
         .unwrap_or_default();
     let has = |names: &[&str]| layers.iter().any(|l| names.contains(l));
+    if !layers.iter().any(|l| l.ends_with(".Cu")) {
+        cx.warn(format!(
+            "{owner}: pad {number} has no copper (layers {}): a paste or mask opening alone is not imported",
+            layers.join(" ")
+        ));
+        return Ok(None);
+    }
     let net = item.child("net").and_then(|n| cx.net_of(n));
     let id = cx.id();
-    Ok(Pad {
+    let mask_margin = margin(cx, item, "solder_mask_margin", owner, &number);
+    let paste_margin = margin(cx, item, "solder_paste_margin", owner, &number);
+    Ok(Some(Pad {
         id,
         number,
         kind,
@@ -681,17 +691,163 @@ fn pad(cx: &mut Ctx, item: &Node, fp_angle: f64, owner: &str) -> Result<Pad> {
         size,
         drill,
         net,
-        mask: has(&["F.Mask", "*.Mask"]),
-        paste: has(&["F.Paste", "*.Paste"]),
-        mask_margin: item
-            .arg_f64("solder_mask_margin")
-            .map(|v| nm(v, "mask margin"))
-            .transpose()?,
-        paste_margin: item
-            .arg_f64("solder_paste_margin")
-            .map(|v| nm(v, "paste margin"))
-            .transpose()?,
-    })
+        mask: has(&[if back { "B.Mask" } else { "F.Mask" }, "*.Mask"]),
+        paste: has(&[if back { "B.Paste" } else { "F.Paste" }, "*.Paste"]),
+        mask_margin,
+        paste_margin,
+    }))
+}
+
+/// A pad's mask or paste margin. A file may hold a value no board could use (a metre or more);
+/// it is kept as far as the model goes and said.
+fn margin(cx: &mut Ctx, item: &Node, key: &str, owner: &str, number: &str) -> Option<Nm> {
+    const LIMIT: Nm = 1_000_000_000;
+    let v = item.arg_f64(key)?;
+    let nm_value = (v * 1e6).round();
+    if !nm_value.is_finite() {
+        return None;
+    }
+    let clamped = nm_value.clamp(-(LIMIT as f64), LIMIT as f64) as Nm;
+    if clamped as f64 != nm_value {
+        cx.warn(format!(
+            "{owner}: pad {number} has {key} {v} mm, kept as {} mm",
+            clamped as f64 / 1e6
+        ));
+    }
+    Some(clamped)
+}
+
+/// The copper outline of a custom pad: its anchor and every drawing primitive joined into one
+/// polygon, in the pad's own frame, with the size of its bounding box.
+fn custom_pad(item: &Node, w: Nm, h: Nm) -> std::result::Result<(Vec<Point>, Size), String> {
+    const TOL: Nm = 5_000;
+    let mut rings: Vec<Vec<Point>> = Vec::new();
+    // An anchor of 1 micrometre or less is the placeholder this crate's export writes.
+    if w.max(h) > 1_000 {
+        let anchor = item
+            .child("options")
+            .and_then(|o| o.arg_text("anchor"))
+            .unwrap_or("circle");
+        if anchor == "rect" {
+            let (x, y) = (w / 2, h / 2);
+            rings.push(vec![
+                Point::new(-x, -y),
+                Point::new(x, -y),
+                Point::new(x, y),
+                Point::new(-x, y),
+            ]);
+        } else {
+            rings.push(disc_ring(Point::new(0, 0), w / 2, TOL, true));
+        }
+    }
+    let prims = item.child("primitives").ok_or("it has no primitives")?;
+    for g in prims.items().iter().skip(1) {
+        let width = nm(width_of(g), "primitive width").map_err(|e| e.to_string())?;
+        let grow = width / 2;
+        let filled = g
+            .child("fill")
+            .and_then(|f| f.args().first())
+            .and_then(Node::text)
+            .is_some_and(|f| f == "solid" || f == "yes");
+        let get = |name: &str| xy(g, name, "pad primitive").map_err(|e| e.to_string());
+        match g.head() {
+            Some("gr_poly") => {
+                let pts = polygon_points(g, "pad primitive")
+                    .map_err(|e| e.to_string())?
+                    .ok_or("a polygon primitive has no points")?;
+                if filled {
+                    match Region::polygon(pts.clone()) {
+                        Ok(r) if grow > 0 => rings.extend(region_rings(&r, grow, TOL, true)),
+                        _ => rings.push(pts),
+                    }
+                } else {
+                    let n = pts.len();
+                    for i in 0..n {
+                        if let (Some(a), Some(b)) = (pts.get(i), pts.get((i + 1) % n)) {
+                            rings.push(stadium_ring(*a, *b, grow.max(1), TOL, true));
+                        }
+                    }
+                }
+            }
+            Some("gr_rect") => {
+                let (Some(a), Some(b)) = (get("start")?, get("end")?) else {
+                    continue;
+                };
+                let c = [a, Point::new(b.x, a.y), b, Point::new(a.x, b.y)];
+                if filled {
+                    match Region::polygon(c.to_vec()) {
+                        Ok(r) if grow > 0 => rings.extend(region_rings(&r, grow, TOL, true)),
+                        _ => rings.push(c.to_vec()),
+                    }
+                } else {
+                    for i in 0..4 {
+                        rings.push(stadium_ring(c[i], c[(i + 1) % 4], grow.max(1), TOL, true));
+                    }
+                }
+            }
+            Some("gr_circle") => {
+                let (Some(c), Some(e)) = (get("center")?, get("end")?) else {
+                    continue;
+                };
+                let r = (((e.x - c.x) as f64).hypot((e.y - c.y) as f64)).round() as Nm;
+                if filled {
+                    rings.push(disc_ring(c, r + grow, TOL, true));
+                } else {
+                    // A ring: the disc of the outer radius less the disc of the inner one.
+                    return Err("an outlined circle primitive".into());
+                }
+            }
+            Some("gr_line") => {
+                if let (Some(a), Some(b)) = (get("start")?, get("end")?) {
+                    rings.push(stadium_ring(a, b, grow.max(1), TOL, true));
+                }
+            }
+            Some("gr_arc") => {
+                if let (Some(s), Some(m), Some(e)) = (get("start")?, get("mid")?, get("end")?) {
+                    let arc = Arc::through(s, m, e).map_err(|e| e.to_string())?;
+                    let pts = arc.approximate(TOL).map_err(|e| e.to_string())?;
+                    for pair in pts.windows(2) {
+                        if let (Some(a), Some(b)) = (pair.first(), pair.get(1)) {
+                            rings.push(stadium_ring(*a, *b, grow.max(1), TOL, true));
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    if rings.is_empty() {
+        return Err("it has nothing to draw".into());
+    }
+    let rings: Vec<Vec<Point>> = rings
+        .into_iter()
+        .map(|mut r| {
+            if ring_area2(&r) < 0 {
+                r.reverse();
+            }
+            r
+        })
+        .collect();
+    let regions = combine_rings(&rings, &[], Op::Union).map_err(|e| e.to_string())?;
+    match regions.as_slice() {
+        [r] if r.holes.is_empty() => {
+            let (mut x0, mut y0, mut x1, mut y1) = (i64::MAX, i64::MAX, i64::MIN, i64::MIN);
+            for p in &r.outer {
+                x0 = x0.min(p.x);
+                x1 = x1.max(p.x);
+                y0 = y0.min(p.y);
+                y1 = y1.max(p.y);
+            }
+            let size = Size {
+                w: (x1 - x0).max(1),
+                h: (y1 - y0).max(1),
+            };
+            Ok((r.outer.clone(), size))
+        }
+        [_] => Err("its outline has a hole".into()),
+        [] => Err("it has no area".into()),
+        _ => Err("its parts are not joined".into()),
+    }
 }
 
 /// A footprint's graphic in the footprint's own frame: positions are relative, Y is negated.
@@ -705,6 +861,12 @@ fn footprint_graphic(cx: &mut Ctx, head: &str, c: &Node, fp: &mut Footprint) -> 
         .and_then(|f| f.args().first())
         .and_then(Node::text)
         .is_some_and(|f| f == "solid" || f == "yes");
+    // The model has no hairline: an outline of no width is drawn 0.1 mm wide.
+    let width = if width == 0 && !filled {
+        100_000
+    } else {
+        width
+    };
     let mut kinds: Vec<GraphicKind> = Vec::new();
     match head {
         "fp_line" => {
@@ -725,6 +887,22 @@ fn footprint_graphic(cx: &mut Ctx, head: &str, c: &Node, fp: &mut Footprint) -> 
                 }
             }
         }
+        "fp_arc" => {
+            if let (Some(s), Some(m), Some(e)) = (
+                xy(c, "start", "fp_arc")?,
+                xy(c, "mid", "fp_arc")?,
+                xy(c, "end", "fp_arc")?,
+            ) {
+                match Arc::through(s, m, e) {
+                    Ok(a) => kinds.push(GraphicKind::Arc(a)),
+                    Err(err) => cx.warn(format!("a footprint arc was skipped: {err}")),
+                }
+            } else {
+                cx.warn(
+                    "a footprint arc in an older syntax (start, end, angle) was skipped".into(),
+                );
+            }
+        }
         "fp_rect" => {
             if let (Some(a), Some(b)) = (xy(c, "start", "fp_rect")?, xy(c, "end", "fp_rect")?) {
                 let corners = [a, Point::new(b.x, a.y), b, Point::new(a.x, b.y)];
@@ -734,20 +912,22 @@ fn footprint_graphic(cx: &mut Ctx, head: &str, c: &Node, fp: &mut Footprint) -> 
                         return Ok(());
                     }
                 }
-                for i in 0..4 {
-                    let (p, q) = (corners[i], corners[(i + 1) % 4]);
-                    if p != q {
-                        kinds.push(GraphicKind::Line { a: p, b: q });
+                match Region::polygon(corners.to_vec()) {
+                    Ok(r) if filled => kinds.push(GraphicKind::Polygon(r)),
+                    _ => {
+                        for i in 0..4 {
+                            let (p, q) = (corners[i], corners[(i + 1) % 4]);
+                            if p != q {
+                                kinds.push(GraphicKind::Line { a: p, b: q });
+                            }
+                        }
                     }
                 }
             }
         }
         _ => {
             if let Some(pts) = polygon_points(c, "fp_poly")? {
-                match Region::polygon(pts) {
-                    Ok(r) => kinds.push(GraphicKind::Polygon(r)),
-                    Err(e) => cx.warn(format!("a footprint polygon was skipped: {e}")),
-                }
+                polygon_kinds(cx, pts, filled, &mut kinds);
             }
         }
     }
@@ -762,6 +942,36 @@ fn footprint_graphic(cx: &mut Ctx, head: &str, c: &Node, fp: &mut Footprint) -> 
         });
     }
     Ok(())
+}
+
+/// The graphics of a polygon drawn in a file. A simple polygon stays one polygon. One that crosses
+/// itself (logos and artwork often do) becomes its filled area as simple regions when it is filled,
+/// and the lines of its edges when it is only outlined, so nothing drawn is dropped.
+fn polygon_kinds(cx: &mut Ctx, pts: Vec<Point>, filled: bool, kinds: &mut Vec<GraphicKind>) {
+    match Region::polygon(pts.clone()) {
+        Ok(r) => kinds.push(GraphicKind::Polygon(r)),
+        Err(first) => {
+            if filled {
+                match combine_rings(&[pts], &[], Op::Union) {
+                    Ok(regions) if !regions.is_empty() => {
+                        kinds.extend(regions.into_iter().map(GraphicKind::Polygon));
+                        return;
+                    }
+                    _ => {}
+                }
+                cx.warn(format!("a filled polygon was skipped: {first}"));
+            } else {
+                let n = pts.len();
+                for i in 0..n {
+                    if let (Some(a), Some(b)) = (pts.get(i), pts.get((i + 1) % n)) {
+                        if a != b {
+                            kinds.push(GraphicKind::Line { a: *a, b: *b });
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 fn polygon_points(node: &Node, what: &str) -> Result<Option<Vec<Point>>> {
@@ -853,6 +1063,12 @@ fn board_graphic(
         .and_then(|f| f.args().first())
         .and_then(Node::text)
         .is_some_and(|f| f == "solid" || f == "yes");
+    // The model has no hairline: an outline of no width is drawn 0.1 mm wide.
+    let width = if width == 0 && !filled {
+        100_000
+    } else {
+        width
+    };
     let mut kinds: Vec<GraphicKind> = Vec::new();
     match head {
         "gr_line" => {
@@ -890,20 +1106,23 @@ fn board_graphic(
         "gr_rect" => {
             if let (Some(a), Some(b)) = (xy(item, "start", head)?, xy(item, "end", head)?) {
                 let corners = [a, Point::new(b.x, a.y), b, Point::new(a.x, b.y)];
-                for i in 0..4 {
-                    let (p, q) = (corners[i], corners[(i + 1) % 4]);
-                    if p != q {
-                        kinds.push(GraphicKind::Line { a: p, b: q });
+                match Region::polygon(corners.to_vec()) {
+                    // A filled rectangle is a filled polygon, not four lines of no width.
+                    Ok(r) if filled => kinds.push(GraphicKind::Polygon(r)),
+                    _ => {
+                        for i in 0..4 {
+                            let (p, q) = (corners[i], corners[(i + 1) % 4]);
+                            if p != q {
+                                kinds.push(GraphicKind::Line { a: p, b: q });
+                            }
+                        }
                     }
                 }
             }
         }
         "gr_poly" => {
             if let Some(pts) = polygon_points(item, head)? {
-                match Region::polygon(pts) {
-                    Ok(r) => kinds.push(GraphicKind::Polygon(r)),
-                    Err(e) => cx.warn(format!("a board polygon was skipped: {e}")),
-                }
+                polygon_kinds(cx, pts, filled, &mut kinds);
             }
         }
         _ => cx.warn(format!("a `{head}` was not imported")),
@@ -1163,4 +1382,54 @@ fn outline(cx: &mut Ctx, mut pieces: Vec<OutlineSeg>) -> Option<Outline> {
         outer,
         cutouts: loops,
     })
+}
+
+/// Mirrors a footprint about its vertical axis and moves its elements to the opposite side: how a
+/// bottom footprint is stored in a KiCad file against how the model stores it. Applying it twice
+/// gives the original, so the export uses the same function.
+pub(crate) fn mirror_footprint(fp: &mut Footprint) {
+    let m = |p: Point| Point::new(p.x.saturating_neg(), p.y);
+    for pad in &mut fp.pads {
+        pad.position = m(pad.position);
+        pad.rotation = pad.rotation.saturating_neg();
+        if let PadShape::Custom { polygon } = &mut pad.shape {
+            for p in polygon.iter_mut() {
+                *p = m(*p);
+            }
+        }
+    }
+    for g in &mut fp.graphics {
+        g.layer = g.layer.flipped();
+        match &mut g.kind {
+            GraphicKind::Line { a, b } => {
+                *a = m(*a);
+                *b = m(*b);
+            }
+            GraphicKind::Circle { center, .. } => *center = m(*center),
+            GraphicKind::Arc(a) => {
+                a.start = m(a.start);
+                a.end = m(a.end);
+                a.center = m(a.center);
+                a.ccw = !a.ccw;
+            }
+            GraphicKind::Polygon(r) => {
+                r.outer.iter_mut().for_each(|p| *p = m(*p));
+                r.holes
+                    .iter_mut()
+                    .for_each(|h| h.iter_mut().for_each(|p| *p = m(*p)));
+            }
+        }
+    }
+    for t in &mut fp.texts {
+        t.layer = t.layer.flipped();
+        t.position = m(t.position);
+        t.rotation = t.rotation.saturating_neg();
+        t.mirrored = t.layer.side() == Some(Side::Back);
+    }
+    if let Some(c) = &mut fp.courtyard {
+        c.outer.iter_mut().for_each(|p| *p = m(*p));
+        c.holes
+            .iter_mut()
+            .for_each(|h| h.iter_mut().for_each(|p| *p = m(*p)));
+    }
 }

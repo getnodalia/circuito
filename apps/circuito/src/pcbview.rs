@@ -17,7 +17,7 @@ use circuito_pcb::geom::arc::Arc;
 use circuito_pcb::geom::point::Point;
 use circuito_pcb::geom::region::Region;
 use circuito_pcb::geom::shape::{Core, Shape};
-use circuito_pcb::layer::Layer;
+use circuito_pcb::layer::{Layer, USER_LAYERS};
 use circuito_pcb::transform::{pad_copper_layers, pad_hole, pad_shape, place_region};
 use circuito_pcb::units::Nm;
 
@@ -116,6 +116,7 @@ pub struct Scene {
 /// Where a layer sits when the board is painted, from the back to the front.
 pub fn paint_rank(layer: Layer, copper_layers: u8) -> i32 {
     match layer {
+        Layer::User(_) => -1,
         Layer::BFab => 0,
         Layer::FFab => 1,
         Layer::BCourtyard => 2,
@@ -142,6 +143,18 @@ pub fn drawn_layers(board: &Board) -> Vec<Layer> {
         Layer::EdgeCuts,
     ];
     v.extend(board.copper_stack());
+    // A drawing layer is listed when something is drawn on it.
+    let used = |l: Layer| {
+        board.graphics.iter().any(|g| g.layer == l)
+            || board.texts.iter().any(|t| t.layer == l)
+            || board.footprints.iter().any(|f| {
+                f.graphics
+                    .iter()
+                    .any(|g| g.layer.flipped() == l || g.layer == l)
+                    || f.texts.iter().any(|t| t.layer == l)
+            })
+    };
+    v.extend((0..USER_LAYERS).map(Layer::User).filter(|l| used(*l)));
     v.sort_by_key(|l| std::cmp::Reverse(paint_rank(*l, board.copper_layers)));
     v
 }
@@ -164,6 +177,14 @@ pub fn layer_name(layer: Layer) -> String {
         Layer::FPaste => tr("Top paste").to_owned(),
         Layer::BPaste => tr("Bottom paste").to_owned(),
         Layer::Drill => tr("Drill drawing").to_owned(),
+        Layer::User(0) => tr("Drawings").to_owned(),
+        Layer::User(1) => tr("Comments").to_owned(),
+        Layer::User(2) => tr("Engineering notes 1").to_owned(),
+        Layer::User(3) => tr("Engineering notes 2").to_owned(),
+        Layer::User(4) => tr("Margin").to_owned(),
+        Layer::User(5) => tr("Top adhesive").to_owned(),
+        Layer::User(6) => tr("Bottom adhesive").to_owned(),
+        Layer::User(n) => crate::i18n::trf("User layer {}", &[&n.saturating_sub(6).to_string()]),
     }
 }
 
@@ -176,6 +197,7 @@ pub fn default_hidden() -> BTreeSet<Layer> {
         Layer::BCourtyard,
     ]
     .into_iter()
+    .chain((0..USER_LAYERS).map(Layer::User))
     .collect()
 }
 

@@ -7,7 +7,7 @@
 //! Written from KiCad's public file-format documentation. The output is read back by this crate's
 //! own importer in the tests; it has **not** been opened in KiCad itself.
 //!
-//! Not written: footprints on the bottom side (their local frame is not verified), net classes
+//! Not written: net classes
 //! (KiCad keeps them in the project file), via tenting, and zone fills that have holes (KiCad
 //! refills those). Buried vias are written as `blind`, which is how KiCad names both.
 
@@ -186,7 +186,7 @@ fn graphic_lines(out: &mut Out, depth: usize, g: &Graphic, prefix: &str) {
     out.line(depth, &text);
 }
 
-fn pad_lines(out: &mut Out, board: &Board, fp: &Footprint, pad: &Pad) {
+fn pad_lines(out: &mut Out, board: &Board, fp: &Footprint, pad: &Pad, back: bool) {
     let kind = match pad.kind {
         PadKind::Smd => "smd",
         PadKind::ThroughHole => "thru_hole",
@@ -206,12 +206,17 @@ fn pad_lines(out: &mut Out, board: &Board, fp: &Footprint, pad: &Pad) {
     let mut layers: Vec<&str> = Vec::new();
     match pad.kind {
         PadKind::Smd => {
-            layers.push("F.Cu");
+            let (cu, paste, mask) = if back {
+                ("B.Cu", "B.Paste", "B.Mask")
+            } else {
+                ("F.Cu", "F.Paste", "F.Mask")
+            };
+            layers.push(cu);
             if pad.paste {
-                layers.push("F.Paste");
+                layers.push(paste);
             }
             if pad.mask {
-                layers.push("F.Mask");
+                layers.push(mask);
             }
         }
         PadKind::ThroughHole | PadKind::Npth => {
@@ -230,7 +235,8 @@ fn pad_lines(out: &mut Out, board: &Board, fp: &Footprint, pad: &Pad) {
         .collect::<Vec<_>>()
         .join(" ");
     let size = match &pad.shape {
-        PadShape::Custom { .. } => (pad.size.w.max(1), pad.size.h.max(1)),
+        // The polygon is the whole shape: its anchor is a speck of 1 micrometre.
+        PadShape::Custom { .. } => (1_000, 1_000),
         _ => (pad.size.w, pad.size.h),
     };
     let mut s = format!(
@@ -261,7 +267,7 @@ fn pad_lines(out: &mut Out, board: &Board, fp: &Footprint, pad: &Pad) {
     if let PadShape::Custom { polygon } = &pad.shape {
         let _ = write!(
             s,
-            " (options (clearance outline) (anchor rect)) (primitives (gr_poly {} (width 0) (fill yes)))",
+            " (options (clearance outline) (anchor circle)) (primitives (gr_poly {} (width 0) (fill yes)))",
             pts(polygon)
         );
     }
@@ -276,7 +282,15 @@ fn footprint_lines(out: &mut Out, board: &Board, fp: &Footprint) {
         &fp.package
     };
     out.line(1, &format!("(footprint {}", quote(name)));
-    out.line(2, "(layer \"F.Cu\")");
+    let back = fp.side == Side::Back;
+    out.line(
+        2,
+        if back {
+            "(layer \"B.Cu\")"
+        } else {
+            "(layer \"F.Cu\")"
+        },
+    );
     let u = out.uuid();
     out.line(2, &u);
     out.line(2, &at(fp.position, fp.rotation));
@@ -286,7 +300,12 @@ fn footprint_lines(out: &mut Out, board: &Board, fp: &Footprint) {
         .any(|t| t.text == "${REF}" || t.text == "${VALUE}");
     for (key, val) in [("Reference", &fp.reference), ("Value", &fp.value)] {
         let hide = if shows_text { " (hide yes)" } else { "" };
-        let layer = if shows_text { "F.SilkS" } else { "F.Fab" };
+        let layer = match (shows_text, back) {
+            (true, false) => "F.SilkS",
+            (true, true) => "B.SilkS",
+            (false, false) => "F.Fab",
+            (false, true) => "B.Fab",
+        };
         let u = out.uuid();
         out.line(
             2,
@@ -314,7 +333,14 @@ fn footprint_lines(out: &mut Out, board: &Board, fp: &Footprint) {
         out.line(2, &format!("(attr {})", attr.join(" ")));
     }
     if let Some(c) = &fp.courtyard {
-        let layer = quote(&Layer::FCourtyard.name());
+        let layer = quote(
+            &if back {
+                Layer::BCourtyard
+            } else {
+                Layer::FCourtyard
+            }
+            .name(),
+        );
         let u = out.uuid();
         // A rectangle written the way the importer reads one back: start and opposite corner.
         let rect = match c.outer.as_slice() {
@@ -346,13 +372,6 @@ fn footprint_lines(out: &mut Out, board: &Board, fp: &Footprint) {
         }
     }
     for g in &fp.graphics {
-        if matches!(g.kind, GraphicKind::Arc(_)) {
-            out.warn(format!(
-                "footprint {}: an arc in its drawing was not written",
-                fp.reference
-            ));
-            continue;
-        }
         graphic_lines(out, 2, g, "fp");
     }
     for t in &fp.texts {
@@ -374,7 +393,7 @@ fn footprint_lines(out: &mut Out, board: &Board, fp: &Footprint) {
         );
     }
     for pad in &fp.pads {
-        pad_lines(out, board, fp, pad);
+        pad_lines(out, board, fp, pad, back);
     }
     out.line(1, ")");
 }
@@ -522,6 +541,24 @@ fn layer_decl(board: &Board) -> Vec<String> {
     ] {
         v.push(l.to_string());
     }
+    // The numbered drawing layers a board uses, in KiCad 9's numbering.
+    let mut used = std::collections::BTreeSet::new();
+    let mut note = |l: Layer| {
+        if let Layer::User(n) = l {
+            if n >= 7 {
+                used.insert(n - 6);
+            }
+        }
+    };
+    board.graphics.iter().for_each(|g| note(g.layer));
+    board.texts.iter().for_each(|t| note(t.layer));
+    for f in &board.footprints {
+        f.graphics.iter().for_each(|g| note(g.layer));
+        f.texts.iter().for_each(|t| note(t.layer));
+    }
+    for k in used {
+        v.push(format!("({} \"User.{k}\" user)", 37 + 2 * u32::from(k)));
+    }
     v
 }
 
@@ -561,18 +598,14 @@ pub fn export(board: &Board) -> Result<Export> {
             board.net_classes.len()
         ));
     }
-    let mut bottom = 0usize;
     for fp in &board.footprints {
         if fp.side == Side::Back {
-            bottom += 1;
-            continue;
+            let mut file_frame = fp.clone();
+            crate::pcb::mirror_footprint(&mut file_frame);
+            footprint_lines(&mut out, board, &file_frame);
+        } else {
+            footprint_lines(&mut out, board, fp);
         }
-        footprint_lines(&mut out, board, fp);
-    }
-    if bottom > 0 {
-        out.warn(format!(
-            "{bottom} footprint(s) on the bottom side were not written (their placement is unverified)"
-        ));
     }
     for t in &board.tracks {
         let u = out.uuid();

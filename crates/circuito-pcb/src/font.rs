@@ -13,7 +13,7 @@ use crate::transform::rotate_point;
 use crate::units::{check_coord, check_positive, Nm};
 
 /// Longest text accepted.
-pub const MAX_TEXT_CHARS: usize = 256;
+pub const MAX_TEXT_CHARS: usize = 4_096;
 
 type Stroke = &'static [(i8, i8)];
 

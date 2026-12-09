@@ -4,7 +4,7 @@ What Circuito does today against what an engineer expects from the established t
 area, one row per capability. It is the work list for the next releases and is updated in the same
 pull request that changes a row.
 
-**Revision 11, 2026-12-09, against Circuito 0.11.0 plus the unreleased 45° walkaround.** (0.11.0 added automatic pour refill and walkaround routing; 0.9.0 added `.pz` and `.sens`; 0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
+**Revision 12, 2026-12-09, against Circuito 0.11.0 plus the unreleased 45° walkaround and the KiCad board fidelity work.** (0.11.0 added automatic pour refill and walkaround routing; 0.9.0 added `.pz` and `.sens`; 0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
 and is tested here, not by whether a menu exists. Grades are our own estimates unless the evidence
 column cites a test.
 
@@ -95,7 +95,7 @@ safety-critical use, and no output has been compared with another simulator's.
 
 | Capability | Grade | Evidence and gaps |
 |---|---|---|
-| KiCad `.kicad_pcb` import and export, `.kicad_sch` import, `.kicad_mod` import | Experimental | Hand-written inputs from the public format; KiCad has not opened our output |
+| KiCad `.kicad_pcb` import and export, `.kicad_sch` import, `.kicad_mod` import | Partial (boards), Experimental (schematics) | Boards: checked on 16 real KiCad demo boards (up to 85 MB, 1,500 footprints) downloaded from KiCad's own repository, with `CIRCUITO_REAL_FILES` and `crates/circuito-kicad/tests/real_files.rs`: every footprint, pad with copper, track and via is imported, every pad is where the file puts it (worked out from the file with KiCad's own rotation formula, on both sides of the board), and an export read back keeps pads, tracks and vias in place. KiCad itself has not opened our output. Still not carried: zero-length tracks, pads with no copper (paste or mask openings), drill offsets, stored zone fills with holes (refill), `dimension`, `group`, `generated` (teardrops) and `embedded_files` items, `gr_curve`, 3D models and board-level rules. Schematics: the 15 KiCad simulation demos import but several lose their ground and parts (ERC errors on circuits that have them), see the open work |
 | LTspice `.asc`, Eagle, EasyEDA, Altium formats | Planned | |
 | SPICE netlist read and write | Functional | Round-trip tests |
 
@@ -138,3 +138,4 @@ Ranked by how many engineers each unblocks:
 | 9 | 2026-12-09 | Pours refill in the background after each edit (a setting); no grade changed |
 | 10 | 2026-12-09 | Walkaround routing added (engine, `circuito route`, app mode); interactive routing stays Partial |
 | 11 | 2026-12-09 | Walkaround at 0/45/90° by default, any angle optional (engine, `--any-angle`, app toggle); no grade changed |
+| 12 | 2026-12-09 | KiCad boards checked on 16 real files; bottom-side footprints, footprint arcs, custom pads, self-crossing polygons and user layers added; KiCad row regraded Partial for boards |
