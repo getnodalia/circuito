@@ -3,11 +3,11 @@
 //!
 //! Supported: the title line, comments (`*` at line start, `;` and ` $` inline), continuation lines
 //! (`+`), case-insensitive input, SI suffixes, `.param` with `{expr}`, `.model`, `.subckt`/`.ends`
-//! (no parameters, no nested definitions), `.options`, `.temp`, `.op`, `.dc`, `.ac`, `.tran`, `.noise`, `.step`, `.meas`, `.ic`, `.nodeset`,
+//! (no parameters, no nested definitions), `.options`, `.temp`, `.op`, `.dc`, `.ac`, `.tran`, `.noise`, `.step`, `.meas`, `.tf`, `.four`, `.ic`, `.nodeset`,
 //! `.end`, and elements R C L V I D E G F H K S Q M U X.
 //!
 //! `.print`, `.plot`, `.probe`, `.save` and `.width` are ignored
-//! with a warning. `.include`, `.lib`, `.global`, `.tf`, `.four` and other
+//! with a warning. `.include`, `.lib`, `.global` and other
 //! unsupported commands are errors, never silently skipped. A netlist can never make this reader
 //! open a file.
 
@@ -663,6 +663,20 @@ impl Reader {
                     fstop: val(self, "fstop", &rest[4])?,
                 }
             }
+            ".tf" => {
+                const USAGE: &str = ".tf: expected `.tf V(node) source`";
+                // `V(out)` reaches here as `V out`.
+                if toks.len() != 4 || !toks[1].eq_ignore_ascii_case("v") {
+                    return err(
+                        line,
+                        format!("{USAGE} (only a node voltage is supported as the output)"),
+                    );
+                }
+                Analysis::Tf {
+                    output: toks[2].clone(),
+                    source: toks[3].to_uppercase(),
+                }
+            }
             ".tran" => {
                 let mut pos: Vec<&String> = Vec::new();
                 let mut uic = false;
@@ -792,6 +806,72 @@ impl Reader {
         Ok(())
     }
 
+    /// `.four FREQ [HARMONICS] V(node) ...`.
+    fn four(&mut self, line: usize, raw: &str) -> Result<(), ParseError> {
+        use circuito_core::fourier::{Four, DEFAULT_HARMONICS, MAX_FOURS};
+        let usage = ".four: expected `.four frequency [harmonics] V(node) [I(element) ...]`";
+        if self.nl.fours.len() >= MAX_FOURS {
+            return err(
+                line,
+                format!(".four: at most {MAX_FOURS} cards are supported"),
+            );
+        }
+        let words = measure_words(raw);
+        let Some(first) = words.first() else {
+            return err(line, usage);
+        };
+        let frequency = self.value(line, ".four", "frequency", first)?;
+        let mut rest = &words[1..];
+        let mut harmonics = DEFAULT_HARMONICS;
+        if let Some(w) = rest.first() {
+            if w.starts_with(|c: char| c.is_ascii_digit()) {
+                let x = self.value(line, ".four", "harmonics", w)?;
+                if x.fract() != 0.0
+                    || !(1.0..=f64::from(circuito_core::fourier::MAX_HARMONICS)).contains(&x)
+                {
+                    return err(
+                        line,
+                        format!(
+                            ".four: the number of harmonics must be a whole number from 1 to {}",
+                            circuito_core::fourier::MAX_HARMONICS
+                        ),
+                    );
+                }
+                // Bounded by the check above.
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                {
+                    harmonics = x as u32;
+                }
+                rest = &rest[1..];
+            }
+        }
+        let mut signals = Vec::new();
+        for w in rest {
+            let e = circuito_core::measure::Expr::parse(w).map_err(|m| ParseError {
+                line,
+                message: format!(".four: {m}"),
+            })?;
+            if e.view != circuito_core::measure::View::Plain {
+                return err(
+                    line,
+                    format!(".four: `{w}` must be a plain V(node) or I(element)"),
+                );
+            }
+            signals.push(e.signal);
+        }
+        let four = Four {
+            frequency,
+            harmonics,
+            signals,
+        };
+        four.validate().map_err(|message| ParseError {
+            line,
+            message: format!(".four: {message}"),
+        })?;
+        self.nl.fours.push(four);
+        Ok(())
+    }
+
     /// `.meas [tran|ac|dc] NAME ...`; see `circuito_core::measure` for the grammar.
     fn measure(&mut self, line: usize, cmd: &str, raw: &str) -> Result<(), ParseError> {
         if self.nl.measures.len() >= circuito_core::measure::MAX_MEASURES {
@@ -866,7 +946,7 @@ impl Reader {
                 self.nl.options.insert("TEMP".into(), x);
                 Ok(())
             }
-            ".op" | ".dc" | ".ac" | ".tran" | ".noise" => {
+            ".op" | ".dc" | ".ac" | ".tran" | ".noise" | ".tf" => {
                 if self.current.is_some() {
                     return err(line, format!("{cmd} is not allowed inside .subckt"));
                 }
@@ -904,6 +984,12 @@ impl Reader {
                 }
                 self.measure(line, &cmd, raw)
             }
+            ".four" => {
+                if self.current.is_some() {
+                    return err(line, ".four is not allowed inside .subckt");
+                }
+                self.four(line, raw)
+            }
             ".print" | ".plot" | ".probe" | ".save" | ".width" | ".title" => {
                 self.warn(line, format!("{cmd} is ignored: every node voltage and branch current is always returned"));
                 Ok(())
@@ -924,7 +1010,7 @@ impl Reader {
                 }
                 self.step(line, toks)
             }
-            ".global" | ".tf" | ".four" | ".sens" | ".pz" | ".disto" | ".func" | ".if" | ".control" => err(
+            ".global" | ".sens" | ".pz" | ".disto" | ".func" | ".if" | ".control" => err(
                 line,
                 format!("{cmd} is not supported by this version"),
             ),

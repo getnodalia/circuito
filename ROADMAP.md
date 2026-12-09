@@ -31,6 +31,8 @@ functional, validated (against analytic or published references), production-mat
 | `.step` | Functional: one card per netlist, linear/decade/octave sweeps or a list over R, C, L, a source value or `TEMP`, at most 1000 values; the analysis runs once per value (cancelable) and the app draws a family of curves. Stepped transients are resampled onto one axis (the result says so); `.step param` and elements inside subcircuits are not supported |
 | `.noise` | Validated against closed forms: the thermal noise of a divider (4kT·R1‖R2), an RC low pass (4kTR/(1+(ωRC)²), 1e-9 relative), kT/C, diode shot noise and temperature scaling. Resistors, parasitic series resistances and diode shot noise only: transistor channel and flicker noise are not modelled and the result warns. Not compared with another simulator |
 | `.meas` | Validated: max, min, pp, avg, rms, integ over a window, find at / when, when, trig/targ, on `.dc`, `.ac` and `.tran` results (also stepped runs). Checked against the RC step and low pass, the series RLC (resonance and bandwidth) and the rms of a sine; `sim` prints them and exits 1 when one cannot be taken. Linear interpolation between samples, so accuracy follows the sample density |
+| `.tf` | Validated against closed forms: dividers, a finite-gain inverting amplifier (gain, input and output resistance), a diode's dynamic resistance; linearised at the operating point, one output node and one source. `sim` prints `V(OUT)/SRC`, `Rin(SRC)` and `Rout(V(OUT))` |
+| `.four` | Validated: Fourier components and THD of the last period of a transient, checked on the square wave (2/(nπ)), an RC filter's transfer function and a pure sine. Exact for the piecewise-linear curve through the samples; warns when there are fewer than 20 samples per harmonic and fails the run when the run is shorter than a period |
 | Monte Carlo | Planned |
 | Zone fill, push-and-shove routing, autorouting, differential-pair rules | Planned (zone fill and push-and-shove need a polygon boolean engine of our own, which does not exist yet) |
 | Comparison with another simulator's output | Not done |
@@ -44,7 +46,7 @@ The row-by-row comparison with what engineers expect from the established tools 
 1. PCB editor: push-and-shove routing, bottom-side flip, zones, a larger and verified footprint library; sheet management and hierarchy in the schematic editor, wire dragging
    with live rerouting, and your own parts.
 2. Validate Gerber output with an external viewer and publish the result here.
-3. Simulation: Monte Carlo, Gummel-Poon, transistor noise.
+3. Simulation: `.step param`, subcircuit parameters, Monte Carlo, Gummel-Poon, transistor noise.
 4. Zone fill and routing aids.
 
 ## Known limitations

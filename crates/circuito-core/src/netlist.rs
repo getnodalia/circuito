@@ -8,6 +8,7 @@
 //! `Display` on [`Netlist`] writes canonical SPICE text that the reader in `circuito-spice` parses
 //! back to an equal netlist.
 
+use crate::fourier::Four;
 use crate::measure::Measure;
 use crate::source::Source;
 use crate::value::format_value;
@@ -813,6 +814,14 @@ pub enum Analysis {
         /// Stop frequency in hertz.
         fstop: f64,
     },
+    /// DC small-signal transfer function: the gain from one source to a node voltage, and the
+    /// resistance seen by the source and at the output.
+    Tf {
+        /// The node whose voltage is the output.
+        output: String,
+        /// The independent source that is the input.
+        source: String,
+    },
 }
 
 impl Analysis {
@@ -828,7 +837,7 @@ impl Analysis {
             })
         };
         match self {
-            Analysis::Op => Ok(()),
+            Analysis::Op | Analysis::Tf { .. } => Ok(()),
             Analysis::Dc {
                 start, stop, step, ..
             } => {
@@ -905,6 +914,7 @@ impl Analysis {
             Analysis::Ac { .. } => ".ac",
             Analysis::Tran { .. } => ".tran",
             Analysis::Noise { .. } => ".noise",
+            Analysis::Tf { .. } => ".tf",
         }
     }
 }
@@ -960,6 +970,7 @@ impl fmt::Display for Analysis {
                     v(*fstop)
                 )
             }
+            Analysis::Tf { output, source } => write!(f, ".tf V({output}) {source}"),
             Analysis::Tran {
                 tstep,
                 tstop,
@@ -1169,6 +1180,8 @@ pub struct Netlist {
     pub step: Option<Step>,
     /// `.meas` cards in file order.
     pub measures: Vec<Measure>,
+    /// `.four` cards in file order.
+    pub fours: Vec<Four>,
 }
 
 impl Default for Netlist {
@@ -1193,6 +1206,7 @@ impl Netlist {
             initial_conditions: Vec::new(),
             nodesets: Vec::new(),
             measures: Vec::new(),
+            fours: Vec::new(),
             step: None,
         }
     }
@@ -1308,6 +1322,21 @@ impl Netlist {
                 ),
             });
         }
+        if self.fours.len() > crate::fourier::MAX_FOURS {
+            return Err(NetlistError::BadValue {
+                element: ".four".into(),
+                message: format!(
+                    "at most {} .four cards are supported",
+                    crate::fourier::MAX_FOURS
+                ),
+            });
+        }
+        for four in &self.fours {
+            four.validate().map_err(|message| NetlistError::BadValue {
+                element: ".four".into(),
+                message,
+            })?;
+        }
         let mut measure_names = std::collections::HashSet::new();
         for m in &self.measures {
             let bad = |message: String| NetlistError::BadValue {
@@ -1372,6 +1401,29 @@ impl Netlist {
                             control: source.clone(),
                         })
                     }
+                }
+            }
+            if let Analysis::Tf { output, source } = a {
+                match self.element(source) {
+                    Some(Element::VSource { .. } | Element::ISource { .. }) => {}
+                    Some(_) => {
+                        return Err(NetlistError::BadValue {
+                            element: ".tf".into(),
+                            message: format!("{source} is not a voltage or current source"),
+                        })
+                    }
+                    None => {
+                        return Err(NetlistError::UnknownControl {
+                            element: ".tf".into(),
+                            control: source.clone(),
+                        })
+                    }
+                }
+                if self.nodes.lookup(output).is_none() {
+                    return Err(NetlistError::BadValue {
+                        element: ".tf".into(),
+                        message: format!("there is no node `{output}` in the circuit"),
+                    });
                 }
             }
             if let Analysis::Noise {
@@ -1471,6 +1523,7 @@ impl Netlist {
             nodesets: self.nodesets.clone(),
             step: self.step.clone(),
             measures: self.measures.clone(),
+            fours: self.fours.clone(),
         };
         let mut stack: Vec<String> = Vec::new();
         for e in &self.elements {
@@ -2010,6 +2063,9 @@ impl fmt::Display for Netlist {
         }
         for m in &self.measures {
             let _ = writeln!(s, "{m}");
+        }
+        for four in &self.fours {
+            let _ = writeln!(s, "{four}");
         }
         s.push_str(".end\n");
         f.write_str(&s)

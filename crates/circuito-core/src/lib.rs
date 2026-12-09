@@ -6,6 +6,7 @@
 //! hostile: sizes are bounded and every failure is an error with a message a person can act on.
 
 pub mod edit;
+pub mod fourier;
 pub mod library;
 pub mod measure;
 pub mod netlist;

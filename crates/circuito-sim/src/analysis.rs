@@ -54,6 +54,7 @@ pub fn simulate(
         } => run_tran(
             netlist, *tstep, *tstop, *tstart, *tmax, *uic, options, control,
         ),
+        Analysis::Tf { output, source } => run_tf(netlist, output, source, options, control),
         Analysis::Noise {
             output,
             reference,
@@ -623,6 +624,174 @@ fn run_noise(
             axis_name: "frequency".into(),
             axis: freqs,
             signals,
+        },
+        info,
+    })
+}
+
+/// `.tf`: the DC small-signal gain from `source` to V(`output`), the resistance the source sees
+/// and the resistance at the output, all linearised at the operating point.
+///
+/// The conductance matrix of the linearised circuit is the one the AC analysis uses at ω = 0, so
+/// capacitors are open and inductors are short. Independent sources are zero for the output
+/// resistance (voltage sources short, current sources open), as in the definition.
+fn run_tf(
+    netlist: &Netlist,
+    output: &str,
+    source: &str,
+    opts: &Options,
+    ctl: &Control,
+) -> Result<AnalysisResult, SimError> {
+    let ckt = Circuit::compile(netlist, opts, false)?;
+    ckt.check_topology(true)?;
+    let out_i = node_unknown(&ckt, output)
+        .map_err(|_| SimError::Invalid(format!(".tf: there is no node `{output}`")))?;
+    if out_i == NONE {
+        return Err(SimError::Invalid(
+            ".tf: the output node is ground, which is always 0 V".into(),
+        ));
+    }
+    let src_dev = ckt
+        .sources
+        .get(&source.to_uppercase())
+        .and_then(|&i| ckt.devs.get(i))
+        .ok_or_else(|| {
+            SimError::Invalid(format!(
+                ".tf: `{source}` is not a voltage or current source of the circuit"
+            ))
+        })?;
+    let n = ckt.n;
+    let one = Complex64::new(1.0, 0.0);
+    let zero = Complex64::new(0.0, 0.0);
+    let mut stim = vec![zero; n];
+    // Where to read the input resistance from the unit response: a voltage source reports it
+    // through its branch current, a current source through the voltage across it.
+    enum Input {
+        Voltage { br: usize },
+        Current { p: usize, n: usize },
+    }
+    let input = match src_dev {
+        Dev::V { br, .. } => {
+            if let Some(slot) = stim.get_mut(*br) {
+                *slot = one;
+            }
+            Input::Voltage { br: *br }
+        }
+        Dev::I { p, n: nn, .. } => {
+            if *p != NONE {
+                if let Some(slot) = stim.get_mut(*p) {
+                    *slot -= one;
+                }
+            }
+            if *nn != NONE {
+                if let Some(slot) = stim.get_mut(*nn) {
+                    *slot += one;
+                }
+            }
+            Input::Current { p: *p, n: *nn }
+        }
+        _ => {
+            return Err(SimError::Invalid(format!(
+                ".tf: `{source}` is not a voltage or current source"
+            )))
+        }
+    };
+    let mut s = Solver::new(&ckt, opts, ctl);
+    let mut st = State::new(&ckt);
+    let base = Ctx::dc(opts.gmin);
+    s.dc_op(&mut st, &base, ".tf (operating point)")?;
+    s.asm.clear();
+    let mut lim = st.lim.clone();
+    let lin = Ctx {
+        limit: false,
+        ..base
+    };
+    ckt.assemble(&st.x, &mut lim, &st.sw_on, &lin, &mut s.asm);
+    let data: Vec<Complex64> = s.asm.g.iter().map(|&gi| Complex64::new(gi, 0.0)).collect();
+    let m = Matrix::new(n, n, data).map_err(|e| SimError::Invalid(e.to_string()))?;
+    let lu = Lu::factor(&m).map_err(|e| match e {
+        nodalia_numerics::NumError::Singular { column } => ckt.singular_error(column),
+        other => SimError::Invalid(other.to_string()),
+    })?;
+    s.stats.factorizations += 1;
+    let at = |x: &[Complex64], i: usize| -> f64 {
+        if i == NONE {
+            0.0
+        } else {
+            x.get(i).map_or(0.0, |z| z.re)
+        }
+    };
+    let solve = |rhs: &[Complex64]| -> Result<Vec<Complex64>, SimError> {
+        let x = lu
+            .solve(rhs)
+            .map_err(|e| SimError::Invalid(e.to_string()))?;
+        if x.iter().any(|z| !z.re.is_finite()) {
+            return Err(SimError::NonFinite("the .tf solution".into()));
+        }
+        Ok(x)
+    };
+    let x_in = solve(&stim)?;
+    let gain = at(&x_in, out_i);
+    let mut warnings = model_warnings(netlist);
+    // A source that no current leaves or no voltage appears across has an infinite input
+    // resistance; report the largest finite number, say so, and never a non-finite value.
+    let open = 1.0e20;
+    let rin = match input {
+        Input::Voltage { br } => {
+            let i = -at(&x_in, br);
+            if i.abs() < 1.0e-30 {
+                warnings.push(format!(
+                    "{source} supplies no current: its input resistance is infinite and is reported as {open:e}"
+                ));
+                open
+            } else {
+                1.0 / i
+            }
+        }
+        Input::Current { p, n: nn } => {
+            let v = at(&x_in, nn) - at(&x_in, p);
+            if v.abs() < 1.0e-30 {
+                warnings.push(format!(
+                    "no voltage appears across {source}: its input resistance is zero"
+                ));
+                0.0
+            } else {
+                v
+            }
+        }
+    };
+    let mut probe = vec![zero; n];
+    if let Some(slot) = probe.get_mut(out_i) {
+        *slot = one;
+    }
+    let x_out = solve(&probe)?;
+    let rout = at(&x_out, out_i);
+    let info = make_info(
+        opts,
+        format!(".tf V({output}) {}", source.to_uppercase()),
+        &s.stats,
+        dc_method_name(s.stats.dc_rank).into(),
+        None,
+        None,
+        warnings,
+    );
+    let upper = source.to_uppercase();
+    let out_name = format!("V({})", output.to_uppercase());
+    let signal = |name: String, unit: Unit, value: f64| Signal {
+        name,
+        unit,
+        values: Values::Real(vec![value]),
+    };
+    Ok(AnalysisResult {
+        kind: Kind::Tf,
+        table: Table {
+            axis_name: "tf".into(),
+            axis: vec![0.0],
+            signals: vec![
+                signal(format!("{out_name}/{upper}"), Unit::Ratio, gain),
+                signal(format!("Rin({upper})"), Unit::Ohm, rin),
+                signal(format!("Rout({out_name})"), Unit::Ohm, rout),
+            ],
         },
         info,
     })

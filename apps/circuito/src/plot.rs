@@ -97,7 +97,9 @@ pub struct SignalInfo {
 
 fn quantity(unit: Unit) -> Quantity {
     match unit {
-        Unit::Volt => Quantity::Voltage,
+        // A `.tf` result is listed like an operating point and never plotted; its gain and
+        // resistances have no axis of their own, so they borrow the voltage axis if asked.
+        Unit::Volt | Unit::Ratio | Unit::Ohm => Quantity::Voltage,
         Unit::Ampere => Quantity::Current,
         Unit::VoltPerRootHz => Quantity::NoiseVoltage,
         Unit::AmpPerRootHz => Quantity::NoiseCurrent,
@@ -231,10 +233,10 @@ pub fn build(result: &AnalysisResult, hidden: &HashSet<String>) -> Plot {
                 "V"
             }
         }
-        Kind::Op => "",
+        Kind::Op | Kind::Tf => "",
     };
     let mut panels = Vec::new();
-    if result.kind != Kind::Op {
+    if !matches!(result.kind, Kind::Op | Kind::Tf) {
         let roles: &[Role] = if ac {
             &[Role::Gain, Role::Phase]
         } else {

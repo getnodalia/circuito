@@ -4,7 +4,7 @@ What Circuito does today against what an engineer expects from the established t
 area, one row per capability. It is the work list for the next releases and is updated in the same
 pull request that changes a row.
 
-**Revision 1, 2026-12-09, against Circuito 0.7.1 plus `.meas`.** Every row is graded by what runs
+**Revision 2, 2026-12-09, against Circuito 0.7.1 plus `.meas`, `.tf` and `.four`.** Every row is graded by what runs
 and is tested here, not by whether a menu exists. Grades are our own estimates unless the evidence
 column cites a test.
 
@@ -51,7 +51,9 @@ safety-critical use, and no output has been compared with another simulator's.
 | Noise | Validated for resistors and diodes | Thermal, kT/C, shot; transistor and flicker noise not modelled |
 | `.step` parametric sweeps | Functional | One card, one target |
 | `.meas` measurements (max, min, pp, avg, rms, integ, find/at, find/when, when, trig/targ) | Validated | RC step, RC low pass and series RLC closed forms, sine rms (`tests/measure.rs`); no `FROM/TO` on trig/targ, no `LAST`, no expressions of several signals |
-| `.tf`, `.four`, `.sens`, `.pz`, `.disto` | Not started | Parsed as errors, never skipped |
+| `.tf` (gain, input and output resistance) | Validated | Divider, current-source input, capacitor open / inductor short, finite-gain inverting amplifier against its feedback formulas, a diode's dynamic resistance (`tests/tf.rs`); linearised at the DC operating point, one output node and one source |
+| `.four` (Fourier components and THD of the last period) | Validated | Square wave 2/(nπ) harmonics, an RC filter scaling each harmonic by its transfer function, a pure sine (`tests/four.rs`); exact for the piecewise-linear curve through the samples, so accuracy follows the time step, and a warning appears under 20 samples per harmonic; needs a run of at least one period |
+| `.sens`, `.pz`, `.disto` | Not started | Parsed as errors, never skipped |
 | Monte Carlo and worst case | Planned | |
 | `.param` stepping, subcircuit parameters, `.include`, `.lib` | Not started | A netlist never reads another file; paste the contents |
 | Devices: R C L K V I E G F H, D, BJT, MOSFET level 1, switch, op-amp | Functional | Gummel-Poon extras, Meyer capacitances, bulk diodes, BSIM not modelled |
@@ -106,8 +108,8 @@ safety-critical use, and no output has been compared with another simulator's.
 
 Ranked by how many engineers each unblocks:
 
-1. Simulation completeness that LTspice users rely on: `.tf`, `.four`, `.step param`, subcircuit
-   parameters, Monte Carlo, a loss-aware power-converter example validated against its textbook
+1. Simulation completeness that LTspice users rely on: `.step param`, subcircuit
+   parameters, Monte Carlo, `.sens`/`.pz`, a loss-aware power-converter example validated against its textbook
    averages.
 2. Board editing: push-and-shove, zone fill (own polygon boolean), bottom side, a datasheet-checked
    footprint library.
@@ -122,3 +124,4 @@ Ranked by how many engineers each unblocks:
 | Revision | Date | Change |
 |---|---|---|
 | 1 | 2026-12-09 | First matrix; `.meas` added to simulation |
+| 2 | 2026-12-09 | `.tf` and `.four` added and validated |

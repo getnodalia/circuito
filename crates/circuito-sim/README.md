@@ -122,9 +122,33 @@ no n-th crossing, a window outside the sweep) says so and never returns a number
 RMS), the RC low pass (-3 dB and -45 degree frequencies, gain at the corner), the series RLC
 (resonance from the zero phase, bandwidth R/2πL) and the RMS of a sine, with each tolerance stated.
 
+## Transfer function (`.tf`)
+
+`.tf V(out) SRC` linearises the circuit at its DC operating point and returns three numbers:
+the gain `V(out)/SRC`, the resistance seen by the source `Rin(SRC)` and the resistance seen at
+the output `Rout(V(out))`. Capacitors are open and inductors short, as at DC. A singular
+system, a source that is not a V or I source, or an output node that does not exist is an
+error. A source that supplies no current has an infinite input resistance: it is reported as 1e20
+with a warning, never as a non-finite number, and a non-finite solution is an error.
+Checked in `tests/tf.rs` against a divider, a current-source input (transresistance), the
+feedback formulas of a finite-gain inverting amplifier and a diode's dynamic resistance.
+
+## Fourier analysis (`.four`)
+
+`.four freq [harmonics] V(node) [I(elem) ...]` analyses the last full period
+`[tstop - 1/f, tstop]` of a transient: the DC term, each harmonic's magnitude and phase
+(cosine-based from the start of the window, with the fundamental-normalised values) and the
+THD of the requested harmonics (default 9, at most 100). The signal is the piecewise-linear
+curve through the samples and the integrals are exact for it, so the error is the time step's;
+fewer than 20 samples per harmonic gets a warning. A run shorter than a period, a missing
+signal or a signal with no fundamental is an error for that signal and `circuito sim` exits 1.
+Checked in `tests/four.rs`: a square wave's 2/(nπ) harmonics and phases (including the offset
+from the 1 ns edges), an RC filter scaling each harmonic by its transfer function and a pure
+sine's lone component. Not compared with another simulator.
+
 ## Not implemented
 
-`.tf`, `.four`, Monte Carlo, the Gummel-Poon extras (high
+Monte Carlo, `.sens`, `.pz`, `.disto`, the Gummel-Poon extras (high
 injection, Kirk effect), Meyer gate capacitances and bulk junction diodes in the MOSFET, temperature
 scaling of capacitances and junction potentials. Convergence is judged on the solution vector only.
 Transient output is at the solver's own accepted time points, not resampled to `tstep`. Not compared
