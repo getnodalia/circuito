@@ -63,6 +63,7 @@ pub enum Command {
         to: String,
         width: Option<String>,
         profile: Option<String>,
+        any_angle: bool,
     },
     /// `gerber`.
     Gerber { file: String, out_dir: String },
@@ -304,9 +305,14 @@ fn parse_route(args: &[String]) -> Result<Command, UsageError> {
     let mut c = Cursor { args, i: 0 };
     let (mut file, mut output, mut net, mut layer) = (None, None, None, None);
     let (mut from, mut to, mut width, mut profile) = (None, None, None, None);
+    let mut any_angle = false;
     while let Some(a) = c.next() {
         let (name, inline) = split_eq(a);
         let slot = match name {
+            "--any-angle" => {
+                any_angle = true;
+                continue;
+            }
             "--out" | "-o" => &mut output,
             "--net" => &mut net,
             "--layer" => &mut layer,
@@ -340,6 +346,7 @@ fn parse_route(args: &[String]) -> Result<Command, UsageError> {
         to: need(to, "--to <x,y> in mm")?,
         width,
         profile,
+        any_angle,
     })
 }
 
@@ -500,9 +507,17 @@ mod tests {
                 from: "1,2".into(),
                 to: "3.5,4".into(),
                 width: Some("0.25".into()),
-                profile: None
+                profile: None,
+                any_angle: false
             }
         );
+        assert!(matches!(
+            p("route b.json -o c.json --from 1,2 --to 3,4 --any-angle").unwrap(),
+            Command::Route {
+                any_angle: true,
+                ..
+            }
+        ));
         assert!(p("route b.json -o c.json --from 1,2").is_err());
         assert!(p("route b.json --from 1,2 --to 3,4").is_err());
     }

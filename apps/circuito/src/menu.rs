@@ -82,6 +82,7 @@ pub fn tree() -> Vec<(&'static str, Vec<Entry>)> {
                 some(RouteVia),
                 some(RouteFlip),
                 some(RouteWalk),
+                some(RouteWalkAngle),
             ]),
         ),
         (

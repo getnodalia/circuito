@@ -7,7 +7,7 @@ use circuito_pcb::drc::{self, CapabilityProfile, Severity, Violation};
 use circuito_pcb::geom::Point;
 use circuito_pcb::layer::Layer;
 use circuito_pcb::units::{format_mm, parse_mm};
-use circuito_pcb::walkaround::{walkaround, WalkOptions, WalkRequest};
+use circuito_pcb::walkaround::{is_octilinear, walkaround, Angles, WalkOptions, WalkRequest};
 use std::io::{self, Read, Write};
 use std::path::Path;
 
@@ -219,6 +219,7 @@ pub(crate) struct RouteArgs<'a> {
     pub to: &'a str,
     pub width: Option<&'a str>,
     pub profile: Option<&'a str>,
+    pub any_angle: bool,
 }
 
 /// `x,y` in millimetres.
@@ -282,7 +283,15 @@ pub(crate) fn cmd_route(
         to,
     };
     let rules = profile.rules();
-    let path = match walkaround(&board, &rules, &req, &WalkOptions::default()) {
+    let opts = WalkOptions {
+        angles: if a.any_angle {
+            Angles::Any
+        } else {
+            Angles::Octilinear
+        },
+        ..WalkOptions::default()
+    };
+    let path = match walkaround(&board, &rules, &req, &opts) {
         Ok(p) => p,
         Err(e) => return fail(err, &format!("{}: {e}", a.file)),
     };
@@ -316,6 +325,12 @@ pub(crate) fn cmd_route(
         .iter()
         .map(|p| format!("({}, {})", format_mm(p.x), format_mm(p.y)))
         .collect();
+    if !a.any_angle && !is_octilinear(&path) {
+        let _ = writeln!(
+            err,
+            "circuito: a leg of this track is not at 0, 45 or 90 degrees (the gap is too tight for an elbow)"
+        );
+    }
     let _ = writeln!(
         out,
         "{}: {} track(s) of {} mm on {} through {}",

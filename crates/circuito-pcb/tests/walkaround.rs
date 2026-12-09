@@ -17,7 +17,7 @@ use circuito_pcb::edit;
 use circuito_pcb::geom::Point;
 use circuito_pcb::layer::Layer;
 use circuito_pcb::units::MM;
-use circuito_pcb::walkaround::{walkaround, WalkOptions, WalkRequest};
+use circuito_pcb::walkaround::{is_octilinear, walkaround, Angles, WalkOptions, WalkRequest};
 use common::*;
 
 const CLR: i64 = 200_000;
@@ -43,7 +43,10 @@ fn req(from: Point, to: Point) -> WalkRequest {
 }
 
 fn fine() -> WalkOptions {
-    WalkOptions { tolerance: 500 }
+    WalkOptions {
+        tolerance: 500,
+        ..WalkOptions::default()
+    }
 }
 
 fn length(path: &[Point]) -> f64 {
@@ -209,15 +212,32 @@ fn hostile_requests_are_errors_not_panics() {
     ] {
         assert!(walkaround(&b, &r, &bad, &o).is_err(), "{bad:?}");
     }
-    assert!(walkaround(&b, &r, &ok, &WalkOptions { tolerance: 0 }).is_ok());
+    assert!(walkaround(
+        &b,
+        &r,
+        &ok,
+        &WalkOptions {
+            tolerance: 0,
+            ..WalkOptions::default()
+        }
+    )
+    .is_ok());
     let _ = walkaround(
         &b,
         &r,
         &ok,
         &WalkOptions {
             tolerance: i64::MAX,
+            ..WalkOptions::default()
         },
     );
+    for angles in [Angles::Any, Angles::Octilinear] {
+        let o = WalkOptions {
+            angles,
+            ..WalkOptions::default()
+        };
+        assert!(walkaround(&b, &r, &WalkRequest { width: 0, ..ok }, &o).is_err());
+    }
 }
 
 /// A small deterministic generator (xorshift) so the field is reproducible.
@@ -292,4 +312,126 @@ fn random_obstacle_fields_give_routes_the_rules_check_accepts() {
         assert!(mine.is_empty(), "seed {seed}: {mine:?}");
     }
     assert!(found >= 15, "only {found} of 30 fields had a route");
+}
+
+fn octi() -> WalkOptions {
+    WalkOptions {
+        angles: Angles::Octilinear,
+        ..WalkOptions::default()
+    }
+}
+
+#[test]
+fn at_45_degrees_an_empty_board_gives_one_straight_and_one_diagonal_piece() {
+    let b = base_board();
+    let (a, c) = (p(5 * MM, 5 * MM), p(40 * MM, 30 * MM));
+    let path = walkaround(&b, &rules(), &req(a, c), &octi()).unwrap();
+    assert_eq!(path.len(), 3, "{path:?}");
+    assert!(is_octilinear(&path));
+    // 25 mm of diagonal and 10 mm straight.
+    let exact = 10.0 * MM as f64 + 25.0 * MM as f64 * std::f64::consts::SQRT_2;
+    assert!((length(&path) - exact).abs() < 1.0, "{}", length(&path));
+    // Points already on a row, a column or a diagonal stay one segment.
+    let path = walkaround(&b, &rules(), &req(a, p(30 * MM, 5 * MM)), &octi()).unwrap();
+    assert_eq!(path.len(), 2);
+}
+
+#[test]
+fn at_45_degrees_a_via_is_gone_round_and_the_rules_check_accepts_it() {
+    let mut b = base_board();
+    let centre = p(25 * MM, 25 * MM);
+    via(&mut b, NB, centre, 800_000, 400_000);
+    let (a, c) = (
+        p(centre.x - 10 * MM, centre.y),
+        p(centre.x + 10 * MM, centre.y),
+    );
+    let any = walkaround(&b, &rules(), &req(a, c), &WalkOptions::default()).unwrap();
+    let path = walkaround(&b, &rules(), &req(a, c), &octi()).unwrap();
+    assert!(is_octilinear(&path), "{path:?}");
+    assert!(length(&path) >= length(&any) - 4.0);
+    assert!(
+        length(&path) < length(&any) * 1.04,
+        "{} vs {}",
+        length(&path),
+        length(&any)
+    );
+    assert!(path.len() <= 6, "few bends: {path:?}");
+    let mut routed = b.clone();
+    edit::add_route(&mut routed, NA, Layer::FCu, W, &path).unwrap();
+    assert_clean(&routed);
+}
+
+#[test]
+fn at_45_degrees_the_gap_in_a_wall_is_used() {
+    let (a, c) = (p(10 * MM, 25 * MM), p(40 * MM, 25 * MM));
+    let wide = wall(2 * MM);
+    let path = walkaround(&wide, &rules(), &req(a, c), &octi()).unwrap();
+    assert!(is_octilinear(&path), "{path:?}");
+    let mut routed = wide.clone();
+    edit::add_route(&mut routed, NA, Layer::FCu, W, &path).unwrap();
+    assert_clean(&routed);
+    assert!(walkaround(&wall(500_000), &rules(), &req(a, c), &octi()).is_err());
+}
+
+#[test]
+fn at_45_degrees_random_obstacle_fields_give_routes_the_rules_check_accepts() {
+    let (mut found, mut octilinear) = (0, 0);
+    for seed in 1..=30u64 {
+        let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        let mut b = base_board();
+        let from = p(4 * MM, rng.range(8 * MM, 42 * MM));
+        let to = p(46 * MM, rng.range(8 * MM, 42 * MM));
+        for _ in 0..rng.range(5, 25) {
+            let at = p(rng.range(6 * MM, 44 * MM), rng.range(3 * MM, 47 * MM));
+            let net = if rng.next().is_multiple_of(2) { NB } else { NC };
+            if rng.next().is_multiple_of(2) {
+                via(&mut b, net, at, rng.range(600_000, 1_400_000), 300_000);
+            } else {
+                let end = p(
+                    at.x + rng.range(-4 * MM, 4 * MM),
+                    at.y + rng.range(-4 * MM, 4 * MM),
+                );
+                track(
+                    &mut b,
+                    net,
+                    Layer::FCu,
+                    rng.range(150_000, 600_000),
+                    at,
+                    end,
+                );
+            }
+        }
+        let Ok(path) = walkaround(&b, &rules(), &req(from, to), &octi()) else {
+            // The same field must have no any-angle route either.
+            assert!(walkaround(&b, &rules(), &req(from, to), &WalkOptions::default()).is_err());
+            continue;
+        };
+        found += 1;
+        octilinear += usize::from(is_octilinear(&path));
+        assert_eq!(path.first(), Some(&from));
+        assert_eq!(path.last(), Some(&to));
+        let mut routed = b.clone();
+        let ids = edit::add_route(&mut routed, NA, Layer::FCu, W, &path).unwrap();
+        let report = run_drc(&routed, &rules()).unwrap();
+        let mine: Vec<_> = report
+            .violations
+            .iter()
+            .filter(|v| v.objects.iter().any(|o| ids.contains(&o.id)))
+            .filter(|v| {
+                matches!(
+                    v.code,
+                    ViolationCode::ShortCircuit
+                        | ViolationCode::ClearanceTrackTrack
+                        | ViolationCode::ClearanceTrackVia
+                        | ViolationCode::ClearanceTrackPad
+                )
+            })
+            .collect();
+        assert!(mine.is_empty(), "seed {seed}: {mine:?}");
+    }
+    assert!(found >= 15, "only {found} of 30 fields had a route");
+    assert!(
+        octilinear * 10 >= found * 8,
+        "{octilinear} of {found} at 45 degrees"
+    );
 }

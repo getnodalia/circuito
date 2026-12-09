@@ -253,8 +253,16 @@ visibility graph of the reflex corners of `free`. Copper of the track's own net 
 from the command line, and the app's "Walkaround" mode previews it under the pointer (the search
 runs on a thread) and lays it on click as one undo step.
 
+`WalkOptions::angles` is `Angles::Any` (the shortest path) or `Angles::Octilinear` (0/45/90° legs). The
+octilinear pass walks the any-angle path and joins each corner to the farthest reachable one with a
+straight-then-diagonal (or diagonal-then-straight) connector, each piece checked against the free
+space; where none fits it splits the leg. It is greedy, so it is not the shortest octilinear path
+(about 3% longer round a via), and a path that cannot be made octilinear is returned as found
+(`is_octilinear` tells). The CLI and the app use 45° unless `--any-angle` or the "Any angle" toggle
+(Shift+A) says otherwise.
+
 Checked in `tests/walkaround.rs`: the closed-form length round a via (tangents plus arc), a wall
 of vias with a gap just wide enough and one just too narrow, ends inside a clearance, the board
 edge, hostile requests, and the rules check on 30 random obstacle fields. Not done: push-and-shove
-(existing copper never moves), 0/45/90° paths, avoiding pours of other nets, boards with more than
+(existing copper never moves), optimal octilinear paths, avoiding pours of other nets, boards with more than
 2,500 corners to go round (an error says so).

@@ -738,6 +738,8 @@ pub struct WalkKey {
     pub net: Option<NetId>,
     pub layer: Layer,
     pub width: i64,
+    /// Any angle, not only 0, 45 and 90 degrees.
+    pub any_angle: bool,
     pub from: circuito_pcb::geom::Point,
     pub to: circuito_pcb::geom::Point,
 }
@@ -761,6 +763,8 @@ pub struct State {
     pub route: Option<Route>,
     /// Lay tracks round the copper in the way instead of with a fixed elbow.
     pub walk: bool,
+    /// Walkaround at any angle instead of 0, 45 and 90 degrees.
+    pub walk_any: bool,
     /// The search the pointer asks for now (made on a thread, see `Open::walk_wanted`).
     pub walk_want: Option<WalkKey>,
     /// The last search that finished, and what it found.
@@ -797,6 +801,7 @@ impl Default for State {
             layer: Layer::FCu,
             route: None,
             walk: false,
+            walk_any: false,
             walk_want: None,
             walk_found: None,
             walk_busy: false,

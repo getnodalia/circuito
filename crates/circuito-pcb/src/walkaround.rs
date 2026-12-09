@@ -27,6 +27,7 @@ use crate::geom::offset::{region_rings, shape_rings, stadium_ring};
 use crate::geom::point::{cross, dot, on_segment, segments_cross_properly, Point, Rect};
 use crate::geom::region::{Loc, Region};
 use crate::layer::Layer;
+use crate::route::{connector_points, ConnectorShape};
 use crate::transform::pad_hole;
 use crate::units::{check_coord, check_positive, Nm};
 
@@ -34,6 +35,8 @@ use crate::units::{check_coord, check_positive, Nm};
 const MARGIN: Nm = 2;
 /// The most corners the search will go round.
 const MAX_CORNERS: usize = 2_500;
+/// How many corners ahead a 45 degree connector is tried from a corner.
+const OCTI_WINDOW: usize = 64;
 /// The most edge-to-edge visibility tests one search may make.
 const MAX_CHECKS: usize = 4_000_000;
 
@@ -48,17 +51,46 @@ pub struct WalkRequest {
     pub to: Point,
 }
 
+/// The angles the legs of a track may have.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum Angles {
+    /// Any angle: the shortest path.
+    #[default]
+    Any,
+    /// Only 0, 45 and 90 degrees (and their multiples). Each leg of the shortest path is replaced
+    /// by a connector of one straight and one diagonal piece that stays in the free space, with
+    /// the farthest corner that can be reached that way taken first. It is not the shortest
+    /// 45 degree path, and a leg no connector fits (a gap too tight for the elbow) stays at its
+    /// angle: [`is_octilinear`] tells.
+    Octilinear,
+}
+
 /// Options of a search.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct WalkOptions {
     /// Largest distance (nm) an offset polygon may be from the true circular offset.
     pub tolerance: Nm,
+    pub angles: Angles,
 }
 
 impl Default for WalkOptions {
     fn default() -> Self {
-        WalkOptions { tolerance: 10_000 }
+        WalkOptions {
+            tolerance: 10_000,
+            angles: Angles::Any,
+        }
     }
+}
+
+/// Whether every leg of `path` is along a row, a column or a 45 degree diagonal.
+pub fn is_octilinear(path: &[Point]) -> bool {
+    path.windows(2).all(|w| match (w.first(), w.get(1)) {
+        (Some(a), Some(b)) => {
+            let (dx, dy) = ((b.x - a.x).abs(), (b.y - a.y).abs());
+            dx == 0 || dy == 0 || dx == dy
+        }
+        _ => true,
+    })
 }
 
 /// The corner points of the shortest clearance-keeping track from `req.from` to `req.to`,
@@ -98,8 +130,11 @@ pub fn walkaround(
             )));
         }
     }
-    let path = finder.shortest(req.from, req.to)?;
-    Ok(straighten(path))
+    let path = straighten(finder.shortest(req.from, req.to)?);
+    Ok(match opts.angles {
+        Angles::Any => path,
+        Angles::Octilinear => straighten(finder.octilinear(&path)),
+    })
 }
 
 /// The regions the centre line of the track may use.
@@ -445,6 +480,77 @@ impl<'a> Finder<'a> {
             prev = p;
         }
         true
+    }
+
+    /// The free connector of one straight and one diagonal piece from `a` to `b`, if any.
+    fn connector(&mut self, a: Point, b: Point) -> Option<Vec<Point>> {
+        for shape in [
+            ConnectorShape::StraightThenDiagonal,
+            ConnectorShape::DiagonalThenStraight,
+        ] {
+            let pts = connector_points(a, b, shape).ok()?;
+            if pts.windows(2).all(|w| match (w.first(), w.get(1)) {
+                (Some(p), Some(q)) => self.visible(*p, *q),
+                _ => false,
+            }) {
+                return Some(pts);
+            }
+        }
+        None
+    }
+
+    /// `a` to `b` (a free straight segment) as a 45 degree connector, split in halves until one
+    /// fits; the segment itself when nothing does within `depth` halvings.
+    fn connect_or_split(&mut self, a: Point, b: Point, depth: u32) -> Vec<Point> {
+        if let Some(c) = self.connector(a, b) {
+            return c;
+        }
+        if depth == 0 {
+            return vec![a, b];
+        }
+        let m = Point::new(
+            (a.x as i128 + b.x as i128).div_euclid(2) as i64,
+            (a.y as i128 + b.y as i128).div_euclid(2) as i64,
+        );
+        if m == a || m == b {
+            return vec![a, b];
+        }
+        let mut left = self.connect_or_split(a, m, depth - 1);
+        let right = self.connect_or_split(m, b, depth - 1);
+        left.extend(right.into_iter().skip(1));
+        left
+    }
+
+    /// The path at 0, 45 and 90 degrees along `path` (a shortest path): from each point the
+    /// farthest later point a free connector reaches, else the next point by halving the leg.
+    fn octilinear(&mut self, path: &[Point]) -> Vec<Point> {
+        let Some(&first) = path.first() else {
+            return Vec::new();
+        };
+        let mut out = vec![first];
+        let mut i = 0;
+        while i + 1 < path.len() {
+            let Some(&a) = path.get(i) else { break };
+            let last = (i + OCTI_WINDOW).min(path.len() - 1);
+            let mut reached = None;
+            for j in (i + 1..=last).rev() {
+                let Some(&b) = path.get(j) else { continue };
+                if let Some(c) = self.connector(a, b) {
+                    reached = Some((j, c));
+                    break;
+                }
+            }
+            if let Some((j, c)) = reached {
+                out.extend(c.into_iter().skip(1));
+                i = j;
+            } else if let Some(&b) = path.get(i + 1) {
+                out.extend(self.connect_or_split(a, b, 6).into_iter().skip(1));
+                i += 1;
+            } else {
+                break;
+            }
+        }
+        out
     }
 
     /// A* over the visibility graph, with the edges of each node tried nearest-first and only

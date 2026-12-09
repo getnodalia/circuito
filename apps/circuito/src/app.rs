@@ -901,6 +901,13 @@ impl App {
                 Err(e) => say = Some(e),
             },
             Cmd::RouteFlip => doc.flip_route(),
+            Cmd::RouteWalkAngle => {
+                say = Some(if doc.toggle_walk_angle() {
+                    tr("Walkaround now goes at any angle.").to_owned()
+                } else {
+                    tr("Walkaround goes at 0, 45 and 90 degrees.").to_owned()
+                });
+            }
             Cmd::RouteWalk => {
                 say = Some(if doc.toggle_walk() {
                     tr("Tracks now go round the copper in the way.").to_owned()
@@ -1077,7 +1084,12 @@ impl App {
             Cmd::ToolPower => self.use_tool(Tool::Power("GND".to_owned())),
             Cmd::ToolNoConnect => self.use_tool(Tool::NoConnect),
             // Only a board has tracks to route.
-            Cmd::ToolRoute | Cmd::ToolPlace | Cmd::RouteVia | Cmd::RouteFlip | Cmd::RouteWalk => {}
+            Cmd::ToolRoute
+            | Cmd::ToolPlace
+            | Cmd::RouteVia
+            | Cmd::RouteFlip
+            | Cmd::RouteWalk
+            | Cmd::RouteWalkAngle => {}
             Cmd::ToggleScript => self.toggle(|s| &mut s.show_script),
             Cmd::Home => self.home = true,
             Cmd::FitView => {
