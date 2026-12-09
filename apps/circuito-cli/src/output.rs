@@ -340,3 +340,68 @@ pub fn step_line(w: &mut dyn Write, comment: &str, step: Option<&(String, f64)>)
         None => Ok(()),
     }
 }
+
+/// The statistics of one analysis card over the runs of a Monte Carlo or corner `.step`.
+pub struct StatGroup {
+    /// The analysis card, as written back.
+    pub analysis: String,
+    /// How many runs gave a result.
+    pub runs: usize,
+    /// How many runs the `.step` asked for.
+    pub asked: usize,
+    /// One entry per signal and per `.meas`.
+    pub stats: Vec<circuito_sim::Statistics>,
+}
+
+/// Print the statistics blocks after the runs; `comment` is `*` or `#`.
+pub fn statistics(w: &mut dyn Write, comment: &str, groups: &[StatGroup]) -> io::Result<()> {
+    for g in groups {
+        writeln!(
+            w,
+            "{comment} statistics of {} over {} of {} runs",
+            g.analysis, g.runs, g.asked
+        )?;
+        for s in &g.stats {
+            write!(
+                w,
+                "{comment} stat {}: n {}, mean {}, sigma {}, min {}, max {}",
+                s.name,
+                s.count,
+                num(s.mean),
+                num(s.std_dev),
+                num(s.min),
+                num(s.max)
+            )?;
+            if s.failed > 0 {
+                write!(w, ", failed {}", s.failed)?;
+            }
+            writeln!(w)?;
+        }
+    }
+    Ok(())
+}
+
+/// The statistics as JSON.
+pub fn statistics_json(groups: &[StatGroup]) -> Value {
+    Value::Array(
+        groups
+            .iter()
+            .map(|g| {
+                json!({
+                    "analysis": g.analysis,
+                    "runs": g.runs,
+                    "asked": g.asked,
+                    "quantities": g.stats.iter().map(|s| json!({
+                        "name": s.name,
+                        "count": s.count,
+                        "failed": s.failed,
+                        "mean": f(s.mean),
+                        "std_dev": f(s.std_dev),
+                        "min": f(s.min),
+                        "max": f(s.max),
+                    })).collect::<Vec<_>>(),
+                })
+            })
+            .collect(),
+    )
+}

@@ -936,6 +936,51 @@ fn a_step_param_card_runs_the_circuit_read_for_each_parameter_value() {
     assert!((got - 7.5).abs() < 1e-9, "{got}");
 }
 
+const MONTE_CARLO: &str = "mc\n.param run=0\nV1 in 0 10\nR1 in out {mc(1k,0.05)}\nR2 out 0 {mc(1k,0.05)}\n.step param run 1 50 1\n.op\n";
+
+#[test]
+fn a_monte_carlo_run_prints_the_statistics_after_the_runs() {
+    let o = run_stdin(&["sim", "-"], MONTE_CARLO.as_bytes());
+    assert!(o.status.success(), "{}", errtext(&o));
+    let t = out(&o);
+    assert!(t.contains("* step RUN = 50"), "{t}");
+    assert!(t.contains("* statistics of .op over 50 of 50 runs"), "{t}");
+    assert!(t.contains("* stat V(out): n 50, mean "), "{t}");
+
+    let o = run_stdin(&["sim", "-", "--json"], MONTE_CARLO.as_bytes());
+    let v: serde_json::Value = serde_json::from_str(&out(&o)).unwrap();
+    let g = &v["statistics"][0];
+    assert_eq!(g["runs"], 50);
+    let q = g["quantities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|q| q["name"] == "V(out)")
+        .unwrap();
+    // 50 runs of two 5 % resistors: the mean is 5 V within 0.06 V (5 standard errors of 0.014 V)
+    // and no run leaves the corner values.
+    assert!((q["mean"].as_f64().unwrap() - 5.0).abs() < 0.06, "{q}");
+    assert!(q["min"].as_f64().unwrap() >= 4.75 && q["max"].as_f64().unwrap() <= 5.25);
+}
+
+#[test]
+fn summary_prints_only_the_statistics_and_needs_a_monte_carlo_netlist() {
+    let o = run_stdin(&["sim", "-", "--summary"], MONTE_CARLO.as_bytes());
+    assert!(o.status.success(), "{}", errtext(&o));
+    let t = out(&o);
+    assert!(!t.contains("* step RUN"), "{t}");
+    assert!(t.contains("* stat V(out)"), "{t}");
+    let o = run_stdin(&["sim", "-", "--summary", "--json"], MONTE_CARLO.as_bytes());
+    let v: serde_json::Value = serde_json::from_str(&out(&o)).unwrap();
+    assert_eq!(v["results"].as_array().unwrap().len(), 0);
+    assert_eq!(v["statistics"][0]["runs"], 50);
+
+    let plain = "d\nV1 in 0 1\nR1 in 0 1k\n.op\n";
+    let o = run_stdin(&["sim", "-", "--summary"], plain.as_bytes());
+    assert_eq!(code(&o), 1);
+    assert!(errtext(&o).contains("--summary needs"), "{}", errtext(&o));
+}
+
 #[test]
 fn a_step_run_that_fails_is_reported_and_the_others_still_print() {
     let text = "divider\nV1 in 0 10\nR1 in out 1k\nR2 out 0 1k\n.step R2 list 1k 0 3k\n.op\n";
