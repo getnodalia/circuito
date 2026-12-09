@@ -998,13 +998,18 @@ pub const MAX_STEP_VALUES: usize = 1000;
 ///
 /// The target is an element name (a resistor, capacitor or inductor value, or the DC value of a
 /// voltage or current source) or `TEMP`. The values are already resolved: a `.step lin R1 1k 3k
-/// 1k` card and a `.step R1 list 1k 2k 3k` card are the same `Step`.
+/// 1k` card and a `.step R1 list 1k 2k 3k` card are the same `Step`. A `.step param NAME` card
+/// names a `.param` instead and carries the circuit for each value in `variants`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Step {
     /// An upper-case element name, or `TEMP`.
     pub target: String,
     /// The values to run, in the order given (never empty, at most [`MAX_STEP_VALUES`]).
     pub values: Vec<f64>,
+    /// For a `.step param NAME` card: the whole circuit read again with the parameter set to each
+    /// value, in the order of `values`. Empty for an element or `TEMP` step. A parameter is
+    /// substituted when the netlist is read, so the circuits are built there, never guessed here.
+    pub variants: Vec<Netlist>,
 }
 
 impl Step {
@@ -1076,13 +1081,29 @@ impl Step {
         if self.values.iter().any(|v| !v.is_finite()) {
             return bad("every value must be finite".into());
         }
+        if !self.variants.is_empty() && self.variants.len() != self.values.len() {
+            return bad("a parameter step needs one circuit per value".into());
+        }
+        if self.variants.iter().any(|n| n.step.is_some()) {
+            return bad("the circuits of a parameter step cannot have a .step of their own".into());
+        }
         Ok(())
     }
 }
 
 impl fmt::Display for Step {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, ".step {} list", self.target)?;
+        if !self.variants.is_empty() {
+            // The elements above are already resolved, so a card that names the parameter would
+            // read back as a step of an element that does not exist: write a comment instead.
+            write!(
+                f,
+                "* .step param {} list (not written: the elements above hold the first value's circuit); values",
+                self.target
+            )?;
+        } else {
+            write!(f, ".step {} list", self.target)?;
+        }
         for v in &self.values {
             write!(f, " {}", format_value(*v))?;
         }
@@ -1350,7 +1371,7 @@ impl Netlist {
         }
         if let Some(step) = &self.step {
             step.validate()?;
-            if !step.target.eq_ignore_ascii_case("TEMP") {
+            if step.variants.is_empty() && !step.target.eq_ignore_ascii_case("TEMP") {
                 match self.element(&step.target) {
                     Some(
                         Element::Resistor { .. }
@@ -1470,6 +1491,12 @@ impl Netlist {
     /// The target is not an element that has a value to step, or the value is not valid for it
     /// (a zero resistance, for instance).
     pub fn with_step_value(&self, target: &str, value: f64) -> Result<Netlist, NetlistError> {
+        if self.step.as_ref().is_some_and(|s| !s.variants.is_empty()) {
+            return Err(NetlistError::BadValue {
+                element: ".step".into(),
+                message: "a parameter step runs `step_run`, not a value of one element".into(),
+            });
+        }
         let mut n = self.clone();
         n.step = None;
         if target.eq_ignore_ascii_case("TEMP") {
@@ -1498,6 +1525,36 @@ impl Netlist {
             }
         }
         n.validate()?;
+        Ok(n)
+    }
+
+    /// The circuit of run `index` of the `.step`: the value of the stepped element or `TEMP`, or
+    /// for a `.step param` card the circuit read with that parameter value. The copy has no `.step`.
+    ///
+    /// # Errors
+    /// There is no `.step`, `index` is outside it, or the value is not valid for the element.
+    pub fn step_run(&self, index: usize) -> Result<Netlist, NetlistError> {
+        let bad = |m: &str| NetlistError::BadValue {
+            element: ".step".into(),
+            message: m.into(),
+        };
+        let step = self
+            .step
+            .as_ref()
+            .ok_or_else(|| bad("the netlist has no .step"))?;
+        let value = *step
+            .values
+            .get(index)
+            .ok_or_else(|| bad("the run is outside the .step"))?;
+        if step.variants.is_empty() {
+            return self.with_step_value(&step.target, value);
+        }
+        let mut n = step
+            .variants
+            .get(index)
+            .ok_or_else(|| bad("the run is outside the .step"))?
+            .clone();
+        n.step = None;
         Ok(n)
     }
 

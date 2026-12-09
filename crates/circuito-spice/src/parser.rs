@@ -3,7 +3,7 @@
 //!
 //! Supported: the title line, comments (`*` at line start, `;` and ` $` inline), continuation lines
 //! (`+`), case-insensitive input, SI suffixes, `.param` with `{expr}`, `.model`, `.subckt`/`.ends`
-//! (no parameters, no nested definitions), `.options`, `.temp`, `.op`, `.dc`, `.ac`, `.tran`, `.noise`, `.step`, `.meas`, `.tf`, `.four`, `.ic`, `.nodeset`,
+//! (parameters with `PARAMS: K=V`, no nested definitions), `.options`, `.temp`, `.op`, `.dc`, `.ac`, `.tran`, `.noise`, `.step`, `.meas`, `.tf`, `.four`, `.ic`, `.nodeset`,
 //! `.end`, and elements R C L V I D E G F H K S Q M U X.
 //!
 //! `.print`, `.plot`, `.probe`, `.save` and `.width` are ignored
@@ -24,6 +24,12 @@ use thiserror::Error;
 pub const MAX_INPUT_BYTES: usize = 16 * 1024 * 1024;
 /// Longest logical line (after joining continuations), in bytes.
 pub const MAX_LINE_BYTES: usize = 64 * 1024;
+/// A `.step param` card: its line, the parameter's upper-case name and the values.
+type ParamStep = (usize, String, Vec<f64>);
+
+/// The most work a `.step param` may ask for: values times the netlist's size in bytes.
+const MAX_STEP_PARAM_WORK: usize = 32 * 1024 * 1024;
+
 /// Most `.param` definitions.
 pub const MAX_PARAMS: usize = 10_000;
 
@@ -72,6 +78,7 @@ fn err<T>(line: usize, message: impl Into<String>) -> Result<T, ParseError> {
     })
 }
 
+#[derive(Clone)]
 struct Logical {
     line: usize,
     text: String,
@@ -222,14 +229,43 @@ fn split_kv(t: &str) -> Option<(String, &str)> {
     Some((k.to_uppercase(), v))
 }
 
+/// A `.subckt` that takes parameters: kept as text and read again, with the values of each
+/// instance, when it is instantiated.
+#[derive(Clone)]
+struct SubcktDef {
+    ports: Vec<String>,
+    /// Parameter names (upper case) and their defaults, in the order given.
+    defaults: Vec<(String, f64)>,
+    body: Vec<Logical>,
+    /// The line of the `.subckt` card.
+    line: usize,
+    used: bool,
+}
+
+/// Most parameters one `.subckt` may take, and most circuits made from parametrised ones.
+const MAX_SUBCKT_PARAMS: usize = 64;
+const MAX_SPECIALISED: usize = 1024;
+
 struct Reader {
     nl: Netlist,
+    /// Subcircuits with parameters, by upper-case name.
+    defs: HashMap<String, SubcktDef>,
+    /// The parametrised `.subckt` being collected, up to its `.ends`.
+    capture: Option<(String, SubcktDef)>,
+    /// Circuits already made from a definition: name and parameter values to the new name.
+    specialised: HashMap<String, String>,
     warnings: Vec<Warning>,
     params: BTreeMap<String, f64>,
     models: HashMap<String, ModelKind>,
     element_lines: HashMap<String, usize>,
     current: Option<(Subckt, usize)>,
     ended: bool,
+    /// Values that replace the definitions of these parameters (a `.step param` run).
+    overrides: BTreeMap<String, f64>,
+    /// Reading one circuit of a `.step param`: the card itself is skipped.
+    variant_mode: bool,
+    /// The line and parameter name of a `.step param` card.
+    param_step: Option<ParamStep>,
 }
 
 impl Reader {
@@ -276,6 +312,163 @@ impl Reader {
             self.element_lines.insert(name, line);
         }
         Ok(())
+    }
+
+    /// `.subckt NAME ports... [params:] K=V ...`: start collecting the body as text.
+    fn subckt_with_params(
+        &mut self,
+        line: usize,
+        toks: &[String],
+        split: usize,
+    ) -> Result<(), ParseError> {
+        let name = toks[1].to_uppercase();
+        if self.nl.subckts.contains_key(&name) || self.defs.contains_key(&name) {
+            return err(line, format!(".subckt {name} is defined twice"));
+        }
+        let mut defaults: Vec<(String, f64)> = Vec::new();
+        for t in &toks[split..] {
+            if t.eq_ignore_ascii_case("params:") {
+                continue;
+            }
+            let Some((k, v)) = split_kv(t) else {
+                return err(
+                    line,
+                    format!(".subckt {name}: expected `NAME=value` after the ports, found `{t}`"),
+                );
+            };
+            if !k.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+                || k.chars().next().is_some_and(|c| c.is_ascii_digit())
+            {
+                return err(line, format!(".subckt {name}: `{k}` is not a valid parameter name (letters, digits and _, not starting with a digit)"));
+            }
+            if defaults.iter().any(|(n, _)| *n == k) {
+                return err(
+                    line,
+                    format!(".subckt {name}: parameter {k} is given twice"),
+                );
+            }
+            if defaults.len() >= MAX_SUBCKT_PARAMS {
+                return err(
+                    line,
+                    format!(".subckt {name}: more than {MAX_SUBCKT_PARAMS} parameters"),
+                );
+            }
+            let x = self.value(line, ".subckt", &k, v)?;
+            defaults.push((k, x));
+        }
+        let ports: Vec<String> = toks[2..split].to_vec();
+        // Check the ports now, as an ordinary definition would.
+        let refs: Vec<&str> = ports.iter().map(String::as_str).collect();
+        Subckt::new(&name, &refs).map_err(|e| ParseError {
+            line,
+            message: e.to_string(),
+        })?;
+        self.capture = Some((
+            name,
+            SubcktDef {
+                ports,
+                defaults,
+                body: Vec::new(),
+                line,
+                used: false,
+            },
+        ));
+        Ok(())
+    }
+
+    /// The circuit of a parametrised `.subckt` for one set of values: the body is read again with
+    /// the parameters in scope (so `{expr}` inside it can use them) and added as an ordinary
+    /// subcircuit. Instances with the same values share it.
+    fn specialise(
+        &mut self,
+        line: usize,
+        inst: &str,
+        sub: &str,
+        given: &[(String, &str)],
+    ) -> Result<String, ParseError> {
+        let up = sub.to_uppercase();
+        if self.current.is_some() {
+            return err(
+                line,
+                format!("{inst}: an instance of `{sub}`, which takes parameters, is not supported inside another .subckt"),
+            );
+        }
+        let Some(def) = self.defs.get(&up).cloned() else {
+            return err(line, format!("{inst}: unknown subcircuit `{sub}`"));
+        };
+        let mut values = def.defaults.clone();
+        for (k, v) in given {
+            let x = self.value(line, inst, k, v)?;
+            match values.iter_mut().find(|(n, _)| n == k) {
+                Some(slot) => slot.1 = x,
+                None => {
+                    let known: Vec<&str> = def.defaults.iter().map(|(n, _)| n.as_str()).collect();
+                    return err(
+                        line,
+                        format!(
+                            "{inst}: `{sub}` has no parameter {k} (it has: {})",
+                            known.join(", ")
+                        ),
+                    );
+                }
+            }
+        }
+        let mut key = up.clone();
+        for (_, v) in &values {
+            key.push_str(&format!(":{:016x}", v.to_bits()));
+        }
+        if let Some(name) = self.specialised.get(&key) {
+            return Ok(name.clone());
+        }
+        if self.specialised.len() >= MAX_SPECIALISED {
+            return err(
+                line,
+                format!("more than {MAX_SPECIALISED} different parameter sets of subcircuits; use fewer"),
+            );
+        }
+        let mut n = self.specialised.len() + 1;
+        let name = loop {
+            let candidate = format!("{up}_{n}");
+            if !self.nl.subckts.contains_key(&candidate) && !self.defs.contains_key(&candidate) {
+                break candidate;
+            }
+            n += 1;
+        };
+        let ports: Vec<&str> = def.ports.iter().map(String::as_str).collect();
+        let s = Subckt::new(&name, &ports).map_err(|e| ParseError {
+            line,
+            message: e.to_string(),
+        })?;
+        self.current = Some((s, line));
+        let mut scope = self.params.clone();
+        for (k, v) in &values {
+            scope.insert(k.clone(), *v);
+        }
+        if let Some(d) = self.defs.get_mut(&up) {
+            d.used = true;
+        }
+        for l in &def.body {
+            let text = substitute(l.line, &l.text, &scope)?;
+            let toks = tokens(&text);
+            let Some(first) = toks.first() else { continue };
+            if first.starts_with('.') {
+                self.dot(l.line, &text, &toks)?;
+            } else {
+                self.element(l.line, &toks)?;
+            }
+        }
+        let Some((s, _)) = self.current.take() else {
+            return err(
+                line,
+                format!("{inst}: the body of `{sub}` closed the subcircuit early"),
+            );
+        };
+        self.nl.add_subckt(s).map_err(|e| ParseError {
+            line,
+            message: e.to_string(),
+        })?;
+        self.specialised.insert(key, name.clone());
+        Ok(name)
     }
 
     fn element(&mut self, line: usize, toks: &[String]) -> Result<(), ParseError> {
@@ -442,13 +635,15 @@ impl Reader {
                 self.add(line, Element::OpAmp { name, inp: n[0], inn: n[1], out: n[2], model: toks[4].clone() })
             }
             'X' => {
-                if let Some((k, _)) = kvs.first() {
-                    return err(line, format!("{name}: subcircuit parameter {k}= is not supported; give each instance its own .subckt or use .param"));
-                }
                 if positional.len() < 2 {
                     return err(line, format!("{name}: expected `Xname node... subcktname`"));
                 }
-                let sub = positional[positional.len() - 1].clone();
+                let mut sub = positional[positional.len() - 1].clone();
+                if self.defs.contains_key(&sub.to_uppercase()) {
+                    sub = self.specialise(line, &name, &sub, &kvs)?;
+                } else if let Some((k, _)) = kvs.first() {
+                    return err(line, format!("{name}: `{sub}` has no parameters, so {k}= has nothing to set (a parametrised `.subckt` must be defined before its instances)"));
+                }
                 let mut nodes = Vec::new();
                 for t in &positional[..positional.len() - 1] {
                     nodes.push(self.node(line, t)?);
@@ -573,6 +768,7 @@ impl Reader {
             if self.nl.params.len() >= MAX_PARAMS {
                 return err(line, format!("more than {MAX_PARAMS} parameters"));
             }
+            let val = self.overrides.get(&k).copied().unwrap_or(val);
             self.params.insert(k.clone(), val);
             self.nl.params.retain(|(n, _)| *n != k);
             self.nl.params.push((k, val));
@@ -720,8 +916,8 @@ impl Reader {
     /// `.step [lin|dec|oct] NAME start stop inc` and `.step NAME list v1 v2 ...`.
     fn step(&mut self, line: usize, toks: &[String]) -> Result<(), ParseError> {
         const USAGE: &str =
-            ".step: expected `.step [lin|dec|oct] NAME start stop inc` or `.step NAME list v1 v2 ...`";
-        if self.nl.step.is_some() {
+            ".step: expected `.step [lin|dec|oct] [param] NAME start stop inc` or `.step [param] NAME list v1 v2 ...`";
+        if self.nl.step.is_some() || self.param_step.is_some() {
             return err(line, ".step: only one .step card is supported");
         }
         let mut rest: Vec<&String> = toks[1..].iter().collect();
@@ -729,13 +925,16 @@ impl Reader {
             Some("lin") => Some(Sweep::Lin),
             Some("dec") => Some(Sweep::Dec),
             Some("oct") => Some(Sweep::Oct),
-            Some("param") => return err(
-                line,
-                ".step param is not supported: step an element by name (`.step R1 ...`) or `temp`",
-            ),
             _ => None,
         };
         if sweep.is_some() {
+            rest.remove(0);
+        }
+        // `.step [lin|dec|oct] param NAME ...` steps a `.param`.
+        let param = rest
+            .first()
+            .is_some_and(|t| t.eq_ignore_ascii_case("param"));
+        if param {
             rest.remove(0);
         }
         let Some(target) = rest.first().map(|t| t.to_uppercase()) else {
@@ -763,7 +962,20 @@ impl Reader {
             })?
         };
         self.element_lines.insert(".STEP".to_string(), line);
-        self.nl.step = Some(Step { target, values });
+        if param {
+            if self.variant_mode {
+                // The variants are read with the value set; they carry no step of their own.
+                return Ok(());
+            }
+            // Kept apart until the circuits are read: the card is not valid on its own.
+            self.param_step = Some((line, target, values));
+            return Ok(());
+        }
+        self.nl.step = Some(Step {
+            target,
+            values,
+            variants: Vec::new(),
+        });
         Ok(())
     }
 
@@ -959,8 +1171,12 @@ impl Reader {
                 if toks.len() < 2 {
                     return err(line, ".subckt needs a name and its ports: `.subckt NAME port1 port2 ...`");
                 }
-                if let Some(t) = toks[2..].iter().find(|t| t.contains('=') || t.eq_ignore_ascii_case("params:")) {
-                    return err(line, format!(".subckt {}: parameters (`{t}`) are not supported; use .param at the top level", toks[1]));
+                let split = toks[2..]
+                    .iter()
+                    .position(|t| t.contains('=') || t.eq_ignore_ascii_case("params:"))
+                    .map_or(toks.len(), |i| i + 2);
+                if split < toks.len() {
+                    return self.subckt_with_params(line, toks, split);
                 }
                 let ports: Vec<&str> = toks[2..].iter().map(String::as_str).collect();
                 let s = Subckt::new(&toks[1], &ports).map_err(|e| ParseError { line, message: e.to_string() })?;
@@ -1271,6 +1487,72 @@ fn edge_words(
 /// # Errors
 /// A [`ParseError`] with the line number and a message that says what to change.
 pub fn parse(text: &str) -> Result<Parsed, ParseError> {
+    let (mut parsed, param_step) = read(text, &BTreeMap::new(), false)?;
+    let Some((line, name, values)) = param_step else {
+        return Ok(parsed);
+    };
+    // A `.step param` card: read the whole circuit again for each value, because a parameter is
+    // substituted into the cards that use it as they are read.
+    if !parsed.netlist.params.iter().any(|(n, _)| *n == name) {
+        return err(
+            line,
+            format!(".step param {name}: there is no `.param {name}=...` to step"),
+        );
+    }
+    if values.len().saturating_mul(text.len()) > MAX_STEP_PARAM_WORK {
+        return err(
+            line,
+            format!(
+                ".step param {name}: {} values of a netlist this size is too much to read; use fewer values",
+                values.len()
+            ),
+        );
+    }
+    let mut variants = Vec::with_capacity(values.len());
+    for &v in &values {
+        let mut overrides = BTreeMap::new();
+        overrides.insert(name.clone(), v);
+        let (p, _) = read(text, &overrides, true).map_err(|e| ParseError {
+            line: e.line,
+            message: format!(".step param {name} = {v}: {}", e.message),
+        })?;
+        variants.push(p.netlist);
+    }
+    // A parameter nothing depends on would run the same circuit over and over: say so.
+    let essence = |n: &Netlist| {
+        let mut n = n.clone();
+        n.params.clear();
+        n
+    };
+    if let Some(first) = variants.first().map(essence) {
+        if variants.iter().all(|n| essence(n) == first) {
+            parsed.warnings.push(Warning {
+                line,
+                message: format!(
+                    ".step param {name}: no element, model or card depends on it; every run is the same circuit"
+                ),
+            });
+        }
+    }
+    parsed.netlist.step = Some(Step {
+        target: name,
+        values,
+        variants,
+    });
+    parsed.netlist.validate().map_err(|e| ParseError {
+        line,
+        message: e.to_string(),
+    })?;
+    Ok(parsed)
+}
+
+/// Read a netlist. `overrides` replace the value of the `.param`s they name, and `variant_mode`
+/// skips a `.step param` card (the circuits of that step are read this way).
+fn read(
+    text: &str,
+    overrides: &BTreeMap<String, f64>,
+    variant_mode: bool,
+) -> Result<(Parsed, Option<ParamStep>), ParseError> {
     if text.len() > MAX_INPUT_BYTES {
         return err(
             0,
@@ -1286,12 +1568,18 @@ pub fn parse(text: &str) -> Result<Parsed, ParseError> {
     let (title, lines) = logical_lines(text)?;
     let mut r = Reader {
         nl: Netlist::new(&title),
+        defs: HashMap::new(),
+        capture: None,
+        specialised: HashMap::new(),
         warnings: Vec::new(),
         params: BTreeMap::new(),
         models: HashMap::new(),
         element_lines: HashMap::new(),
         current: None,
         ended: false,
+        overrides: overrides.clone(),
+        variant_mode,
+        param_step: None,
     };
     // Pre-scan: model kinds (for the optional substrate field of Q cards).
     for l in &lines {
@@ -1309,6 +1597,28 @@ pub fn parse(text: &str) -> Result<Parsed, ParseError> {
     for l in &lines {
         if r.ended {
             break;
+        }
+        if let Some((name, def)) = r.capture.as_mut() {
+            let mut words = l.text.split_whitespace();
+            let first = words.next().unwrap_or("").to_lowercase();
+            if first == ".ends" {
+                if let Some(n) = words.next() {
+                    if !n.eq_ignore_ascii_case(name) {
+                        return err(
+                            l.line,
+                            format!(".ends {n} does not match the open .subckt {name}"),
+                        );
+                    }
+                }
+                if let Some((name, def)) = r.capture.take() {
+                    r.defs.insert(name, def);
+                }
+            } else if first == ".subckt" {
+                return err(l.line, "nested .subckt definitions are not supported");
+            } else {
+                def.body.push(l.clone());
+            }
+            continue;
         }
         let is_param = l
             .text
@@ -1328,6 +1638,22 @@ pub fn parse(text: &str) -> Result<Parsed, ParseError> {
             r.element(l.line, &toks)?;
         }
     }
+    if let Some((name, def)) = r.capture.take() {
+        return err(
+            def.line,
+            format!(".subckt {name} is never closed with .ends"),
+        );
+    }
+    let mut unused: Vec<(usize, String)> = r
+        .defs
+        .iter()
+        .filter(|(_, d)| !d.used)
+        .map(|(n, d)| (d.line, n.clone()))
+        .collect();
+    unused.sort();
+    for (line, name) in unused {
+        r.warn(line, format!(".subckt {name} takes parameters and no instance uses it, so its body was not checked"));
+    }
     if let Some((s, start)) = r.current {
         return err(
             start,
@@ -1344,10 +1670,14 @@ pub fn parse(text: &str) -> Result<Parsed, ParseError> {
             message: e.to_string(),
         });
     }
-    Ok(Parsed {
-        netlist: r.nl,
-        warnings: r.warnings,
-    })
+    let param_step = r.param_step.take();
+    Ok((
+        Parsed {
+            netlist: r.nl,
+            warnings: r.warnings,
+        },
+        param_step,
+    ))
 }
 
 fn element_of(e: &NetlistError) -> Option<&str> {

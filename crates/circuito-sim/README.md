@@ -93,8 +93,10 @@ cancelled; a failed run is kept as a warning, not hidden), and `combine_steps` f
 result with signals named like `V(out) [R2=1k]`. Transients of different runs end up on different
 time axes, so they are resampled linearly onto one axis of at most 4000 points and the result says
 so. Checked in `tests/step.rs` against the divider formula, the RC corner and time constant for each
-value, and the diode's temperature coefficient. `.step param`, stepping inside a subcircuit and
-several `.step` cards are not supported.
+value, and the diode's temperature coefficient. `.step param NAME` (checked in
+`tests/step_param.rs`) reads the netlist again for each value, because a parameter is substituted as
+the cards are read; subcircuit parameters work the same way (`tests/subckt_params.rs`). Stepping an
+element inside a subcircuit and several `.step` cards are not supported.
 
 ## Noise (`.noise`)
 

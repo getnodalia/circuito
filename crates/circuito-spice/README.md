@@ -14,7 +14,7 @@ A SPICE netlist reader and writer for `circuito_core::netlist::Netlist`.
 
 Title line, comments (`*`, inline `;` and ` $`), continuation lines (`+`), case-insensitive input,
 SI suffixes, `.param` with `{expr}`, `.model` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP), `.subckt` /
-`.ends` (no parameters, no nesting), `.options`, `.temp`, `.op`, `.dc`, `.ac`, `.tran`, `.noise`, `.step`, `.end`
+`.ends` (with `PARAMS: K=V` parameters, no nesting), `.options`, `.temp`, `.op`, `.dc`, `.ac`, `.tran`, `.noise`, `.step` (also `.step param`), `.end`
 (text after it is ignored), elements R C L V I D E G F H K S Q M U X, sources with DC, AC, SIN,
 PULSE, PWL and EXP.
 
@@ -36,6 +36,6 @@ netlist never panic.
 
 ## Not done
 
-Parameterised subcircuits, nested `.subckt` definitions, `.step param` and more than one `.step`, behavioural
+Nested `.subckt` definitions, `.param` or `.model` inside a subcircuit, instances of a parametrised subcircuit inside another subcircuit, more than one `.step`, behavioural
 sources (`B`), transmission lines, and vendor model dialects. A deck that uses them fails with the
 line and the reason.
