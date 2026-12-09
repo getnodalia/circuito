@@ -243,6 +243,14 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
                     )
                     .changed();
 
+                section(ui, look, tr("Board"));
+                changed |= ui
+                    .checkbox(
+                        &mut s.auto_fill,
+                        tr("Fill the pours again when the board is edited"),
+                    )
+                    .changed();
+
                 section(ui, look, tr("Simulation"));
                 changed |= ui
                     .checkbox(

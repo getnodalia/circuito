@@ -501,33 +501,77 @@ impl Open {
     /// The board and its revision, when the person asked for the pours to be filled and no fill
     /// is running. The caller runs [`fill_board`] on a thread and hands the result to
     /// [`fill_done`](Self::fill_done).
-    pub fn fill_wanted(&mut self) -> Option<(Arc<Board>, u64)> {
-        if !self.fill_asked || self.fill_busy {
+    ///
+    /// With `auto`, a board whose pours were not filled since its last edit is also filled, with no
+    /// step to undo and no message. A board that was only opened is left as it came: its fills
+    /// are the file's until the person edits it or asks.
+    pub fn fill_wanted(&mut self, auto: bool) -> Option<(Arc<Board>, u64)> {
+        if self.fill_busy {
             return None;
         }
-        self.fill_asked = false;
         let board = self.circuit.board.clone()?;
+        if self.fill_asked {
+            self.fill_asked = false;
+            self.fill_auto = false;
+        } else if auto && self.fill_rev != self.rev && !board.zones.is_empty() {
+            self.fill_auto = true;
+        } else {
+            return None;
+        }
         self.fill_busy = true;
         Some((board, self.rev))
     }
 
-    /// A fill finished. It replaces the board, as one step that can be undone, only if the board
-    /// is still the one it was made for.
+    /// A fill finished. One that was asked for replaces the board as a step that can be undone;
+    /// one an edit started replaces it quietly (the fill is derived from the board, not an edit of
+    /// it). Either only counts if the board is still the one it was made for.
     ///
     /// # Errors
-    /// The fill failed, or the board changed while it ran (nothing is changed).
-    pub fn fill_done(&mut self, rev: u64, result: Result<Board, String>) -> Result<bool, String> {
+    /// The fill failed, or the board changed while a fill that was asked for ran (nothing is
+    /// changed). A fill an edit started that went stale is dropped without a message: the edit
+    /// that made it stale starts another.
+    pub fn fill_done(
+        &mut self,
+        rev: u64,
+        result: Result<Board, String>,
+    ) -> Result<FillOutcome, String> {
         self.fill_busy = false;
-        let filled = result?;
+        let auto = std::mem::take(&mut self.fill_auto);
+        if auto {
+            // Whatever happens, this revision is not tried again: a failure must not loop.
+            self.fill_rev = rev;
+        }
+        let filled = match result {
+            Ok(filled) => filled,
+            Err(e) if auto && e.is_empty() => return Ok(FillOutcome::Quiet),
+            Err(e) => return Err(e),
+        };
         if rev != self.rev {
+            if auto {
+                return Ok(FillOutcome::Quiet);
+            }
             return Err(tr(
                 "The board changed while its pours were being filled; fill them again.",
             )
             .to_owned());
         }
-        self.edit_board("Fill pours", None, |b| {
+        if auto {
+            if self.circuit.board.as_deref() == Some(&filled) {
+                return Ok(FillOutcome::Quiet);
+            }
+            self.install_board(Arc::new(filled));
+            self.fill_rev = self.rev;
+            return Ok(FillOutcome::Quiet);
+        }
+        let changed = self.edit_board("Fill pours", None, |b| {
             *b = filled;
             Ok(())
+        })?;
+        self.fill_rev = self.rev;
+        Ok(if changed {
+            FillOutcome::Filled
+        } else {
+            FillOutcome::Unchanged
         })
     }
 
@@ -541,6 +585,17 @@ impl Open {
             self.pcb.finding = None;
         }
     }
+}
+
+/// What a finished fill did, for the message the person sees.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FillOutcome {
+    /// The pours were filled and the board changed (a step that can be undone).
+    Filled,
+    /// The pours were already as the fill makes them.
+    Unchanged,
+    /// A fill an edit started: nothing to say.
+    Quiet,
 }
 
 /// The board with every pour filled by the rules of its manufacturer profile (what the fill
@@ -611,18 +666,18 @@ mod tests {
         })
         .unwrap();
         assert_eq!(d.apply_board(BoardAction::FillZones), Ok(false));
-        let (board, rev) = d.fill_wanted().unwrap();
-        assert!(d.fill_wanted().is_none(), "one at a time");
+        let (board, rev) = d.fill_wanted(false).unwrap();
+        assert!(d.fill_wanted(false).is_none(), "one at a time");
         let filled = fill_board(&board).unwrap();
         assert!(!filled.zones[0].filled.is_empty());
-        assert_eq!(d.fill_done(rev, Ok(filled)), Ok(true));
+        assert_eq!(d.fill_done(rev, Ok(filled)), Ok(FillOutcome::Filled));
         assert!(!d.circuit.board.as_ref().unwrap().zones[0].filled.is_empty());
         assert_eq!(d.undo_board().as_deref(), Some("Fill pours"));
         assert!(d.circuit.board.as_ref().unwrap().zones[0].filled.is_empty());
 
         // A fill made for an older revision is thrown away.
         assert_eq!(d.apply_board(BoardAction::FillZones), Ok(false));
-        let (board, rev) = d.fill_wanted().unwrap();
+        let (board, rev) = d.fill_wanted(false).unwrap();
         let filled = fill_board(&board).unwrap();
         d.edit_board("Move", None, |b| {
             edit::move_footprint(b, b.footprints[0].id, Point::new(6 * MM, 10 * MM))
@@ -631,6 +686,90 @@ mod tests {
         assert!(d.fill_done(rev, Ok(filled)).is_err());
         assert!(d.circuit.board.as_ref().unwrap().zones[0].filled.is_empty());
         assert!(!d.fill_busy);
+    }
+
+    /// Adds a pour on the front copper to the board of `d`, as an edit.
+    fn add_pour(d: &mut Open) {
+        use circuito_pcb::board::{Id, Thermal, Zone};
+        use circuito_pcb::geom::Region;
+        let outline = Region::polygon(vec![
+            Point::new(MM, MM),
+            Point::new(29 * MM, MM),
+            Point::new(29 * MM, 19 * MM),
+            Point::new(MM, 19 * MM),
+        ])
+        .unwrap();
+        d.edit_board("Add pour", None, |b| {
+            b.zones.push(Zone {
+                id: Id(9_000),
+                net: Some(NetId(2)),
+                layer: Layer::FCu,
+                outline,
+                clearance: 300_000,
+                min_width: 200_000,
+                thermal: Thermal::default(),
+                priority: 0,
+                filled: vec![],
+            });
+            Ok(())
+        })
+        .unwrap();
+    }
+
+    #[test]
+    fn an_edit_fills_the_pours_again_quietly_and_a_board_that_was_only_opened_is_left_alone() {
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        assert!(d.fill_wanted(true).is_none(), "opening fills nothing");
+        add_pour(d);
+        assert!(
+            d.fill_wanted(false).is_none(),
+            "off: nothing runs by itself"
+        );
+        let (board, rev) = d.fill_wanted(true).unwrap();
+        assert!(d.fill_wanted(true).is_none(), "one at a time");
+        let filled = fill_board(&board).unwrap();
+        assert_eq!(d.fill_done(rev, Ok(filled)), Ok(FillOutcome::Quiet));
+        assert!(!d.circuit.board.as_ref().unwrap().zones[0].filled.is_empty());
+        assert_eq!(
+            d.board_history.undo_label(),
+            Some("Add pour"),
+            "a derived fill is no step to undo"
+        );
+        assert_eq!(d.fill_rev, d.rev);
+        assert!(d.fill_wanted(true).is_none(), "filled: nothing more to do");
+        assert_ne!(
+            d.drc_rev, d.rev,
+            "the new fill is checked by the rules again"
+        );
+
+        // An edit while a fill runs: the stale result is dropped without a message and the
+        // edit's own fill follows.
+        d.edit_board("Move", None, |b| {
+            edit::move_footprint(b, b.footprints[0].id, Point::new(6 * MM, 10 * MM))
+        })
+        .unwrap();
+        let (board, rev) = d.fill_wanted(true).unwrap();
+        let filled = fill_board(&board).unwrap();
+        d.edit_board("Move again", None, |b| {
+            edit::move_footprint(b, b.footprints[0].id, Point::new(7 * MM, 10 * MM))
+        })
+        .unwrap();
+        assert_eq!(d.fill_done(rev, Ok(filled)), Ok(FillOutcome::Quiet));
+        assert!(
+            d.fill_wanted(true).is_some(),
+            "the newer edit is filled next"
+        );
+    }
+
+    #[test]
+    fn a_fill_an_edit_started_that_fails_is_not_tried_again_for_the_same_board() {
+        let mut ws = ws();
+        let d = ws.active_mut().unwrap();
+        add_pour(d);
+        let (_, rev) = d.fill_wanted(true).unwrap();
+        assert!(d.fill_done(rev, Err("boom".into())).is_err());
+        assert!(d.fill_wanted(true).is_none(), "no retry loop");
     }
 
     #[test]

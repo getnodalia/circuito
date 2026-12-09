@@ -45,7 +45,7 @@ drawing and the code changes, edit the code and the drawing changes.
 
 > [!IMPORTANT]
 > **Circuito is at an early stage.** The board editor is basic (no push-and-shove routing, no
-> autorouter, and pours are filled on request, not as you edit), and nothing here is certified or fit for safety-critical use. Keep a copy of
+> autorouter, and a pour takes about a second to refill after an edit), and nothing here is certified or fit for safety-critical use. Keep a copy of
 > circuits that matter.
 
 ## Screenshots
@@ -120,7 +120,7 @@ drawing and the code changes, edit the code and the drawing changes.
   from a pad, a via or a track end (click to lay a corner, double-click to finish, `/` flips the
   corner, `Shift+V` drops a via and changes layer), a grid you can change, airwires for what is
   still unconnected, copper pours filled with one button (clearances, thermal relief, minimum width,
-  islands removed; filled again on request, not as you edit), undo and redo that merge a drag or a route into one step, the rules check
+  islands removed; filled again in the background as you edit, if you leave that on), undo and redo that merge a drag or a route into one step, the rules check
   running in the background after each edit, and Save as `.circuito-pcb` or `.kicad_pcb`. The Place
   tool (`Shift+P`) drops a footprint from a small library of twelve packages (0402 to 1206 chips,
   SOT-23, SOIC-8, DIP-8, pin headers) with a ghost under the pointer, and the panels create nets
