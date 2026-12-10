@@ -1637,6 +1637,53 @@ fn plc_run_follows_the_motor_example_and_is_reproducible() {
 }
 
 #[test]
+fn plc_run_tank_example_with_user_units_matches_an_independent_model() {
+    let st = example("plc/tank-hysteresis.st");
+    let csv = example("plc/tank-hysteresis.csv");
+    let o = run(&["plc", "run", &st, "--inputs", &csv, "--csv"]);
+    assert!(o.status.success(), "{}", errtext(&o));
+    let text = out(&o);
+    let head: Vec<&str> = text.lines().next().unwrap().split(',').collect();
+    let col = |n: &str| head.iter().position(|h| *h == n).unwrap();
+    let inputs = std::fs::read_to_string(&csv).unwrap();
+    let ma: Vec<f64> = inputs.lines().skip(1).map(|l| l.parse().unwrap()).collect();
+    let rows: Vec<Vec<&str>> = text
+        .lines()
+        .skip(1)
+        .map(|l| l.split(',').collect())
+        .collect();
+    assert_eq!(rows.len(), ma.len());
+    // The same control written here in plain Rust: scale 4-20 mA to 0-100 %, then a hysteresis
+    // that starts at or below 25 % and stops at or above 85 %.
+    let mut pump = false;
+    let mut switches = 0;
+    for (k, (row, ma)) in rows.iter().zip(&ma).enumerate() {
+        let pct = ((ma - 4.0) * 100.0 / 16.0).clamp(0.0, 100.0);
+        let was = pump;
+        if pct <= 25.0 {
+            pump = true;
+        } else if pct >= 85.0 {
+            pump = false;
+        }
+        switches += usize::from(was != pump);
+        let got: f64 = row[col("LEVEL_PCT")].parse().unwrap();
+        assert!((got - pct).abs() < 1e-9, "scan {k}: {got} vs {pct}");
+        assert_eq!(row[col("PUMP")], if pump { "1" } else { "0" }, "scan {k}");
+    }
+    assert_eq!(switches, 2, "the pump starts once and stops once");
+    // The alarm follows 2 s below 10 %, and holds its elapsed time at the preset.
+    let alarm_at = rows
+        .iter()
+        .position(|r| r[col("LOW_ALARM")] == "1")
+        .unwrap();
+    let below_at = ma
+        .iter()
+        .position(|m| (m - 4.0) * 100.0 / 16.0 < 10.0)
+        .unwrap();
+    assert_eq!(alarm_at - below_at, 200, "2 s at 10 ms per scan");
+}
+
+#[test]
 fn plc_run_reports_bad_programs_and_bad_arguments() {
     let bad = scratch("bad.st");
     std::fs::write(&bad, "PROGRAM p VAR x : INT; END_VAR x := y; END_PROGRAM").unwrap();

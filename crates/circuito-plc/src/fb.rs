@@ -233,3 +233,20 @@ impl Fb {
         self.set("_M", Value::Bool(inp));
     }
 }
+
+/// The standard block with this (upper-case) name.
+pub(crate) fn kind_of(name: &str) -> Option<FbKind> {
+    Some(match name {
+        "TON" => FbKind::Ton,
+        "TOF" => FbKind::Tof,
+        "TP" => FbKind::Tp,
+        "R_TRIG" => FbKind::RTrig,
+        "F_TRIG" => FbKind::FTrig,
+        "CTU" => FbKind::Ctu,
+        "CTD" => FbKind::Ctd,
+        "CTUD" => FbKind::Ctud,
+        "SR" => FbKind::Sr,
+        "RS" => FbKind::Rs,
+        _ => return None,
+    })
+}

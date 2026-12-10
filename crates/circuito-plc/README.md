@@ -25,7 +25,8 @@ update times are not modelled.
 
 ## Supported
 
-- One `PROGRAM` with `VAR_INPUT`, `VAR_OUTPUT`, `VAR` (and `CONSTANT`, `RETAIN` accepted; no power
+- One `PROGRAM` per file, plus any number of user `FUNCTION`s and `FUNCTION_BLOCK`s in any order
+  (see below), with `VAR_INPUT`, `VAR_OUTPUT`, `VAR` (and `CONSTANT`, `RETAIN` accepted; no power
   cycle is simulated), initial values.
 - Types BOOL, SINT, INT, DINT, LINT, USINT, UINT, UDINT, REAL/LREAL (64-bit), TIME.
 - Statements: `:=`, IF/ELSIF/ELSE, CASE (lists, ranges, ELSE), FOR (with BY), WHILE, REPEAT,
@@ -35,6 +36,16 @@ update times are not modelled.
   integers (`16#FF`), and the functions ABS SQRT LN LOG EXP SIN COS TAN ASIN ACOS ATAN TRUNC MIN MAX
   LIMIT SEL and `X_TO_Y` conversions.
 - Standard blocks: TON, TOF, TP, R_TRIG, F_TRIG, CTU, CTD, CTUD, SR, RS.
+- User `FUNCTION name : TYPE`: inputs in declaration order, called in expressions with positional
+  arguments, result assigned to the function's own name, fresh variables on every call (a function
+  keeps nothing and cannot hold a block instance).
+- User `FUNCTION_BLOCK`: `VAR_INPUT`, `VAR_OUTPUT` and `VAR`; every instance keeps its own
+  variables between scans; called as `inst(in := x, out => y)`; from outside, only inputs (written)
+  and outputs (read as `inst.out`, also a CSV column) are visible, locals are hidden. Blocks may
+  hold standard blocks and other user blocks and call functions.
+- Recursion, direct or through other units, is refused (the standard forbids it), as are chains of
+  units more than 32 deep and programs that allocate more than 100,000 variables with instances
+  counted.
 
 ## Choices where the standard leaves room, or where we are stricter
 
@@ -51,7 +62,8 @@ update times are not modelled.
 
 ## Not supported yet
 
-Ladder, FBD, SFC and IL; `FUNCTION`, `FUNCTION_BLOCK` and several programs per file; arrays,
+Ladder, FBD, SFC and IL; several programs per file; named arguments when calling a function,
+`VAR_OUTPUT` of a function, block inheritance and methods; arrays,
 structures, strings and enumerations; located variables (`AT %IX0.0`); tasks and priorities;
 `VAR_GLOBAL`, `VAR_IN_OUT`; the bit-string types (BYTE, WORD...); the time-of-day and date types;
 retention across a power cycle; online change. No OPC UA, Modbus or any other connection.
@@ -60,7 +72,8 @@ retention across a power cycle; online change. No OPC UA, Modbus or any other co
 
 `tests/st.rs` checks the timers against the standard's timing diagrams (a TON released early never
 fires, a TOF holds Q for PT after the fall, a TP gives one pulse), the edge detectors, counters and
-bistables, the statements, the arithmetic rules and the error messages. `tests/robust.rs` feeds
+bistables, the statements, the arithmetic rules and the error messages. `tests/pou.rs` checks user functions and blocks (fresh locals, per-instance state, nesting,
+use before definition, recursion and depth limits, hidden locals). `tests/robust.rs` feeds
 arbitrary and damaged text to the parser and the input-table reader and checks that deep nesting and
 very long expressions are refused instead of overflowing the stack. Nothing here has been compared
 with another IEC 61131-3 runtime.

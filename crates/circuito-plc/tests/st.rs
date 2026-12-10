@@ -342,7 +342,7 @@ fn mistakes_are_found_before_running_and_name_the_line() {
             "PROGRAM p VAR x AT %IX0.0 : BOOL; END_VAR END_PROGRAM",
             "AT %",
         ),
-        ("FUNCTION_BLOCK f END_FUNCTION_BLOCK", "not supported yet"),
+        ("FUNCTION_BLOCK f END_FUNCTION_BLOCK", "no PROGRAM"),
         (
             "PROGRAM p VAR x : INT; END_VAR x := 1 END_PROGRAM",
             "expected `;`",

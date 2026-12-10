@@ -10,6 +10,8 @@ const MAX_DEPTH: usize = 64;
 const MAX_OPS: usize = 500;
 
 struct P {
+    /// Names of the function blocks written in the file, so a variable may use one before its definition.
+    user_fbs: Vec<String>,
     t: Vec<Token>,
     i: usize,
     depth: usize,
@@ -19,33 +21,22 @@ struct P {
 
 /// Read a Structured Text program.
 pub fn parse(src: &str) -> Result<Program, Error> {
+    let t = lex(src)?;
+    let user_fbs = t
+        .windows(2)
+        .filter_map(|w| match (&w[0].tok, &w[1].tok) {
+            (Tok::Ident(k), Tok::Ident(n)) if k == "FUNCTION_BLOCK" => Some(n.clone()),
+            _ => None,
+        })
+        .collect();
     let mut p = P {
-        t: lex(src)?,
+        user_fbs,
+        t,
         i: 0,
         depth: 0,
         ops: 0,
     };
-    let prog = p.program()?;
-    if p.peek() != &Tok::Eof {
-        return Err(p.err("only one PROGRAM per file is supported; text follows END_PROGRAM"));
-    }
-    Ok(prog)
-}
-
-fn fb_kind(name: &str) -> Option<FbKind> {
-    Some(match name {
-        "TON" => FbKind::Ton,
-        "TOF" => FbKind::Tof,
-        "TP" => FbKind::Tp,
-        "R_TRIG" => FbKind::RTrig,
-        "F_TRIG" => FbKind::FTrig,
-        "CTU" => FbKind::Ctu,
-        "CTD" => FbKind::Ctd,
-        "CTUD" => FbKind::Ctud,
-        "SR" => FbKind::Sr,
-        "RS" => FbKind::Rs,
-        _ => return None,
-    })
+    p.file()
 }
 
 impl P {
@@ -138,13 +129,36 @@ impl P {
         Ok(())
     }
 
-    fn program(&mut self) -> Result<Program, Error> {
-        if self.is_kw("FUNCTION") || self.is_kw("FUNCTION_BLOCK") {
-            return Err(self
-                .err("user functions and function blocks are not supported yet; write a PROGRAM"));
+    /// The whole file: any number of functions and function blocks and exactly one program.
+    fn file(&mut self) -> Result<Program, Error> {
+        let mut pous = Vec::new();
+        let mut prog = None;
+        loop {
+            if self.is_kw("FUNCTION") {
+                pous.push(self.pou(true)?);
+            } else if self.is_kw("FUNCTION_BLOCK") {
+                pous.push(self.pou(false)?);
+            } else if self.is_kw("PROGRAM") {
+                if prog.is_some() {
+                    return Err(self.err("only one PROGRAM per file is supported"));
+                }
+                prog = Some(self.program()?);
+            } else if self.peek() == &Tok::Eof {
+                break;
+            } else {
+                return Err(self.err(format!(
+                    "expected PROGRAM, FUNCTION or FUNCTION_BLOCK but found {}",
+                    self.describe()
+                )));
+            }
         }
-        self.expect_kw("PROGRAM")?;
-        let name = self.ident()?;
+        let mut prog = prog.ok_or_else(|| self.err("the file has no PROGRAM"))?;
+        prog.pous = pous;
+        Ok(prog)
+    }
+
+    /// The `VAR ... END_VAR` sections up to the first statement.
+    fn var_sections(&mut self) -> Result<Vec<VarDecl>, Error> {
         let mut vars = Vec::new();
         loop {
             let class = if self.is_kw("VAR_INPUT") {
@@ -177,13 +191,79 @@ impl P {
                 }
             }
             while !self.is_kw("END_VAR") {
+                if self.peek() == &Tok::Eof {
+                    return Err(self.err("the program ends before END_VAR"));
+                }
                 self.decl(class, &mut vars)?;
             }
             self.i += 1;
         }
+        Ok(vars)
+    }
+
+    fn program(&mut self) -> Result<Program, Error> {
+        self.expect_kw("PROGRAM")?;
+        let name = self.ident()?;
+        let vars = self.var_sections()?;
         let body = self.block(&["END_PROGRAM"])?;
         self.expect_kw("END_PROGRAM")?;
-        Ok(Program { name, vars, body })
+        Ok(Program {
+            name,
+            vars,
+            body,
+            pous: Vec::new(),
+        })
+    }
+
+    /// `FUNCTION name : TYPE ... END_FUNCTION` or `FUNCTION_BLOCK name ... END_FUNCTION_BLOCK`.
+    fn pou(&mut self, function: bool) -> Result<Pou, Error> {
+        let line = self.line();
+        self.i += 1;
+        let name = self.ident()?;
+        let kind = if function {
+            self.expect_sym(":")?;
+            let tname = match self.bump() {
+                Tok::Ident(s) => s,
+                _ => return Err(self.err("expected the type the function returns")),
+            };
+            let Some(ty) = Ty::from_name(&tname) else {
+                return Err(Error::new(
+                    line,
+                    format!("a function returns an elementary type, not `{tname}`"),
+                ));
+            };
+            PouKind::Function(ty)
+        } else {
+            PouKind::Block
+        };
+        let mut vars = self.var_sections()?;
+        if let PouKind::Function(ty) = kind {
+            // The result is a variable named after the function, as the standard defines.
+            vars.insert(
+                0,
+                VarDecl {
+                    name: name.clone(),
+                    class: Class::Output,
+                    decl: Decl::Value(ty),
+                    init: None,
+                    line,
+                },
+            );
+        }
+        let end = if function {
+            "END_FUNCTION"
+        } else {
+            "END_FUNCTION_BLOCK"
+        };
+        let body = self.block(&[end])?;
+        self.expect_kw(end)?;
+        Ok(Pou {
+            name,
+            kind,
+            vars,
+            body,
+            line,
+        })
     }
 
     fn decl(&mut self, class: Class, vars: &mut Vec<VarDecl>) -> Result<(), Error> {
@@ -203,8 +283,10 @@ impl P {
         };
         let decl = if let Some(t) = Ty::from_name(&tname) {
             Decl::Value(t)
-        } else if let Some(k) = fb_kind(&tname) {
+        } else if let Some(k) = crate::fb::kind_of(&tname) {
             Decl::Block(k)
+        } else if self.user_fbs.contains(&tname) {
+            Decl::User(tname)
         } else if tname == "ARRAY" || tname == "STRING" || tname == "STRUCT" || tname == "WSTRING" {
             return Err(Error::new(
                 line,
@@ -213,12 +295,12 @@ impl P {
         } else {
             return Err(Error::new(
                 line,
-                format!("unknown type `{tname}` (supported: BOOL, SINT, INT, DINT, LINT, USINT, UINT, UDINT, REAL, LREAL, TIME and the standard blocks TON TOF TP R_TRIG F_TRIG CTU CTD CTUD SR RS)"),
+                format!("unknown type `{tname}` (supported: BOOL, SINT, INT, DINT, LINT, USINT, UINT, UDINT, REAL, LREAL, TIME, the standard blocks TON TOF TP R_TRIG F_TRIG CTU CTD CTUD SR RS and the FUNCTION_BLOCKs of the file)"),
             ));
         };
         self.ops = 0;
         let init = if self.eat_sym(":=") {
-            if matches!(decl, Decl::Block(_)) {
+            if matches!(decl, Decl::Block(_) | Decl::User(_)) {
                 return Err(self.err("a function block instance cannot take an initial value here; set its inputs in the program"));
             }
             Some(self.expr()?)
@@ -630,6 +712,10 @@ fn is_reserved(s: &str) -> bool {
             | "END_VAR"
             | "PROGRAM"
             | "END_PROGRAM"
+            | "FUNCTION"
+            | "END_FUNCTION"
+            | "FUNCTION_BLOCK"
+            | "END_FUNCTION_BLOCK"
             | "AND"
             | "OR"
             | "XOR"
