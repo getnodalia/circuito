@@ -5,6 +5,7 @@
 //! Nothing here touches the file system, a window or a network. Everything read from outside is
 //! hostile: sizes are bounded and every failure is an error with a message a person can act on.
 
+pub mod behav;
 pub mod edit;
 pub mod fourier;
 pub mod library;

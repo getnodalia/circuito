@@ -464,6 +464,20 @@ fn call(name: &str, a: &[f64]) -> Result<f64, String> {
         "TANH" => one(f64::tanh),
         "FLOOR" => one(f64::floor),
         "CEIL" => one(f64::ceil),
+        "NINT" => one(f64::round_ties_even),
+        "INT" => one(f64::trunc),
+        "SGN" => one(|x| {
+            if x > 0.0 {
+                1.0
+            } else if x < 0.0 {
+                -1.0
+            } else {
+                0.0
+            }
+        }),
+        "ASINH" => one(f64::asinh),
+        "ACOSH" => one(f64::acosh),
+        "ATANH" => one(f64::atanh),
         "ATAN2" => two(f64::atan2),
         "POW" => two(f64::powf),
         "MIN" => two(f64::min),

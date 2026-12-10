@@ -696,7 +696,21 @@ fn circuit_rules(sink: &mut Sink<'_>, nl: &Netlist, res: &NetResolution, s: &Sch
             Element::OpAmp { out, .. } => {
                 dc.union(out.0 as usize, 0);
             }
+            Element::Behavioral { p, n, behavior, .. }
+                if behavior.kind == circuito_core::behav::BKind::Voltage =>
+            {
+                dc.union(p.0 as usize, n.0 as usize);
+            }
+            // A current that reads its own terminals' voltage behaves like a conductance.
+            Element::Behavioral { p, n, behavior, .. }
+                if behavior.vars.iter().any(
+                    |r| matches!(r, circuito_core::behav::VarRef::Node(x) if x == p || x == n),
+                ) =>
+            {
+                dc.union(p.0 as usize, n.0 as usize);
+            }
             Element::ISource { p, n, name, .. }
+            | Element::Behavioral { p, n, name, .. }
             | Element::Cccs { p, n, name, .. }
             | Element::Vccs { p, n, name, .. } => {
                 for x in [p, n] {
