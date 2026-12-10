@@ -4,7 +4,7 @@ What Circuito does today against what an engineer expects from the established t
 area, one row per capability. It is the work list for the next releases and is updated in the same
 pull request that changes a row.
 
-**Revision 22, 2026-12-10, against Circuito 0.12.0 plus unreleased changes.** (Unreleased: graphical design rules editor and suggested DRC fixes, jumpers and net ties, hop-over wire crossings, design variants, shove with cascade and the app toggle, `.include`/`.lib`, `.global`, `.model` and `.param` inside `.subckt`, two-source `.dc`, quoted expressions. 0.12.0 added the 45° walkaround, real KiCad boards and schematics, the first shove slice and the ngspice-driven fixes; 0.11.0 added automatic pour refill and walkaround routing; 0.9.0 added `.pz` and `.sens`; 0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
+**Revision 22, 2026-12-10, against Circuito 0.13.0.** (0.13.0 added: graphical design rules editor and suggested DRC fixes, jumpers and net ties, hop-over wire crossings, design variants, shove with cascade and the app toggle, `.include`/`.lib`, `.global`, `.model` and `.param` inside `.subckt`, two-source `.dc`, quoted expressions. 0.12.0 added the 45° walkaround, real KiCad boards and schematics, the first shove slice and the ngspice-driven fixes; 0.11.0 added automatic pour refill and walkaround routing; 0.9.0 added `.pz` and `.sens`; 0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
 and is tested here, not by whether a menu exists. Grades are our own estimates unless the evidence
 column cites a test.
 
