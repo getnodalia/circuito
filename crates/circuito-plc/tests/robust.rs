@@ -13,6 +13,12 @@ const BASE: &str = "PROGRAM p
   CASE x OF 1..3: q := t.Q; ELSE q := NOT t.Q; END_CASE;
 END_PROGRAM";
 
+const POUS: &str = "FUNCTION dbl : INT VAR_INPUT a : INT; END_VAR dbl := a * 2; END_FUNCTION
+FUNCTION_BLOCK acc VAR_INPUT n : INT; END_VAR VAR_OUTPUT s : INT; END_VAR VAR k : TON; END_VAR
+  k(IN := TRUE, PT := T#20ms); s := s + dbl(n); END_FUNCTION_BLOCK
+PROGRAM p VAR_INPUT x : INT; END_VAR VAR_OUTPUT y : INT; END_VAR VAR a : acc; END_VAR
+  a(n := x, s => y); END_PROGRAM";
+
 fn drive(src: &str) {
     if let Ok(prog) = parse(src) {
         if let Ok(mut plc) = Plc::new(prog) {
@@ -34,6 +40,16 @@ proptest! {
     #[test]
     fn a_damaged_program_never_panics(cut in 0usize..BASE.len(), drop in 0usize..12, ch in "\\PC{0,3}") {
         let mut s = String::from(BASE);
+        let end = (cut + drop).min(s.len());
+        if s.is_char_boundary(cut) && s.is_char_boundary(end) {
+            s.replace_range(cut..end, &ch);
+        }
+        drive(&s);
+    }
+
+    #[test]
+    fn a_damaged_unit_program_never_panics(cut in 0usize..POUS.len(), drop in 0usize..12, ch in "\\PC{0,3}") {
+        let mut s = String::from(POUS);
         let end = (cut + drop).min(s.len());
         if s.is_char_boundary(cut) && s.is_char_boundary(end) {
             s.replace_range(cut..end, &ch);

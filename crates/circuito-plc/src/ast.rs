@@ -29,6 +29,8 @@ pub enum FbKind {
 pub enum Decl {
     Value(Ty),
     Block(FbKind),
+    /// An instance of a function block written in the program file.
+    User(String),
 }
 
 #[derive(Debug, Clone)]
@@ -115,9 +117,30 @@ pub enum StmtKind {
     },
 }
 
+/// What a user program organisation unit is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PouKind {
+    /// A function returning a value of this type; it keeps nothing between calls.
+    Function(Ty),
+    /// A function block: each instance keeps its own variables between calls.
+    Block,
+}
+
+/// A `FUNCTION` or `FUNCTION_BLOCK` written in the file. A function's result is held by a
+/// `VAR_OUTPUT` slot named after the function, added by the parser.
+#[derive(Debug, Clone)]
+pub struct Pou {
+    pub name: String,
+    pub kind: PouKind,
+    pub vars: Vec<VarDecl>,
+    pub body: Vec<Stmt>,
+    pub line: usize,
+}
+
 #[derive(Debug, Clone)]
 pub struct Program {
     pub name: String,
     pub vars: Vec<VarDecl>,
     pub body: Vec<Stmt>,
+    pub pous: Vec<Pou>,
 }
