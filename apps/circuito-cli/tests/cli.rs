@@ -1637,6 +1637,43 @@ fn plc_run_follows_the_motor_example_and_is_reproducible() {
 }
 
 #[test]
+fn plc_run_reads_a_ladder_file_and_matches_the_structured_text_motor() {
+    let table = example("plc/motor-start-stop.csv");
+    let ld = run(&[
+        "plc",
+        "run",
+        &example("plc/motor-start-stop.ld"),
+        "--inputs",
+        &table,
+        "--csv",
+    ]);
+    assert!(ld.status.success(), "{}", errtext(&ld));
+    let st = run(&[
+        "plc",
+        "run",
+        &example("plc/motor-start-stop.st"),
+        "--inputs",
+        &table,
+        "--csv",
+    ]);
+    let pick = |text: &str, name: &str| -> Vec<String> {
+        let head: Vec<&str> = text.lines().next().unwrap().split(',').collect();
+        let c = head.iter().position(|h| *h == name).unwrap();
+        text.lines()
+            .skip(1)
+            .map(|l| l.split(',').nth(c).unwrap().to_string())
+            .collect()
+    };
+    for name in ["CONTACTOR", "READY", "COUNT.CV"] {
+        assert_eq!(pick(&out(&ld), name), pick(&out(&st), name), "{name}");
+    }
+    assert!(
+        out(&ld).contains("RUNG_2"),
+        "the rung power flow is a column"
+    );
+}
+
+#[test]
 fn plc_run_tank_example_with_user_units_matches_an_independent_model() {
     let st = example("plc/tank-hysteresis.st");
     let csv = example("plc/tank-hysteresis.csv");

@@ -19,6 +19,12 @@ FUNCTION_BLOCK acc VAR_INPUT n : INT; END_VAR VAR_OUTPUT s : INT; END_VAR VAR k 
 PROGRAM p VAR_INPUT x : INT; END_VAR VAR_OUTPUT y : INT; END_VAR VAR a : acc; END_VAR
   a(n := x, s => y); END_PROGRAM";
 
+const LADDER: &str =
+    "LADDER l VAR_INPUT a : BOOL; b : BOOL; END_VAR VAR_OUTPUT y : BOOL; z : BOOL; END_VAR
+  VAR t : TON; e : R_TRIG; END_VAR
+  RUNG [ a | /b ] RISING a BOX TON t ( PT := T#30ms ) -> ( y ) ( S z ) END_RUNG
+  RUNG { a AND b } BOX R_TRIG e -> ( R z ) END_RUNG END_LADDER";
+
 fn drive(src: &str) {
     if let Ok(prog) = parse(src) {
         if let Ok(mut plc) = Plc::new(prog) {
@@ -50,6 +56,16 @@ proptest! {
     #[test]
     fn a_damaged_unit_program_never_panics(cut in 0usize..POUS.len(), drop in 0usize..12, ch in "\\PC{0,3}") {
         let mut s = String::from(POUS);
+        let end = (cut + drop).min(s.len());
+        if s.is_char_boundary(cut) && s.is_char_boundary(end) {
+            s.replace_range(cut..end, &ch);
+        }
+        drive(&s);
+    }
+
+    #[test]
+    fn a_damaged_ladder_never_panics(cut in 0usize..LADDER.len(), drop in 0usize..12, ch in "\\PC{0,3}") {
+        let mut s = String::from(LADDER);
         let end = (cut + drop).min(s.len());
         if s.is_char_boundary(cut) && s.is_char_boundary(end) {
             s.replace_range(cut..end, &ch);
@@ -121,4 +137,12 @@ fn a_very_long_expression_is_refused_not_overflowed() {
     );
     let mut plc = Plc::new(parse(&ok).unwrap()).unwrap();
     plc.scan(1000).unwrap();
+}
+
+#[test]
+fn the_fuzz_bases_are_valid_programs() {
+    for src in [BASE, POUS, LADDER] {
+        let mut plc = Plc::new(parse(src).unwrap()).unwrap();
+        plc.scan(10_000).unwrap();
+    }
 }

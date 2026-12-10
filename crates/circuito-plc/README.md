@@ -1,6 +1,6 @@
 # circuito-plc
 
-Circuito's PLC engine: IEC 61131-3 **Structured Text** run in a deterministic scan cycle.
+Circuito's PLC engine: IEC 61131-3 **Structured Text** and ladder (as text) run in a deterministic scan cycle.
 
 It is a simulator for controller logic. It drives no hardware, speaks no fieldbus and **makes no
 claim of conformance** with IEC 61131-3 or with any vendor's runtime; what is and is not
@@ -47,6 +47,28 @@ update times are not modelled.
   units more than 32 deep and programs that allocate more than 100,000 variables with instances
   counted.
 
+## Ladder as text
+
+A file may hold a `LADDER` instead of a `PROGRAM`; it declares variables the same way and is
+compiled to the same tree as Structured Text, so both run in the same scan cycle and can use the
+same functions and blocks. Each `RUNG ... END_RUNG` is a chain read left to right, power flowing
+from the left:
+
+```text
+RUNG [ start_pb | run ] /stop_pb BOX TON delay ( PT := T#3s ) -> ( run ) ( S started ) END_RUNG
+```
+
+- `x` is a normally open contact, `/x` a normally closed one, `RISING x` / `FALLING x` conduct for
+  one scan on an edge, `{ expression }` conducts when a BOOL expression is true.
+- `[ chain | chain ]` is a parallel branch; an empty branch (`[ a | ]`) is a plain wire.
+- `BOX TYPE name ( arg := value, out => variable )` runs a standard block (TON TOF TP R_TRIG F_TRIG
+  CTU CTD SR RS) declared in `VAR`; the power flow feeds its main input (`IN`, `CLK`, `CU`, `CD`,
+  `S1`, `S`) and its main output (`Q` or `Q1`) is the power flow afterwards.
+- After `->` come the coils: `( y )`, `( /y )` negated, `( S y )` set, `( R y )` reset.
+- Each rung's power is a variable `RUNG_n` (a column in a run), edge contacts hold hidden
+  `EDGE_n` blocks and a parallel group after a long chain holds `NODE_n`. A rung may hold 500
+  elements. The words `BOX`, `RISING` and `FALLING` cannot be used as contact names.
+
 ## Choices where the standard leaves room, or where we are stricter
 
 - Integers are never wrapped: a value outside the range of the variable it is stored in, an
@@ -62,7 +84,8 @@ update times are not modelled.
 
 ## Not supported yet
 
-Ladder, FBD, SFC and IL; several programs per file; named arguments when calling a function,
+A graphical ladder editor, FBD, SFC and IL; user blocks and arithmetic as ladder boxes (use
+Structured Text, which a ladder can call from a `{ expression }` contact); several programs per file; named arguments when calling a function,
 `VAR_OUTPUT` of a function, block inheritance and methods; arrays,
 structures, strings and enumerations; located variables (`AT %IX0.0`); tasks and priorities;
 `VAR_GLOBAL`, `VAR_IN_OUT`; the bit-string types (BYTE, WORD...); the time-of-day and date types;
@@ -72,7 +95,9 @@ retention across a power cycle; online change. No OPC UA, Modbus or any other co
 
 `tests/st.rs` checks the timers against the standard's timing diagrams (a TON released early never
 fires, a TOF holds Q for PT after the fall, a TP gives one pulse), the edge detectors, counters and
-bistables, the statements, the arithmetic rules and the error messages. `tests/pou.rs` checks user functions and blocks (fresh locals, per-instance state, nesting,
+bistables, the statements, the arithmetic rules and the error messages. `tests/ladder.rs` checks ladder logic against Boolean formulas over every input combination, set
+and reset coils, edge contacts and boxes, and runs the ladder motor of `examples/plc/` against its
+Structured Text twin scan by scan. `tests/pou.rs` checks user functions and blocks (fresh locals, per-instance state, nesting,
 use before definition, recursion and depth limits, hidden locals). `tests/robust.rs` feeds
 arbitrary and damaged text to the parser and the input-table reader and checks that deep nesting and
 very long expressions are refused instead of overflowing the stack. Nothing here has been compared
