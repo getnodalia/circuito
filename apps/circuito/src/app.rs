@@ -97,7 +97,7 @@ enum Msg {
     WalkFound {
         id: u64,
         key: circuito_app::pcbview::WalkKey,
-        result: Result<Vec<circuito_pcb::geom::Point>, String>,
+        result: Result<circuito_pcb::shove::Shove, String>,
     },
     /// The rules check of a board, made for revision `rev`.
     BoardChecked {
@@ -908,6 +908,14 @@ impl App {
                     tr("Walkaround goes at 0, 45 and 90 degrees.").to_owned()
                 });
             }
+            Cmd::RouteShove => {
+                say = Some(if doc.toggle_shove() {
+                    tr("Tracks of other nets in the way are moved aside when there is no other way.")
+                        .to_owned()
+                } else {
+                    tr("Tracks of other nets stay where they are.").to_owned()
+                });
+            }
             Cmd::RouteWalk => {
                 say = Some(if doc.toggle_walk() {
                     tr("Tracks now go round the copper in the way.").to_owned()
@@ -1089,7 +1097,8 @@ impl App {
             | Cmd::RouteVia
             | Cmd::RouteFlip
             | Cmd::RouteWalk
-            | Cmd::RouteWalkAngle => {}
+            | Cmd::RouteWalkAngle
+            | Cmd::RouteShove => {}
             Cmd::ToggleScript => self.toggle(|s| &mut s.show_script),
             Cmd::Home => self.home = true,
             Cmd::FitView => {

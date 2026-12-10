@@ -396,21 +396,33 @@ impl Open {
         let end = anchor.map_or_else(|| edit::snap(raw, self.pcb.grid), |a| a.at);
         let finishing = anchor.is_some_and(|a| a.net.is_some() && a.net == route.net);
         if end != route.tail {
-            let points = if self.pcb.walk {
+            if self.pcb.walk {
                 let key = self.walk_key(&route, end);
-                match &self.pcb.walk_found {
-                    Some((k, Ok(points))) if *k == key => points.clone(),
+                let found = match &self.pcb.walk_found {
+                    Some((k, Ok(found))) if *k == key => found.clone(),
                     Some((k, Err(e))) if *k == key => return Err(e.clone()),
                     _ => {
                         return Err(tr("Still finding the way; click again in a moment.").to_owned())
                     }
-                }
+                };
+                let req = circuito_pcb::walkaround::WalkRequest {
+                    net: route.net,
+                    layer: route.layer,
+                    width: route.width,
+                    from: route.tail,
+                    to: end,
+                };
+                // Moved tracks and the new one are one step, so one undo puts all back.
+                self.edit_board("Route", Some("route"), |b| {
+                    circuito_pcb::shove::apply(b, &req, &found).map(|_| ())
+                })?;
             } else {
-                connector_points(route.tail, end, shape(route.flip)).map_err(|e| e.to_string())?
-            };
-            self.edit_board("Route", Some("route"), |b| {
-                edit::add_route(b, route.net, route.layer, route.width, &points).map(|_| ())
-            })?;
+                let points = connector_points(route.tail, end, shape(route.flip))
+                    .map_err(|e| e.to_string())?;
+                self.edit_board("Route", Some("route"), |b| {
+                    edit::add_route(b, route.net, route.layer, route.width, &points).map(|_| ())
+                })?;
+            }
         }
         if finishing {
             self.finish_route();
@@ -435,7 +447,7 @@ impl Open {
         if self.pcb.walk {
             let key = self.walk_key(&route, end);
             return match &self.pcb.walk_found {
-                Some((k, Ok(points))) if *k == key => Some((points.clone(), joins)),
+                Some((k, Ok(found))) if *k == key => Some((found.path.clone(), joins)),
                 _ => None,
             };
         }
@@ -452,6 +464,7 @@ impl Open {
             layer: route.layer,
             width: route.width,
             any_angle: self.pcb.walk_any,
+            shove: self.pcb.shove,
             from: route.tail,
             to: end,
         }
@@ -463,6 +476,33 @@ impl Open {
         self.pcb.walk_want = None;
         self.pcb.walk_found = None;
         self.pcb.walk
+    }
+
+    /// Switch moving other nets' tracks aside when walkaround finds no way.
+    pub fn toggle_shove(&mut self) -> bool {
+        self.pcb.shove = !self.pcb.shove;
+        self.pcb.walk_want = None;
+        self.pcb.walk_found = None;
+        self.pcb.shove
+    }
+
+    /// The tracks the track under the pointer would move aside, each as the corner points it
+    /// would take. Empty with no preview or when nothing has to move.
+    pub fn route_moves(&self, world: (f32, f32), slack: i64) -> Vec<Vec<Point>> {
+        let (Some(route), Some(board), Some(raw)) =
+            (self.pcb.route, self.circuit.board.as_ref(), to_board(world))
+        else {
+            return Vec::new();
+        };
+        let anchor = edit::anchor_at(board, raw, route.layer, slack);
+        let end = anchor.map_or_else(|| edit::snap(raw, self.pcb.grid), |a| a.at);
+        let key = self.walk_key(&route, end);
+        match &self.pcb.walk_found {
+            Some((k, Ok(found))) if *k == key => {
+                found.relaid.iter().map(|r| r.path.clone()).collect()
+            }
+            _ => Vec::new(),
+        }
     }
 
     /// Switch walkaround between 0/45/90 degrees and any angle.
@@ -515,7 +555,7 @@ impl Open {
 
     /// A search finished; it only matters while the pointer and the board are still where it
     /// was made for.
-    pub fn walk_done(&mut self, key: WalkKey, result: Result<Vec<Point>, String>) {
+    pub fn walk_done(&mut self, key: WalkKey, result: Result<circuito_pcb::shove::Shove, String>) {
         self.pcb.walk_busy = false;
         self.pcb.walk_found = Some((key, result));
     }
@@ -697,7 +737,7 @@ pub enum FillOutcome {
 ///
 /// # Errors
 /// An end is too close to other copper, no way exists, or the board is too crowded to search.
-pub fn walk_route(board: &Board, key: &WalkKey) -> Result<Vec<Point>, String> {
+pub fn walk_route(board: &Board, key: &WalkKey) -> Result<circuito_pcb::shove::Shove, String> {
     let rules = board_profile(board).rules();
     let req = circuito_pcb::walkaround::WalkRequest {
         net: key.net,
@@ -706,19 +746,24 @@ pub fn walk_route(board: &Board, key: &WalkKey) -> Result<Vec<Point>, String> {
         from: key.from,
         to: key.to,
     };
-    circuito_pcb::walkaround::walkaround(
-        board,
-        &rules,
-        &req,
-        &circuito_pcb::walkaround::WalkOptions {
-            angles: if key.any_angle {
-                circuito_pcb::walkaround::Angles::Any
-            } else {
-                circuito_pcb::walkaround::Angles::Octilinear
-            },
-            ..circuito_pcb::walkaround::WalkOptions::default()
+    let opts = circuito_pcb::walkaround::WalkOptions {
+        angles: if key.any_angle {
+            circuito_pcb::walkaround::Angles::Any
+        } else {
+            circuito_pcb::walkaround::Angles::Octilinear
         },
-    )
+        ..circuito_pcb::walkaround::WalkOptions::default()
+    };
+    if key.shove {
+        circuito_pcb::shove::shove(board, &rules, &req, &opts)
+    } else {
+        circuito_pcb::walkaround::walkaround(board, &rules, &req, &opts).map(|path| {
+            circuito_pcb::shove::Shove {
+                path,
+                relaid: Vec::new(),
+            }
+        })
+    }
     .map_err(|e| e.to_string())
 }
 
@@ -1053,6 +1098,88 @@ mod tests {
         assert_eq!(board(d), before, "the whole track is one step");
     }
 
+    /// A board with a wall of GND tracks across it at x = 25 mm, a gap from y = 24.4 to 25.6 mm in
+    /// it, a track of net B running through the gap, and a short stub of net A to start from.
+    fn channel_board() -> Board {
+        use circuito_pcb::board::{Net, NetId, Outline, DEFAULT_CLASS};
+        let mut b = Board::new("shove", 2).expect("a board");
+        b.outline = Some(Outline::rectangle(0, 0, 50_000_000, 50_000_000));
+        for (i, n) in ["A", "B", "GND"].iter().enumerate() {
+            b.nets.push(Net {
+                id: NetId(u32::try_from(i).unwrap_or(0) + 1),
+                name: (*n).to_owned(),
+                class: DEFAULT_CLASS.to_owned(),
+            });
+        }
+        let mm = 1_000_000;
+        for (net, a, z) in [
+            (3, (25 * mm, 600_000), (25 * mm, 24_400_000)),
+            (3, (25 * mm, 25_600_000), (25 * mm, 49_400_000)),
+            (2, (15 * mm, 25 * mm), (35 * mm, 25 * mm)),
+            (1, (5 * mm, 25 * mm), (5 * mm + 400_000, 25 * mm)),
+        ] {
+            edit::add_route(
+                &mut b,
+                Some(circuito_pcb::board::NetId(net)),
+                Layer::FCu,
+                200_000,
+                &[Point::new(a.0, a.1), Point::new(z.0, z.1)],
+            )
+            .expect("a track");
+        }
+        b
+    }
+
+    #[test]
+    fn shove_moves_the_track_in_the_way_and_lays_both_as_one_step() {
+        let mut ws = Workspace::new(None);
+        ws.open(Circuit::from_board(channel_board()));
+        let d = ws.active_mut().unwrap();
+        let before = board(d);
+        d.set_board_tool(BoardTool::Route);
+        assert!(d.toggle_walk());
+        assert_eq!(d.route_press((5.0, -25.0), 100_000), Ok(RouteStep::Started));
+        let end = (45.0, -25.0);
+        let search = |d: &mut crate::workspace::Open| {
+            d.walk_hover(end, 100_000);
+            let (b, key) = d.walk_wanted().expect("a search is wanted");
+            d.walk_done(key, walk_route(&b, &key));
+        };
+        // Round the copper alone there is no way: the wall has one gap and B is in it.
+        search(d);
+        assert!(d.route_preview(end, 100_000).is_none());
+        assert!(d.route_press(end, 100_000).is_err());
+        // With the shove on, B is laid again and the new track passes.
+        assert!(d.toggle_shove());
+        search(d);
+        let (points, _) = d.route_preview(end, 100_000).expect("a preview");
+        assert!(points.len() >= 2);
+        assert_eq!(d.route_moves(end, 100_000).len(), 1, "B moves aside");
+        assert_eq!(d.route_press(end, 100_000), Ok(RouteStep::Laid));
+        d.finish_route();
+        let after = board(d);
+        let clean = |b: &Board| {
+            let r = drc::run_drc(b, &board_profile(b).rules()).unwrap();
+            [
+                drc::ViolationCode::ShortCircuit,
+                drc::ViolationCode::ClearanceTrackTrack,
+            ]
+            .iter()
+            .map(|c| r.count(*c))
+            .sum::<usize>()
+        };
+        assert_eq!(clean(&after), clean(&before), "no new clearance problem");
+        assert!(d.undo_board().is_some());
+        assert_eq!(
+            board(d),
+            before,
+            "the new track and the moved one are one step"
+        );
+        // Turning it off forgets the answer.
+        assert!(!d.toggle_shove());
+        assert!(d.pcb.walk_found.is_none());
+    }
+
     #[test]
     fn walkaround_goes_at_45_degrees_unless_told_otherwise() {
         let mut ws = ws();
@@ -1069,7 +1196,7 @@ mod tests {
             let (b, key) = d.walk_wanted().expect("a search is wanted");
             let path = walk_route(&b, &key);
             d.walk_done(key, path.clone());
-            path.unwrap()
+            path.unwrap().path
         };
         let at_45 = found(d);
         assert!(circuito_pcb::walkaround::is_octilinear(&at_45), "{at_45:?}");

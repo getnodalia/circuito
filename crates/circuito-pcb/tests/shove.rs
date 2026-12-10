@@ -14,7 +14,7 @@ use circuito_pcb::board::{Board, TrackGeom};
 use circuito_pcb::drc::{run_drc, ClearanceTable, Rules, Severity};
 use circuito_pcb::geom::Point;
 use circuito_pcb::layer::Layer;
-use circuito_pcb::shove::{apply, shove};
+use circuito_pcb::shove::{apply, shove, shove_rounds};
 use circuito_pcb::units::MM;
 use circuito_pcb::walkaround::{is_octilinear, walkaround, Angles, WalkOptions, WalkRequest};
 use common::*;
@@ -210,4 +210,56 @@ fn a_board_with_arcs_and_other_layers_is_left_alone() {
         .find(|t| t.id == back)
         .map(|t| matches!(t.geom, TrackGeom::Segment { .. }));
     assert_eq!(kept, Some(true));
+}
+
+/// A wall of GND tracks at x = 25 mm with a gap from y = 24.05 to 25.95 mm, where three tracks
+/// fit 0.5 mm apart (y = 24.5, 25.0 and 25.5). Net B passes at 24.75 and net C at 25.25, each
+/// from x = 15 to x = 35 mm, so a third track has no room until both are moved.
+fn crowded_channel() -> Board {
+    let mut b = base_board();
+    let line = |b: &mut Board, net, y: i64, x0: i64, x1: i64| {
+        track(b, net, Layer::FCu, W, p(x0, y), p(x1, y));
+    };
+    track(
+        &mut b,
+        GND,
+        Layer::FCu,
+        W,
+        p(25 * MM, 600_000),
+        p(25 * MM, 24_050_000),
+    );
+    track(
+        &mut b,
+        GND,
+        Layer::FCu,
+        W,
+        p(25 * MM, 25_950_000),
+        p(25 * MM, 49_400_000),
+    );
+    line(&mut b, NB, 24_750_000, 15 * MM, 35 * MM);
+    line(&mut b, NC, 25_250_000, 15 * MM, 35 * MM);
+    b
+}
+
+#[test]
+fn a_track_that_cannot_be_laid_again_lifts_its_neighbours_too() {
+    let b = crowded_channel();
+    assert!(errors(&b).is_empty(), "{:?}", errors(&b));
+    // The new track is on the lowest of the three lines.
+    let r = req(p(5 * MM, 24_500_000), p(45 * MM, 24_500_000));
+    let w = walkaround(&b, &rules(), &r, &fine());
+    assert!(w.is_err(), "{w:?}");
+    // Without cascade rounds only B moves and C is left where it is: no room for B.
+    let e = shove_rounds(&b, &rules(), &r, &fine(), 0).unwrap_err();
+    assert!(e.to_string().contains("moving 1"), "{e}");
+    let s = shove(&b, &rules(), &r, &fine()).unwrap();
+    assert_eq!(s.relaid.len(), 2, "{:?}", s.relaid);
+    let mut done = b.clone();
+    apply(&mut done, &r, &s).unwrap();
+    assert!(errors(&done).is_empty(), "{:?}", errors(&done));
+    // Every moved track still joins its own two ends.
+    for m in &s.relaid {
+        assert_eq!(m.path.first().map(|q| q.x), Some(15 * MM));
+        assert_eq!(m.path.last().map(|q| q.x), Some(35 * MM));
+    }
 }
