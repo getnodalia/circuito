@@ -1,0 +1,66 @@
+# circuito-plc
+
+Circuito's PLC engine: IEC 61131-3 **Structured Text** run in a deterministic scan cycle.
+
+It is a simulator for controller logic. It drives no hardware, speaks no fieldbus and **makes no
+claim of conformance** with IEC 61131-3 or with any vendor's runtime; what is and is not
+supported is listed here, and every other construct is refused with a message that names the line.
+
+```rust
+let mut plc = circuito_plc::Plc::new(circuito_plc::parse(source)?)?;
+plc.set_input("start_pb", circuito_plc::Value::Bool(true))?;
+plc.scan(10_000)?; // 10 ms
+let on = plc.get("contactor");
+```
+
+From the command line: `circuito plc run program.st --inputs table.csv --csv` (see
+`examples/plc/`).
+
+## Time
+
+The first scan is at t = 0 and each later scan is one fixed period after the last. Timers and
+counters read that simulated clock, never the wall clock, so a run is reproducible to the bit and
+does not depend on the speed of the machine. A real controller's jitter, task priorities and I/O
+update times are not modelled.
+
+## Supported
+
+- One `PROGRAM` with `VAR_INPUT`, `VAR_OUTPUT`, `VAR` (and `CONSTANT`, `RETAIN` accepted; no power
+  cycle is simulated), initial values.
+- Types BOOL, SINT, INT, DINT, LINT, USINT, UINT, UDINT, REAL/LREAL (64-bit), TIME.
+- Statements: `:=`, IF/ELSIF/ELSE, CASE (lists, ranges, ELSE), FOR (with BY), WHILE, REPEAT,
+  EXIT, RETURN, function block calls with `:=` inputs and `=>` outputs.
+- Operators with the standard's precedence (`**` above unary minus and NOT, then `* / MOD`, `+ -`,
+  comparisons, `= <>`, `AND &`, `XOR`, `OR`), time literals (`T#1h2m3s4ms`, `T#1.5s`), based
+  integers (`16#FF`), and the functions ABS SQRT LN LOG EXP SIN COS TAN ASIN ACOS ATAN TRUNC MIN MAX
+  LIMIT SEL and `X_TO_Y` conversions.
+- Standard blocks: TON, TOF, TP, R_TRIG, F_TRIG, CTU, CTD, CTUD, SR, RS.
+
+## Choices where the standard leaves room, or where we are stricter
+
+- Integers are never wrapped: a value outside the range of the variable it is stored in, an
+  overflow, a division by zero, a non-finite REAL and a function outside its domain are errors
+  naming the line, and the run stops there. Intermediate integer results are 64-bit.
+- `MOD` by zero is zero, as the standard defines it. `REAL_TO_INT` rounds halves away from zero;
+  `TRUNC` cuts.
+- An INT is never converted to or from REAL silently, except that an integer widens to REAL in
+  arithmetic and when stored in a REAL.
+- A scan that executes more than 5,000,000 statements is stopped as a runaway loop.
+- Mistakes (unknown names, writing an input or a constant, an output of a block written to, a
+  literal that cannot fit) are found when the program loads, even in branches that never run.
+
+## Not supported yet
+
+Ladder, FBD, SFC and IL; `FUNCTION`, `FUNCTION_BLOCK` and several programs per file; arrays,
+structures, strings and enumerations; located variables (`AT %IX0.0`); tasks and priorities;
+`VAR_GLOBAL`, `VAR_IN_OUT`; the bit-string types (BYTE, WORD...); the time-of-day and date types;
+retention across a power cycle; online change. No OPC UA, Modbus or any other connection.
+
+## Tests
+
+`tests/st.rs` checks the timers against the standard's timing diagrams (a TON released early never
+fires, a TOF holds Q for PT after the fall, a TP gives one pulse), the edge detectors, counters and
+bistables, the statements, the arithmetic rules and the error messages. `tests/robust.rs` feeds
+arbitrary and damaged text to the parser and the input-table reader and checks that deep nesting and
+very long expressions are refused instead of overflowing the stack. Nothing here has been compared
+with another IEC 61131-3 runtime.

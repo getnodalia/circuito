@@ -33,6 +33,15 @@ pub enum Command {
         /// The design variant of a schematic to simulate.
         variant: Option<String>,
     },
+    /// `plc run`.
+    PlcRun {
+        file: String,
+        cycle: Option<String>,
+        scans: Option<u64>,
+        inputs: Option<String>,
+        format: Format,
+        output: Option<String>,
+    },
     /// `erc`.
     Erc {
         file: String,
@@ -125,6 +134,7 @@ pub fn parse(args: &[String]) -> Result<Command, UsageError> {
         "erc" => parse_erc(rest),
         "netlist" => parse_netlist(rest),
         "drc" => parse_drc(rest),
+        "plc" => parse_plc(rest),
         "fill" => parse_fill(rest),
         "fix" => parse_fix(rest),
         "route" => parse_route(rest),
@@ -133,7 +143,7 @@ pub fn parse(args: &[String]) -> Result<Command, UsageError> {
         "import-kicad" => parse_import_kicad(rest),
         "export-kicad" => parse_export_kicad(rest),
         other => usage(format!(
-            "unknown command `{other}` (commands: sim, erc, netlist, drc, fill, route, gerber, bom, import-kicad, export-kicad; try `circuito --help`)"
+            "unknown command `{other}` (commands: sim, plc, erc, netlist, drc, fill, route, gerber, bom, import-kicad, export-kicad; try `circuito --help`)"
         )),
     }
 }
@@ -321,6 +331,69 @@ fn parse_drc(args: &[String]) -> Result<Command, UsageError> {
         profile,
         json,
         deny_warnings: deny,
+    })
+}
+
+fn parse_plc(args: &[String]) -> Result<Command, UsageError> {
+    let Some((sub, rest)) = args.split_first() else {
+        return usage("`plc` needs a subcommand: `plc run <program.st>`");
+    };
+    if sub != "run" {
+        return usage(format!("unknown `plc` subcommand `{sub}` (available: run)"));
+    }
+    let mut c = Cursor { args: rest, i: 0 };
+    let (mut file, mut cycle, mut scans, mut inputs, mut format, mut output) =
+        (None, None, None, None, None, None);
+    while let Some(a) = c.next() {
+        let (name, inline) = split_eq(a);
+        match name {
+            "--cycle" => {
+                let v = c.value(name, inline)?;
+                set_once(&mut cycle, "--cycle", v.to_string())?;
+            }
+            "--scans" | "-n" => {
+                let v = c.value(name, inline)?;
+                let n = v
+                    .parse::<u64>()
+                    .map_err(|_| UsageError(format!("--scans needs a whole number, not `{v}`")))?;
+                set_once(&mut scans, "--scans", n)?;
+            }
+            "--inputs" | "-i" => {
+                let v = c.value(name, inline)?;
+                set_once(&mut inputs, "--inputs", v.to_string())?;
+            }
+            "--format" | "-f" => {
+                let v = c.value(name, inline)?;
+                let f = match v {
+                    "table" => Format::Table,
+                    "csv" => Format::Csv,
+                    "json" => Format::Json,
+                    _ => return usage(format!("unknown format `{v}` (table, csv or json)")),
+                };
+                set_once(&mut format, "--format", f)?;
+            }
+            "--csv" => set_once(&mut format, "--format", Format::Csv)?,
+            "--json" => set_once(&mut format, "--format", Format::Json)?,
+            "--out" | "-o" => {
+                let v = c.value(name, inline)?;
+                set_once(&mut output, "--out", v.to_string())?;
+            }
+            _ if name.starts_with('-') && name != "-" => {
+                return usage(format!("unknown option `{name}` for `plc run`"));
+            }
+            _ => set_once(&mut file, "the program file", a.to_string())?,
+        }
+    }
+    let file = file.ok_or_else(|| {
+        UsageError("`plc run` needs a Structured Text file (or `-` for stdin)".into())
+    })?;
+    Ok(Command::PlcRun {
+        file,
+        cycle,
+        scans,
+        inputs,
+        format: format.unwrap_or(Format::Table),
+        output,
     })
 }
 
