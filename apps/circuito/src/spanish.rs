@@ -92,6 +92,7 @@ pub const SPANISH: &[(&str, &str)] = &[
     ("Discard", "Descartar"),
     ("Drag a part from the list on the left, or write the circuit in the code pane.", "Arrastra un componente de la lista de la izquierda o escribe el circuito en el panel de código."),
     ("Draw", "Dibujar"),
+    ("Draw a hop where wires cross without joining", "Dibujar un salto donde los cables se cruzan sin unirse"),
     ("Draw wires", "Dibujar cables"),
     ("Drawing", "Dibujo"),
     ("Drawings", "Dibujos"),

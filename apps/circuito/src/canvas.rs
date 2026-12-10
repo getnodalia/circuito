@@ -14,7 +14,8 @@ use circuito_app::parts::Payload;
 use circuito_app::workspace::Open;
 use circuito_core::edit::{self, Item, Items};
 use circuito_core::library::{Library, PartDef, Shape};
-use circuito_core::schematic::{LabelScope, Part, Point, PowerStyle, Sheet};
+use circuito_core::schematic::hops::{self, Hop};
+use circuito_core::schematic::{LabelScope, Part, Point, PowerStyle, Sheet, Wire};
 use egui::{
     pos2, vec2, Align2, Color32, FontFamily, FontId, Key, PointerButton, Pos2, Rect, Sense, Stroke,
     Ui, UiBuilder,
@@ -38,7 +39,14 @@ pub struct Pen<'a> {
     pub tool: &'a Tool,
     pub ghost: Ghost,
     pub keys: bool,
+    /// Draw a small arc where one wire crosses another without joining it.
+    pub hops: bool,
 }
+
+/// Sheets with more wires than this are drawn without hops, so a huge sheet stays quick.
+const HOP_WIRE_LIMIT: usize = 5_000;
+/// How far a hop reaches to each side of the crossing, in grid units.
+const HOP_RADIUS: f32 = 0.45;
 
 struct Ink {
     part: Color32,
@@ -55,11 +63,15 @@ struct Ink {
 struct Build<'a> {
     not_fitted: Vec<&'a str>,
     values: std::collections::BTreeMap<&'a str, &'a str>,
+    hops: Vec<Hop>,
 }
 
 impl<'a> Build<'a> {
-    fn of(doc: &'a Open) -> Self {
-        let mut b = Build::default();
+    fn of(doc: &'a Open, hops: Vec<Hop>) -> Self {
+        let mut b = Build {
+            hops,
+            ..Build::default()
+        };
         if let Some(x) = doc.circuit.extraction.as_deref() {
             b.not_fitted = x.not_fitted.iter().map(String::as_str).collect();
         }
@@ -429,7 +441,19 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, pen: &Pen) -> 
         doc.finding.is_some(),
         look,
     );
-    draw_sheet(&painter, &lib, &frame, sheet_data, &ink, &Build::of(doc));
+    let hops = if pen.hops && sheet_data.wires.len() <= HOP_WIRE_LIMIT {
+        hops::hops(sheet_data)
+    } else {
+        Vec::new()
+    };
+    draw_sheet(
+        &painter,
+        &lib,
+        &frame,
+        sheet_data,
+        &ink,
+        &Build::of(doc, hops),
+    );
 
     if geometry::sheet_bounds(&lib, sheet_data).is_none() && doc.gesture == Gesture::Idle {
         painter.text(
@@ -876,8 +900,8 @@ fn draw_sheet(
     let font = FontId::new((zoom * 0.8).clamp(8.0, 15.0), FontFamily::Monospace);
     let pt = |x: i32, y: i32| frame.at((x as f32, y as f32));
 
-    for wire in &sheet.wires {
-        let points: Vec<Pos2> = wire.points.iter().map(|q| pt(q.x, q.y)).collect();
+    for (wi, wire) in sheet.wires.iter().enumerate() {
+        let points = hopped_wire(frame, wire, wi, &build.hops);
         if points.len() >= 2 {
             painter.add(egui::Shape::line(points, Stroke::new(line, ink.wire)));
         }
@@ -968,6 +992,46 @@ fn draw_sheet(
             painter.circle_filled(at, (zoom * 0.22).clamp(2.0, 5.0), ink.label);
         }
     }
+}
+
+/// The corners of a wire in screen space, with a small arc over every crossing that is not joined.
+/// `hops` is sorted by wire, segment and position, as [`hops::hops`] returns it.
+fn hopped_wire(frame: &Frame, wire: &Wire, index: usize, hops: &[Hop]) -> Vec<Pos2> {
+    const STEPS: usize = 10;
+    let first = hops.partition_point(|h| h.wire < index);
+    let mine: Vec<&Hop> = hops
+        .get(first..)
+        .unwrap_or_default()
+        .iter()
+        .take_while(|h| h.wire == index)
+        .collect();
+    let at = |x: f32, y: f32| frame.at((x, y));
+    let mut out = Vec::with_capacity(wire.points.len() + mine.len() * (STEPS + 2));
+    for (si, pair) in wire.points.windows(2).enumerate() {
+        let (a, b) = (pair[0], pair[1]);
+        if si == 0 {
+            out.push(at(a.x as f32, a.y as f32));
+        }
+        let mut crossings: Vec<i32> = mine
+            .iter()
+            .filter(|h| h.segment == si)
+            .map(|h| h.at.x)
+            .collect();
+        let dir = if b.x >= a.x { 1.0 } else { -1.0 };
+        if dir < 0.0 {
+            crossings.reverse();
+        }
+        let y = a.y as f32;
+        for x in crossings {
+            let x = x as f32;
+            for k in 0..=STEPS {
+                let t = std::f32::consts::PI * k as f32 / STEPS as f32;
+                out.push(at(x - dir * HOP_RADIUS * t.cos(), y - HOP_RADIUS * t.sin()));
+            }
+        }
+        out.push(at(b.x as f32, b.y as f32));
+    }
+    out
 }
 
 #[allow(clippy::too_many_arguments)]

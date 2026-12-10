@@ -11,6 +11,7 @@
 //! found, and never panics on malformed input.
 
 pub mod builder;
+pub mod hops;
 mod nets;
 pub mod variant;
 

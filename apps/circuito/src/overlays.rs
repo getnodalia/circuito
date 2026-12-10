@@ -243,6 +243,14 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
                     )
                     .changed();
 
+                section(ui, look, tr("Schematic"));
+                changed |= ui
+                    .checkbox(
+                        &mut s.hop_wires,
+                        tr("Draw a hop where wires cross without joining"),
+                    )
+                    .changed();
+
                 section(ui, look, tr("Board"));
                 changed |= ui
                     .checkbox(
