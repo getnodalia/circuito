@@ -5,6 +5,7 @@
 
 use std::collections::{HashMap, VecDeque};
 
+use circuito_core::behav::{BKind, VarRef};
 use circuito_core::netlist::{Element, Model, ModelKind, Netlist, NodeId};
 use circuito_core::source::Source;
 
@@ -76,6 +77,16 @@ pub(crate) enum Dev {
         n: usize,
         ctl: usize,
         gain: f64,
+    },
+    /// A behavioural source: `expr` of the unknowns `cols` (a voltage when `br` is a branch).
+    B {
+        p: usize,
+        n: usize,
+        br: usize,
+        voltage: bool,
+        expr: circuito_core::behav::Expr,
+        cols: Vec<usize>,
+        temp: f64,
     },
     H {
         p: usize,
@@ -149,8 +160,18 @@ pub(crate) enum Dev {
 pub(crate) enum Sig {
     Node(usize),
     Branch(usize),
-    Res { a: usize, b: usize, g: f64 },
-    Diode { dev: usize },
+    Res {
+        a: usize,
+        b: usize,
+        g: f64,
+    },
+    Diode {
+        dev: usize,
+    },
+    /// The current of a behavioural current source, worked out from its expression.
+    Behav {
+        dev: usize,
+    },
 }
 
 /// A compiled circuit.
@@ -317,6 +338,10 @@ impl Circuit {
                     let br = b.branch(format!("the current of {name}"));
                     branch_of.insert(name.to_uppercase(), br);
                 }
+                Element::Behavioral { name, behavior, .. } if behavior.kind == BKind::Voltage => {
+                    let br = b.branch(format!("the current of {name}"));
+                    branch_of.insert(name.to_uppercase(), br);
+                }
                 _ => {}
             }
         }
@@ -480,6 +505,35 @@ impl Circuit {
                         br,
                         ctl: ctl_of(name, control)?,
                         rm: *rm,
+                    }
+                }
+                Element::Behavioral {
+                    name,
+                    p,
+                    n,
+                    behavior,
+                } => {
+                    let mut cols = Vec::with_capacity(behavior.vars.len());
+                    for r in &behavior.vars {
+                        cols.push(match r {
+                            VarRef::Node(id) => nix(*id),
+                            VarRef::Current(c) => ctl_of(name, c)?,
+                        });
+                    }
+                    let voltage = behavior.kind == BKind::Voltage;
+                    let br = if voltage {
+                        branch_of.get(&name.to_uppercase()).copied().unwrap_or(NONE)
+                    } else {
+                        NONE
+                    };
+                    Dev::B {
+                        p: nix(*p),
+                        n: nix(*n),
+                        br,
+                        voltage,
+                        expr: behavior.expr.clone(),
+                        cols,
+                        temp: opts.temp,
                     }
                 }
                 Element::Mutual { name, l1, l2, k } => {
@@ -864,6 +918,7 @@ impl Circuit {
                 Dev::D { .. }
                     | Dev::Q { .. }
                     | Dev::M { .. }
+                    | Dev::B { .. }
                     | Dev::U { vmax: Some(_), .. }
                     | Dev::U { vmin: Some(_), .. }
             )
@@ -880,6 +935,10 @@ impl Circuit {
                 Dev::V { br, .. } | Dev::L { br, .. } | Dev::E { br, .. } | Dev::H { br, .. } => {
                     Sig::Branch(*br)
                 }
+                Dev::B {
+                    voltage: true, br, ..
+                } => Sig::Branch(*br),
+                Dev::B { voltage: false, .. } => Sig::Behav { dev: i },
                 Dev::R { a, b: bb, g } if !(*a == NONE && *bb == NONE) => Sig::Res {
                     a: *a,
                     b: *bb,
@@ -921,6 +980,12 @@ impl Circuit {
                 Dev::V { p, n, .. } | Dev::E { p, n, .. } | Dev::H { p, n, .. } => {
                     (m(*p), m(*n), false)
                 }
+                Dev::B {
+                    p,
+                    n,
+                    voltage: true,
+                    ..
+                } => (m(*p), m(*n), false),
                 Dev::L { a, b, .. } if dc => (m(*a), m(*b), true),
                 _ => continue,
             };
@@ -970,6 +1035,20 @@ impl Circuit {
                 Dev::V { p, n, .. } | Dev::E { p, n, .. } | Dev::H { p, n, .. } => {
                     uf.union(m(*p), m(*n))
                 }
+                Dev::B {
+                    p,
+                    n,
+                    voltage: true,
+                    ..
+                } => uf.union(m(*p), m(*n)),
+                // A current that depends on its own terminals' voltage is a conductance.
+                Dev::B {
+                    p,
+                    n,
+                    voltage: false,
+                    cols,
+                    ..
+                } if cols.contains(p) || cols.contains(n) => uf.union(m(*p), m(*n)),
                 Dev::S { p, n, .. } => uf.union(m(*p), m(*n)),
                 Dev::D { a, ai, c, .. } => {
                     uf.union(m(*a), m(*ai));

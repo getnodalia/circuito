@@ -1136,7 +1136,7 @@ fn model_warnings(n: &Netlist) -> Vec<String> {
 }
 
 impl Circuit {
-    fn sig_real(&self, s: &Sig, x: &[f64], gmin: f64) -> f64 {
+    fn sig_real(&self, s: &Sig, x: &[f64], gmin: f64, t: f64) -> f64 {
         match s {
             Sig::Node(i) | Sig::Branch(i) => v(x, *i),
             Sig::Res { a, b, g } => (v(x, *a) - v(x, *b)) * g,
@@ -1144,6 +1144,15 @@ impl Circuit {
                 Some(Dev::D { ai, c, p, .. }) => {
                     let vd = v(x, *ai) - v(x, *c);
                     diode_iv(p, vd).0 + gmin * vd
+                }
+                _ => 0.0,
+            },
+            Sig::Behav { dev } => match self.devs.get(*dev) {
+                Some(Dev::B {
+                    expr, cols, temp, ..
+                }) => {
+                    let xs: Vec<f64> = cols.iter().map(|c| v(x, *c)).collect();
+                    expr.eval(&xs, t, *temp).map_or(f64::NAN, |d| d.v)
                 }
                 _ => 0.0,
             },
@@ -1161,7 +1170,7 @@ impl Circuit {
         match s {
             Sig::Node(i) | Sig::Branch(i) => Some(at(*i)),
             Sig::Res { a, b, g } => Some((at(*a) - at(*b)) * *g),
-            Sig::Diode { .. } => None,
+            Sig::Diode { .. } | Sig::Behav { .. } => None,
         }
     }
 
@@ -1219,7 +1228,7 @@ fn run_op(netlist: &Netlist, opts: &Options, ctl: &Control) -> Result<AnalysisRe
     let cols = ckt
         .sigs
         .iter()
-        .map(|(_, _, sig)| vec![ckt.sig_real(sig, &st.x, opts.gmin)])
+        .map(|(_, _, sig)| vec![ckt.sig_real(sig, &st.x, opts.gmin, 0.0)])
         .collect();
     let info = make_info(
         opts,
@@ -1274,7 +1283,7 @@ fn run_dc(
         s.dc_op(&mut st, &base, ".dc")?;
         axis.push(val);
         for (col, (_, _, sig)) in cols.iter_mut().zip(&ckt.sigs) {
-            col.push(ckt.sig_real(sig, &st.x, opts.gmin));
+            col.push(ckt.sig_real(sig, &st.x, opts.gmin, 0.0));
         }
         ctl.report((i + 1) as f64 / count as f64);
     }
@@ -1321,7 +1330,7 @@ fn run_ac(
         .sigs
         .iter()
         .enumerate()
-        .filter(|(_, (_, _, s))| !matches!(s, Sig::Diode { .. }))
+        .filter(|(_, (_, _, s))| !matches!(s, Sig::Diode { .. } | Sig::Behav { .. }))
         .map(|(i, _)| i)
         .collect();
     if freqs.len().saturating_mul(sig_idx.len().max(1)) > MAX_SAMPLES {
@@ -1536,7 +1545,7 @@ fn run_tran(
     let record = |t: f64, x: &[f64], axis: &mut Vec<f64>, cols: &mut Vec<Vec<f64>>| {
         axis.push(t);
         for (col, (_, _, sig)) in cols.iter_mut().zip(&ckt.sigs) {
-            col.push(ckt.sig_real(sig, x, opts.gmin));
+            col.push(ckt.sig_real(sig, x, opts.gmin, t));
         }
     };
     if tstart <= 0.0 {
@@ -1597,6 +1606,11 @@ fn run_tran(
                 s.stats.rejected += 1;
                 h /= 8.0;
                 if h < hmin {
+                    if let Some(m) = s.eval_error.take() {
+                        return Err(SimError::NonFinite(format!(
+                            "a behavioural expression at t = {t:e} s ({m})"
+                        )));
+                    }
                     return Err(SimError::StepTooSmall { time: t, step: h });
                 }
                 continue;
@@ -1642,6 +1656,11 @@ fn run_tran(
                             s.stats.rejected += 1;
                             h /= 8.0;
                             if h < hmin {
+                                if let Some(m) = s.eval_error.take() {
+                                    return Err(SimError::NonFinite(format!(
+                                        "a behavioural expression at t = {t:e} s ({m})"
+                                    )));
+                                }
                                 return Err(SimError::StepTooSmall { time: t, step: h });
                             }
                             break;
