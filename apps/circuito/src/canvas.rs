@@ -455,7 +455,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, pen: &Pen) -> 
     }
     if let (Gesture::Band { from }, Some(at)) = (&doc.gesture, pointer) {
         let band = Rect::from_two_pos(frame.at(*from), at);
-        painter.rect_filled(band, 2.0, color(p.selection_bg));
+        painter.rect_filled(band, 2.0, accent.gamma_multiply(0.14));
         painter.rect_stroke(
             band,
             2.0,
