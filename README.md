@@ -82,8 +82,8 @@ drawing and the code changes, edit the code and the drawing changes.
   gives the output and input-referred noise density of resistors and diodes, with each source's
   share. Transistor channel and flicker noise are not modelled (the result says so).
 - **SPICE files** (`circuito-spice`): reads and writes R, C, L, V, I, D, E, G, F, H, K, Q, M and S
-  cards, `.model`, `.op`, `.dc`, `.ac`, `.tran`, `.noise`, `.step` (also over parameters, with Monte Carlo and corner runs), `.tf`, `.pz`, `.sens`, `.four` and `.meas` (peaks, averages, rms, delays and the frequency where a gain falls to -3 dB, printed by `circuito sim`). Unsupported cards and
-  `.include` are errors, never skipped.
+  cards, `.model`, `.op`, `.dc`, `.ac`, `.tran`, `.noise`, `.step` (also over parameters, with Monte Carlo and corner runs), `.tf`, `.pz`, `.sens`, `.four` and `.meas` (peaks, averages, rms, delays and the frequency where a gain falls to -3 dB, printed by `circuito sim`). `.include` and `.lib` (from the netlist's folder, or the one named with
+  `--include-root`), `.global`, and `.model`/`.param` inside a subcircuit. Unsupported cards are errors, never skipped.
 - **An electrical rules check** (`circuito-erc`): 25 rules with stable codes, listed in the app and
   available as JSON.
 - **PCB outputs** (`circuito-pcb`): a board model, an exact-geometry design-rules check, Gerber

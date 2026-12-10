@@ -1223,6 +1223,9 @@ pub struct Netlist {
     pub measures: Vec<Measure>,
     /// `.four` cards in file order.
     pub fours: Vec<Four>,
+    /// `.global` nodes: a node of this name inside a sub-circuit is the same node everywhere
+    /// instead of a private one of each instance. Compared without regard to case.
+    pub globals: Vec<String>,
 }
 
 impl Default for Netlist {
@@ -1248,6 +1251,7 @@ impl Netlist {
             nodesets: Vec::new(),
             measures: Vec::new(),
             fours: Vec::new(),
+            globals: Vec::new(),
             step: None,
         }
     }
@@ -1610,6 +1614,7 @@ impl Netlist {
             step: self.step.clone(),
             measures: self.measures.clone(),
             fours: self.fours.clone(),
+            globals: self.globals.clone(),
         };
         let mut stack: Vec<String> = Vec::new();
         for e in &self.elements {
@@ -1660,6 +1665,8 @@ impl Netlist {
                 map.push(NodeId::GROUND);
             } else if i <= actual.len() {
                 map.push(actual[i - 1]);
+            } else if self.globals.iter().any(|g| g.eq_ignore_ascii_case(local)) {
+                map.push(out.nodes.intern(local)?);
             } else {
                 map.push(out.nodes.intern(&format!("{inst}.{local}"))?);
             }
@@ -2104,6 +2111,9 @@ impl fmt::Display for Netlist {
         s.push('\n');
         for (k, v) in &self.params {
             let _ = writeln!(s, ".param {k}={}", format_value(*v));
+        }
+        if !self.globals.is_empty() {
+            let _ = writeln!(s, ".global {}", self.globals.join(" "));
         }
         if !self.options.is_empty() {
             s.push_str(".options");

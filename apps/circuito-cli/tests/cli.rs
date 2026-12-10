@@ -1373,3 +1373,78 @@ fn route_refuses_bad_usage_and_blocked_ends() {
         assert!(!errtext(&o).is_empty());
     }
 }
+
+// ---- include ----------------------------------------------------------------------------------
+
+#[test]
+fn sim_reads_included_files_from_the_netlist_folder_only() {
+    let dir = scratch("include-dir");
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    std::fs::write(dir.join("sub/d.mod"), ".model DX D(IS=1e-12)\n").unwrap();
+    std::fs::write(
+        dir.join("main.cir"),
+        "t\n.include sub/d.mod\nV1 a 0 1\nR1 a b 1k\nD1 b 0 DX\n.op\n",
+    )
+    .unwrap();
+    let o = run(&["sim", dir.join("main.cir").to_str().unwrap()]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(out(&o).contains("V(b)"), "{}", out(&o));
+    // A file beside a sibling folder, outside the netlist's folder, is refused.
+    let outside = scratch("include-outside.mod");
+    std::fs::write(&outside, ".model DX D(IS=1e-12)\n").unwrap();
+    std::fs::write(
+        dir.join("bad.cir"),
+        format!(
+            "t\n.include {}\nV1 a 0 1\nR1 a b 1k\nD1 b 0 DX\n.op\n",
+            outside.display()
+        ),
+    )
+    .unwrap();
+    let o = run(&["sim", dir.join("bad.cir").to_str().unwrap()]);
+    assert_ne!(code(&o), 0);
+    assert!(
+        errtext(&o).contains("outside the folder"),
+        "{}",
+        errtext(&o)
+    );
+    // Standard input cannot include anything.
+    let o = run_stdin(&["sim", "-"], b"t\n.include x.mod\n.op\n");
+    assert_ne!(code(&o), 0);
+    assert!(errtext(&o).contains("standard input"), "{}", errtext(&o));
+}
+
+#[test]
+fn include_root_widens_the_folder_includes_may_come_from() {
+    let root = scratch("include-root");
+    std::fs::create_dir_all(root.join("lib")).unwrap();
+    std::fs::create_dir_all(root.join("ex/one")).unwrap();
+    std::fs::write(root.join("lib/d.mod"), ".model DX D(IS=1e-12)\n").unwrap();
+    std::fs::write(
+        root.join("ex/one/main.cir"),
+        "t\n.include ../../lib/d.mod\nV1 a 0 1\nR1 a b 1k\nD1 b 0 DX\n.op\n",
+    )
+    .unwrap();
+    let main = root.join("ex/one/main.cir");
+    let main = main.to_str().unwrap();
+    // Without the option the file above the netlist is refused and the message names the way out.
+    let o = run(&["sim", main]);
+    assert_ne!(code(&o), 0);
+    assert!(errtext(&o).contains("--include-root"), "{}", errtext(&o));
+    // With it, anything under the given folder is readable.
+    let o = run(&["sim", main, "--include-root", root.to_str().unwrap()]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(out(&o).contains("V(b)"), "{}", out(&o));
+    // A folder that does not contain the file still refuses it.
+    let o = run(&[
+        "sim",
+        main,
+        "--include-root",
+        root.join("ex").to_str().unwrap(),
+    ]);
+    assert_ne!(code(&o), 0);
+    assert!(
+        errtext(&o).contains("outside the --include-root"),
+        "{}",
+        errtext(&o)
+    );
+}

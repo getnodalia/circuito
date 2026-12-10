@@ -119,6 +119,7 @@ pub fn run_with_stdin(
             output,
             analysis,
             summary,
+            include_root,
         } => {
             let request = SimRequest {
                 file: &file,
@@ -126,6 +127,7 @@ pub fn run_with_stdin(
                 output: output.as_deref(),
                 which: analysis,
                 summary,
+                include_root: include_root.as_deref(),
             };
             cmd_sim(&request, stdin, out, err)
         }
@@ -235,6 +237,7 @@ struct SimRequest<'a> {
     output: Option<&'a str>,
     which: Option<usize>,
     summary: bool,
+    include_root: Option<&'a str>,
 }
 
 fn cmd_sim(
@@ -249,8 +252,9 @@ fn cmd_sim(
         output,
         which,
         summary,
+        include_root,
     } = *request;
-    let loaded = match load::load_netlist(file, stdin) {
+    let loaded = match load::load_netlist(file, include_root, stdin) {
         Ok(l) => l,
         Err(e) => return fail(err, &e),
     };

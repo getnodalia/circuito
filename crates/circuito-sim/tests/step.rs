@@ -199,3 +199,18 @@ mod combined {
         assert!(combine_steps(&[]).is_err());
     }
 }
+
+#[test]
+fn a_two_source_dc_sweep_is_a_family_of_curves_one_per_outer_value() {
+    // V(out) = (V1 + V2) / 2 through two equal resistors.
+    let runs = steps("t\nV1 a 0 0\nV2 b 0 0\nR1 a out 1k\nR2 b out 1k\n.dc V1 0 4 2 V2 1 3 1\n");
+    assert_eq!(runs.len(), 3);
+    for run in &runs {
+        let t = table(run);
+        let v = col(t, "V(out)");
+        assert_eq!(v.len(), 3);
+        for (xi, vi) in t.axis.iter().zip(&v) {
+            assert_close(*vi, (xi + run.value) / 2.0, 1e-9, 1e-12, "V(out)");
+        }
+    }
+}

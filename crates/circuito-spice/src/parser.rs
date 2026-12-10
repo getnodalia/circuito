@@ -138,12 +138,39 @@ fn logical_lines(text: &str) -> Result<(String, Vec<Logical>), ParseError> {
 }
 
 /// Replace every `{expr}` by its value, using `params`.
+/// ngspice writes an expression between single quotes (`'2*vcc'`); it means `{2*vcc}`. An odd
+/// number of quotes is left alone.
+fn quotes_to_braces(text: &str) -> std::borrow::Cow<'_, str> {
+    let quotes = text.matches('\'').count();
+    if quotes == 0 || !quotes.is_multiple_of(2) {
+        return std::borrow::Cow::Borrowed(text);
+    }
+    let mut open = false;
+    let out: String = text
+        .chars()
+        .map(|c| {
+            if c == '\'' {
+                open = !open;
+                if open {
+                    '{'
+                } else {
+                    '}'
+                }
+            } else {
+                c
+            }
+        })
+        .collect();
+    std::borrow::Cow::Owned(out)
+}
+
 fn substitute(
     line: usize,
     text: &str,
     params: &BTreeMap<String, f64>,
     sites: &expr::Sites,
 ) -> Result<String, ParseError> {
+    let text = &*quotes_to_braces(text);
     if !text.contains('{') && !text.contains('}') {
         return Ok(text.to_string());
     }
@@ -262,6 +289,9 @@ struct Reader {
     models: HashMap<String, ModelKind>,
     element_lines: HashMap<String, usize>,
     current: Option<(Subckt, usize)>,
+    /// The parameters as they were before the first `.param` of the open `.subckt`: those
+    /// definitions are local to it and are put back at `.ends`.
+    scope_saved: Option<BTreeMap<String, f64>>,
     ended: bool,
     /// Values that replace the definitions of these parameters (a `.step param` run).
     overrides: BTreeMap<String, f64>,
@@ -463,15 +493,26 @@ impl Reader {
             message: e.to_string(),
         })?;
         self.current = Some((s, line));
-        let mut scope = self.params.clone();
+        let outer = self.params.clone();
+        let mut scope = outer.clone();
         for (k, v) in &values {
             scope.insert(k.clone(), *v);
         }
+        self.params = scope;
+        self.scope_saved = Some(outer);
         if let Some(d) = self.defs.get_mut(&up) {
             d.used = true;
         }
         for l in &def.body {
-            let text = substitute(l.line, &l.text, &scope, &self.sites)?;
+            let is_param = l
+                .text
+                .get(..6)
+                .is_some_and(|p| p.eq_ignore_ascii_case(".param"));
+            let text = if is_param {
+                l.text.clone()
+            } else {
+                substitute(l.line, &l.text, &self.params, &self.sites)?
+            };
             let toks = tokens(&text);
             let Some(first) = toks.first() else { continue };
             if first.starts_with('.') {
@@ -479,6 +520,9 @@ impl Reader {
             } else {
                 self.element(l.line, &toks)?;
             }
+        }
+        if let Some(saved) = self.scope_saved.take() {
+            self.params = saved;
         }
         let Some((s, _)) = self.current.take() else {
             return err(
@@ -695,6 +739,28 @@ impl Reader {
                 toks[2]
             ),
         })?;
+        // A model of another level is refused for what it is, before its other parameters (a
+        // BSIM `VERSION=4.3.0`, say) are read as numbers and fail for a worse reason.
+        if matches!(
+            kind,
+            ModelKind::Nmos | ModelKind::Pmos | ModelKind::Npn | ModelKind::Pnp | ModelKind::D
+        ) {
+            for t in &toks[3..] {
+                if let Some((k, v)) = split_kv(t) {
+                    if k == "LEVEL" {
+                        if let Ok(level) = parse_value(v) {
+                            if level != 1.0 {
+                                return err(
+                                    line,
+                                    format!(".model {name}: only level 1 of the {} model is supported (LEVEL={level})",
+                                        kind.keyword()),
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
         let mut m = Model::new(&name, kind);
         for t in &toks[3..] {
             let Some((k, v)) = split_kv(t) else {
@@ -730,6 +796,20 @@ impl Reader {
                 format!(".model {name}: parameter {k} is not used by the simulator"),
             );
         }
+        // A model inside a `.subckt` is global, as in ngspice; a circuit made again from a
+        // parametrised definition meets its own model a second time, which is the same card.
+        if self.current.is_some() {
+            if let Some(old) = self.nl.models.get(&name) {
+                return if *old == m {
+                    Ok(())
+                } else {
+                    err(
+                        line,
+                        format!(".model {name} inside .subckt is already defined with other values; models are global, give it another name"),
+                    )
+                };
+            }
+        }
         self.nl.add_model(m).map_err(|e| ParseError {
             line,
             message: e.to_string(),
@@ -739,6 +819,7 @@ impl Reader {
     /// `.param name=value ...` where a value is `{expr}` or a run without spaces. Handled on the
     /// raw text so a later assignment can use an earlier one on the same line.
     fn param(&mut self, line: usize, raw: &str) -> Result<(), ParseError> {
+        let raw = &*quotes_to_braces(raw);
         let body = raw.trim_start().get(".param".len()..).unwrap_or("");
         let body = body.strip_prefix(['s', 'S']).unwrap_or(body);
         let mut rest = body.trim_start();
@@ -802,6 +883,15 @@ impl Reader {
             if self.nl.params.len() >= MAX_PARAMS {
                 return err(line, format!("more than {MAX_PARAMS} parameters"));
             }
+            if self.current.is_some() {
+                // Local to the `.subckt`: visible to the rest of its body, gone at `.ends`.
+                if self.scope_saved.is_none() {
+                    self.scope_saved = Some(self.params.clone());
+                }
+                self.params.insert(k, val);
+                rest = remaining.trim_start();
+                continue;
+            }
             let val = self.overrides.get(&k).copied().unwrap_or(val);
             self.params.insert(k.clone(), val);
             self.nl.params.retain(|(n, _)| *n != k);
@@ -817,10 +907,41 @@ impl Reader {
             ".op" => Analysis::Op,
             ".dc" => {
                 if toks.len() == 9 {
-                    return err(line, ".dc: nested (two-source) sweeps are not supported");
-                }
-                if toks.len() != 5 {
-                    return err(line, ".dc: expected `.dc source start stop step`");
+                    // `.dc A a0 a1 da B b0 b1 db` sweeps A inside and B outside: the same
+                    // family of curves as `.dc A ...` with `.step B ...`, which is how it runs.
+                    if self.nl.step.is_some() || self.param_step.is_some() {
+                        return err(
+                            line,
+                            ".dc: a two-source sweep runs the second source as a .step, and the netlist already has a .step card",
+                        );
+                    }
+                    let start = val(self, "start", &toks[6])?;
+                    let stop = val(self, "stop", &toks[7])?;
+                    let inc = val(self, "step", &toks[8])?;
+                    let (lo, hi) = if stop < start {
+                        (stop, start)
+                    } else {
+                        (start, stop)
+                    };
+                    let mut values =
+                        Step::sweep(Sweep::Lin, lo, hi, inc).map_err(|m| ParseError {
+                            line,
+                            message: format!(".dc {}: {m}", toks[5]),
+                        })?;
+                    if stop < start {
+                        values.reverse();
+                    }
+                    self.element_lines.insert(".STEP".to_string(), line);
+                    self.nl.step = Some(Step {
+                        target: toks[5].to_uppercase(),
+                        values,
+                        variants: Vec::new(),
+                    });
+                } else if toks.len() != 5 {
+                    return err(
+                        line,
+                        ".dc: expected `.dc source start stop step [source2 start2 stop2 step2]`",
+                    );
                 }
                 Analysis::Dc {
                     source: toks[1].to_uppercase(),
@@ -1171,6 +1292,15 @@ impl Reader {
     fn options(&mut self, line: usize, toks: &[String]) -> Result<(), ParseError> {
         for t in &toks[1..] {
             match split_kv(t) {
+                Some((k, v)) if k == "METHOD" && v.eq_ignore_ascii_case("gear") => {
+                    self.warn(
+                        line,
+                        ".options METHOD=GEAR: Gear integration is not available; the trapezoidal rule is used",
+                    );
+                }
+                Some((k, v)) if k == "METHOD" && v.to_ascii_lowercase().starts_with("trap") => {
+                    self.nl.options.insert(k, 0.0);
+                }
                 Some((k, v)) => {
                     let x = self.value(line, ".options", &k, v)?;
                     self.nl.options.insert(k, x);
@@ -1243,18 +1373,8 @@ impl Reader {
                 self.ended = true;
                 Ok(())
             }
-            ".model" => {
-                if self.current.is_some() {
-                    return err(line, ".model inside .subckt is not supported; move it to the top level");
-                }
-                self.model(line, toks)
-            }
-            ".param" | ".params" => {
-                if self.current.is_some() {
-                    return err(line, ".param inside .subckt is not supported; define it at the top level");
-                }
-                self.param(line, raw)
-            }
+            ".model" => self.model(line, toks),
+            ".param" | ".params" => self.param(line, raw),
             ".options" | ".option" | ".opt" => self.options(line, toks),
             ".temp" => {
                 let t = toks.get(1).ok_or_else(|| ParseError { line, message: ".temp needs a temperature in degrees Celsius".into() })?;
@@ -1289,6 +1409,9 @@ impl Reader {
             }
             ".ends" => match self.current.take() {
                 Some((s, start)) => {
+                    if let Some(saved) = self.scope_saved.take() {
+                        self.params = saved;
+                    }
                     if let Some(n) = toks.get(1) {
                         if !n.eq_ignore_ascii_case(&s.name) {
                             return err(line, format!(".ends {n} does not match the open .subckt {}", s.name));
@@ -1345,7 +1468,21 @@ impl Reader {
                 self.warn(line, ".csparam is ignored: it defines a value for ngspice's control scripts, which are not run");
                 Ok(())
             }
-            ".global" | ".disto" | ".func" | ".if" => err(
+            ".global" => {
+                if self.current.is_some() {
+                    return err(line, ".global is not allowed inside .subckt");
+                }
+                if toks.len() < 2 {
+                    return err(line, ".global needs node names: `.global vdd vss`");
+                }
+                for n in &toks[1..] {
+                    if !self.nl.globals.iter().any(|g| g.eq_ignore_ascii_case(n)) {
+                        self.nl.globals.push(n.clone());
+                    }
+                }
+                Ok(())
+            }
+            ".disto" | ".func" | ".if" => err(
                 line,
                 format!("{cmd} is not supported by this version"),
             ),
@@ -1696,6 +1833,7 @@ fn read(
         models: HashMap::new(),
         element_lines: HashMap::new(),
         current: None,
+        scope_saved: None,
         ended: false,
         overrides: overrides.clone(),
         variant_mode,
