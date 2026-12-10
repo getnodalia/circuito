@@ -6,6 +6,8 @@ use crate::lex::{lex, Tok, Token};
 use crate::value::{Ty, Value};
 use crate::Error;
 
+mod ladder;
+
 const MAX_DEPTH: usize = 64;
 const MAX_OPS: usize = 500;
 
@@ -138,21 +140,25 @@ impl P {
                 pous.push(self.pou(true)?);
             } else if self.is_kw("FUNCTION_BLOCK") {
                 pous.push(self.pou(false)?);
-            } else if self.is_kw("PROGRAM") {
+            } else if self.is_kw("PROGRAM") || self.is_kw("LADDER") {
                 if prog.is_some() {
-                    return Err(self.err("only one PROGRAM per file is supported"));
+                    return Err(self.err("only one PROGRAM or LADDER per file is supported"));
                 }
-                prog = Some(self.program()?);
+                prog = Some(if self.is_kw("LADDER") {
+                    self.ladder()?
+                } else {
+                    self.program()?
+                });
             } else if self.peek() == &Tok::Eof {
                 break;
             } else {
                 return Err(self.err(format!(
-                    "expected PROGRAM, FUNCTION or FUNCTION_BLOCK but found {}",
+                    "expected PROGRAM, LADDER, FUNCTION or FUNCTION_BLOCK but found {}",
                     self.describe()
                 )));
             }
         }
-        let mut prog = prog.ok_or_else(|| self.err("the file has no PROGRAM"))?;
+        let mut prog = prog.ok_or_else(|| self.err("the file has no PROGRAM or LADDER"))?;
         prog.pous = pous;
         Ok(prog)
     }
@@ -716,6 +722,10 @@ fn is_reserved(s: &str) -> bool {
             | "END_FUNCTION"
             | "FUNCTION_BLOCK"
             | "END_FUNCTION_BLOCK"
+            | "LADDER"
+            | "END_LADDER"
+            | "RUNG"
+            | "END_RUNG"
             | "AND"
             | "OR"
             | "XOR"

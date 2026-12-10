@@ -42,7 +42,7 @@ functional, validated (against analytic or published references), production-mat
 | Walkaround routing (`circuito route`, "Walkaround" in the app) | Functional: the shortest clearance-keeping track, at 0/45/90° by default or at any angle (`--any-angle`, the "Any angle" toggle), checked against the closed-form length round a via and by the rules check on random obstacle fields and the demo board; the 45° legs come from a greedy pass over the any-angle path (about 3% longer round a via, not the optimum); never moves existing copper, avoids no pours, gives up above 2,500 corners |
 | Push-and-shove routing (rip-up and re-route of a few straight tracks with cascade: `circuito route --shove` and the app's Shove toggle; not interactive, no vias or pads), autorouting, differential-pair rules | Slice: Functional on synthetic channels; rest planned |
 | Comparison with another simulator's output | Not done |
-| PLC: IEC 61131-3 Structured Text with the standard function blocks, run in a simulated scan cycle (`circuito plc run`) | Experimental: no ladder/FBD/SFC, no fieldbus; not compared with another runtime |
+| PLC: IEC 61131-3 Structured Text (with your own functions and function blocks) and ladder as text, run in a simulated scan cycle (`circuito plc run`) | Experimental: no graphical ladder editor, no FBD/SFC, no fieldbus; not compared with another runtime |
 | Industrial electrical documentation, FPGA, embedded | Planned |
 
 The row-by-row comparison with what engineers expect from the established tools is in
