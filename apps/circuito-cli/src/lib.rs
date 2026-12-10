@@ -16,6 +16,7 @@ pub mod args;
 pub mod load;
 pub mod output;
 mod pcb;
+mod plc;
 
 use args::{Command, Format};
 use circuito_core::value::format_value;
@@ -28,6 +29,7 @@ circuito: simulate circuits, check schematics and boards, export netlists and Ge
 
 USAGE
   circuito sim <file> [--format table|csv|json] [-o <out>] [-a <n>] [--summary] [--variant <name>]
+  circuito plc run <program.st> [--cycle <10ms>] [--scans <n>] [--inputs <table.csv>] [--format table|csv|json] [-o <out>]
   circuito erc <file.circuito|file.circ> [--json] [--deny-warnings] [--variant <name>]
   circuito netlist <file.circuito|file.circ> [-o <out>] [--variant <name>]
   circuito drc <board.circuito-pcb> [--profile <name>] [--json] [--deny-warnings]
@@ -49,6 +51,11 @@ COMMANDS
            card (1-based). Without -o the results go to standard output. A `.step param run`
            (Monte Carlo or corner runs) also prints the mean, standard deviation and extremes
            of every result over the runs; --summary prints only those.
+  plc run  Run an IEC 61131-3 Structured Text program in a simulated scan cycle (default 10 ms
+           per scan) and print every variable after each scan. --inputs takes a CSV whose header
+           names VAR_INPUTs and whose rows give their values per scan (the last row holds on);
+           without it the inputs stay at their initial values and --scans is required. Time is
+           simulated, so a run is exactly reproducible. Nothing is connected to real hardware.
   erc      Electrical rules check of a schematic. Exit 1 if it has errors (or warnings with
            --deny-warnings).
   netlist  Write the SPICE netlist extracted from a schematic. Exit 1 if some parts could not
@@ -185,6 +192,26 @@ pub fn run_with_stdin(
             profile.as_deref(),
             json,
             deny_warnings,
+            stdin,
+            out,
+            err,
+        ),
+        Command::PlcRun {
+            file,
+            cycle,
+            scans,
+            inputs,
+            format,
+            output,
+        } => plc::cmd_run(
+            &plc::Request {
+                file: &file,
+                cycle: cycle.as_deref(),
+                scans,
+                inputs: inputs.as_deref(),
+                format,
+                output: output.as_deref(),
+            },
             stdin,
             out,
             err,

@@ -662,6 +662,7 @@ dependencies = [
  "circuito-erc",
  "circuito-kicad",
  "circuito-pcb",
+ "circuito-plc",
  "circuito-script",
  "circuito-sim",
  "circuito-spice",
@@ -706,6 +707,13 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "circuito-plc"
+version = "0.13.0"
+dependencies = [
+ "proptest",
 ]
 
 [[package]]

@@ -24,6 +24,7 @@ what does not exist yet; planned features are never described as existing.
 | `crates/circuito-spice` | SPICE netlist reader and writer (R, C, L, V, I, D, E, G, `.model`, `.op`, `.dc`, `.ac`, `.tran`) |
 | `crates/circuito-sim` | The circuit simulator: modified nodal analysis, Newton–Raphson, DC, AC and transient analyses |
 | `crates/circuito-erc` | Netlist extraction from a schematic and the electrical rules check |
+| `crates/circuito-plc` | IEC 61131-3 Structured Text: parser, scan-cycle interpreter, the standard function blocks. Simulation only; no field connections |
 | `crates/circuito-pcb` | Board model, design rules check, Gerber RS-274X/X2 and Excellon output |
 | `crates/circuito-kicad` | KiCad files: the S-expression reader and the `.kicad_pcb` importer (experimental) |
 | `apps/circuito-cli` | Headless `circuito` command: `sim`, `erc`, `netlist`, `drc`, `gerber`, `import-kicad` |

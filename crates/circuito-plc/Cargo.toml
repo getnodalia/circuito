@@ -1,0 +1,17 @@
+[package]
+name = "circuito-plc"
+description = "Circuito's PLC engine: IEC 61131-3 Structured Text with function blocks and a deterministic scan cycle"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

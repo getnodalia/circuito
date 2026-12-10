@@ -1608,3 +1608,56 @@ fn fix_widens_a_narrow_track_and_only_lowers_a_rule_when_asked() {
     let o = run(&["fix", &file, "-o", dst.to_str().unwrap(), "--code", "nope"]);
     assert_ne!(code(&o), 0);
 }
+
+#[test]
+fn plc_run_follows_the_motor_example_and_is_reproducible() {
+    let st = example("plc/motor-start-stop.st");
+    let csv = example("plc/motor-start-stop.csv");
+    let a = run(&["plc", "run", &st, "--inputs", &csv, "--csv"]);
+    assert!(a.status.success(), "{}", errtext(&a));
+    let text = out(&a);
+    let head: Vec<&str> = text.lines().next().unwrap().split(',').collect();
+    let col = |n: &str| head.iter().position(|h| *h == n).unwrap();
+    let rows: Vec<Vec<&str>> = text
+        .lines()
+        .skip(1)
+        .map(|l| l.split(',').collect())
+        .collect();
+    let at = |t: &str| rows.iter().find(|r| r[0] == t).unwrap();
+    // Start pressed at 100 ms: the contactor pulls in 3 s later, not before.
+    assert_eq!(at("3090")[col("CONTACTOR")], "0");
+    assert_eq!(at("3100")[col("CONTACTOR")], "1");
+    assert_eq!(at("3100")[col("STARTS")], "1");
+    // Stop at 5 s drops it; the overload at 8 s cancels the second start before its 3 s are up.
+    assert_eq!(at("5000")[col("CONTACTOR")], "0");
+    assert_eq!(at("9080")[col("STARTS")], "1");
+    assert_eq!(rows.len(), 1100);
+    let b = run(&["plc", "run", &st, "--inputs", &csv, "--csv"]);
+    assert_eq!(out(&b), text);
+}
+
+#[test]
+fn plc_run_reports_bad_programs_and_bad_arguments() {
+    let bad = scratch("bad.st");
+    std::fs::write(&bad, "PROGRAM p VAR x : INT; END_VAR x := y; END_PROGRAM").unwrap();
+    let o = run(&["plc", "run", bad.to_str().unwrap(), "--scans", "3"]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(
+        errtext(&o).contains("line 1") && errtext(&o).contains("not declared"),
+        "{}",
+        errtext(&o)
+    );
+    let st = example("plc/motor-start-stop.st");
+    let o = run(&["plc", "run", &st]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(errtext(&o).contains("--scans"), "{}", errtext(&o));
+    let o = run(&["plc", "run", &st, "--scans", "2", "--cycle", "0ms"]);
+    assert_eq!(o.status.code(), Some(1));
+    let o = run(&[
+        "plc", "run", &st, "--scans", "2", "--cycle", "5ms", "--json",
+    ]);
+    assert!(o.status.success(), "{}", errtext(&o));
+    assert!(out(&o).contains("\"time_ms\":5.0"), "{}", out(&o));
+    let o = run(&["plc", "stop"]);
+    assert_eq!(o.status.code(), Some(2));
+}
