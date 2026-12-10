@@ -4,7 +4,7 @@ What Circuito does today against what an engineer expects from the established t
 area, one row per capability. It is the work list for the next releases and is updated in the same
 pull request that changes a row.
 
-**Revision 15, 2026-12-10, against Circuito 0.11.0 plus the unreleased 45° walkaround, the KiCad board and schematic fidelity work and the first shove slice (CLI only).** (0.11.0 added automatic pour refill and walkaround routing; 0.9.0 added `.pz` and `.sens`; 0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
+**Revision 16, 2026-12-10, against Circuito 0.12.0.** (0.12.0 added the 45° walkaround, real KiCad boards and schematics, the first shove slice and the ngspice-driven fixes; 0.11.0 added automatic pour refill and walkaround routing; 0.9.0 added `.pz` and `.sens`; 0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
 and is tested here, not by whether a menu exists. Grades are our own estimates unless the evidence
 column cites a test.
 
@@ -142,3 +142,4 @@ Ranked by how many engineers each unblocks:
 | 13 | 2026-12-10 | KiCad schematics checked on 15 real simulation demos: `Sim.*` properties, analysis cards on the sheet, European values, unsimulated parts reported |
 | 14 | 2026-12-10 | First push-and-shove slice: `circuito route --shove` re-lays straight tracks in the way, verified by the rules check; interactive routing stays Partial |
 | 15 | 2026-12-10 | Checked against ngspice's 444 example netlists with ngspice itself as the oracle; found and fixed that `.tran` started from a source's `DC` value instead of its waveform at t = 0, that a KiCad `VDC` lost its Value (supply read as 0 V) and that a VBIC/HICUM model was run as Gummel-Poon; `.control`, `.csparam`, `DC=`, `20um`, cut PULSE read |
+| 16 | 2026-12-10 | Release 0.12.0: no grade changed |
