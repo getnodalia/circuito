@@ -27,6 +27,9 @@ pub enum Command {
         analysis: Option<usize>,
         /// Print only the statistics of a Monte Carlo run (`.step param run ...`).
         summary: bool,
+        /// A folder (and its sub-folders) `.include` and `.lib` may read from, instead of only
+        /// the folder of the netlist.
+        include_root: Option<String>,
     },
     /// `erc`.
     Erc {
@@ -151,10 +154,15 @@ fn parse_sim(args: &[String]) -> Result<Command, UsageError> {
     let mut c = Cursor { args, i: 0 };
     let (mut file, mut format, mut output, mut analysis) = (None, None, None, None);
     let mut summary = false;
+    let mut include_root = None;
     while let Some(a) = c.next() {
         let (name, inline) = split_eq(a);
         match name {
             "--summary" => summary = true,
+            "--include-root" => {
+                let v = c.value(name, inline)?;
+                set_once(&mut include_root, "--include-root", v.to_string())?;
+            }
             "--format" | "-f" => {
                 let v = c.value(name, inline)?;
                 let f = match v {
@@ -193,6 +201,7 @@ fn parse_sim(args: &[String]) -> Result<Command, UsageError> {
         output,
         analysis,
         summary,
+        include_root,
     })
 }
 
@@ -449,7 +458,8 @@ mod tests {
                 format: Format::Csv,
                 output: Some("out.csv".into()),
                 analysis: Some(2),
-                summary: false
+                summary: false,
+                include_root: None
             }
         );
         assert_eq!(
