@@ -1448,3 +1448,112 @@ fn include_root_widens_the_folder_includes_may_come_from() {
         errtext(&o)
     );
 }
+
+/// `divider.circuito` with two variants, written next to the test outputs.
+fn variant_schematic() -> String {
+    static FILE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    FILE.get_or_init(write_variant_schematic).clone()
+}
+
+fn write_variant_schematic() -> String {
+    let text = std::fs::read_to_string(example("divider.circuito")).unwrap();
+    let mut v: serde_json::Value = serde_json::from_str(&text).unwrap();
+    v["variants"] = serde_json::json!([
+        {"name": "Lean", "note": "no R2, bigger R1",
+         "changes": {"R2": {"fitted": false}, "R1": {"value": "100k"}, "R99": {"fitted": false}}},
+        {"name": "Wide", "changes": {"R2": {"value": "10k"}}}
+    ]);
+    let path = scratch("divider-variants.circuito");
+    std::fs::write(&path, serde_json::to_string_pretty(&v).unwrap()).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+#[test]
+fn a_variant_changes_the_netlist_and_the_drawing_stays() {
+    let file = variant_schematic();
+    let base = run(&["netlist", &file]);
+    assert_eq!(code(&base), 0, "{}", errtext(&base));
+    assert!(out(&base).contains("R2 OUT 0 2.2k"), "{}", out(&base));
+    let wide = run(&["netlist", &file, "--variant", "wide"]);
+    assert_eq!(code(&wide), 0, "{}", errtext(&wide));
+    assert!(out(&wide).contains("R2 OUT 0 10k"), "{}", out(&wide));
+    let lean = run(&["netlist", &file, "--variant=Lean"]);
+    assert_eq!(code(&lean), 0, "{}", errtext(&lean));
+    assert!(!out(&lean).contains("R2 "), "{}", out(&lean));
+    assert!(out(&lean).contains("R1 IN OUT 100k"), "{}", out(&lean));
+    assert!(
+        errtext(&lean).contains("R99"),
+        "a stale change is a warning: {}",
+        errtext(&lean)
+    );
+}
+
+#[test]
+fn a_variant_runs_in_the_simulator_and_gives_the_other_answer() {
+    let file = variant_schematic();
+    let value = |args: &[&str]| -> f64 {
+        let o = run(args);
+        assert_eq!(code(&o), 0, "{}", errtext(&o));
+        let sections = csv_sections(&out(&o));
+        let (_, header, rows) = sections.first().unwrap();
+        let col = header.iter().position(|h| h == "V(OUT)").unwrap();
+        rows[0][col]
+    };
+    let base = value(&["sim", &file, "--csv"]);
+    let wide = value(&["sim", &file, "--csv", "--variant", "Wide"]);
+    // 10 V * R2 / (R1 + R2): 2.2k gives 6.875 V, 10k gives 9.0909 V.
+    assert!((base - 6.875).abs() < 1e-6, "{base}");
+    assert!((wide - 90.0 / 9.9).abs() < 1e-6, "{wide}");
+}
+
+#[test]
+fn an_unknown_variant_lists_the_ones_there_are_and_a_deck_has_none() {
+    let file = variant_schematic();
+    let o = run(&["erc", &file, "--variant", "nope"]);
+    assert_eq!(code(&o), 1);
+    assert!(errtext(&o).contains("Lean, Wide"), "{}", errtext(&o));
+    let deck = run(&["sim", &example("rc-lowpass.cir"), "--variant", "x"]);
+    assert_eq!(code(&deck), 1);
+    assert!(
+        errtext(&deck).contains("SPICE netlist"),
+        "{}",
+        errtext(&deck)
+    );
+}
+
+#[test]
+fn the_bom_follows_the_variant_and_the_gerbers_lose_the_paste() {
+    let file = variant_schematic();
+    let board = example("demo-board.circuito-pcb");
+    let plain = run(&["bom", &board]);
+    assert_eq!(code(&plain), 0, "{}", errtext(&plain));
+    assert!(out(&plain).contains("R2"), "{}", out(&plain));
+    let lean = run(&["bom", &board, "--schematic", &file, "--variant", "Lean"]);
+    assert_eq!(code(&lean), 0, "{}", errtext(&lean));
+    let text = out(&lean);
+    assert!(
+        !text.split([' ', ',', '"', '\n']).any(|w| w == "R2"),
+        "{text}"
+    );
+    assert!(text.contains("100k"), "{text}");
+    assert!(
+        errtext(&lean).contains("R99"),
+        "a part the board lacks is a warning: {}",
+        errtext(&lean)
+    );
+    let dir = scratch("lean-fab");
+    let _ = std::fs::remove_dir_all(&dir);
+    let g = run(&[
+        "gerber",
+        &board,
+        "--out",
+        &dir.to_string_lossy(),
+        "--schematic",
+        &file,
+        "--variant",
+        "Lean",
+    ]);
+    assert_eq!(code(&g), 0, "{}", errtext(&g));
+    let pos = std::fs::read_to_string(dir.join("amplifier-demo-pos.csv")).unwrap();
+    assert!(!pos.lines().any(|l| l.starts_with("R2,")), "{pos}");
+}

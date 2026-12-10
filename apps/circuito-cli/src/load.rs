@@ -68,11 +68,12 @@ pub struct Loaded {
 pub fn load_netlist(
     path: &str,
     include_root: Option<&str>,
+    variant: Option<&str>,
     stdin: &mut dyn Read,
 ) -> Result<Loaded, String> {
     let text = read_text(path, stdin)?;
     if is_schematic(path, &text) {
-        let (extraction, schematic_warnings) = extract_text(path, &text)?;
+        let (extraction, schematic_warnings) = extract_text(path, &text, variant)?;
         if !extraction.issues.is_empty() {
             return Err(format_issues(path, &extraction.issues));
         }
@@ -81,6 +82,11 @@ pub fn load_netlist(
             warnings: schematic_warnings,
         })
     } else {
+        if let Some(v) = variant {
+            return Err(format!(
+                "{path} is a SPICE netlist; --variant `{v}` applies to .circuito and .circ schematics"
+            ));
+        }
         let parsed = circuito_spice::parse_with(&text, &mut include_loader(path, include_root))
             .map_err(|e| format!("{path}: {e}"))?;
         let warnings = parsed
@@ -169,6 +175,28 @@ fn include_loader(
     }
 }
 
+/// Read a schematic and, when `variant` is given, build it as that variant. The warnings say which
+/// changes of the variant matched nothing in the schematic.
+///
+/// # Errors
+/// A message naming the file; for an unknown variant it lists the ones there are.
+pub fn schematic_variant(
+    path: &str,
+    text: &str,
+    variant: Option<&str>,
+) -> Result<(Schematic, Vec<String>), String> {
+    let schematic = schematic_from_text(path, text)?;
+    match variant {
+        None => Ok((schematic, Vec::new())),
+        Some(name) => {
+            let applied = schematic
+                .with_variant(name)
+                .map_err(|e| format!("{path}: {e}"))?;
+            Ok((applied.schematic, applied.warnings))
+        }
+    }
+}
+
 /// Parse a schematic and extract its netlist.
 ///
 /// # Errors
@@ -176,10 +204,42 @@ fn include_loader(
 pub fn extract_text(
     path: &str,
     text: &str,
+    variant: Option<&str>,
 ) -> Result<(circuito_erc::Extraction, Vec<String>), String> {
-    let schematic = schematic_from_text(path, text)?;
+    let (schematic, warnings) = schematic_variant(path, text, variant)?;
     let extraction = circuito_erc::extract(&schematic).map_err(|e| format!("{path}: {e}"))?;
-    Ok((extraction, Vec::new()))
+    Ok((extraction, warnings))
+}
+
+/// What a build populates, read from a schematic: the parts marked "do not populate" (by the
+/// drawing or by the variant) and the values the variant changes, ready to apply to a board.
+///
+/// # Errors
+/// A message naming the file; for an unknown variant it lists the ones there are.
+pub fn fitting_from_schematic(
+    path: &str,
+    variant: Option<&str>,
+    stdin: &mut dyn Read,
+) -> Result<(circuito_pcb::fitting::Fitting, Vec<String>), String> {
+    let text = read_text(path, stdin)?;
+    let (resolved, warnings) = schematic_variant(path, &text, variant)?;
+    let mut fitting = circuito_pcb::fitting::Fitting::default();
+    for part in resolved.sheets.iter().flat_map(|s| &s.parts) {
+        if !part.is_fitted() {
+            fitting.not_fitted.insert(part.refdes.clone());
+        }
+    }
+    if let Some(name) = variant {
+        let original = schematic_from_text(path, &text)?;
+        if let Some(v) = original.variant(name) {
+            for (refdes, change) in &v.changes {
+                if let Some(value) = &change.value {
+                    fitting.values.insert(refdes.clone(), value.clone());
+                }
+            }
+        }
+    }
+    Ok((fitting, warnings))
 }
 
 /// One line per part that extraction skipped.

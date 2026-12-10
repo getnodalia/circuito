@@ -4,7 +4,7 @@ What Circuito does today against what an engineer expects from the established t
 area, one row per capability. It is the work list for the next releases and is updated in the same
 pull request that changes a row.
 
-**Revision 18, 2026-12-10, against Circuito 0.12.0 plus unreleased changes.** (Unreleased: shove with cascade and the app toggle, `.include`/`.lib`, `.global`, `.model` and `.param` inside `.subckt`, two-source `.dc`, quoted expressions. 0.12.0 added the 45° walkaround, real KiCad boards and schematics, the first shove slice and the ngspice-driven fixes; 0.11.0 added automatic pour refill and walkaround routing; 0.9.0 added `.pz` and `.sens`; 0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
+**Revision 19, 2026-12-10, against Circuito 0.12.0 plus unreleased changes.** (Unreleased: design variants, shove with cascade and the app toggle, `.include`/`.lib`, `.global`, `.model` and `.param` inside `.subckt`, two-source `.dc`, quoted expressions. 0.12.0 added the 45° walkaround, real KiCad boards and schematics, the first shove slice and the ngspice-driven fixes; 0.11.0 added automatic pour refill and walkaround routing; 0.9.0 added `.pz` and `.sens`; 0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
 and is tested here, not by whether a menu exists. Grades are our own estimates unless the evidence
 column cites a test.
 
@@ -40,6 +40,7 @@ safety-critical use, and no output has been compared with another simulator's.
 | Electrical rules check | Functional | 25 rules with stable codes |
 | Annotation, cross-probing to the board | Not started | |
 | Circuit as code (`.circ`) | Functional | Round trip and simulation tests |
+| Design variants (one schematic, several builds) | Functional | A variant leaves parts off (`fitted`), changes values or models by designator; `sim`, `erc` and `netlist` take `--variant`; the app picks one in the Circuit panel and sets what it does to a selected part, undoable, parts left off wear a cross; a change that names a missing part is a warning. Tests: `schematic::variant`, `circuito-erc` extraction, CLI (the divider's output moves from 6.875 V to 9.09 V), app editing. Not covered: the rules check still sees a part left off as a driver or a load, and variants are not carried through a KiCad import or export |
 
 ## Simulation
 
@@ -89,6 +90,7 @@ safety-critical use, and no output has been compared with another simulator's.
 | Capability | Grade | Evidence and gaps |
 |---|---|---|
 | Gerber RS-274X/X2, Excellon, pick-and-place, BOM CSV | Experimental | Round-trips through our own readers; never opened in an external CAM viewer |
+| Bill of materials and pick-and-place per variant | Functional | `circuito bom` and `circuito gerber` take `--schematic <file> --variant <name>`: parts left off leave the bill, the positions and the solder paste, new values show in both; copper, mask and drills are the bare board's in every variant. `Fitting` tests and CLI tests; a name the board lacks is a warning |
 | IPC-2581, ODB++, assembly drawings, fabrication notes | Not started | |
 
 ## Interchange
@@ -145,3 +147,4 @@ Ranked by how many engineers each unblocks:
 | 16 | 2026-12-10 | Release 0.12.0: no grade changed |
 | 17 | 2026-12-10 | `.include`/`.lib`/`.global`, `.model`/`.param` inside `.subckt`, two-source `.dc`, quoted expressions, `METHOD=GEAR` named, `--include-root`; includes regraded Functional and vendor model files Partial |
 | 18 | 2026-12-10 | Shove cascades (a track that cannot be laid again lifts its neighbours, 3 rounds) and is in the app as the Shove toggle; interactive routing stays Partial |
+| 19 | 2026-12-10 | Design variants added (core, extraction, CLI `--variant`, app selector and per-part changes), with the variant bill of materials, positions and paste (`circuito bom`, `gerber --schematic --variant`) |

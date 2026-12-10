@@ -848,6 +848,8 @@ fn assemble(cx: &Ctx<'_>, geos: &[Geo], mode: Mode, previous: Option<&Schematic>
         if s.title.is_empty() {
             s.title.clone_from(&old.title);
         }
+        // The code describes the circuit, not its builds: the variants stay as they were.
+        s.variants.clone_from(&old.variants);
     }
     if let Some(sheet) = s.sheets.first_mut() {
         for (i, spec) in design.parts.iter().enumerate() {

@@ -30,17 +30,21 @@ pub enum Command {
         /// A folder (and its sub-folders) `.include` and `.lib` may read from, instead of only
         /// the folder of the netlist.
         include_root: Option<String>,
+        /// The design variant of a schematic to simulate.
+        variant: Option<String>,
     },
     /// `erc`.
     Erc {
         file: String,
         json: bool,
         deny_warnings: bool,
+        variant: Option<String>,
     },
     /// `netlist`.
     Netlist {
         file: String,
         output: Option<String>,
+        variant: Option<String>,
     },
     /// `drc`.
     Drc {
@@ -70,7 +74,20 @@ pub enum Command {
         shove: bool,
     },
     /// `gerber`.
-    Gerber { file: String, out_dir: String },
+    Gerber {
+        file: String,
+        out_dir: String,
+        /// The schematic whose variants say which parts are populated.
+        schematic: Option<String>,
+        variant: Option<String>,
+    },
+    /// `bom`.
+    Bom {
+        file: String,
+        output: Option<String>,
+        schematic: Option<String>,
+        variant: Option<String>,
+    },
     /// `import-kicad`.
     ImportKicad { file: String, output: String },
     /// `export-kicad`.
@@ -104,10 +121,11 @@ pub fn parse(args: &[String]) -> Result<Command, UsageError> {
         "fill" => parse_fill(rest),
         "route" => parse_route(rest),
         "gerber" => parse_gerber(rest),
+        "bom" => parse_bom(rest),
         "import-kicad" => parse_import_kicad(rest),
         "export-kicad" => parse_export_kicad(rest),
         other => usage(format!(
-            "unknown command `{other}` (commands: sim, erc, netlist, drc, fill, route, gerber, import-kicad, export-kicad; try `circuito --help`)"
+            "unknown command `{other}` (commands: sim, erc, netlist, drc, fill, route, gerber, bom, import-kicad, export-kicad; try `circuito --help`)"
         )),
     }
 }
@@ -155,10 +173,15 @@ fn parse_sim(args: &[String]) -> Result<Command, UsageError> {
     let (mut file, mut format, mut output, mut analysis) = (None, None, None, None);
     let mut summary = false;
     let mut include_root = None;
+    let mut variant = None;
     while let Some(a) = c.next() {
         let (name, inline) = split_eq(a);
         match name {
             "--summary" => summary = true,
+            "--variant" => {
+                let v = c.value(name, inline)?;
+                set_once(&mut variant, "--variant", v.to_string())?;
+            }
             "--include-root" => {
                 let v = c.value(name, inline)?;
                 set_once(&mut include_root, "--include-root", v.to_string())?;
@@ -202,18 +225,24 @@ fn parse_sim(args: &[String]) -> Result<Command, UsageError> {
         analysis,
         summary,
         include_root,
+        variant,
     })
 }
 
 fn parse_erc(args: &[String]) -> Result<Command, UsageError> {
     let mut c = Cursor { args, i: 0 };
-    let (mut file, mut json, mut deny) = (None, false, false);
+    let (mut file, mut json, mut deny, mut variant) = (None, false, false, None);
     while let Some(a) = c.next() {
-        match a {
+        let (name, inline) = split_eq(a);
+        match name {
             "--json" => json = true,
             "--deny-warnings" => deny = true,
-            _ if a.starts_with('-') && a != "-" => {
-                return usage(format!("unknown option `{a}` for `erc`"));
+            "--variant" => {
+                let v = c.value(name, inline)?;
+                set_once(&mut variant, "--variant", v.to_string())?;
+            }
+            _ if name.starts_with('-') && name != "-" => {
+                return usage(format!("unknown option `{name}` for `erc`"));
             }
             _ => set_once(&mut file, "the input file", a.to_string())?,
         }
@@ -225,18 +254,23 @@ fn parse_erc(args: &[String]) -> Result<Command, UsageError> {
         file,
         json,
         deny_warnings: deny,
+        variant,
     })
 }
 
 fn parse_netlist(args: &[String]) -> Result<Command, UsageError> {
     let mut c = Cursor { args, i: 0 };
-    let (mut file, mut output) = (None, None);
+    let (mut file, mut output, mut variant) = (None, None, None);
     while let Some(a) = c.next() {
         let (name, inline) = split_eq(a);
         match name {
             "--output" | "-o" => {
                 let v = c.value(name, inline)?;
                 set_once(&mut output, "--output", v.to_string())?;
+            }
+            "--variant" => {
+                let v = c.value(name, inline)?;
+                set_once(&mut variant, "--variant", v.to_string())?;
             }
             _ if name.starts_with('-') && name != "-" => {
                 return usage(format!("unknown option `{name}` for `netlist`"));
@@ -247,7 +281,11 @@ fn parse_netlist(args: &[String]) -> Result<Command, UsageError> {
     let file = file.ok_or_else(|| {
         UsageError("`netlist` needs a .circuito or .circ file (or `-` for stdin)".into())
     })?;
-    Ok(Command::Netlist { file, output })
+    Ok(Command::Netlist {
+        file,
+        output,
+        variant,
+    })
 }
 
 fn parse_drc(args: &[String]) -> Result<Command, UsageError> {
@@ -415,11 +453,50 @@ fn parse_export_kicad(args: &[String]) -> Result<Command, UsageError> {
     Ok(Command::ExportKicad { file, output })
 }
 
+/// The options `gerber` and `bom` share: which schematic and variant decide what is populated.
+fn fitting_options<'a>(
+    name: &str,
+    inline: Option<&'a str>,
+    c: &mut Cursor<'a>,
+    schematic: &mut Option<String>,
+    variant: &mut Option<String>,
+) -> Result<bool, UsageError> {
+    match name {
+        "--schematic" => {
+            let v = c.value(name, inline)?;
+            set_once(schematic, "--schematic", v.to_string())?;
+        }
+        "--variant" => {
+            let v = c.value(name, inline)?;
+            set_once(variant, "--variant", v.to_string())?;
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
+fn need_schematic_for_variant(
+    cmd: &str,
+    schematic: &Option<String>,
+    variant: &Option<String>,
+) -> Result<(), UsageError> {
+    if variant.is_some() && schematic.is_none() {
+        return usage(format!(
+            "`{cmd}` needs --schematic <file> to find the variant `{}` in",
+            variant.as_deref().unwrap_or("")
+        ));
+    }
+    Ok(())
+}
+
 fn parse_gerber(args: &[String]) -> Result<Command, UsageError> {
     let mut c = Cursor { args, i: 0 };
-    let (mut file, mut out_dir) = (None, None);
+    let (mut file, mut out_dir, mut schematic, mut variant) = (None, None, None, None);
     while let Some(a) = c.next() {
         let (name, inline) = split_eq(a);
+        if fitting_options(name, inline, &mut c, &mut schematic, &mut variant)? {
+            continue;
+        }
         match name {
             "--out" | "-o" => {
                 let v = c.value(name, inline)?;
@@ -436,7 +513,43 @@ fn parse_gerber(args: &[String]) -> Result<Command, UsageError> {
     })?;
     let out_dir = out_dir
         .ok_or_else(|| UsageError("`gerber` needs --out <directory> for the files".into()))?;
-    Ok(Command::Gerber { file, out_dir })
+    need_schematic_for_variant("gerber", &schematic, &variant)?;
+    Ok(Command::Gerber {
+        file,
+        out_dir,
+        schematic,
+        variant,
+    })
+}
+
+fn parse_bom(args: &[String]) -> Result<Command, UsageError> {
+    let mut c = Cursor { args, i: 0 };
+    let (mut file, mut output, mut schematic, mut variant) = (None, None, None, None);
+    while let Some(a) = c.next() {
+        let (name, inline) = split_eq(a);
+        if fitting_options(name, inline, &mut c, &mut schematic, &mut variant)? {
+            continue;
+        }
+        match name {
+            "--output" | "-o" => {
+                let v = c.value(name, inline)?;
+                set_once(&mut output, "--output", v.to_string())?;
+            }
+            _ if name.starts_with('-') && name != "-" => {
+                return usage(format!("unknown option `{name}` for `bom`"));
+            }
+            _ => set_once(&mut file, "the input file", a.to_string())?,
+        }
+    }
+    let file = file
+        .ok_or_else(|| UsageError("`bom` needs a .circuito-pcb file (or `-` for stdin)".into()))?;
+    need_schematic_for_variant("bom", &schematic, &variant)?;
+    Ok(Command::Bom {
+        file,
+        output,
+        schematic,
+        variant,
+    })
 }
 
 #[cfg(test)]
@@ -459,7 +572,8 @@ mod tests {
                 output: Some("out.csv".into()),
                 analysis: Some(2),
                 summary: false,
-                include_root: None
+                include_root: None,
+                variant: None
             }
         );
         assert_eq!(
@@ -467,14 +581,16 @@ mod tests {
             Command::Erc {
                 file: "s.circuito".into(),
                 json: true,
-                deny_warnings: true
+                deny_warnings: true,
+                variant: None
             }
         );
         assert_eq!(
             p("netlist s.circuito --output=x.cir").unwrap(),
             Command::Netlist {
                 file: "s.circuito".into(),
-                output: Some("x.cir".into())
+                output: Some("x.cir".into()),
+                variant: None
             }
         );
     }
@@ -494,9 +610,32 @@ mod tests {
             p("gerber b.json --out=dir").unwrap(),
             Command::Gerber {
                 file: "b.json".into(),
-                out_dir: "dir".into()
+                out_dir: "dir".into(),
+                schematic: None,
+                variant: None
             }
         );
+        assert_eq!(
+            p("gerber b.json --out dir --schematic s.circuito --variant=Lean").unwrap(),
+            Command::Gerber {
+                file: "b.json".into(),
+                out_dir: "dir".into(),
+                schematic: Some("s.circuito".into()),
+                variant: Some("Lean".into())
+            }
+        );
+        assert_eq!(
+            p("bom b.json -o x.csv --schematic s.circuito").unwrap(),
+            Command::Bom {
+                file: "b.json".into(),
+                output: Some("x.csv".into()),
+                schematic: Some("s.circuito".into()),
+                variant: None
+            }
+        );
+        // A variant is looked up in a schematic, so one has to be named.
+        assert!(p("bom b.json --variant Lean").is_err());
+        assert!(p("gerber b.json --out d --variant Lean").is_err());
     }
 
     #[test]

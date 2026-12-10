@@ -254,7 +254,25 @@ fn part(
                 }
             });
         }
-        for (field_name, current) in &p.fields {
+        eng_ui::property(ui, look, tr("Fitted"), |ui| {
+            ui.horizontal(|ui| {
+                let fitted = p.is_fitted();
+                for (want, name) in [(true, tr("Yes")), (false, tr("No"))] {
+                    if ui.selectable_label(fitted == want, name).clicked() && fitted != want {
+                        asked.actions.push(if want {
+                            Action::RemoveField(circuito_core::schematic::DNP_FIELD.into())
+                        } else {
+                            Action::Field(circuito_core::schematic::DNP_FIELD.into(), "yes".into())
+                        });
+                    }
+                }
+            });
+        });
+        for (field_name, current) in p
+            .fields
+            .iter()
+            .filter(|(k, _)| k.as_str() != circuito_core::schematic::DNP_FIELD)
+        {
             eng_ui::property(ui, look, field_name, |ui| {
                 ui.horizontal(|ui| {
                     if let Some(v) =
@@ -269,6 +287,7 @@ fn part(
             read_only(ui, look, &format!("{}, {}", p.position.x, p.position.y));
         });
     });
+    in_variant(ui, look, doc, p, key, asked);
     if let Some(info) = doc.part_info() {
         ui.add_space(4.0);
         actions(ui, look, asked, true);
@@ -289,6 +308,120 @@ fn part(
             }
         });
     }
+}
+
+/// What the variant in use does to this part: fitted or not, and another value.
+fn in_variant(
+    ui: &mut Ui,
+    look: &Look,
+    doc: &Open,
+    p: &circuito_core::schematic::Part,
+    key: &dyn Fn(&str) -> Id,
+    asked: &mut Asked,
+) {
+    let c = &doc.circuit;
+    let Some(name) = c.variant.as_deref() else {
+        return;
+    };
+    let change = c
+        .schematic
+        .as_ref()
+        .and_then(|s| s.variant(name))
+        .and_then(|v| v.changes.get(&p.refdes))
+        .cloned()
+        .unwrap_or_default();
+    ui.add_space(10.0);
+    eng_ui::panel_header(ui, look, tr("In this variant"), |ui| {
+        ui.label(caption(look, name));
+    });
+    eng_ui::properties(ui, "variant-part-props", |ui| {
+        eng_ui::property(ui, look, tr("Fitted"), |ui| {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 2.0;
+                ui.spacing_mut().button_padding.x = 4.0;
+                for (want, label) in [
+                    (None, tr("As drawn")),
+                    (Some(true), tr("Yes")),
+                    (Some(false), tr("No")),
+                ] {
+                    if ui.selectable_label(change.fitted == want, label).clicked()
+                        && change.fitted != want
+                    {
+                        asked.actions.push(Action::VariantFitted(want));
+                    }
+                }
+            });
+        });
+        eng_ui::property(ui, look, tr("Value"), |ui| {
+            let current = change.value.clone().unwrap_or_default();
+            if let Some(v) = text(
+                ui,
+                look,
+                key(&format!("vvalue{}", p.refdes)),
+                &current,
+                &p.value,
+            ) {
+                asked.actions.push(Action::VariantValue(Some(v)));
+            }
+        });
+    });
+}
+
+/// The builds of the schematic: pick one to see and simulate it, add one, remove the one in use.
+fn variants(ui: &mut Ui, look: &Look, doc: &Open, key: &dyn Fn(&str) -> Id, asked: &mut Asked) {
+    let c = &doc.circuit;
+    let Some(s) = &c.schematic else {
+        return;
+    };
+    ui.add_space(10.0);
+    eng_ui::panel_header(ui, look, tr("Variants"), |ui| {
+        ui.label(caption(look, s.variants.len().to_string()));
+    });
+    let active = c.variant.as_deref();
+    ui.horizontal_wrapped(|ui| {
+        if ui
+            .selectable_label(active.is_none(), tr("As drawn"))
+            .clicked()
+            && active.is_some()
+        {
+            asked.actions.push(Action::SelectVariant(None));
+        }
+        for v in &s.variants {
+            let on = active.is_some_and(|a| a.eq_ignore_ascii_case(&v.name));
+            if ui.selectable_label(on, &v.name).clicked() && !on {
+                asked
+                    .actions
+                    .push(Action::SelectVariant(Some(v.name.clone())));
+            }
+        }
+    });
+    if let Some(v) = active.and_then(|a| s.variant(a)) {
+        ui.horizontal(|ui| {
+            ui.label(caption(
+                look,
+                trf("{} changes", &[&v.changes.len().to_string()]),
+            ));
+            if icon_button(ui, look, "close", tr("Remove this variant"), 26.0, false).clicked() {
+                asked.actions.push(Action::RemoveVariant);
+            }
+        });
+    }
+    for note in &c.variant_notes {
+        ui.add(egui::Label::new(caption(look, note)).wrap());
+    }
+    if let Some(v) = text(ui, look, key("new-variant"), "", tr("New variant name")) {
+        if !v.trim().is_empty() {
+            asked.actions.push(Action::NewVariant(v));
+        }
+    }
+    ui.add_space(4.0);
+    ui.add(
+        egui::Label::new(caption(
+            look,
+            tr("A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it."),
+        ))
+        .wrap(),
+    );
 }
 
 fn circuit(ui: &mut Ui, look: &Look, doc: &Open, key: &dyn Fn(&str) -> Id, asked: &mut Asked) {
@@ -368,6 +501,7 @@ fn circuit(ui: &mut Ui, look: &Look, doc: &Open, key: &dyn Fn(&str) -> Id, asked
             asked.actions.push(Action::Analysis(None, v));
         }
     }
+    variants(ui, look, doc, key, asked);
     ui.add_space(6.0);
     ui.add(
         egui::Label::new(caption(
