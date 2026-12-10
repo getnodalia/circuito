@@ -183,93 +183,111 @@ fn search(ctx: &egui::Context, app: &mut App, look: &Look, mut query: String) ->
 // --- Preferences --------------------------------------------------------------------------------
 
 fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
-    let mut changed = false;
+    use nodalia_theme::engineering::preferences as prefs;
+    let changed = std::cell::Cell::new(false);
     let mut closed = false;
-    let dismissed = modal(ctx, look, "circuito-preferences", 520.0, false, |ui| {
+    let width = (ctx.content_rect().width() - 80.0).clamp(560.0, 860.0);
+    let height = (ctx.content_rect().height() - 190.0).clamp(280.0, 520.0);
+    let dismissed = modal(ctx, look, "circuito-preferences", width, false, |ui| {
         closed = heading(ui, look, tr("Preferences"), "prefs");
-        egui::ScrollArea::vertical()
-            .id_salt("prefs-scroll")
-            .auto_shrink([false, false])
-            .min_scrolled_height((ui.ctx().content_rect().height() - 160.0).clamp(200.0, 470.0))
-            .max_height((ui.ctx().content_rect().height() - 160.0).clamp(200.0, 470.0))
-            .show(ui, |ui| {
-                let s = &mut app.settings;
-                section(ui, look, tr("Appearance"));
-                ui.horizontal(|ui| {
-                    for (a, label) in [
-                        (Appearance::System, tr("System")),
-                        (Appearance::Light, tr("Light")),
-                        (Appearance::Dark, tr("Dark")),
-                    ] {
-                        if ui.selectable_label(s.appearance == a, label).clicked() {
-                            s.appearance = a;
-                            changed = true;
+        ui.add_space(6.0);
+        let pages = [
+            prefs::Page::new("appearance", tr("Appearance"), tr("Interface")),
+            prefs::Page::new("language", tr("Language"), tr("Interface")),
+            prefs::Page::new("panels", tr("Panels"), tr("Interface")),
+            prefs::Page::new("simulation", tr("Simulation"), tr("Design")),
+            prefs::Page::new("board", tr("Board"), tr("Design")),
+            prefs::Page::new("updates", tr("Updates"), tr("Design")),
+        ];
+        let id = Id::NULL.with("circuito-preferences-state");
+        let mut state: prefs::State = ui.data(|d| d.get_temp(id)).unwrap_or_default();
+        let labels = prefs::Labels {
+            search: tr("Search settings"),
+            no_match: tr("No setting matches"),
+        };
+        let s = &mut app.settings;
+        ui.allocate_ui(vec2(width - 40.0, height), |ui| {
+            prefs::show(ui, look, &pages, &mut state, &labels, |ui, cx, page| {
+                let flag = |ui: &mut Ui, label: &'static str, hint: &'static str, v: &mut bool| {
+                    changed.set(changed.get() | cx
+                        .row(ui, label, hint, |ui| ui.checkbox(v, "").changed())
+                        .unwrap_or(false));
+                };
+                match page {
+                    "appearance" => cx.section(ui, tr("Theme"), |ui| {
+                        cx.row(ui, tr("Appearance"), tr("Light, dark or the desktop's own"), |ui| {
+                            for (a, label) in [
+                                (Appearance::Dark, tr("Dark")),
+                                (Appearance::Light, tr("Light")),
+                                (Appearance::System, tr("System")),
+                            ] {
+                                if ui.selectable_label(s.appearance == a, label).clicked() {
+                                    s.appearance = a;
+                                    changed.set(true);
+                                }
+                            }
+                        });
+                        flag(ui, tr("High contrast"), tr("Stronger borders and text for low vision"), &mut s.high_contrast);
+                        flag(ui, tr("Reduce motion"), tr("Turns off animations and the scroll bounce"), &mut s.reduced_motion);
+                        if crate::chrome::NDL_CONTROLS_POSSIBLE {
+                            flag(
+                                ui,
+                                tr("Use the desktop's own window buttons"),
+                                tr("The window buttons of your desktop instead of Nodalia's"),
+                                &mut s.native_window_controls,
+                            );
                         }
-                    }
-                });
-                changed |= ui
-                    .checkbox(&mut s.high_contrast, tr("High contrast"))
-                    .changed();
-                changed |= ui
-                    .checkbox(&mut s.reduced_motion, tr("Reduce motion"))
-                    .changed();
-                if crate::chrome::NDL_CONTROLS_POSSIBLE {
-                    changed |= ui
-                        .checkbox(
-                            &mut s.native_window_controls,
-                            tr("Use the desktop's own window buttons"),
-                        )
-                        .changed();
+                    }),
+                    "language" => cx.section(ui, tr("Language"), |ui| {
+                        cx.row(ui, tr("Language"), tr("The language of the interface"), |ui| {
+                            for (code, label) in
+                                [("en", "English"), ("es", "Español"), ("auto", tr("System"))]
+                            {
+                                if ui.selectable_label(s.language == code, label).clicked() {
+                                    s.language = code.to_owned();
+                                    i18n::set(Lang::from_setting(code));
+                                    changed.set(true);
+                                }
+                            }
+                        });
+                    }),
+                    "panels" => cx.section(ui, tr("Panels"), |ui| {
+                        flag(ui, tr("Navigator"), tr("The parts and the sheets of the circuit"), &mut s.show_navigator);
+                        flag(ui, tr("Properties"), tr("Inspector and selection details"), &mut s.show_properties);
+                        flag(ui, tr("Results"), tr("Plots and measurements of the analyses"), &mut s.show_results);
+                        flag(ui, tr("Netlist"), tr("The circuit's text form beside the drawing"), &mut s.show_script);
+                        flag(ui, tr("Show the grid"), tr("A grid behind the schematic and the board"), &mut s.show_grid);
+                    }),
+                    "simulation" => cx.section(ui, tr("Simulation"), |ui| {
+                        flag(
+                            ui,
+                            tr("Run the analyses when a circuit opens or changes"),
+                            tr("Analyses run on a worker thread, so the window stays responsive."),
+                            &mut s.auto_run,
+                        );
+                    }),
+                    "board" => cx.section(ui, tr("Board"), |ui| {
+                        flag(
+                            ui,
+                            tr("Fill the pours again when the board is edited"),
+                            tr("Pours are refilled once the board has been edited, never when it opens"),
+                            &mut s.auto_fill,
+                        );
+                    }),
+                    _ => cx.section(ui, tr("Updates"), |ui| {
+                        flag(
+                            ui,
+                            tr("Check for updates when Circuito starts"),
+                            tr("Looks for a new release in the background"),
+                            &mut s.check_updates,
+                        );
+                    }),
                 }
-
-                section(ui, look, tr("Language"));
-                ui.horizontal(|ui| {
-                    for (code, label) in
-                        [("auto", tr("System")), ("es", "Español"), ("en", "English")]
-                    {
-                        if ui.selectable_label(s.language == code, label).clicked() {
-                            s.language = code.to_owned();
-                            i18n::set(Lang::from_setting(code));
-                            changed = true;
-                        }
-                    }
-                });
-
-                section(ui, look, tr("Updates"));
-                changed |= ui
-                    .checkbox(
-                        &mut s.check_updates,
-                        tr("Check for updates when Circuito starts"),
-                    )
-                    .changed();
-
-                section(ui, look, tr("Board"));
-                changed |= ui
-                    .checkbox(
-                        &mut s.auto_fill,
-                        tr("Fill the pours again when the board is edited"),
-                    )
-                    .changed();
-
-                section(ui, look, tr("Simulation"));
-                changed |= ui
-                    .checkbox(
-                        &mut s.auto_run,
-                        tr("Run the analyses when a circuit opens or changes"),
-                    )
-                    .changed();
-                ui.label(
-                    RichText::new(tr(
-                        "Analyses run on a worker thread, so the window stays responsive.",
-                    ))
-                    .font(eng::caption())
-                    .color(color(look.palette.text_tertiary)),
-                );
-                section(ui, look, tr("Drawing"));
-                changed |= ui.checkbox(&mut s.show_grid, tr("Show the grid")).changed();
             });
+        });
+        ui.data_mut(|d| d.insert_temp(id, state));
     });
-    if changed {
+    if changed.get() {
         app.save_settings();
     }
     if closed || dismissed {
