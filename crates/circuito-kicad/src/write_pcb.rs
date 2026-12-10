@@ -574,6 +574,12 @@ pub fn export(board: &Board) -> Result<Export> {
         n: 0,
         warnings: Vec::new(),
     };
+    if board.rules.is_some() {
+        out.warn(
+            "the board's own design rules are not in the KiCad file (KiCad keeps its rules in the board setup and a rules file)"
+                .to_string(),
+        );
+    }
     let thickness = board
         .stackup
         .total_thickness()

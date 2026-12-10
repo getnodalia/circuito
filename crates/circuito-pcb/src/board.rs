@@ -554,6 +554,10 @@ pub struct Board {
     pub graphics: Vec<Graphic>,
     #[serde(default)]
     pub texts: Vec<TextItem>,
+    /// The design rules this board is checked against when they differ from the manufacturer
+    /// profile of its layer count. `None` means the profile's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rules: Option<crate::drc::Rules>,
 }
 
 fn check_text(s: &str, what: &str) -> Result<()> {
@@ -594,7 +598,21 @@ impl Board {
             keepouts: vec![],
             graphics: vec![],
             texts: vec![],
+            rules: None,
         })
+    }
+
+    /// The design rules to check this board against: its own when it carries some, otherwise the
+    /// generic profile for its layer count.
+    #[must_use]
+    pub fn design_rules(&self) -> crate::drc::Rules {
+        match &self.rules {
+            Some(r) => r.clone(),
+            None if self.copper_layers <= 2 => {
+                crate::drc::CapabilityProfile::generic_2layer().rules()
+            }
+            None => crate::drc::CapabilityProfile::generic_4layer().rules(),
+        }
     }
 
     /// The copper layers of this board, top to bottom.
@@ -655,6 +673,9 @@ impl Board {
             ));
         }
         self.stackup.validate(self.copper_layers)?;
+        if let Some(r) = &self.rules {
+            r.validate()?;
+        }
         for (what, n) in [
             ("nets", self.nets.len()),
             ("net classes", self.net_classes.len()),

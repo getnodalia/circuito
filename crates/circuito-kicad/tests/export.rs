@@ -464,3 +464,12 @@ fn net_tie_pad_groups_are_read_and_names_of_missing_pads_are_left_out() {
     let again = import(&export(&imported.board).unwrap().text, "tie").unwrap();
     assert_eq!(again.board.footprints[0].joined, fp.joined);
 }
+
+#[test]
+fn a_board_with_rules_of_its_own_says_kicad_does_not_get_them() {
+    let mut board = Board::new("r", 2).unwrap();
+    assert!(export(&board).unwrap().warnings.is_empty());
+    board.rules = Some(board.design_rules());
+    let w = export(&board).unwrap().warnings;
+    assert!(w.iter().any(|m| m.contains("design rules")), "{w:?}");
+}

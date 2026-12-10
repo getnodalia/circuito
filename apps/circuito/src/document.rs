@@ -582,7 +582,7 @@ pub fn board_profile(board: &Board) -> CapabilityProfile {
 pub fn check_board(board: &Board) -> (Option<drc::DrcReport>, Vec<String>) {
     let profile = board_profile(board);
     let mut warnings = Vec::new();
-    match drc::run_drc(board, &profile.rules()) {
+    match drc::run_drc(board, &board.design_rules()) {
         Ok(mut r) => {
             match drc::check_profile(board, &profile) {
                 Ok(extra) => r.violations.extend(extra),

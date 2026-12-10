@@ -657,6 +657,26 @@ pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open, asked: &mut Asked) {
                 ui.add_space(4.0);
                 ui.add(egui::Label::new(caption(look, v.message.clone())).wrap());
                 ui.add_space(10.0);
+                let fixes = circuito_pcb::drc::fix::suggest(board, v);
+                if !fixes.is_empty() {
+                    eng_ui::panel_header(ui, look, tr("Suggested fixes"), |_| {});
+                    for f in fixes {
+                        let label = pcbview::fix_label(&f);
+                        if ui.button(&label).clicked() {
+                            asked.board.push(BoardAction::Fix(f.clone()));
+                        }
+                        if f.weakens_rules() {
+                            ui.add(
+                                egui::Label::new(caption(
+                                    look,
+                                    tr("This loosens the check on this board; the rules are in Edit, Design rules."),
+                                ))
+                                .wrap(),
+                            );
+                        }
+                    }
+                    ui.add_space(10.0);
+                }
             }
             eng_ui::panel_header(ui, look, tr("Board"), |_| {});
             let pads: usize = board.footprints.iter().map(|f| f.pads.len()).sum();

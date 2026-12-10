@@ -33,6 +33,8 @@ pub enum Overlay {
     Preferences,
     Shortcuts(String),
     About,
+    /// The board's design rules, being edited (the draft is applied or dropped).
+    DesignRules(Box<circuito_pcb::drc::Rules>),
     /// A circuit with changes the file does not have is about to go.
     Unsaved(Pending),
 }
@@ -861,6 +863,19 @@ impl App {
     }
 
     /// A command that means something else on a board. Returns whether it was handled.
+    /// Open the design rules of the board shown for editing.
+    fn open_design_rules(&mut self) {
+        let rules = self
+            .ws
+            .active()
+            .and_then(|d| d.circuit.board.as_deref())
+            .map(circuito_pcb::board::Board::design_rules);
+        match rules {
+            Some(r) => self.overlay = Overlay::DesignRules(Box::new(r)),
+            None => self.toast(tr("The design rules belong to a board.")),
+        }
+    }
+
     fn board_command(&mut self, cmd: Cmd) -> bool {
         if self.ws.tab() != Tab::Board {
             return false;
@@ -1099,6 +1114,7 @@ impl App {
             | Cmd::RouteWalk
             | Cmd::RouteWalkAngle
             | Cmd::RouteShove => {}
+            Cmd::DesignRules => self.open_design_rules(),
             Cmd::ToggleScript => self.toggle(|s| &mut s.show_script),
             Cmd::Home => self.home = true,
             Cmd::FitView => {

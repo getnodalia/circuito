@@ -52,6 +52,7 @@ pub fn show(ctx: &egui::Context, app: &mut App, look: &Look) {
         Overlay::Preferences => preferences(ctx, app, look),
         Overlay::Shortcuts(filter) => shortcuts(ctx, look, filter),
         Overlay::About => about_window(ctx, app, look),
+        Overlay::DesignRules(rules) => design_rules(ctx, app, look, rules),
         Overlay::Unsaved(pending) => unsaved(ctx, app, look, pending),
     };
     // A command run from inside an overlay may have opened another one: keep that.
@@ -414,6 +415,156 @@ fn about_window(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
         (Overlay::None, true)
     } else {
         (Overlay::About, false)
+    }
+}
+
+// --- Design rules -------------------------------------------------------------------------------
+
+/// One number of the rules, in millimetres on the screen and nanometres in the rules.
+fn rule_mm(ui: &mut Ui, label: &str, nm: &mut i64) {
+    ui.label(label);
+    let mut mm = *nm as f64 / 1e6;
+    if ui
+        .add(
+            egui::DragValue::new(&mut mm)
+                .speed(0.005)
+                .range(0.0..=20.0)
+                .max_decimals(4)
+                .suffix(" mm"),
+        )
+        .changed()
+    {
+        *nm = (mm * 1e6).round() as i64;
+    }
+    ui.end_row();
+}
+
+fn design_rules(
+    ctx: &egui::Context,
+    app: &mut App,
+    look: &Look,
+    mut rules: Box<circuito_pcb::drc::Rules>,
+) -> Shown {
+    use circuito_pcb::drc::ViolationCode;
+    enum Answer {
+        Apply,
+        Profile,
+    }
+    let mut answer: Option<Answer> = None;
+    let mut closed = false;
+    let dismissed = modal(ctx, look, "circuito-design-rules", 560.0, false, |ui| {
+        closed = heading(ui, look, tr("Design rules"), "rules");
+        ui.label(
+            RichText::new(tr(
+                "The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.",
+            ))
+            .font(eng::caption())
+            .color(color(look.palette.text_secondary)),
+        );
+        egui::ScrollArea::vertical()
+            .id_salt("rules-scroll")
+            .auto_shrink([false, false])
+            .min_scrolled_height((ui.ctx().content_rect().height() - 240.0).clamp(200.0, 420.0))
+            .max_height((ui.ctx().content_rect().height() - 240.0).clamp(200.0, 420.0))
+            .show(ui, |ui| {
+                let r = &mut *rules;
+                section(ui, look, tr("Tracks"));
+                egui::Grid::new("rules-tracks")
+                    .num_columns(2)
+                    .spacing([16.0, 6.0])
+                    .show(ui, |ui| {
+                        rule_mm(ui, tr("Minimum track width"), &mut r.min_track_width);
+                    });
+                section(ui, look, tr("Clearance"));
+                egui::Grid::new("rules-clearance")
+                    .num_columns(2)
+                    .spacing([16.0, 6.0])
+                    .show(ui, |ui| {
+                        rule_mm(ui, tr("Track to track"), &mut r.clearance.track_track);
+                        rule_mm(ui, tr("Track to pad"), &mut r.clearance.track_pad);
+                        rule_mm(ui, tr("Track to via"), &mut r.clearance.track_via);
+                        rule_mm(ui, tr("Pad to pad"), &mut r.clearance.pad_pad);
+                        rule_mm(ui, tr("Pad to via"), &mut r.clearance.pad_via);
+                        rule_mm(ui, tr("Via to via"), &mut r.clearance.via_via);
+                        rule_mm(ui, tr("Pour to copper"), &mut r.clearance.zone_copper);
+                        rule_mm(ui, tr("Copper to board edge"), &mut r.copper_to_edge);
+                    });
+                section(ui, look, tr("Vias and holes"));
+                egui::Grid::new("rules-vias")
+                    .num_columns(2)
+                    .spacing([16.0, 6.0])
+                    .show(ui, |ui| {
+                        rule_mm(ui, tr("Minimum via diameter"), &mut r.min_via_diameter);
+                        rule_mm(ui, tr("Minimum via drill"), &mut r.min_via_drill);
+                        rule_mm(ui, tr("Minimum annular ring"), &mut r.min_annular_ring);
+                        rule_mm(ui, tr("Minimum drill"), &mut r.min_drill);
+                        rule_mm(ui, tr("Hole to hole"), &mut r.hole_to_hole);
+                    });
+                section(ui, look, tr("Silkscreen and mask"));
+                egui::Grid::new("rules-silk")
+                    .num_columns(2)
+                    .spacing([16.0, 6.0])
+                    .show(ui, |ui| {
+                        rule_mm(ui, tr("Silkscreen to pad"), &mut r.silk_to_pad);
+                        rule_mm(ui, tr("Minimum silkscreen width"), &mut r.min_silk_width);
+                        rule_mm(ui, tr("Minimum mask web"), &mut r.min_mask_web);
+                    });
+                section(ui, look, tr("Checks"));
+                ui.checkbox(&mut r.check_courtyards, tr("Courtyards must not overlap"));
+                ui.checkbox(&mut r.reject_acute_traces, tr("Report acute angles"));
+                ui.checkbox(&mut r.check_dangling, tr("Report dangling tracks"));
+                section(ui, look, tr("Rules switched off"));
+                ui.label(
+                    RichText::new(tr("A rule that is switched off reports nothing."))
+                        .font(eng::caption())
+                        .color(color(look.palette.text_tertiary)),
+                );
+                ui.add_space(4.0);
+                for code in ViolationCode::ALL {
+                    let mut off = r.disabled.contains(&code);
+                    if ui
+                        .checkbox(&mut off, circuito_app::pcbview::rule_title(code))
+                        .changed()
+                    {
+                        r.disabled.retain(|c| *c != code);
+                        if off {
+                            r.disabled.push(code);
+                        }
+                    }
+                }
+            });
+        ui.add_space(12.0);
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            if ui.button(tr("Apply")).clicked() {
+                answer = Some(Answer::Apply);
+            }
+            if ui.button(tr("Use the profile's rules")).clicked() {
+                answer = Some(Answer::Profile);
+            }
+            if ui.button(tr("Cancel")).clicked() {
+                closed = true;
+            }
+        });
+    });
+    if let Some(a) = answer {
+        let action = match a {
+            Answer::Apply => Some(rules.clone()),
+            Answer::Profile => None,
+        };
+        let said = app
+            .ws
+            .active_mut()
+            .map(|doc| doc.apply_board(circuito_app::boardedit::BoardAction::SetRules(action)));
+        if let Some(Err(e)) = said {
+            app.toast(e);
+            return (Overlay::DesignRules(rules), false);
+        }
+        return (Overlay::None, true);
+    }
+    if closed || dismissed {
+        (Overlay::None, true)
+    } else {
+        (Overlay::DesignRules(rules), false)
     }
 }
 

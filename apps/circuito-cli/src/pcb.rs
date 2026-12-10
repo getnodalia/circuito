@@ -43,6 +43,20 @@ fn default_profile(board: &Board) -> CapabilityProfile {
     }
 }
 
+/// The rules a command checks against: the profile the person named, else the board's own rules,
+/// else the generic profile for its layer count.
+fn rules_of(
+    board: &Board,
+    profile: &CapabilityProfile,
+    explicit: bool,
+) -> circuito_pcb::drc::Rules {
+    if explicit {
+        profile.rules()
+    } else {
+        board.design_rules()
+    }
+}
+
 fn severity_word(s: Severity) -> &'static str {
     match s {
         Severity::Error => "error",
@@ -79,6 +93,7 @@ pub(crate) fn cmd_drc(
         Ok(b) => b,
         Err(e) => return fail(err, &e),
     };
+    let explicit = profile.is_some();
     let profile = match profile {
         None => default_profile(&board),
         Some(n) => match find_profile(n) {
@@ -91,7 +106,7 @@ pub(crate) fn cmd_drc(
             }
         },
     };
-    let report = match drc::run_drc(&board, &profile.rules()) {
+    let report = match drc::run_drc(&board, &rules_of(&board, &profile, explicit)) {
         Ok(r) => r,
         Err(e) => return fail(err, &format!("{file}: {e}")),
     };
@@ -152,6 +167,7 @@ pub(crate) fn cmd_fill(
         Ok(b) => b,
         Err(e) => return fail(err, &e),
     };
+    let explicit = profile.is_some();
     let profile = match profile {
         None => default_profile(&board),
         Some(n) => match find_profile(n) {
@@ -168,7 +184,8 @@ pub(crate) fn cmd_fill(
         remove_islands: !keep_islands,
         ..circuito_pcb::fill::FillOptions::default()
     };
-    let reports = match circuito_pcb::fill::fill_zones(&mut board, &profile.rules(), &opts) {
+    let rules = rules_of(&board, &profile, explicit);
+    let reports = match circuito_pcb::fill::fill_zones(&mut board, &rules, &opts) {
         Ok(r) => r,
         Err(e) => return fail(err, &format!("{file}: {e}")),
     };
@@ -210,6 +227,121 @@ pub(crate) fn cmd_fill(
     0
 }
 
+pub(crate) fn cmd_fix(
+    file: &str,
+    output: &str,
+    code: Option<&str>,
+    relax: bool,
+    stdin: &mut dyn Read,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    use circuito_pcb::drc::fix::{apply, suggest};
+    let mut board = match load_board(file, stdin) {
+        Ok(b) => b,
+        Err(e) => return fail(err, &e),
+    };
+    let wanted = match code {
+        None => None,
+        Some(c) => match circuito_pcb::drc::ViolationCode::parse(c) {
+            Some(v) => Some(v),
+            None => {
+                return fail(
+                    err,
+                    &format!("--code: `{c}` is not a rule code (for example track.width)"),
+                )
+            }
+        },
+    };
+    let (mut done, mut weakened) = (0usize, 0usize);
+    // Each pass fixes the first finding anything can fix; the findings are asked for again after
+    // every fix, since one fix can clear or move others.
+    let mut skipped: Vec<circuito_pcb::drc::Violation> = Vec::new();
+    for _ in 0..10_000 {
+        let report = match drc::run_drc(&board, &board.design_rules()) {
+            Ok(r) => r,
+            Err(e) => return fail(err, &format!("{file}: {e}")),
+        };
+        let candidates: Vec<circuito_pcb::drc::Violation> = report
+            .violations
+            .into_iter()
+            .filter(|v| wanted.is_none_or(|c| v.code == c))
+            .filter(|v| !skipped.contains(v))
+            .collect();
+        let mut fixed = false;
+        for v in candidates {
+            for f in suggest(&board, &v) {
+                if f.weakens_rules() && !relax {
+                    continue;
+                }
+                let mut trial = board.clone();
+                if apply(&mut trial, &f).is_ok() {
+                    let _ = writeln!(out, "{file}: {}: {}", v.code.as_str(), describe_fix(&f));
+                    if f.weakens_rules() {
+                        weakened += 1;
+                    }
+                    board = trial;
+                    done += 1;
+                    fixed = true;
+                    break;
+                }
+            }
+            if fixed {
+                break;
+            }
+            skipped.push(v);
+        }
+        if !fixed {
+            break;
+        }
+    }
+    let json = match board.to_json() {
+        Ok(j) => j,
+        Err(e) => return fail(err, &format!("{file}: {e}")),
+    };
+    let path = Path::new(output);
+    let (dir, name) = match (path.parent(), path.file_name().and_then(|n| n.to_str())) {
+        (Some(d), Some(n)) => (
+            if d.as_os_str().is_empty() {
+                Path::new(".")
+            } else {
+                d
+            },
+            n,
+        ),
+        _ => return fail(err, &format!("{output} is not a file name")),
+    };
+    if let Err(e) = write_file(dir, name, &json) {
+        return fail(err, &e);
+    }
+    if weakened > 0 {
+        let _ = writeln!(
+            err,
+            "circuito: {weakened} rule(s) of the board were lowered; the board is now checked against the lower values"
+        );
+    }
+    let left = drc::run_drc(&board, &board.design_rules())
+        .map(|r| r.violations.len())
+        .unwrap_or(0);
+    let _ = writeln!(out, "{output}: {done} fix(es) made, {left} finding(s) left");
+    0
+}
+
+fn describe_fix(f: &circuito_pcb::drc::fix::Fix) -> String {
+    use circuito_pcb::drc::fix::Fix;
+    match f {
+        Fix::WidenTrack { track, to } => {
+            format!("track {} widened to {} mm", track.0, format_mm(*to))
+        }
+        Fix::GrowVia { via, to } => format!("via {} grown to {} mm", via.0, format_mm(*to)),
+        Fix::DeleteTrack { track } => format!("track {} deleted", track.0),
+        Fix::Reroute { track } => format!("track {} laid again round what was in its way", track.0),
+        Fix::RelaxRule { code, to } => {
+            format!("rule {} lowered to {} mm", code.as_str(), format_mm(*to))
+        }
+    }
+}
+
 /// What `route` was asked.
 pub(crate) struct RouteArgs<'a> {
     pub file: &'a str,
@@ -243,6 +375,7 @@ pub(crate) fn cmd_route(
         Ok(b) => b,
         Err(e) => return fail(err, &e),
     };
+    let explicit = a.profile.is_some();
     let profile = match a.profile {
         None => default_profile(&board),
         Some(n) => match find_profile(n) {
@@ -284,7 +417,7 @@ pub(crate) fn cmd_route(
         from,
         to,
     };
-    let rules = profile.rules();
+    let rules = rules_of(&board, &profile, explicit);
     let opts = WalkOptions {
         angles: if a.any_angle {
             Angles::Any

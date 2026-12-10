@@ -1557,3 +1557,54 @@ fn the_bom_follows_the_variant_and_the_gerbers_lose_the_paste() {
     let pos = std::fs::read_to_string(dir.join("amplifier-demo-pos.csv")).unwrap();
     assert!(!pos.lines().any(|l| l.starts_with("R2,")), "{pos}");
 }
+
+#[test]
+fn fix_widens_a_narrow_track_and_only_lowers_a_rule_when_asked() {
+    use circuito_pcb::board::Board;
+    // a narrow track in the sample board: widening it is a fix that changes copper
+    let mut board =
+        Board::from_json(&std::fs::read_to_string(sample_board_path()).unwrap()).unwrap();
+    let id = board.tracks.first().unwrap().id;
+    board.tracks.first_mut().unwrap().width = 100_000;
+    let src = scratch("narrow.circuito-pcb");
+    std::fs::write(&src, board.to_json().unwrap()).unwrap();
+    let before = run(&["drc", src.to_str().unwrap()]);
+    assert!(out(&before).contains("track.width"), "{}", out(&before));
+    let dst = scratch("narrow-fixed.circuito-pcb");
+    let o = run(&["fix", src.to_str().unwrap(), "-o", dst.to_str().unwrap()]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    let text = out(&o);
+    assert!(
+        text.contains(&format!("track {} widened", id.0)) && text.contains("0 finding(s) left"),
+        "{text}"
+    );
+    let after = run(&["drc", dst.to_str().unwrap()]);
+    assert_eq!(code(&after), 0, "{}", out(&after));
+
+    // a clearance finding that no copper fix clears stays unless --relax is given
+    let file = board_with_planted_violation("planted-fix.circuito-pcb");
+    let dst = scratch("planted-fixed.circuito-pcb");
+    let o = run(&["fix", &file, "-o", dst.to_str().unwrap()]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(!errtext(&o).contains("lowered"), "{}", errtext(&o));
+    let o = run(&[
+        "fix",
+        &file,
+        "-o",
+        dst.to_str().unwrap(),
+        "--code",
+        "clearance.track_track",
+        "--relax",
+    ]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    let after = run(&["drc", dst.to_str().unwrap()]);
+    let clearance_left = out(&after).contains("clearance.track_track");
+    assert!(
+        !clearance_left,
+        "the finding is gone after --relax: {}",
+        out(&after)
+    );
+    // an unknown code is a usage error, not a silent no-op
+    let o = run(&["fix", &file, "-o", dst.to_str().unwrap(), "--code", "nope"]);
+    assert_ne!(code(&o), 0);
+}

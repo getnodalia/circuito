@@ -10,6 +10,7 @@
 
 mod checks;
 mod connectivity;
+pub mod fix;
 pub mod index;
 pub mod items;
 mod misc;

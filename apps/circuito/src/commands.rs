@@ -75,6 +75,7 @@ pub enum Cmd {
     RouteWalk,
     RouteWalkAngle,
     RouteShove,
+    DesignRules,
     Home,
     FitView,
     ZoomIn,
@@ -119,7 +120,7 @@ const CMD_SHIFT: Modifiers = Modifiers {
 };
 
 impl Cmd {
-    pub const ALL: [Cmd; 57] = [
+    pub const ALL: [Cmd; 58] = [
         Cmd::New,
         Cmd::Open,
         Cmd::Save,
@@ -151,6 +152,7 @@ impl Cmd {
         Cmd::RouteWalk,
         Cmd::RouteWalkAngle,
         Cmd::RouteShove,
+        Cmd::DesignRules,
         Cmd::Home,
         Cmd::FitView,
         Cmd::ZoomIn,
@@ -211,6 +213,7 @@ impl Cmd {
             Cmd::RouteWalk => "draw.route_walk",
             Cmd::RouteWalkAngle => "draw.route_walk_angle",
             Cmd::RouteShove => "draw.route_shove",
+            Cmd::DesignRules => "board.design_rules",
             Cmd::ToggleScript => "view.script",
             Cmd::Reload => "file.reload",
             Cmd::CloseDocument => "file.close",
@@ -278,6 +281,7 @@ impl Cmd {
             Cmd::RouteWalk => "Route round obstacles",
             Cmd::RouteWalkAngle => "Walkaround at 45 degrees or any angle",
             Cmd::RouteShove => "Move tracks in the way aside",
+            Cmd::DesignRules => "Design rules…",
             Cmd::ToggleScript => "Show the code",
             Cmd::Reload => "Reload from disk",
             Cmd::CloseDocument => "Close circuit",
@@ -342,6 +346,7 @@ impl Cmd {
             | Cmd::RouteWalk
             | Cmd::RouteWalkAngle
             | Cmd::RouteShove => Category::Draw,
+            Cmd::DesignRules => Category::Edit,
             Cmd::FitView
             | Cmd::ZoomIn
             | Cmd::ZoomOut
@@ -418,7 +423,7 @@ impl Cmd {
             Cmd::ShowSimulation => s(CMD, Key::Num4),
             Cmd::Run => s(NONE, Key::F5),
             Cmd::RunAll => s(SHIFT, Key::F5),
-            Cmd::Stop | Cmd::ExportManufacturing => None,
+            Cmd::Stop | Cmd::ExportManufacturing | Cmd::DesignRules => None,
             Cmd::NextProblem => s(NONE, Key::F8),
             Cmd::PreviousProblem => s(SHIFT, Key::F8),
             Cmd::NextDocument => s(CMD, Key::Tab),
@@ -469,6 +474,7 @@ impl Cmd {
             Cmd::RouteWalk => "connector-curved",
             Cmd::RouteWalkAngle => "connector-elbow-arrow",
             Cmd::RouteShove => "move",
+            Cmd::DesignRules => "ruler",
             Cmd::ToggleScript => "code",
             Cmd::Reload => "refresh",
             Cmd::CloseDocument => "close",
@@ -640,6 +646,6 @@ mod tests {
     #[test]
     fn the_command_list_is_complete() {
         // Adding a command without listing it in ALL would leave it with no menu entry.
-        assert_eq!(Cmd::ALL.len(), 57);
+        assert_eq!(Cmd::ALL.len(), 58);
     }
 }
