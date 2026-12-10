@@ -269,7 +269,27 @@ struct Reader {
     variant_mode: bool,
     /// The line and parameter name of a `.step param` card.
     param_step: Option<ParamStep>,
+    /// Inside an ngspice `.control` block: the line it opened on and the commands that were not
+    /// run.
+    control: Option<Control>,
 }
+
+/// What is known about the `.control` block being read.
+struct Control {
+    line: usize,
+    ignored: Vec<String>,
+}
+
+/// Commands of an ngspice `.control` script that only show, save or set up output: dropping them
+/// changes nothing about what is simulated.
+const CONTROL_IGNORED: [&str; 24] = [
+    "plot", "print", "wrdata", "write", "echo", "quit", "exit", "display", "hardcopy", "gnuplot",
+    "save", "destroy", "remcirc", "rusage", "listing", "setplot", "settype", "unset", "set", "let",
+    "status", "version", "edit", "strcmp",
+];
+
+/// Analysis commands of a `.control` script that mean the same as the card of that name.
+const CONTROL_ANALYSES: [&str; 7] = ["op", "dc", "ac", "tran", "noise", "tf", "pz"];
 
 impl Reader {
     fn warn(&mut self, line: usize, message: impl Into<String>) {
@@ -532,6 +552,9 @@ impl Reader {
                 }
                 let spec = toks[3..].join(" ");
                 let source = Source::parse(&spec).map_err(|e| ParseError { line, message: format!("{name}: {e}") })?;
+                if source.wave.as_ref().is_some_and(circuito_core::source::Waveform::pulse_is_cut_by_period) {
+                    self.warn(line, format!("{name}: the PULSE period is shorter than rise + width + fall; the pulse is cut off at the period and starts over"));
+                }
                 if letter == 'V' {
                     self.add(line, Element::VSource { name, p, n, source })
                 } else {
@@ -685,12 +708,18 @@ impl Reader {
                 return err(line, format!(".model {name}: parameter {k} is given twice"));
             }
         }
-        if matches!(kind, ModelKind::Nmos | ModelKind::Pmos) {
+        // A model of another level (VBIC, HICUM, MEXTRAM, BSIM, ...) is a different set of
+        // equations: simulating it with level 1 would give a plausible but wrong answer.
+        if matches!(
+            kind,
+            ModelKind::Nmos | ModelKind::Pmos | ModelKind::Npn | ModelKind::Pnp | ModelKind::D
+        ) {
             if let Some(level) = m.params.get("LEVEL") {
                 if *level != 1.0 {
                     return err(
                         line,
-                        format!(".model {name}: only MOSFET level 1 is supported (LEVEL={level})"),
+                        format!(".model {name}: only level 1 of the {} model is supported (LEVEL={level})",
+                            kind.keyword()),
                     );
                 }
             }
@@ -1152,6 +1181,61 @@ impl Reader {
         Ok(())
     }
 
+    /// One line of an ngspice `.control` script. Only what has the meaning of a card is taken
+    /// (the analyses and `meas`); commands that show or save results are dropped and named in one
+    /// warning; anything that could change the circuit or run it again with other values is an
+    /// error, because dropping it would simulate something other than what the script runs.
+    fn control_line(&mut self, line: usize, text: &str) -> Result<(), ParseError> {
+        let toks = tokens(text);
+        let Some(first) = toks.first() else {
+            return Ok(());
+        };
+        let word = first.to_lowercase();
+        if word == ".endc" {
+            if let Some(c) = self.control.take() {
+                if !c.ignored.is_empty() {
+                    let mut names = c.ignored;
+                    names.sort();
+                    names.dedup();
+                    names.truncate(10);
+                    self.warn(
+                        c.line,
+                        format!(
+                            ".control script: only its analyses and .meas were taken; these commands were not run: {}",
+                            names.join(", ")
+                        ),
+                    );
+                }
+            }
+            return Ok(());
+        }
+        if CONTROL_ANALYSES.contains(&word.as_str()) {
+            let card = format!(".{text}");
+            let ctoks = tokens(&card);
+            return self.dot(line, &card, &ctoks);
+        }
+        if word == "run" {
+            return Ok(());
+        }
+        if word == "meas" || word == "measure" {
+            let card = format!(".{text}");
+            let ctoks = tokens(&card);
+            return self.dot(line, &card, &ctoks);
+        }
+        if CONTROL_IGNORED.contains(&word.as_str()) {
+            if let Some(c) = self.control.as_mut() {
+                c.ignored.push(word);
+            }
+            return Ok(());
+        }
+        err(
+            line,
+            format!(
+                ".control command `{first}` is not supported: a script that changes the circuit, loops or runs it again with other values is not run, so it is refused rather than simulated as something else"
+            ),
+        )
+    }
+
     fn dot(&mut self, line: usize, raw: &str, toks: &[String]) -> Result<(), ParseError> {
         let cmd = toks[0].to_lowercase();
         match cmd.as_str() {
@@ -1246,7 +1330,22 @@ impl Reader {
                 }
                 self.step(line, toks)
             }
-            ".global" | ".disto" | ".func" | ".if" | ".control" => err(
+            ".control" => {
+                if self.current.is_some() {
+                    return err(line, ".control is not allowed inside .subckt");
+                }
+                self.control = Some(Control {
+                    line,
+                    ignored: Vec::new(),
+                });
+                Ok(())
+            }
+            ".endc" => err(line, ".endc without a matching .control"),
+            ".csparam" => {
+                self.warn(line, ".csparam is ignored: it defines a value for ngspice's control scripts, which are not run");
+                Ok(())
+            }
+            ".global" | ".disto" | ".func" | ".if" => err(
                 line,
                 format!("{cmd} is not supported by this version"),
             ),
@@ -1601,6 +1700,7 @@ fn read(
         overrides: overrides.clone(),
         variant_mode,
         param_step: None,
+        control: None,
     };
     // Pre-scan: model kinds (for the optional substrate field of Q cards).
     for l in &lines {
@@ -1641,6 +1741,10 @@ fn read(
             }
             continue;
         }
+        if r.control.is_some() {
+            r.control_line(l.line, &l.text)?;
+            continue;
+        }
         let is_param = l
             .text
             .get(..6)
@@ -1664,6 +1768,9 @@ fn read(
             def.line,
             format!(".subckt {name} is never closed with .ends"),
         );
+    }
+    if let Some(c) = r.control.take() {
+        return err(c.line, ".control is never closed with .endc");
     }
     let mut unused: Vec<(usize, String)> = r
         .defs

@@ -94,9 +94,20 @@ pub(crate) fn pin_map(text: &str) -> Vec<(String, String)> {
 pub(crate) fn source_text(
     kind: Option<&str>,
     params: &[(String, String)],
+    value: Option<&str>,
 ) -> Result<String, String> {
     let get = |k: &str| param(params, k);
-    let or0 = |k: &str| get(k).unwrap_or("0").to_string();
+    // A plain DC source (`Simulation_SPICE:VDC`, `IDC`) keeps its level in the Value field.
+    let is_dc = kind.is_none_or(|k| k.eq_ignore_ascii_case("DC"));
+    let value = value
+        .map(str::trim)
+        .filter(|v| is_dc && circuito_core::value::parse_value(v).is_ok());
+    let or0 = |k: &str| {
+        get(k)
+            .or(if k == "dc" { value } else { None })
+            .unwrap_or("0")
+            .to_string()
+    };
     let ac = get("ac").map(|a| format!(" AC {a}")).unwrap_or_default();
     match kind
         .map_or_else(|| "DC".to_string(), str::to_uppercase)
@@ -167,20 +178,37 @@ mod tests {
     fn sources_become_spice_text() {
         let p = parse_params("dc=0 ampl=1 f=1k ac=1");
         assert_eq!(
-            source_text(Some("SIN"), &p).as_deref(),
+            source_text(Some("SIN"), &p, None).as_deref(),
             Ok("DC 0 AC 1 SIN(0 1 1k 0 0 0)")
         );
         let p = parse_params("y1=0 y2=5 td=1m tr=1n tf=1n tw=1u per=2u");
         assert_eq!(
-            source_text(Some("PULSE"), &p).as_deref(),
+            source_text(Some("PULSE"), &p, None).as_deref(),
             Ok("DC 0 PULSE(0 5 1m 1n 1n 1u 2u)")
         );
         assert_eq!(
-            source_text(None, &parse_params("dc=5")).as_deref(),
+            source_text(None, &parse_params("dc=5"), None).as_deref(),
             Ok("DC 5")
         );
-        assert!(source_text(Some("DCDRIVER"), &[]).is_err());
-        assert!(source_text(Some("SIN"), &[]).is_err());
+        assert!(source_text(Some("DCDRIVER"), &[], None).is_err());
+        assert!(source_text(Some("SIN"), &[], None).is_err());
+        // The level of a plain DC source is its Value; Sim.Params wins; other types ignore it.
+        assert_eq!(
+            source_text(Some("DC"), &[], Some("12V")).as_deref(),
+            Ok("DC 12V")
+        );
+        assert_eq!(
+            source_text(None, &parse_params("dc=3"), Some("12V")).as_deref(),
+            Ok("DC 3")
+        );
+        assert_eq!(
+            source_text(Some("DC"), &[], Some("VDC")).as_deref(),
+            Ok("DC 0")
+        );
+        assert_eq!(
+            source_text(Some("PWL"), &parse_params("pwl=\"0 0 1 1\""), Some("5V")).as_deref(),
+            Ok("DC 0 PWL(0 0 1 1)")
+        );
     }
 
     #[test]

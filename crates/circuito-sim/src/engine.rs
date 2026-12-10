@@ -84,6 +84,9 @@ pub(crate) struct Ctx<'a> {
     pub limit: bool,
     /// Hold the `.ic` node voltages (the initial point of a transient).
     pub pin_ic: bool,
+    /// The starting point of a transient: a source with a waveform takes the waveform's value at
+    /// `t = 0`, not its `DC` value (which only the `.op` and `.dc` analyses use).
+    pub tran_start: bool,
 }
 
 impl<'a> Ctx<'a> {
@@ -99,6 +102,7 @@ impl<'a> Ctx<'a> {
             sweep: None,
             limit: true,
             pin_ic: false,
+            tran_start: false,
         }
     }
     fn beta_of(&self, k: usize) -> f64 {
@@ -215,7 +219,7 @@ impl Circuit {
                 return val * ctx.scale;
             }
         }
-        let raw = if ctx.mode == Mode::Dc {
+        let raw = if ctx.mode == Mode::Dc && !ctx.tran_start {
             s.dc_value()
         } else {
             s.value_at(ctx.t)

@@ -490,3 +490,18 @@ fn ic_and_nodeset_are_checked_when_they_are_read() {
     );
     assert_eq!(again.netlist.nodesets, p.netlist.nodesets);
 }
+
+#[test]
+fn a_transient_starts_from_the_waveform_at_zero_not_from_the_dc_value() {
+    // The rule of SPICE (checked against ngspice 42 on its own PWL example): the `DC` value is for
+    // `.op` and `.dc`; the starting point of a `.tran` takes the waveform at t = 0.
+    // A PWL source that holds 5 V with DC 0 charges nothing: the capacitor starts at 5 V and stays.
+    let text = "hold\nV1 in 0 DC 0 PWL(0 5 1 5)\nR1 in out 1k\nC1 out 0 1u\n.tran 10u 5m\n";
+    let res = run(text);
+    let v = col(&res.table, "V(out)");
+    assert_close(v[0], 5.0, 1e-9, 0.0, "starts at the waveform's value");
+    assert!(v.iter().all(|x| (x - 5.0).abs() < 1e-6), "and stays there");
+    // The same source in `.op` still uses its DC value.
+    let op = run("hold\nV1 in 0 DC 0 PWL(0 5 1 5)\nR1 in out 1k\n.op\n");
+    assert_close(col(&op.table, "V(out)")[0], 0.0, 1e-12, 0.0, ".op uses DC");
+}
