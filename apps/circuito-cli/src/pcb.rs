@@ -384,14 +384,72 @@ fn write_file(dir: &Path, name: &str, content: &str) -> Result<(), String> {
     Ok(())
 }
 
-pub(crate) fn cmd_gerber(
+/// The board as the chosen build populates it. `schematic` is read from the file it names (never
+/// from standard input, which the board may be using).
+fn fitted_board(
     file: &str,
-    out_dir: &str,
+    board: Board,
+    schematic: Option<&str>,
+    variant: Option<&str>,
+    err: &mut dyn Write,
+) -> Result<Board, String> {
+    let Some(schematic) = schematic else {
+        return Ok(board);
+    };
+    if schematic == "-" {
+        return Err("--schematic cannot be read from standard input".into());
+    }
+    let (fitting, warnings) =
+        load::fitting_from_schematic(schematic, variant, &mut std::io::empty())?;
+    for w in warnings {
+        let _ = writeln!(err, "circuito: warning: {schematic}: {w}");
+    }
+    for r in fitting.unknown_references(&board) {
+        let _ = writeln!(
+            err,
+            "circuito: warning: {file}: {schematic} names {r}, which is not on the board"
+        );
+    }
+    Ok(fitting.apply(&board))
+}
+
+pub(crate) fn cmd_bom(
+    file: &str,
+    output: Option<&str>,
+    schematic: Option<&str>,
+    variant: Option<&str>,
     stdin: &mut dyn Read,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
-    let board = match load_board(file, stdin) {
+    let board = match load_board(file, stdin)
+        .and_then(|b| fitted_board(file, b, schematic, variant, err))
+    {
+        Ok(b) => b,
+        Err(e) => return fail(err, &e),
+    };
+    let csv = match circuito_pcb::assembly::bom_csv(&board) {
+        Ok(c) => c,
+        Err(e) => return fail(err, &format!("{file}: {e}")),
+    };
+    match crate::with_output(output, out, &mut |w| w.write_all(csv.as_bytes())) {
+        Ok(()) => 0,
+        Err(e) => fail(err, &e),
+    }
+}
+
+pub(crate) fn cmd_gerber(
+    file: &str,
+    out_dir: &str,
+    schematic: Option<&str>,
+    variant: Option<&str>,
+    stdin: &mut dyn Read,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let board = match load_board(file, stdin)
+        .and_then(|b| fitted_board(file, b, schematic, variant, err))
+    {
         Ok(b) => b,
         Err(e) => return fail(err, &e),
     };

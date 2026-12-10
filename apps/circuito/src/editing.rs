@@ -9,6 +9,7 @@ use circuito_core::edit::{self, Clip, Item, Items, RenameError};
 use circuito_core::library::Library;
 use circuito_core::netlist::Analysis;
 use circuito_core::schematic::{Label, LabelScope, NoConnect, Point, Rotation, Schematic, Sheet};
+use circuito_core::schematic::{PartChange, Variant};
 use circuito_script::{apply, design_of, parse, print, PrintOptions};
 
 use crate::geometry::Selection;
@@ -106,6 +107,16 @@ pub enum Action {
     Analysis(Option<usize>, String),
     /// Remove analysis `n`.
     RemoveAnalysis(usize),
+    /// Show and simulate the schematic as built in the variant (`None`: as drawn).
+    SelectVariant(Option<String>),
+    /// Add an empty variant and switch to it.
+    NewVariant(String),
+    /// Remove the variant in use.
+    RemoveVariant,
+    /// Whether the selected part is fitted in the variant in use (`None`: as drawn).
+    VariantFitted(Option<bool>),
+    /// The value the selected part has in the variant in use (`None`: as drawn).
+    VariantValue(Option<String>),
 }
 
 /// How far a pasted copy lands from the original, in grid units.
@@ -548,7 +559,104 @@ impl Open {
                 })
                 .map(|_| ())
                 .ok_or_else(nothing),
+            Action::SelectVariant(name) => {
+                let known = |n: &str| {
+                    self.circuit
+                        .schematic
+                        .as_ref()
+                        .is_some_and(|s| s.variant(n).is_some())
+                };
+                if name.as_deref().is_some_and(|n| !known(n)) {
+                    return Err(nothing());
+                }
+                if self.circuit.variant != name {
+                    self.circuit.variant = name;
+                    // Not a change to the drawing: the file stays as it is, the results go.
+                    self.derived_rev = u64::MAX;
+                }
+                Ok(())
+            }
+            Action::NewVariant(name) => {
+                let name = name.trim().to_owned();
+                if name.is_empty() {
+                    return Err(tr("A name cannot be empty").to_owned());
+                }
+                if self
+                    .circuit
+                    .schematic
+                    .as_ref()
+                    .is_some_and(|s| s.variant(&name).is_some())
+                {
+                    return Err(trf("A variant called {} already exists", &[&name]));
+                }
+                if self
+                    .circuit
+                    .schematic
+                    .as_ref()
+                    .is_some_and(|s| s.variants.len() >= circuito_core::schematic::MAX_VARIANTS)
+                {
+                    return Err(tr("There are too many variants").to_owned());
+                }
+                self.edit("Add a variant", None, |s, _, _| {
+                    s.variants.push(Variant::new(&name));
+                })
+                .ok_or_else(nothing)?;
+                self.circuit.variant = Some(name);
+                self.derived_rev = u64::MAX;
+                Ok(())
+            }
+            Action::RemoveVariant => {
+                let name = self.circuit.variant.clone().ok_or_else(nothing)?;
+                self.edit("Remove a variant", None, |s, _, _| {
+                    s.variants.retain(|v| !v.name.eq_ignore_ascii_case(&name));
+                })
+                .ok_or_else(nothing)?;
+                self.circuit.variant = None;
+                Ok(())
+            }
+            Action::VariantFitted(fitted) => {
+                self.change_variant(part, "Change a variant", |c| c.fitted = fitted)
+            }
+            Action::VariantValue(value) => {
+                let value = value.filter(|v| !v.trim().is_empty());
+                self.change_variant(part, "Change a variant", move |c| c.value = value)
+            }
         }
+    }
+
+    /// Change what the variant in use does to the selected part.
+    fn change_variant(
+        &mut self,
+        part: Option<usize>,
+        label: &str,
+        f: impl FnOnce(&mut PartChange),
+    ) -> Result<(), String> {
+        let k = part.ok_or_else(nothing)?;
+        let name = self.circuit.variant.clone().ok_or_else(nothing)?;
+        self.edit(label, None, |s, sheet, _| {
+            let Some(refdes) = s
+                .sheets
+                .get(sheet)
+                .and_then(|sh| sh.parts.get(k))
+                .map(|p| p.refdes.clone())
+            else {
+                return;
+            };
+            let Some(v) = s
+                .variants
+                .iter_mut()
+                .find(|v| v.name.eq_ignore_ascii_case(&name))
+            else {
+                return;
+            };
+            let mut change = v.changes.remove(&refdes).unwrap_or_default();
+            f(&mut change);
+            if !change.is_empty() {
+                v.changes.insert(refdes, change);
+            }
+        })
+        .map(|_| ())
+        .ok_or_else(nothing)
     }
 
     fn change_part(
@@ -1005,5 +1113,90 @@ mod tests {
         let pins = edit::pin_points(&lib, part);
         assert_eq!(pins.len(), 3);
         assert!(pins.contains(&at(22, 26)), "{pins:?}");
+    }
+
+    fn net_value(o: &Open, net: &str) -> Option<f64> {
+        let x = o.circuit.extraction.as_deref()?;
+        let text = x.netlist.to_string();
+        text.lines()
+            .find_map(|l| {
+                let w: Vec<&str> = l.split_whitespace().collect();
+                (w.first() == Some(&"R2") && w.get(1) == Some(&net))
+                    .then(|| w.get(3).map(|v| v.to_string()))
+            })
+            .flatten()
+            .and_then(|v| circuito_core::parse_value(&v).ok())
+    }
+
+    #[test]
+    fn a_variant_is_a_build_that_the_netlist_and_the_undo_follow() {
+        let mut ws = Workspace::new(None);
+        ws.open(Circuit::sample(Sample::Divider));
+        let mut o = ws.take_active_for_test();
+        o.refresh();
+        assert_eq!(net_value(&o, "out"), Some(2200.0));
+        o.apply(Action::NewVariant("Wide".into())).unwrap();
+        o.refresh();
+        assert_eq!(o.circuit.variant.as_deref(), Some("Wide"));
+        assert!(
+            o.apply(Action::NewVariant("wide".into())).is_err(),
+            "names are unique"
+        );
+        assert!(o.apply(Action::NewVariant("  ".into())).is_err());
+        // Pick R2 and give it another value in the variant only.
+        let r2 = o.circuit.schematic.as_ref().unwrap().sheets[0]
+            .parts
+            .iter()
+            .position(|p| p.refdes == "R2")
+            .unwrap();
+        o.set_items(Items::from([Item::Part(r2)]));
+        o.apply(Action::VariantValue(Some("10k".into()))).unwrap();
+        o.refresh();
+        assert_eq!(net_value(&o, "out"), Some(10_000.0));
+        let drawn = &o.circuit.schematic.as_ref().unwrap().sheets[0].parts[r2];
+        assert_eq!(drawn.value, "2.2k", "the drawing itself is not touched");
+        // Back to the drawing, and to the variant again.
+        o.apply(Action::SelectVariant(None)).unwrap();
+        o.refresh();
+        assert_eq!(net_value(&o, "out"), Some(2200.0));
+        assert!(!o.dirty() || o.history.can_undo());
+        o.apply(Action::SelectVariant(Some("Wide".into()))).unwrap();
+        o.refresh();
+        assert_eq!(net_value(&o, "out"), Some(10_000.0));
+        // Not fitted: R2 leaves the netlist; clearing the change restores it.
+        o.apply(Action::VariantFitted(Some(false))).unwrap();
+        o.refresh();
+        assert_eq!(net_value(&o, "out"), None);
+        assert_eq!(o.circuit.extraction.as_deref().unwrap().not_fitted, ["R2"]);
+        o.undo();
+        o.refresh();
+        assert_eq!(net_value(&o, "out"), Some(10_000.0));
+        // An unknown variant is refused and removing the one in use goes back to the drawing.
+        assert!(o.apply(Action::SelectVariant(Some("nope".into()))).is_err());
+        o.apply(Action::RemoveVariant).unwrap();
+        o.refresh();
+        assert!(o.circuit.variant.is_none());
+        assert!(o.circuit.schematic.as_ref().unwrap().variants.is_empty());
+        assert_eq!(net_value(&o, "out"), Some(2200.0));
+    }
+
+    #[test]
+    fn the_fitted_switch_of_a_part_writes_the_dnp_field() {
+        let mut ws = Workspace::new(None);
+        ws.open(Circuit::sample(Sample::Divider));
+        let mut o = ws.take_active_for_test();
+        o.set_items(Items::from([Item::Part(1)]));
+        o.apply(Action::Field("dnp".into(), "yes".into())).unwrap();
+        o.refresh();
+        assert_eq!(o.circuit.extraction.as_deref().unwrap().not_fitted.len(), 1);
+        o.apply(Action::RemoveField("dnp".into())).unwrap();
+        o.refresh();
+        assert!(o
+            .circuit
+            .extraction
+            .as_deref()
+            .unwrap()
+            .not_fitted
+            .is_empty());
     }
 }

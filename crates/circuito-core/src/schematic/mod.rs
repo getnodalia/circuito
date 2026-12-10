@@ -12,8 +12,10 @@
 
 pub mod builder;
 mod nets;
+pub mod variant;
 
 pub use nets::{resolve_nets, LabelRef, Net, NetResolution, NetWarning, PinRef, PortRef};
+pub use variant::{Applied, PartChange, Variant, DNP_FIELD, MAX_VARIANTS};
 
 use crate::library::{Library, PartDef, Shape};
 use crate::netlist::{Analysis, Model};
@@ -67,6 +69,17 @@ pub enum SchematicError {
     /// A limit on counts, lengths or coordinates is exceeded.
     #[error("{0}")]
     Limit(String),
+    /// A variant was asked for by a name the schematic does not have.
+    #[error(
+        "no variant called `{name}`; the schematic has: {}",
+        list_names(available)
+    )]
+    UnknownVariant {
+        /// The name asked for.
+        name: String,
+        /// The variants there are.
+        available: Vec<String>,
+    },
     /// A part refers to a library symbol that does not exist.
     #[error("part {refdes} uses unknown library symbol `{lib_id}`")]
     UnknownPart {
@@ -75,6 +88,14 @@ pub enum SchematicError {
         /// Missing symbol id.
         lib_id: String,
     },
+}
+
+fn list_names(v: &[String]) -> String {
+    if v.is_empty() {
+        "none".into()
+    } else {
+        v.join(", ")
+    }
 }
 
 /// A grid point.
@@ -271,6 +292,9 @@ pub struct Schematic {
     /// Analyses to run on the extracted netlist.
     #[serde(default)]
     pub analyses: Vec<Analysis>,
+    /// Builds of the same design that differ in fitted parts, values or models.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub variants: Vec<Variant>,
 }
 
 impl Default for Schematic {
@@ -293,6 +317,7 @@ impl Schematic {
             symbols: Vec::new(),
             models: Vec::new(),
             analyses: Vec::new(),
+            variants: Vec::new(),
         }
     }
 
@@ -442,6 +467,7 @@ impl Schematic {
         };
         text("title", &self.title)?;
         self.check_symbols(&text)?;
+        self.check_variants(&text)?;
         for m in &self.models {
             text("model name", &m.name)?;
             if m.params.len() > 1000 {

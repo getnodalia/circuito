@@ -21,6 +21,7 @@ pub mod edit;
 pub mod error;
 pub mod excellon;
 pub mod fill;
+pub mod fitting;
 pub mod font;
 pub mod geom;
 pub mod gerber;
