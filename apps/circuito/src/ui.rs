@@ -20,7 +20,7 @@ use crate::panels::HomeAction;
 use crate::widgets::icon_button;
 use crate::{canvas, chrome, codepane, inspector, overlays, palette, panels};
 
-const RIBBON_H: f32 = 84.0;
+const RIBBON_H: f32 = 84.0 + layout::RIBBON_TABS + 4.0;
 const MIN_CENTER: f32 = 440.0;
 const RESULTS_H: f32 = 330.0;
 
@@ -52,6 +52,21 @@ pub fn show(ui: &mut Ui, app: &mut App) {
         pos2(full.right() - gap, title.bottom() + RIBBON_H),
     );
     island(ui, &look, ribbon, "ribbon", |ui| {
+        let board = app.ws.active().is_some_and(|d| d.circuit.board.is_some());
+        let tabs = [Cmd::ShowSchematic, Cmd::ShowNetlist, Cmd::ShowProblems, Cmd::ShowSimulation];
+        let shown = if board { &tabs[..3] } else { &tabs[..] };
+        let names: Vec<&str> = shown.iter().map(|c| tab_label(*c)).collect();
+        let open = match (app.home, app.ws.tab()) {
+            (true, _) => None,
+            (false, Tab::Schematic) => Some(0),
+            (false, Tab::Netlist) => Some(1),
+            (false, _) => Some(0),
+        };
+        if let Some(i) = eng::ribbon_tabs(ui, &look, &names, open, |_| {}) {
+            if let Some(cmd) = shown.get(i) {
+                cmds.push(*cmd);
+            }
+        }
         ribbon_tools(ui, &look, app, &mut cmds)
     });
 
@@ -244,12 +259,6 @@ fn centre_content(
     if has_drawing {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
-            if eng::ribbon_tab(ui, look, tr("Schematic"), tab == Tab::Schematic).clicked() {
-                cmds.push(Cmd::ShowSchematic);
-            }
-            if eng::ribbon_tab(ui, look, tr("Netlist"), tab == Tab::Netlist).clicked() {
-                cmds.push(Cmd::ShowNetlist);
-            }
             if let Some(doc) = app.ws.active() {
                 if let Some(s) = &doc.circuit.schematic {
                     if let Some(sheet) = s.sheets.get(doc.sheet) {
@@ -569,6 +578,16 @@ fn ribbon_arrows(
             ui.ctx().data_mut(|d| d.insert_temp(offset_id, next));
             ui.ctx().request_repaint();
         }
+    }
+}
+
+/// The workspace tab for a view command.
+fn tab_label(cmd: Cmd) -> &'static str {
+    match cmd {
+        Cmd::ShowSchematic => tr("Schematic"),
+        Cmd::ShowNetlist => tr("Netlist"),
+        Cmd::ShowProblems => tr("Rules check"),
+        _ => tr("Simulation"),
     }
 }
 
