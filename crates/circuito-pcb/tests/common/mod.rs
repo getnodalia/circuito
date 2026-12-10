@@ -157,6 +157,7 @@ pub fn footprint(b: &mut Board, reference: &str, at: Point, side: Side, pads: Ve
         texts: vec![],
         exclude_from_bom: false,
         exclude_from_pos: false,
+        joined: Vec::new(),
     });
     id
 }

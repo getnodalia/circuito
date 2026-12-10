@@ -633,6 +633,35 @@ mod tests {
     }
 
     #[test]
+    fn a_jumper_between_two_labels_makes_them_one_node_and_is_not_a_part() {
+        let mut b = Builder::new("linked");
+        let v = b.place("V", "V1", "10", 0, 0);
+        let r1 = b.place("R", "R1", "1k", 20, 0);
+        let jp = b.place("JUMPER", "JP1", "", 30, 0);
+        let r2 = b.place("R", "R2", "2.2k", 40, 0);
+        b.power_pin(v, "2", "GND");
+        b.power_pin(r2, "2", "0");
+        b.label_pin(v, "1", "IN");
+        b.label_pin(r1, "1", "IN");
+        b.label_pin(r1, "2", "A");
+        b.label_pin(jp, "1", "A");
+        b.label_pin(jp, "2", "B");
+        b.label_pin(r2, "1", "B");
+        let x = extract(&b.build()).unwrap();
+        let text = x.netlist.to_string();
+        assert!(!text.contains("JP1"), "{text}");
+        // one node carries both names; both resistors name the same one
+        let r1_out = text.lines().find(|l| l.starts_with("R1 ")).unwrap();
+        let r2_in = text.lines().find(|l| l.starts_with("R2 ")).unwrap();
+        assert_eq!(
+            r1_out.split_whitespace().nth(2),
+            r2_in.split_whitespace().nth(1),
+            "{text}"
+        );
+        x.netlist.validate().unwrap();
+    }
+
+    #[test]
     fn extraction_is_deterministic() {
         let a = extract(&divider()).unwrap().netlist.to_string();
         let b = extract(&divider()).unwrap().netlist.to_string();

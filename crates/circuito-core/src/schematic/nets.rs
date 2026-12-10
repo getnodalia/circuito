@@ -202,6 +202,7 @@ pub fn resolve_nets(s: &Schematic, lib: &Library) -> Result<NetResolution, Schem
     let mut res = NetResolution::default();
     // Item ids: wires first per sheet, then pins, labels, ports, in sheet order.
     let mut sheet_items: Vec<SheetItems> = Vec::new();
+    let mut inner_joins: Vec<(usize, usize)> = Vec::new();
     for (si, sh) in s.sheets.iter().enumerate() {
         let mut si_items = SheetItems::default();
         for wi in 0..sh.wires.len() {
@@ -215,6 +216,7 @@ pub fn resolve_nets(s: &Schematic, lib: &Library) -> Result<NetResolution, Schem
                         refdes: part.refdes.clone(),
                         lib_id: part.lib_id.clone(),
                     })?;
+            let first_pin = items.len();
             for (k, pd) in def.pins.iter().enumerate() {
                 let off = transform(pd.position, part.rotation, part.mirror);
                 let at = Point::new(
@@ -229,6 +231,15 @@ pub fn resolve_nets(s: &Schematic, lib: &Library) -> Result<NetResolution, Schem
                 res.pin_points.insert(r, at);
                 si_items.pins.push((items.len(), at));
                 items.push(Item::Pin(r));
+            }
+            for set in &def.joined {
+                let mut ids = set
+                    .iter()
+                    .filter_map(|n| def.pins.iter().position(|pd| pd.number == n.as_str()))
+                    .map(|k| first_pin + k);
+                if let Some(head) = ids.next() {
+                    inner_joins.extend(ids.map(|id| (head, id)));
+                }
             }
         }
         for (li, l) in sh.labels.iter().enumerate() {
@@ -248,6 +259,10 @@ pub fn resolve_nets(s: &Schematic, lib: &Library) -> Result<NetResolution, Schem
         sheet_items.push(si_items);
     }
     let mut dsu = Dsu::new(items.len());
+    // Pins a part joins inside itself are one net from the start.
+    for (a, b) in &inner_joins {
+        dsu.union(*a, *b);
+    }
 
     // Name groups: key -> first item.
     let mut local_names: HashMap<(usize, String), usize> = HashMap::new();
@@ -532,6 +547,43 @@ mod tests {
             part,
             pin,
         }]
+    }
+
+    #[test]
+    fn a_jumper_and_a_net_tie_join_their_two_pins_into_one_net() {
+        // R1 sits left, R2 right; a jumper between them, wired pin to pin.
+        let mut jp = res_part("JP1", 10, 0);
+        jp.lib_id = "JUMPER".into();
+        let sh = Sheet {
+            parts: vec![res_part("R1", 0, 0), jp, res_part("R2", 20, 0)],
+            wires: vec![
+                wire(&[(0, 4), (0, 6), (10, 6), (10, -4)]),
+                wire(&[(10, 4), (10, 6), (20, 6), (20, -4)]),
+            ],
+            ..Sheet::default()
+        };
+        let r = resolve(&schem(sh));
+        // the jumper's pins are one net, and so are the resistors it links
+        assert_eq!(net(&r, 1, 0), net(&r, 1, 1));
+        assert_eq!(net(&r, 0, 1), net(&r, 2, 0));
+        assert_ne!(net(&r, 0, 0), net(&r, 2, 1));
+        // a net tie does the same, and a plain two-pin part (a resistor) does not
+        let mut nt = res_part("NT1", 10, 0);
+        nt.lib_id = "NETTIE".into();
+        let sh = Sheet {
+            parts: vec![res_part("R1", 0, 0), nt],
+            wires: vec![wire(&[(0, 4), (0, 6), (10, 6), (10, -4)])],
+            ..Sheet::default()
+        };
+        let r = resolve(&schem(sh));
+        assert_eq!(net(&r, 1, 0), net(&r, 1, 1));
+        let sh = Sheet {
+            parts: vec![res_part("R1", 0, 0), res_part("R9", 10, 0)],
+            wires: vec![wire(&[(0, 4), (0, 6), (10, 6), (10, -4)])],
+            ..Sheet::default()
+        };
+        let r = resolve(&schem(sh));
+        assert_ne!(net(&r, 1, 0), net(&r, 1, 1));
     }
 
     #[test]

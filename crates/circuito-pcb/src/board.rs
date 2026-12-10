@@ -253,6 +253,10 @@ pub struct Footprint {
     pub exclude_from_bom: bool,
     #[serde(default)]
     pub exclude_from_pos: bool,
+    /// Groups of pad numbers the part joins inside itself (a jumper, a net tie): the pads of one
+    /// group are one terminal for connectivity and for the clearance between them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub joined: Vec<Vec<String>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -877,6 +881,22 @@ impl Board {
         if let Some(c) = &fp.courtyard {
             c.validate(&format!("{what} courtyard"))?;
         }
+        let joined_names: usize = fp.joined.iter().map(Vec::len).sum();
+        if joined_names > MAX_PADS_PER_FOOTPRINT {
+            return Err(PcbError::TooLarge {
+                what: "footprint",
+                detail: format!(
+                    "{joined_names} joined pad names exceed the limit of {MAX_PADS_PER_FOOTPRINT}"
+                ),
+            });
+        }
+        for name in fp.joined.iter().flatten() {
+            if !fp.pads.iter().any(|p| &p.number == name) {
+                return Err(PcbError::invalid(format!(
+                    "{what} joins pad {name}, which it does not have"
+                )));
+            }
+        }
         for pad in &fp.pads {
             let pw = format!(
                 "pad {} of {}",
@@ -1044,6 +1064,20 @@ impl Board {
                     next += 1;
                     next
                 });
+            }
+            // Pads the part joins inside itself share the group of the first of them.
+            for set in &fp.joined {
+                let Some(first) = set
+                    .iter()
+                    .find_map(|n| m.get(&(fp.id, n.as_str())).copied())
+                else {
+                    continue;
+                };
+                for n in set {
+                    if let Some(g) = m.get_mut(&(fp.id, n.as_str())) {
+                        *g = first;
+                    }
+                }
             }
         }
         m

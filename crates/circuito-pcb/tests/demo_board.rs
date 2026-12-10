@@ -191,6 +191,7 @@ impl Demo {
             texts: vec![],
             exclude_from_bom: true,
             exclude_from_pos: true,
+            joined: Vec::new(),
         };
         self.b.footprints.push(fp);
     }

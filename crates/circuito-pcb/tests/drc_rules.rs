@@ -1348,3 +1348,60 @@ fn back_side_footprints_and_mirrored_pads() {
     );
     let _ = Point::ORIGIN;
 }
+
+#[test]
+fn a_part_that_joins_two_pads_inside_itself_connects_them() {
+    // A wire-link footprint: pad 1 and pad 2 are the two ends of a bridge, 6 mm apart, so the
+    // net is joined through the part and needs no track between them.
+    let link = |b: &mut Board, joined: Vec<Vec<String>>| {
+        let pads = vec![
+            smd_pad(b, "1", NA, p(-3 * MM, 0), MM, MM, PadShape::Rect),
+            smd_pad(b, "2", NA, p(3 * MM, 0), MM, MM, PadShape::Rect),
+        ];
+        let id = footprint(b, "JP1", p(20 * MM, 10 * MM), Side::Front, pads);
+        if let Some(f) = b.footprints.iter_mut().find(|f| f.id == id) {
+            f.joined = joined;
+        }
+    };
+    let mut open = base_board();
+    link(&mut open, vec![]);
+    assert_eq!(drc(&open).count(C::Unconnected), 1, "two ends, no copper");
+    let mut tied = base_board();
+    link(&mut tied, vec![vec!["1".into(), "2".into()]]);
+    assert_eq!(drc(&tied).count(C::Unconnected), 0, "the part joins them");
+    assert!(tied.validate().is_ok());
+    // a group that names a pad the part does not have is refused, not ignored
+    let mut bad = base_board();
+    link(&mut bad, vec![vec!["1".into(), "9".into()]]);
+    assert!(bad.validate().is_err());
+}
+
+#[test]
+fn a_net_tie_may_touch_both_of_its_nets_without_a_short() {
+    // The pads of a tie sit on different nets and their copper overlaps on purpose.
+    let mut b = base_board();
+    let build = |b: &mut Board, joined: bool| {
+        let pads = vec![
+            smd_pad(b, "1", NA, p(0, 0), MM, MM, PadShape::Rect),
+            smd_pad(b, "2", NB, p(MM / 2, 0), MM, MM, PadShape::Rect),
+        ];
+        let id = footprint(b, "NT1", p(20 * MM, 10 * MM), Side::Front, pads);
+        if joined {
+            if let Some(f) = b.footprints.iter_mut().find(|f| f.id == id) {
+                f.joined = vec![vec!["1".into(), "2".into()]];
+            }
+        }
+    };
+    build(&mut b, false);
+    let before = drc(&b).count(C::ClearancePadPad) + drc(&b).count(C::ShortCircuit);
+    assert!(
+        before > 0,
+        "overlapping pads of two nets are a fault without the tie"
+    );
+    let mut t = base_board();
+    build(&mut t, true);
+    assert_eq!(
+        drc(&t).count(C::ClearancePadPad) + drc(&t).count(C::ShortCircuit),
+        0
+    );
+}

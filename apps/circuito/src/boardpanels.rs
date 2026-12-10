@@ -327,6 +327,8 @@ fn package_label(name: &str) -> &'static str {
         "DIP-8" => tr("IC DIP-8 (7.62 mm)"),
         "PinHeader_1x02" => tr("Pin header 1x2 (2.54 mm)"),
         "PinHeader_1x04" => tr("Pin header 1x4 (2.54 mm)"),
+        "SolderJumper_2_Bridged" => tr("Solder jumper, bridged"),
+        "NetTie_2" => tr("Net tie, two pads"),
         _ => tr("Footprint"),
     }
 }

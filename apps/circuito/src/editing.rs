@@ -1071,6 +1071,7 @@ mod tests {
             }],
             default_value: "".into(),
             default_model: None,
+            joined: Vec::new(),
         }
     }
 
