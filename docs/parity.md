@@ -4,7 +4,7 @@ What Circuito does today against what an engineer expects from the established t
 area, one row per capability. It is the work list for the next releases and is updated in the same
 pull request that changes a row.
 
-**Revision 24, 2026-12-10, against Circuito 0.13.0 plus unreleased work.** (After 0.13.0: a PLC engine for IEC 61131-3 Structured Text; behavioural `B` sources, `E`/`G` `VALUE=` and `TABLE`, `.func`, with exact derivatives. 0.13.0 added: graphical design rules editor and suggested DRC fixes, jumpers and net ties, hop-over wire crossings, design variants, shove with cascade and the app toggle, `.include`/`.lib`, `.global`, `.model` and `.param` inside `.subckt`, two-source `.dc`, quoted expressions. 0.12.0 added the 45° walkaround, real KiCad boards and schematics, the first shove slice and the ngspice-driven fixes; 0.11.0 added automatic pour refill and walkaround routing; 0.9.0 added `.pz` and `.sens`; 0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
+**Revision 25, 2026-12-10, against Circuito 0.14.0.** (0.14.0 added: a PLC engine for IEC 61131-3 Structured Text; behavioural `B` sources, `E`/`G` `VALUE=` and `TABLE`, `.func`, with exact derivatives. 0.13.0 added: graphical design rules editor and suggested DRC fixes, jumpers and net ties, hop-over wire crossings, design variants, shove with cascade and the app toggle, `.include`/`.lib`, `.global`, `.model` and `.param` inside `.subckt`, two-source `.dc`, quoted expressions. 0.12.0 added the 45° walkaround, real KiCad boards and schematics, the first shove slice and the ngspice-driven fixes; 0.11.0 added automatic pour refill and walkaround routing; 0.9.0 added `.pz` and `.sens`; 0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
 and is tested here, not by whether a menu exists. Grades are our own estimates unless the evidence
 column cites a test.
 
@@ -157,3 +157,4 @@ Ranked by how many engineers each unblocks:
 | 22 | 2026-12-10 | Design rules editor per board, suggested DRC fixes (app and `circuito fix`) |
 | 23 | 2026-12-10 | Behavioural sources (`B`, `E`/`G` `VALUE`/`TABLE`), `.func`, automatic derivatives, `tc1`/`tc2`; ngspice example census with the reasons the rest are still refused |
 | 24 | 2026-12-10 | PLC engine: IEC 61131-3 Structured Text with the standard function blocks in a simulated scan cycle (`circuito-plc`, `circuito plc run`); graded Experimental |
+| 25 | 2026-12-10 | Release 0.14.0: no grade changed |
