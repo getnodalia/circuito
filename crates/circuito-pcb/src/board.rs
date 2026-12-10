@@ -253,6 +253,10 @@ pub struct Footprint {
     pub exclude_from_bom: bool,
     #[serde(default)]
     pub exclude_from_pos: bool,
+    /// Groups of pad numbers the part joins inside itself (a jumper, a net tie): the pads of one
+    /// group are one terminal for connectivity and for the clearance between them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub joined: Vec<Vec<String>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -550,6 +554,10 @@ pub struct Board {
     pub graphics: Vec<Graphic>,
     #[serde(default)]
     pub texts: Vec<TextItem>,
+    /// The design rules this board is checked against when they differ from the manufacturer
+    /// profile of its layer count. `None` means the profile's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rules: Option<crate::drc::Rules>,
 }
 
 fn check_text(s: &str, what: &str) -> Result<()> {
@@ -590,7 +598,21 @@ impl Board {
             keepouts: vec![],
             graphics: vec![],
             texts: vec![],
+            rules: None,
         })
+    }
+
+    /// The design rules to check this board against: its own when it carries some, otherwise the
+    /// generic profile for its layer count.
+    #[must_use]
+    pub fn design_rules(&self) -> crate::drc::Rules {
+        match &self.rules {
+            Some(r) => r.clone(),
+            None if self.copper_layers <= 2 => {
+                crate::drc::CapabilityProfile::generic_2layer().rules()
+            }
+            None => crate::drc::CapabilityProfile::generic_4layer().rules(),
+        }
     }
 
     /// The copper layers of this board, top to bottom.
@@ -651,6 +673,9 @@ impl Board {
             ));
         }
         self.stackup.validate(self.copper_layers)?;
+        if let Some(r) = &self.rules {
+            r.validate()?;
+        }
         for (what, n) in [
             ("nets", self.nets.len()),
             ("net classes", self.net_classes.len()),
@@ -877,6 +902,22 @@ impl Board {
         if let Some(c) = &fp.courtyard {
             c.validate(&format!("{what} courtyard"))?;
         }
+        let joined_names: usize = fp.joined.iter().map(Vec::len).sum();
+        if joined_names > MAX_PADS_PER_FOOTPRINT {
+            return Err(PcbError::TooLarge {
+                what: "footprint",
+                detail: format!(
+                    "{joined_names} joined pad names exceed the limit of {MAX_PADS_PER_FOOTPRINT}"
+                ),
+            });
+        }
+        for name in fp.joined.iter().flatten() {
+            if !fp.pads.iter().any(|p| &p.number == name) {
+                return Err(PcbError::invalid(format!(
+                    "{what} joins pad {name}, which it does not have"
+                )));
+            }
+        }
         for pad in &fp.pads {
             let pw = format!(
                 "pad {} of {}",
@@ -1044,6 +1085,20 @@ impl Board {
                     next += 1;
                     next
                 });
+            }
+            // Pads the part joins inside itself share the group of the first of them.
+            for set in &fp.joined {
+                let Some(first) = set
+                    .iter()
+                    .find_map(|n| m.get(&(fp.id, n.as_str())).copied())
+                else {
+                    continue;
+                };
+                for n in set {
+                    if let Some(g) = m.get_mut(&(fp.id, n.as_str())) {
+                        *g = first;
+                    }
+                }
             }
         }
         m

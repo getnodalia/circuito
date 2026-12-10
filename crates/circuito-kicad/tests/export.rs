@@ -171,6 +171,7 @@ fn rich_board() -> Board {
         }],
         exclude_from_bom: true,
         exclude_from_pos: false,
+        joined: Vec::new(),
     };
     r1.pads[1].rotation = 45_000;
     r1.pads[0].mask_margin = Some(50_000);
@@ -211,6 +212,7 @@ fn rich_board() -> Board {
         texts: vec![],
         exclude_from_bom: false,
         exclude_from_pos: true,
+        joined: vec![vec!["1".into(), "2".into()]],
         ..r1.clone()
     };
     j1.pads[0].drill = Some(Drill {
@@ -437,4 +439,37 @@ fn a_board_read_from_kicad_is_written_back_the_same() {
     let out = export(&first.board).unwrap();
     let second = import(&out.text, "fixture").unwrap();
     assert_eq!(anonymous(&second.board), anonymous(&first.board));
+}
+
+#[test]
+fn net_tie_pad_groups_are_read_and_names_of_missing_pads_are_left_out() {
+    let text = r#"(kicad_pcb (version 20240108) (generator "t") (general (thickness 1.6)) (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+  (net 0 "") (net 1 "A") (net 2 "B")
+  (footprint "NetTie:NetTie-2_SMD_Pad0.5mm" (layer "F.Cu") (at 10 10)
+    (property "Reference" "NT1") (property "Value" "NetTie")
+    (net_tie_pad_groups "1, 2, 7" "1, 9")
+    (pad "1" smd rect (at -0.25 0) (size 0.5 0.5) (layers "F.Cu") (net 1 "A"))
+    (pad "2" smd rect (at 0.25 0) (size 0.5 0.5) (layers "F.Cu") (net 2 "B"))))"#;
+    let imported = import(text, "tie").unwrap();
+    let fp = &imported.board.footprints[0];
+    assert_eq!(fp.joined, vec![vec!["1".to_string(), "2".to_string()]]);
+    assert!(
+        imported
+            .warnings
+            .iter()
+            .any(|w| w.contains("net tie pad groups")),
+        "{:?}",
+        imported.warnings
+    );
+    let again = import(&export(&imported.board).unwrap().text, "tie").unwrap();
+    assert_eq!(again.board.footprints[0].joined, fp.joined);
+}
+
+#[test]
+fn a_board_with_rules_of_its_own_says_kicad_does_not_get_them() {
+    let mut board = Board::new("r", 2).unwrap();
+    assert!(export(&board).unwrap().warnings.is_empty());
+    board.rules = Some(board.design_rules());
+    let w = export(&board).unwrap().warnings;
+    assert!(w.iter().any(|m| m.contains("design rules")), "{w:?}");
 }

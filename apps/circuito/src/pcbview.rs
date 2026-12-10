@@ -22,7 +22,7 @@ use circuito_pcb::transform::{pad_copper_layers, pad_hole, pad_shape, place_regi
 use circuito_pcb::units::Nm;
 
 use crate::geometry::Bounds;
-use crate::i18n::tr;
+use crate::i18n::{tr, trf};
 use crate::triangulate::{self, P};
 
 /// A point on the board in millimetres, Y down.
@@ -917,6 +917,19 @@ pub fn rule_title(code: ViolationCode) -> &'static str {
         ZoneUnfilled => tr("Pour not filled"),
         ProfileLayers => tr("Too many layers for the process"),
         ProfileViaType => tr("Via type the process cannot make"),
+    }
+}
+
+/// What a suggested fix does, in the interface's language.
+pub fn fix_label(fix: &circuito_pcb::drc::fix::Fix) -> String {
+    use circuito_pcb::drc::fix::Fix;
+    let mm = |nm: i64| format!("{:.3}", nm as f64 / 1e6);
+    match fix {
+        Fix::WidenTrack { to, .. } => trf("Widen the track to {} mm", &[&mm(*to)]),
+        Fix::GrowVia { to, .. } => trf("Enlarge the via to {} mm", &[&mm(*to)]),
+        Fix::DeleteTrack { .. } => tr("Delete the track").to_owned(),
+        Fix::Reroute { .. } => tr("Lay the track again round what is in the way").to_owned(),
+        Fix::RelaxRule { to, .. } => trf("Lower the rule to {} mm", &[&mm(*to)]),
     }
 }
 

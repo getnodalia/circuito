@@ -145,3 +145,19 @@ fn add_net_reuses_a_name_and_connecting_pads_makes_airwires() {
     .unwrap();
     assert!(circuito_pcb::drc::airwires(&b, &rules).unwrap().is_empty());
 }
+
+#[test]
+fn a_bridged_jumper_and_a_net_tie_join_their_pads_and_are_not_parts_to_buy() {
+    for name in ["SolderJumper_2_Bridged", "NetTie_2"] {
+        let mut b = base_board();
+        let id = edit::place_footprint(&mut b, name, p(25 * MM, 25 * MM)).unwrap();
+        let fp = b.footprints.iter().find(|f| f.id == id).unwrap();
+        assert_eq!(fp.joined, vec![vec!["1".to_string(), "2".to_string()]]);
+        assert!(fp.exclude_from_bom && fp.exclude_from_pos, "{name}");
+    }
+    // an ordinary chip joins nothing
+    let mut b = base_board();
+    let id = edit::place_footprint(&mut b, "R_0603", p(25 * MM, 25 * MM)).unwrap();
+    let fp = b.footprints.iter().find(|f| f.id == id).unwrap();
+    assert!(fp.joined.is_empty() && !fp.exclude_from_bom);
+}

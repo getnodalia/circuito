@@ -32,6 +32,7 @@ USAGE
   circuito netlist <file.circuito|file.circ> [-o <out>] [--variant <name>]
   circuito drc <board.circuito-pcb> [--profile <name>] [--json] [--deny-warnings]
   circuito fill <board.circuito-pcb> --out <board.circuito-pcb> [--profile <name>] [--keep-islands]
+  circuito fix <board.circuito-pcb> --out <board.circuito-pcb> [--code <rule.code>] [--relax]
   circuito route <board.circuito-pcb> --out <board.circuito-pcb> --from <x,y> --to <x,y> [--net <name>] [--layer <name>] [--width <mm>] [--any-angle] [--shove] [--profile <name>]
   circuito gerber <board.circuito-pcb> --out <dir> [--schematic <file> [--variant <name>]]
   circuito bom <board.circuito-pcb> [-o <out>] [--schematic <file> [--variant <name>]]
@@ -63,6 +64,11 @@ COMMANDS
   fill     Fill the copper zones of a board (clearances, board edge, thermal relief, minimum width,
            islands) with the rules of a manufacturer profile and write the board with the fills.
            Zones that touch no copper of their net are dropped as islands unless --keep-islands.
+  fix      Make the suggested fixes for the findings of the design rules check, one at a time, and
+           write the board: widen a narrow track, grow a small via, delete a stub, lay a track
+           again round the copper in its way. A fix that would leave more findings is skipped.
+           --code limits it to one rule (for example track.width); --relax then also lowers the
+           board's own rule to what it measures for the findings nothing else clears, and says so.
   gerber   Write the manufacturing files of a board into <dir>: Gerber RS-274X/X2 for every
            layer, Excellon drills, pick-and-place and bill of materials CSV. With --schematic
            the parts that file marks as not populated (by `dnp` or by --variant) are left out
@@ -197,6 +203,12 @@ pub fn run_with_stdin(
             out,
             err,
         ),
+        Command::Fix {
+            file,
+            output,
+            code,
+            relax,
+        } => pcb::cmd_fix(&file, &output, code.as_deref(), relax, stdin, out, err),
         Command::Route {
             file,
             output,

@@ -60,6 +60,13 @@ pub enum Command {
         profile: Option<String>,
         keep_islands: bool,
     },
+    /// `fix`.
+    Fix {
+        file: String,
+        output: String,
+        code: Option<String>,
+        relax: bool,
+    },
     /// `route`.
     Route {
         file: String,
@@ -119,6 +126,7 @@ pub fn parse(args: &[String]) -> Result<Command, UsageError> {
         "netlist" => parse_netlist(rest),
         "drc" => parse_drc(rest),
         "fill" => parse_fill(rest),
+        "fix" => parse_fix(rest),
         "route" => parse_route(rest),
         "gerber" => parse_gerber(rest),
         "bom" => parse_bom(rest),
@@ -346,6 +354,39 @@ fn parse_fill(args: &[String]) -> Result<Command, UsageError> {
         output,
         profile,
         keep_islands: keep,
+    })
+}
+
+fn parse_fix(args: &[String]) -> Result<Command, UsageError> {
+    let mut c = Cursor { args, i: 0 };
+    let (mut file, mut output, mut code, mut relax) = (None, None, None, false);
+    while let Some(a) = c.next() {
+        let (name, inline) = split_eq(a);
+        match name {
+            "--out" | "-o" => {
+                let v = c.value(name, inline)?;
+                set_once(&mut output, "--out", v.to_string())?;
+            }
+            "--code" => {
+                let v = c.value(name, inline)?;
+                set_once(&mut code, "--code", v.to_string())?;
+            }
+            "--relax" => relax = true,
+            _ if name.starts_with('-') && name != "-" => {
+                return usage(format!("unknown option `{name}` for `fix`"));
+            }
+            _ => set_once(&mut file, "the input file", a.to_string())?,
+        }
+    }
+    let file = file
+        .ok_or_else(|| UsageError("`fix` needs a .circuito-pcb file (or `-` for stdin)".into()))?;
+    let output = output
+        .ok_or_else(|| UsageError("`fix` needs --out <file> for the corrected board".into()))?;
+    Ok(Command::Fix {
+        file,
+        output,
+        code,
+        relax,
     })
 }
 
@@ -703,6 +744,10 @@ mod tests {
             "fill a",
             "fill a --out",
             "fill a -o b --nope",
+            "fix",
+            "fix a",
+            "fix a -o b --nope",
+            "fix a -o b --code",
             "route a -o b --from 1,2",
             "gerber a",
             "gerber --out d",

@@ -281,6 +281,7 @@ fn centre_content(
                 tool: &tool,
                 ghost,
                 keys,
+                hops: app.settings.hop_wires,
             };
             if show_code {
                 let width = (ui.available_width() * 0.30).clamp(260.0, 400.0);

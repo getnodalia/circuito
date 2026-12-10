@@ -16,7 +16,6 @@ use circuito_pcb::layer::Layer;
 use circuito_pcb::route::{connector_points, ConnectorShape};
 use circuito_pcb::units::MAX_COORD;
 
-use crate::document::board_profile;
 use crate::i18n::tr;
 use crate::pcbview::{BoardTool, Drag, Route, WalkKey};
 use crate::workspace::Open;
@@ -65,6 +64,10 @@ pub enum BoardAction {
     NewNet(String),
     /// Fill every pour of the board (on a thread of its own, see [`Open::fill_wanted`]).
     FillZones,
+    /// Make a suggested fix for a finding of the rules check.
+    Fix(circuito_pcb::drc::fix::Fix),
+    /// The board's own design rules (`None` goes back to the manufacturer profile's).
+    SetRules(Option<Box<circuito_pcb::drc::Rules>>),
 }
 
 fn shape(flip: bool) -> ConnectorShape {
@@ -84,7 +87,7 @@ impl Open {
     /// Work out the air wires again (the connections the board still needs).
     pub fn refresh_airwires(&mut self) {
         self.airwires = match self.circuit.board.as_deref() {
-            Some(b) => drc::airwires(b, &board_profile(b).rules()).unwrap_or_default(),
+            Some(b) => drc::airwires(b, &b.design_rules()).unwrap_or_default(),
             None => Vec::new(),
         };
     }
@@ -192,6 +195,20 @@ impl Open {
             }),
             BoardAction::NewNet(name) => {
                 self.edit_board("Add net", None, |b| edit::add_net(b, &name).map(|_| ()))
+            }
+            BoardAction::Fix(fix) => self.edit_board("Fix finding", None, |b| {
+                circuito_pcb::drc::fix::apply(b, &fix)
+            }),
+            BoardAction::SetRules(rules) => {
+                let same =
+                    rules.as_deref() == self.circuit.board.as_ref().and_then(|b| b.rules.as_ref());
+                if same {
+                    return Ok(false);
+                }
+                self.edit_board("Edit design rules", None, |b| {
+                    b.rules = rules.map(|r| *r);
+                    Ok(())
+                })
             }
             BoardAction::FillZones => {
                 if self
@@ -738,7 +755,7 @@ pub enum FillOutcome {
 /// # Errors
 /// An end is too close to other copper, no way exists, or the board is too crowded to search.
 pub fn walk_route(board: &Board, key: &WalkKey) -> Result<circuito_pcb::shove::Shove, String> {
-    let rules = board_profile(board).rules();
+    let rules = board.design_rules();
     let req = circuito_pcb::walkaround::WalkRequest {
         net: key.net,
         layer: key.layer,
@@ -774,7 +791,7 @@ pub fn walk_route(board: &Board, key: &WalkKey) -> Result<circuito_pcb::shove::S
 /// The engine refused the board or the fill, in its own words.
 pub fn fill_board(board: &Board) -> Result<Board, String> {
     let mut next = board.clone();
-    let rules = board_profile(board).rules();
+    let rules = board.design_rules();
     circuito_pcb::fill::fill_zones(
         &mut next,
         &rules,
@@ -1078,7 +1095,7 @@ mod tests {
         let after = board(d);
         assert!(after.tracks.len() > before.tracks.len());
         let clearance = |b: &Board| {
-            let r = drc::run_drc(b, &board_profile(b).rules()).unwrap();
+            let r = drc::run_drc(b, &b.design_rules()).unwrap();
             [
                 drc::ViolationCode::ShortCircuit,
                 drc::ViolationCode::ClearanceTrackTrack,
@@ -1159,7 +1176,7 @@ mod tests {
         d.finish_route();
         let after = board(d);
         let clean = |b: &Board| {
-            let r = drc::run_drc(b, &board_profile(b).rules()).unwrap();
+            let r = drc::run_drc(b, &b.design_rules()).unwrap();
             [
                 drc::ViolationCode::ShortCircuit,
                 drc::ViolationCode::ClearanceTrackTrack,
@@ -1370,5 +1387,34 @@ mod place_tests {
             })
             .is_err());
         assert_eq!(d.circuit.board.clone().unwrap(), now);
+    }
+
+    #[test]
+    fn a_fix_and_a_rules_change_are_steps_that_undo_takes_back() {
+        use circuito_pcb::drc::fix::Fix;
+        let board = |d: &Open| (**d.circuit.board.as_ref().unwrap()).clone();
+        let mut ws = open();
+        let d = ws.active_mut().unwrap();
+        let before = board(d);
+        // a fix for a track that is not there is refused and leaves nothing to undo
+        assert!(d
+            .apply_board(BoardAction::Fix(Fix::DeleteTrack {
+                track: circuito_pcb::board::Id(999_999)
+            }))
+            .is_err());
+        assert_eq!(board(d), before);
+        // a board's own rules are one step; the same rules again are none
+        let mut rules = before.design_rules();
+        rules.min_track_width = 123_000;
+        let ask = BoardAction::SetRules(Some(Box::new(rules.clone())));
+        assert_eq!(d.apply_board(ask.clone()), Ok(true));
+        assert_eq!(board(d).rules.as_ref(), Some(&rules));
+        assert_eq!(d.apply_board(ask), Ok(false));
+        assert_eq!(d.apply_board(BoardAction::SetRules(None)), Ok(true));
+        assert!(board(d).rules.is_none());
+        assert!(d.undo_board().is_some());
+        assert_eq!(board(d).rules.as_ref(), Some(&rules));
+        assert!(d.undo_board().is_some());
+        assert_eq!(board(d), before);
     }
 }

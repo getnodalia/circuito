@@ -79,6 +79,51 @@ pub enum ViolationCode {
 }
 
 impl ViolationCode {
+    /// Every rule, in the order the enum lists them.
+    pub const ALL: [ViolationCode; 32] = {
+        use ViolationCode::*;
+        [
+            TrackWidth,
+            ClearanceTrackTrack,
+            ClearanceTrackPad,
+            ClearanceTrackVia,
+            ClearancePadPad,
+            ClearancePadVia,
+            ClearanceViaVia,
+            ClearanceZoneCopper,
+            ShortCircuit,
+            Unconnected,
+            TrackDangling,
+            TrackAcuteAngle,
+            ViaDiameter,
+            ViaAnnularRing,
+            PadAnnularRing,
+            DrillMin,
+            HoleToHole,
+            SilkOverPad,
+            SilkWidth,
+            MaskBridge,
+            MaskSliver,
+            CourtyardOverlap,
+            EdgeClearance,
+            EdgeOutside,
+            OutlineMissing,
+            KeepoutTrack,
+            KeepoutVia,
+            KeepoutPad,
+            KeepoutZone,
+            ZoneUnfilled,
+            ProfileLayers,
+            ProfileViaType,
+        ]
+    };
+
+    /// The rule a dotted code names (`track.width`), or `None` for a code that is not one.
+    #[must_use]
+    pub fn parse(code: &str) -> Option<ViolationCode> {
+        serde_json::from_value(serde_json::Value::String(code.to_string())).ok()
+    }
+
     /// The stable dotted code, for example `clearance.track_track`.
     pub fn as_str(self) -> &'static str {
         use ViolationCode::*;

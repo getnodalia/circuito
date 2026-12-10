@@ -332,6 +332,10 @@ fn footprint_lines(out: &mut Out, board: &Board, fp: &Footprint) {
     if !attr.is_empty() {
         out.line(2, &format!("(attr {})", attr.join(" ")));
     }
+    if !fp.joined.is_empty() {
+        let groups: Vec<String> = fp.joined.iter().map(|g| quote(&g.join(", "))).collect();
+        out.line(2, &format!("(net_tie_pad_groups {})", groups.join(" ")));
+    }
     if let Some(c) = &fp.courtyard {
         let layer = quote(
             &if back {
@@ -570,6 +574,12 @@ pub fn export(board: &Board) -> Result<Export> {
         n: 0,
         warnings: Vec::new(),
     };
+    if board.rules.is_some() {
+        out.warn(
+            "the board's own design rules are not in the KiCad file (KiCad keeps its rules in the board setup and a rules file)"
+                .to_string(),
+        );
+    }
     let thickness = board
         .stackup
         .total_thickness()

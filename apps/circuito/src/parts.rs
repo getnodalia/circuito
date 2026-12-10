@@ -45,6 +45,8 @@ pub const GROUPS: [Group; 4] = [
             e("POT"),
             e("TRANSFORMER"),
             e("FUSE"),
+            e("JUMPER"),
+            e("NETTIE"),
         ],
     },
     Group {
@@ -95,6 +97,8 @@ impl Entry {
             "POT" => tr("Potentiometer"),
             "TRANSFORMER" => tr("Transformer"),
             "FUSE" => tr("Fuse"),
+            "JUMPER" => tr("Jumper"),
+            "NETTIE" => tr("Net tie"),
             "V" => tr("Voltage source"),
             "I" => tr("Current source"),
             "D" => tr("Diode"),

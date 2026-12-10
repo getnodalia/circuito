@@ -480,6 +480,25 @@ fn via(cx: &mut Ctx, item: &Node) -> Result<Via> {
     })
 }
 
+/// The pad groups of `(net_tie_pad_groups "1, 2" "3, 4")`: each string lists the pad numbers of
+/// one group, separated by commas.
+fn net_tie_groups(item: &Node) -> Vec<Vec<String>> {
+    let Some(n) = item.child("net_tie_pad_groups") else {
+        return Vec::new();
+    };
+    n.args()
+        .iter()
+        .filter_map(Node::text)
+        .map(|g| {
+            g.split(',')
+                .map(|p| p.trim().to_string())
+                .filter(|p| !p.is_empty())
+                .collect::<Vec<_>>()
+        })
+        .filter(|g| g.len() > 1)
+        .collect()
+}
+
 fn footprint(cx: &mut Ctx, item: &Node, in_library: bool) -> Result<Option<Footprint>> {
     let full = item
         .args()
@@ -539,6 +558,7 @@ fn footprint(cx: &mut Ctx, item: &Node, in_library: bool) -> Result<Option<Footp
         texts: Vec::new(),
         exclude_from_bom: attr.contains(&"exclude_from_bom"),
         exclude_from_pos: attr.contains(&"exclude_from_pos_files"),
+        joined: net_tie_groups(item),
     };
     for c in item.items().iter().skip(1) {
         match c.head() {
@@ -576,6 +596,22 @@ fn footprint(cx: &mut Ctx, item: &Node, in_library: bool) -> Result<Option<Footp
         // the front and mirrors it when placed.
         fp.side = Side::Back;
         mirror_footprint(&mut fp);
+    }
+    // A pad the group names but the footprint lacks cannot be joined: say so and drop the name.
+    let have: std::collections::BTreeSet<String> =
+        fp.pads.iter().map(|p| p.number.clone()).collect();
+    let mut missing = false;
+    for g in &mut fp.joined {
+        let before = g.len();
+        g.retain(|n| have.contains(n));
+        missing |= g.len() != before;
+    }
+    fp.joined.retain(|g| g.len() > 1);
+    if missing {
+        cx.warn(format!(
+            "the net tie pad groups of {} name pads it does not have; they were left out",
+            fp.reference
+        ));
     }
     Ok(Some(fp))
 }
