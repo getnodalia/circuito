@@ -469,3 +469,87 @@ mod noise {
             .contains("R1 is not a voltage or current source"));
     }
 }
+
+mod control_scripts {
+    use circuito_core::netlist::Analysis;
+    use circuito_spice::parse;
+
+    const BASE: &str = "title\nV1 in 0 DC 1\nR1 in out 1k\nC1 out 0 1u\n";
+
+    #[test]
+    fn the_analysis_of_a_control_script_is_taken_and_the_rest_named() {
+        let p = parse(&format!(
+            "{BASE}.control\nset noaskquit\ntran 10u 5m\nplot v(out)\nprint v(in)\nquit\n.endc\n.end\n"
+        ))
+        .unwrap();
+        assert!(matches!(
+            p.netlist.analyses.as_slice(),
+            [Analysis::Tran { .. }]
+        ));
+        let w = p
+            .warnings
+            .iter()
+            .find(|w| w.message.contains(".control script"))
+            .expect("a warning names what was not run");
+        for name in ["plot", "print", "quit", "set"] {
+            assert!(w.message.contains(name), "{}", w.message);
+        }
+    }
+
+    #[test]
+    fn a_script_that_changes_the_circuit_is_refused() {
+        for cmd in [
+            "alter r1 = 2k",
+            "foreach x 1 2 3",
+            "reset",
+            "source other.cir",
+        ] {
+            let e = parse(&format!("{BASE}.control\n{cmd}\ntran 1u 1m\n.endc\n"))
+                .unwrap_err()
+                .to_string();
+            assert!(
+                e.contains("not supported") && e.contains("refused"),
+                "{cmd}: {e}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_unclosed_or_stray_control_is_refused() {
+        assert!(parse(&format!("{BASE}.control\ntran 1u 1m\n"))
+            .unwrap_err()
+            .to_string()
+            .contains(".endc"));
+        assert!(parse(&format!("{BASE}.endc\n"))
+            .unwrap_err()
+            .to_string()
+            .contains(".control"));
+    }
+
+    #[test]
+    fn csparam_is_ignored_with_a_warning_and_a_cut_pulse_warns() {
+        let p = parse(&format!(
+            "{BASE}.csparam x=3\nV2 a 0 PULSE(0 1 0 1u 1u 5u 4u)\n.op\n"
+        ))
+        .unwrap();
+        assert!(p.warnings.iter().any(|w| w.message.contains(".csparam")));
+        assert!(p.warnings.iter().any(|w| w.message.contains("cut off")));
+    }
+}
+
+#[test]
+fn a_model_of_another_level_is_refused_not_simulated_as_level_one() {
+    for model in [
+        ".model Q1 NPN LEVEL=4",
+        ".model Q1 PNP (LEVEL=8)",
+        ".model D1 D LEVEL=3",
+        ".model M1 NMOS LEVEL=49",
+    ] {
+        let e = parse(&format!("t\n{model}\nV1 a 0 1\nR1 a 0 1k\n.op\n"))
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("only level 1"), "{model}: {e}");
+    }
+    // Level 1, written or implied, is fine.
+    parse("t\n.model Q1 NPN LEVEL=1 BF=100\nV1 a 0 1\nR1 a 0 1k\n.op\n").unwrap();
+}

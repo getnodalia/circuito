@@ -1502,6 +1502,7 @@ fn run_tran(
         // `.ic` holds its nodes while the starting point is solved, then lets go of them.
         let base = Ctx {
             pin_ic: true,
+            tran_start: true,
             ..Ctx::dc(opts.gmin)
         };
         s.dc_op(&mut st, &base, ".tran (operating point)")?;

@@ -817,7 +817,11 @@ fn read_sim(
             sim.value = sim::param(&params, key).map(clip);
         }
         Device::VSource | Device::ISource => {
-            match sim::source_text(sim::prop(props, "Type"), &params) {
+            match sim::source_text(
+                sim::prop(props, "Type"),
+                &params,
+                props.get("Value").map(String::as_str),
+            ) {
                 Ok(text) => sim.value = Some(clip(&text)),
                 Err(why) => {
                     sim_skip(

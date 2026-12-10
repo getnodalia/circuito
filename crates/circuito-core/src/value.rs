@@ -50,8 +50,8 @@ const SUFFIXES: [(&str, i32); 11] = [
     ("µ", -6),
 ];
 
-const UNITS: [&str; 12] = [
-    "v", "a", "f", "h", "s", "hz", "ohm", "ohms", "w", "deg", "ω", "Ω",
+const UNITS: [&str; 13] = [
+    "v", "a", "f", "h", "s", "hz", "ohm", "ohms", "w", "deg", "ω", "Ω", "m",
 ];
 
 fn lookup_suffix(rest: &str) -> Option<(i32, usize)> {
@@ -276,6 +276,14 @@ pub fn format_value(x: f64) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_length_unit_after_a_prefix_is_ignored() {
+        assert!((parse_value("20um").unwrap() - 20e-6).abs() < 1e-18);
+        assert!((parse_value("3nm").unwrap() - 3e-9).abs() < 1e-21);
+        assert!((parse_value("5mm").unwrap() - 5e-3).abs() < 1e-15);
+        assert!(parse_value("20xm").is_err());
+    }
+
     use super::*;
 
     fn p(s: &str) -> f64 {

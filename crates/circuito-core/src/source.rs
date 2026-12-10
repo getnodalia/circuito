@@ -206,6 +206,14 @@ impl Waveform {
         }
     }
 
+    /// Whether this is a pulse whose period is shorter than its rise, width and fall together:
+    /// the waveform is cut off at the period and starts over (what SPICE simulators do).
+    #[must_use]
+    pub fn pulse_is_cut_by_period(&self) -> bool {
+        matches!(self, Waveform::Pulse { rise, fall, width, period, .. }
+            if *period > 0.0 && rise + width + fall > *period * (1.0 + 1e-12))
+    }
+
     /// Times in `(0, tstop]` where the waveform has a corner or a jump, in increasing order. A
     /// transient solver steps exactly onto these. At most `limit` are returned.
     #[must_use]
@@ -231,7 +239,10 @@ impl Waveform {
                 let mut guard = 0usize;
                 while base <= tstop && out.len() < limit && guard < limit {
                     for e in edges {
-                        push(base + e, &mut out);
+                        // An edge after the period never happens: the waveform starts over.
+                        if *period <= 0.0 || e < *period {
+                            push(base + e, &mut out);
+                        }
                     }
                     if *period <= 0.0 {
                         break;
@@ -295,9 +306,6 @@ impl Waveform {
                 }
                 if *delay < 0.0 || *rise < 0.0 || *fall < 0.0 || *width < 0.0 || *period < 0.0 {
                     return bad("PULSE delay, rise, fall, width and period must not be negative");
-                }
-                if *period > 0.0 && rise + width + fall > *period * (1.0 + 1e-12) {
-                    return bad("PULSE period is shorter than rise + width + fall");
                 }
             }
             Waveform::Pwl { points } => {
@@ -379,7 +387,17 @@ impl Source {
             .chars()
             .map(|c| if matches!(c, '(' | ')' | ',') { ' ' } else { c })
             .collect();
-        let toks: Vec<&str> = cleaned.split_whitespace().collect();
+        // `DC=5` and `AC=1` are written like `DC 5` and `AC 1` by some tools.
+        let spaced = cleaned
+            .split_whitespace()
+            .flat_map(|t| match t.split_once('=') {
+                Some((k, v)) if k.eq_ignore_ascii_case("dc") || k.eq_ignore_ascii_case("ac") => {
+                    vec![k, v]
+                }
+                _ => vec![t],
+            })
+            .collect::<Vec<&str>>();
+        let toks: Vec<&str> = spaced;
         let mut src = Source::default();
         let mut i = 0;
         let is_kw = |t: &str| {
@@ -664,13 +682,41 @@ mod tests {
             "SIN(0 1 -1k)",
             "PWL(1 0 0 1)",
             "EXP(0 1 0 0 1 1)",
-            "PULSE(0 1 0 1 1 5 4)",
             "DC abc",
             "PULSE(0 1 -1 0 0 1 2)",
             "SIN(0 1 1e999)",
         ] {
             assert!(Source::parse(bad).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn a_pulse_longer_than_its_period_is_cut_off_and_starts_over() {
+        let s = Source::parse("PULSE(0 1 0 1 1 5 4)").unwrap();
+        let w = s.wave.as_ref().unwrap();
+        assert!(w.pulse_is_cut_by_period());
+        // Within the first period the rise is 0..1, then the top until the period ends.
+        assert!((w.value_at(0.5) - 0.5).abs() < 1e-12);
+        assert!((w.value_at(3.5) - 1.0).abs() < 1e-12);
+        // The second period starts over at t = 4: the same rise.
+        assert!((w.value_at(4.5) - 0.5).abs() < 1e-12);
+        assert!((w.value_at(8.25) - 0.25).abs() < 1e-12);
+        // No corner is promised after the period: 6 (rise + width) and 7 never happen.
+        let b = w.breakpoints(8.0, 100);
+        assert_eq!(b, vec![1.0, 4.0, 5.0, 8.0]);
+        assert!(!Source::parse("PULSE(0 1 0 1 1 5 20)")
+            .unwrap()
+            .wave
+            .unwrap()
+            .pulse_is_cut_by_period());
+    }
+
+    #[test]
+    fn dc_and_ac_may_be_written_with_an_equals_sign() {
+        let s = Source::parse("DC=2.5 AC=1").unwrap();
+        assert_eq!(s.dc, Some(2.5));
+        assert_eq!(s.ac.map(|a| a.magnitude), Some(1.0));
+        assert_eq!(Source::parse("dc=0").unwrap().dc, Some(0.0));
     }
 
     #[test]
