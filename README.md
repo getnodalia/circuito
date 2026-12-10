@@ -44,7 +44,7 @@ You draw and edit a circuit with the mouse, or write it as code. The two stay in
 drawing and the code changes, edit the code and the drawing changes.
 
 > [!IMPORTANT]
-> **Circuito is at an early stage.** The board editor is basic (routing can go round obstacles but there is no push-and-shove, no
+> **Circuito is at an early stage.** The board editor is basic (routing can go round obstacles or move a few tracks aside, but it is not interactive push-and-shove, and there is no
 > autorouter, and a pour takes about a second to refill after an edit), and nothing here is certified or fit for safety-critical use. Keep a copy of
 > circuits that matter.
 
@@ -139,7 +139,7 @@ drawing and the code changes, edit the code and the drawing changes.
 What the engines were checked against is written in each crate's README. Simulation results were
 compared with analytic solutions and the published model equations, not with another simulator, and
 the Gerber and Excellon files were read back by our own readers, not opened in an external viewer.
-What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): push-and-shove routing (tracks can already go round obstacles), hierarchical sheets in
+What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): interactive push-and-shove routing (tracks can already go round obstacles or move a few others aside), hierarchical sheets in
 the editor, editing the symbols an import brings, a library of your own parts, KiCad schematic export, autorouting, a
 3D board, and PLC and FPGA tools.
 

@@ -600,6 +600,18 @@ fn draw_route(
     };
     let ink = ink(look, route.layer).gamma_multiply(0.75);
     let px = (route.width as f32 / 1e6 * zoom).max(2.0);
+    // The tracks of other nets that would be laid again, drawn thinner and in the accent colour so
+    // they read as "moved" and not as new copper.
+    for path in doc.route_moves(world, slack_nm) {
+        for pair in path.windows(2) {
+            if let (Some(a), Some(b)) = (pair.first(), pair.get(1)) {
+                painter.line_segment(
+                    [board_at(frame, *a), board_at(frame, *b)],
+                    Stroke::new((px * 0.6).max(1.5), color(p.accent_default)),
+                );
+            }
+        }
+    }
     for pair in points.windows(2) {
         if let (Some(a), Some(b)) = (pair.first(), pair.get(1)) {
             let (a, b) = (board_at(frame, *a), board_at(frame, *b));
