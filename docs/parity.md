@@ -4,7 +4,7 @@ What Circuito does today against what an engineer expects from the established t
 area, one row per capability. It is the work list for the next releases and is updated in the same
 pull request that changes a row.
 
-**Revision 28, 2026-12-10, against Circuito 0.15.0.** (0.15.0 added: user `FUNCTION` and `FUNCTION_BLOCK` and ladder diagrams as text in the PLC engine. 0.14.0 added: a PLC engine for IEC 61131-3 Structured Text; behavioural `B` sources, `E`/`G` `VALUE=` and `TABLE`, `.func`, with exact derivatives. 0.13.0 added: graphical design rules editor and suggested DRC fixes, jumpers and net ties, hop-over wire crossings, design variants, shove with cascade and the app toggle, `.include`/`.lib`, `.global`, `.model` and `.param` inside `.subckt`, two-source `.dc`, quoted expressions. 0.12.0 added the 45° walkaround, real KiCad boards and schematics, the first shove slice and the ngspice-driven fixes; 0.11.0 added automatic pour refill and walkaround routing; 0.9.0 added `.pz` and `.sens`; 0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
+**Revision 29, 2026-12-11, against Circuito 0.16.0.** (0.16.0 redesigned the window: workspace tabs, shared Preferences, flat controls. 0.15.0 added: user `FUNCTION` and `FUNCTION_BLOCK` and ladder diagrams as text in the PLC engine. 0.14.0 added: a PLC engine for IEC 61131-3 Structured Text; behavioural `B` sources, `E`/`G` `VALUE=` and `TABLE`, `.func`, with exact derivatives. 0.13.0 added: graphical design rules editor and suggested DRC fixes, jumpers and net ties, hop-over wire crossings, design variants, shove with cascade and the app toggle, `.include`/`.lib`, `.global`, `.model` and `.param` inside `.subckt`, two-source `.dc`, quoted expressions. 0.12.0 added the 45° walkaround, real KiCad boards and schematics, the first shove slice and the ngspice-driven fixes; 0.11.0 added automatic pour refill and walkaround routing; 0.9.0 added `.pz` and `.sens`; 0.8.0 added `.meas`, `.tf`, `.four`, `.step param`, subcircuit parameters and Monte Carlo and corner runs.) Every row is graded by what runs
 and is tested here, not by whether a menu exists. Grades are our own estimates unless the evidence
 column cites a test.
 
@@ -161,3 +161,4 @@ Ranked by how many engineers each unblocks:
 | 26 | 2026-12-10 | PLC: user `FUNCTION` and `FUNCTION_BLOCK` (per-instance state, hidden locals, recursion refused); still Experimental |
 | 27 | 2026-12-10 | PLC: ladder diagrams as text compiled to the same engine; still Experimental |
 | 28 | 2026-12-10 | Release 0.15.0: no grade changed |
+| 29 | 2026-12-11 | Release 0.16.0 (window redesign): no grade changed |
