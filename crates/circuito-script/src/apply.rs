@@ -287,6 +287,21 @@ mod tests {
     }
 
     #[test]
+    fn variants_survive_a_rewrite_from_code() {
+        use circuito_core::schematic::Variant;
+        let mut s =
+            build(&design("V1 5 in gnd\nR1 1k in out\nR2 1k out gnd\n"), None).expect("drawable");
+        let mut v = Variant::new("Lean");
+        v.not_fitted("R2");
+        s.variants.push(v);
+        // A different circuit forces a full rebuild rather than a patch.
+        let next = design("V1 5 in gnd\nR1 1k in out\nR2 1k out gnd\nR3 1k out gnd\n");
+        let rebuilt = apply(&s, &next).expect("drawable");
+        assert_eq!(rebuilt.variants, s.variants);
+        assert_eq!(rebuilt.sheets[0].parts.len(), 4);
+    }
+
+    #[test]
     fn names_survive_the_round_trip() {
         let d = design("V1 5 in gnd\nR1 1k in out\nC1 100n out gnd\n");
         let back = design_of(&build(&d, None).expect("drawable"));

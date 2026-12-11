@@ -12,6 +12,7 @@
 //! open a file.
 
 use crate::expr;
+use circuito_core::behav::{self, BKind, Behavior};
 use circuito_core::netlist::{
     Analysis, Element, Model, ModelKind, Netlist, NetlistError, Step, Subckt, Sweep,
 };
@@ -138,12 +139,39 @@ fn logical_lines(text: &str) -> Result<(String, Vec<Logical>), ParseError> {
 }
 
 /// Replace every `{expr}` by its value, using `params`.
+/// ngspice writes an expression between single quotes (`'2*vcc'`); it means `{2*vcc}`. An odd
+/// number of quotes is left alone.
+fn quotes_to_braces(text: &str) -> std::borrow::Cow<'_, str> {
+    let quotes = text.matches('\'').count();
+    if quotes == 0 || !quotes.is_multiple_of(2) {
+        return std::borrow::Cow::Borrowed(text);
+    }
+    let mut open = false;
+    let out: String = text
+        .chars()
+        .map(|c| {
+            if c == '\'' {
+                open = !open;
+                if open {
+                    '{'
+                } else {
+                    '}'
+                }
+            } else {
+                c
+            }
+        })
+        .collect();
+    std::borrow::Cow::Owned(out)
+}
+
 fn substitute(
     line: usize,
     text: &str,
     params: &BTreeMap<String, f64>,
     sites: &expr::Sites,
 ) -> Result<String, ParseError> {
+    let text = &*quotes_to_braces(text);
     if !text.contains('{') && !text.contains('}') {
         return Ok(text.to_string());
     }
@@ -259,9 +287,14 @@ struct Reader {
     specialised: HashMap<String, String>,
     warnings: Vec<Warning>,
     params: BTreeMap<String, f64>,
+    /// User functions from `.func`: upper-case name to (argument names, body text).
+    funcs: BTreeMap<String, (Vec<String>, String)>,
     models: HashMap<String, ModelKind>,
     element_lines: HashMap<String, usize>,
     current: Option<(Subckt, usize)>,
+    /// The parameters as they were before the first `.param` of the open `.subckt`: those
+    /// definitions are local to it and are put back at `.ends`.
+    scope_saved: Option<BTreeMap<String, f64>>,
     ended: bool,
     /// Values that replace the definitions of these parameters (a `.step param` run).
     overrides: BTreeMap<String, f64>,
@@ -290,6 +323,24 @@ const CONTROL_IGNORED: [&str; 24] = [
 
 /// Analysis commands of a `.control` script that mean the same as the card of that name.
 const CONTROL_ANALYSES: [&str; 7] = ["op", "dc", "ac", "tran", "noise", "tf", "pz"];
+
+/// What the expression reader sees of the netlist being read.
+struct RScope<'a> {
+    r: &'a mut Reader,
+    line: usize,
+}
+
+impl behav::Scope for RScope<'_> {
+    fn node(&mut self, name: &str) -> Result<circuito_core::netlist::NodeId, String> {
+        self.r.node(self.line, name).map_err(|e| e.message)
+    }
+    fn param(&self, name: &str) -> Option<f64> {
+        self.r.params.get(name).copied()
+    }
+    fn function(&self, name: &str) -> Option<(Vec<String>, String)> {
+        self.r.funcs.get(name).cloned()
+    }
+}
 
 impl Reader {
     fn warn(&mut self, line: usize, message: impl Into<String>) {
@@ -463,15 +514,29 @@ impl Reader {
             message: e.to_string(),
         })?;
         self.current = Some((s, line));
-        let mut scope = self.params.clone();
+        let outer = self.params.clone();
+        let mut scope = outer.clone();
         for (k, v) in &values {
             scope.insert(k.clone(), *v);
         }
+        self.params = scope;
+        self.scope_saved = Some(outer);
         if let Some(d) = self.defs.get_mut(&up) {
             d.used = true;
         }
         for l in &def.body {
-            let text = substitute(l.line, &l.text, &scope, &self.sites)?;
+            if self.signal_card(l.line, &l.text)? {
+                continue;
+            }
+            let is_param = l
+                .text
+                .get(..6)
+                .is_some_and(|p| p.eq_ignore_ascii_case(".param"));
+            let text = if is_param {
+                l.text.clone()
+            } else {
+                substitute(l.line, &l.text, &self.params, &self.sites)?
+            };
             let toks = tokens(&text);
             let Some(first) = toks.first() else { continue };
             if first.starts_with('.') {
@@ -479,6 +544,9 @@ impl Reader {
             } else {
                 self.element(l.line, &toks)?;
             }
+        }
+        if let Some(saved) = self.scope_saved.take() {
+            self.params = saved;
         }
         let Some((s, _)) = self.current.take() else {
             return err(
@@ -492,6 +560,229 @@ impl Reader {
         })?;
         self.specialised.insert(key, name.clone());
         Ok(name)
+    }
+
+    /// Cards whose expressions read signals (`V(node)`, `I(source)`): `B` sources, `E`/`G` with
+    /// `VALUE=` or `TABLE`, and `.func`. They are read from the raw text, because a `{...}`
+    /// holding a signal is not a number that can be worked out before the circuit is known.
+    /// Returns whether the line was one of them.
+    fn signal_card(&mut self, line: usize, text: &str) -> Result<bool, ParseError> {
+        let t = text.trim_start();
+        let lower = t.to_ascii_lowercase();
+        if lower.starts_with(".func")
+            && lower
+                .get(5..)
+                .is_some_and(|r| r.starts_with(char::is_whitespace))
+        {
+            self.func_card(line, t.get(5..).unwrap_or(""))?;
+            return Ok(true);
+        }
+        let first = lower.chars().next().unwrap_or(' ');
+        let words: Vec<&str> = t.split_whitespace().collect();
+        let is_signal = match first {
+            'b' => true,
+            'e' | 'g' => words.get(3).is_some_and(|w| {
+                let w = w.to_ascii_lowercase();
+                ["value", "vol", "cur", "table"]
+                    .iter()
+                    .any(|k| w.starts_with(k))
+            }),
+            _ => false,
+        };
+        if !is_signal {
+            return Ok(false);
+        }
+        self.behavioral(line, t, first)?;
+        Ok(true)
+    }
+
+    /// `.func name(a, b) {expression}`.
+    fn func_card(&mut self, line: usize, rest: &str) -> Result<(), ParseError> {
+        let rest = rest.trim();
+        let Some(open) = rest.find('(') else {
+            return err(line, ".func needs `name(arguments) body`");
+        };
+        let name = rest.get(..open).unwrap_or("").trim().to_uppercase();
+        let Some(close) = rest.find(')') else {
+            return err(line, ".func: `(` has no matching `)`");
+        };
+        let valid = |s: &str| {
+            !s.is_empty()
+                && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+                && !s.starts_with(|c: char| c.is_ascii_digit())
+        };
+        if !valid(&name) {
+            return err(
+                line,
+                format!(".func: `{name}` is not a valid function name"),
+            );
+        }
+        let args: Vec<String> = rest
+            .get(open + 1..close)
+            .unwrap_or("")
+            .split(',')
+            .map(|a| a.trim().to_string())
+            .filter(|a| !a.is_empty())
+            .collect();
+        if let Some(bad) = args.iter().find(|a| !valid(a)) {
+            return err(
+                line,
+                format!(".func {name}: `{bad}` is not a valid argument name"),
+            );
+        }
+        let body = rest.get(close + 1..).unwrap_or("").trim();
+        let body = body.strip_prefix('=').unwrap_or(body).trim();
+        if body.is_empty() {
+            return err(line, format!(".func {name} has no body"));
+        }
+        if self.funcs.len() >= 1000 {
+            return err(line, "more than 1000 .func definitions");
+        }
+        // Read the body once now, with its arguments as plain numbers, so a mistake is reported
+        // on this line and not where the function is first used.
+        let probe: BTreeMap<String, f64> = args.iter().map(|a| (a.to_uppercase(), 1.0)).collect();
+        let lower_body = body.to_ascii_lowercase();
+        let reads_signals = lower_body.contains("v(") || lower_body.contains("i(");
+        let mut with_args = self.params.clone();
+        with_args.extend(probe);
+        let saved = std::mem::replace(&mut self.params, with_args);
+        // A body that reads signals would create nodes while being tried: it is read at use.
+        let checked = if reads_signals {
+            Ok((behav::Expr::Num(0.0), Vec::new()))
+        } else {
+            let mut scope = RScope { r: self, line };
+            behav::parse(body, &mut scope)
+        };
+        self.params = saved;
+        if let Err(m) = checked {
+            if !m.contains("unknown name") {
+                return err(line, format!(".func {name}: {m}"));
+            }
+        }
+        self.funcs.insert(name, (args, body.to_string()));
+        Ok(())
+    }
+
+    /// `Bname n+ n- V=expr`, `Bname n+ n- I=expr`, `Ename n+ n- VALUE=expr`,
+    /// `Gname n+ n- VALUE=expr` and `E`/`G` with `TABLE expr = (x,y) ...`.
+    fn behavioral(&mut self, line: usize, text: &str, letter: char) -> Result<(), ParseError> {
+        let mut rest = text.trim_start();
+        let mut head = [""; 3];
+        for slot in head.iter_mut() {
+            let end = rest.find(char::is_whitespace).unwrap_or(rest.len());
+            *slot = rest.get(..end).unwrap_or("");
+            rest = rest.get(end..).unwrap_or("").trim_start();
+        }
+        let [name, na, nb] = head;
+        let name = name.to_string();
+        if nb.is_empty() {
+            return err(
+                line,
+                format!("{name}: too few fields; expected `{name} n+ n- V=expression`"),
+            );
+        }
+        let (p, n) = (self.node(line, na)?, self.node(line, nb)?);
+        let lower = rest.to_ascii_lowercase();
+        let (kind, body, table) = match letter {
+            'b' => {
+                let k = match lower.chars().next() {
+                    Some('v') => BKind::Voltage,
+                    Some('i') => BKind::Current,
+                    _ => {
+                        return err(
+                            line,
+                            format!("{name}: expected `V=expression` or `I=expression`"),
+                        )
+                    }
+                };
+                let after = rest.get(1..).unwrap_or("").trim_start();
+                let Some(expr) = after.strip_prefix('=') else {
+                    return err(
+                        line,
+                        format!(
+                            "{name}: expected `=` after `{}`",
+                            rest.get(..1).unwrap_or("")
+                        ),
+                    );
+                };
+                (k, expr.trim().to_string(), false)
+            }
+            _ => {
+                let kind = if letter == 'e' {
+                    BKind::Voltage
+                } else {
+                    BKind::Current
+                };
+                if lower.starts_with("table") {
+                    (kind, rest.get(5..).unwrap_or("").trim().to_string(), true)
+                } else {
+                    let word_end = lower
+                        .find(|c: char| c == '=' || c.is_whitespace())
+                        .unwrap_or(lower.len());
+                    let after = rest.get(word_end..).unwrap_or("").trim_start();
+                    let Some(expr) = after.strip_prefix('=') else {
+                        return err(line, format!("{name}: expected `VALUE=expression`"));
+                    };
+                    (kind, expr.trim().to_string(), false)
+                }
+            }
+        };
+        let (body, tc) = if table { (body, None) } else { split_tc(&body) };
+        let body = match tc {
+            // ngspice scales a behavioural source by 1 + tc1*dT + tc2*dT^2 from 27 degrees C.
+            Some((t1, t2)) => format!("({body})*(1+({t1})*(temper-27)+({t2})*(temper-27)**2)"),
+            None => body,
+        };
+        if body.is_empty() {
+            return err(line, format!("{name}: the expression is empty"));
+        }
+        let parsed = if table {
+            self.table_card(&body)
+        } else {
+            let mut scope = RScope { r: self, line };
+            behav::parse(&body, &mut scope)
+        }
+        .map_err(|m| ParseError {
+            line,
+            message: format!("{name}: {m}"),
+        })?;
+        let (expr, vars) = parsed;
+        self.add(
+            line,
+            Element::Behavioral {
+                name,
+                p,
+                n,
+                behavior: Behavior { kind, expr, vars },
+            },
+        )
+    }
+
+    /// `expr = (x1, y1) (x2, y2) ...` after `TABLE`.
+    fn table_card(&mut self, body: &str) -> Result<(behav::Expr, Vec<behav::VarRef>), String> {
+        let Some(eq) = body.rfind('=') else {
+            return Err("TABLE needs `expression = (x1, y1) (x2, y2) ...`".to_string());
+        };
+        let (head, points) = body.split_at(eq);
+        let mut nums = Vec::new();
+        for w in points
+            .get(1..)
+            .unwrap_or("")
+            .split(|c: char| c == '(' || c == ')' || c == ',' || c.is_whitespace())
+            .filter(|w| !w.is_empty())
+        {
+            nums.push(parse_value(w).map_err(|e| format!("TABLE point `{w}`: {e}"))?);
+        }
+        if nums.is_empty() || nums.len() % 2 != 0 {
+            return Err("TABLE needs pairs `(x, y)`".to_string());
+        }
+        let pts: Vec<(f64, f64)> = nums
+            .chunks(2)
+            .map(|c| (c[0], *c.get(1).unwrap_or(&0.0)))
+            .collect();
+        let mut scope = RScope { r: self, line: 0 };
+        let (x, vars) = behav::parse(head, &mut scope)?;
+        Ok((behav::table(x, pts)?, vars))
     }
 
     fn element(&mut self, line: usize, toks: &[String]) -> Result<(), ParseError> {
@@ -695,6 +986,28 @@ impl Reader {
                 toks[2]
             ),
         })?;
+        // A model of another level is refused for what it is, before its other parameters (a
+        // BSIM `VERSION=4.3.0`, say) are read as numbers and fail for a worse reason.
+        if matches!(
+            kind,
+            ModelKind::Nmos | ModelKind::Pmos | ModelKind::Npn | ModelKind::Pnp | ModelKind::D
+        ) {
+            for t in &toks[3..] {
+                if let Some((k, v)) = split_kv(t) {
+                    if k == "LEVEL" {
+                        if let Ok(level) = parse_value(v) {
+                            if level != 1.0 {
+                                return err(
+                                    line,
+                                    format!(".model {name}: only level 1 of the {} model is supported (LEVEL={level})",
+                                        kind.keyword()),
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
         let mut m = Model::new(&name, kind);
         for t in &toks[3..] {
             let Some((k, v)) = split_kv(t) else {
@@ -730,6 +1043,20 @@ impl Reader {
                 format!(".model {name}: parameter {k} is not used by the simulator"),
             );
         }
+        // A model inside a `.subckt` is global, as in ngspice; a circuit made again from a
+        // parametrised definition meets its own model a second time, which is the same card.
+        if self.current.is_some() {
+            if let Some(old) = self.nl.models.get(&name) {
+                return if *old == m {
+                    Ok(())
+                } else {
+                    err(
+                        line,
+                        format!(".model {name} inside .subckt is already defined with other values; models are global, give it another name"),
+                    )
+                };
+            }
+        }
         self.nl.add_model(m).map_err(|e| ParseError {
             line,
             message: e.to_string(),
@@ -739,6 +1066,7 @@ impl Reader {
     /// `.param name=value ...` where a value is `{expr}` or a run without spaces. Handled on the
     /// raw text so a later assignment can use an earlier one on the same line.
     fn param(&mut self, line: usize, raw: &str) -> Result<(), ParseError> {
+        let raw = &*quotes_to_braces(raw);
         let body = raw.trim_start().get(".param".len()..).unwrap_or("");
         let body = body.strip_prefix(['s', 'S']).unwrap_or(body);
         let mut rest = body.trim_start();
@@ -802,6 +1130,15 @@ impl Reader {
             if self.nl.params.len() >= MAX_PARAMS {
                 return err(line, format!("more than {MAX_PARAMS} parameters"));
             }
+            if self.current.is_some() {
+                // Local to the `.subckt`: visible to the rest of its body, gone at `.ends`.
+                if self.scope_saved.is_none() {
+                    self.scope_saved = Some(self.params.clone());
+                }
+                self.params.insert(k, val);
+                rest = remaining.trim_start();
+                continue;
+            }
             let val = self.overrides.get(&k).copied().unwrap_or(val);
             self.params.insert(k.clone(), val);
             self.nl.params.retain(|(n, _)| *n != k);
@@ -817,10 +1154,41 @@ impl Reader {
             ".op" => Analysis::Op,
             ".dc" => {
                 if toks.len() == 9 {
-                    return err(line, ".dc: nested (two-source) sweeps are not supported");
-                }
-                if toks.len() != 5 {
-                    return err(line, ".dc: expected `.dc source start stop step`");
+                    // `.dc A a0 a1 da B b0 b1 db` sweeps A inside and B outside: the same
+                    // family of curves as `.dc A ...` with `.step B ...`, which is how it runs.
+                    if self.nl.step.is_some() || self.param_step.is_some() {
+                        return err(
+                            line,
+                            ".dc: a two-source sweep runs the second source as a .step, and the netlist already has a .step card",
+                        );
+                    }
+                    let start = val(self, "start", &toks[6])?;
+                    let stop = val(self, "stop", &toks[7])?;
+                    let inc = val(self, "step", &toks[8])?;
+                    let (lo, hi) = if stop < start {
+                        (stop, start)
+                    } else {
+                        (start, stop)
+                    };
+                    let mut values =
+                        Step::sweep(Sweep::Lin, lo, hi, inc).map_err(|m| ParseError {
+                            line,
+                            message: format!(".dc {}: {m}", toks[5]),
+                        })?;
+                    if stop < start {
+                        values.reverse();
+                    }
+                    self.element_lines.insert(".STEP".to_string(), line);
+                    self.nl.step = Some(Step {
+                        target: toks[5].to_uppercase(),
+                        values,
+                        variants: Vec::new(),
+                    });
+                } else if toks.len() != 5 {
+                    return err(
+                        line,
+                        ".dc: expected `.dc source start stop step [source2 start2 stop2 step2]`",
+                    );
                 }
                 Analysis::Dc {
                     source: toks[1].to_uppercase(),
@@ -1171,6 +1539,15 @@ impl Reader {
     fn options(&mut self, line: usize, toks: &[String]) -> Result<(), ParseError> {
         for t in &toks[1..] {
             match split_kv(t) {
+                Some((k, v)) if k == "METHOD" && v.eq_ignore_ascii_case("gear") => {
+                    self.warn(
+                        line,
+                        ".options METHOD=GEAR: Gear integration is not available; the trapezoidal rule is used",
+                    );
+                }
+                Some((k, v)) if k == "METHOD" && v.to_ascii_lowercase().starts_with("trap") => {
+                    self.nl.options.insert(k, 0.0);
+                }
                 Some((k, v)) => {
                     let x = self.value(line, ".options", &k, v)?;
                     self.nl.options.insert(k, x);
@@ -1243,18 +1620,8 @@ impl Reader {
                 self.ended = true;
                 Ok(())
             }
-            ".model" => {
-                if self.current.is_some() {
-                    return err(line, ".model inside .subckt is not supported; move it to the top level");
-                }
-                self.model(line, toks)
-            }
-            ".param" | ".params" => {
-                if self.current.is_some() {
-                    return err(line, ".param inside .subckt is not supported; define it at the top level");
-                }
-                self.param(line, raw)
-            }
+            ".model" => self.model(line, toks),
+            ".param" | ".params" => self.param(line, raw),
             ".options" | ".option" | ".opt" => self.options(line, toks),
             ".temp" => {
                 let t = toks.get(1).ok_or_else(|| ParseError { line, message: ".temp needs a temperature in degrees Celsius".into() })?;
@@ -1289,6 +1656,9 @@ impl Reader {
             }
             ".ends" => match self.current.take() {
                 Some((s, start)) => {
+                    if let Some(saved) = self.scope_saved.take() {
+                        self.params = saved;
+                    }
                     if let Some(n) = toks.get(1) {
                         if !n.eq_ignore_ascii_case(&s.name) {
                             return err(line, format!(".ends {n} does not match the open .subckt {}", s.name));
@@ -1345,7 +1715,21 @@ impl Reader {
                 self.warn(line, ".csparam is ignored: it defines a value for ngspice's control scripts, which are not run");
                 Ok(())
             }
-            ".global" | ".disto" | ".func" | ".if" => err(
+            ".global" => {
+                if self.current.is_some() {
+                    return err(line, ".global is not allowed inside .subckt");
+                }
+                if toks.len() < 2 {
+                    return err(line, ".global needs node names: `.global vdd vss`");
+                }
+                for n in &toks[1..] {
+                    if !self.nl.globals.iter().any(|g| g.eq_ignore_ascii_case(n)) {
+                        self.nl.globals.push(n.clone());
+                    }
+                }
+                Ok(())
+            }
+            ".disto" | ".if" => err(
                 line,
                 format!("{cmd} is not supported by this version"),
             ),
@@ -1693,9 +2077,11 @@ fn read(
         specialised: HashMap::new(),
         warnings: Vec::new(),
         params: BTreeMap::new(),
+        funcs: BTreeMap::new(),
         models: HashMap::new(),
         element_lines: HashMap::new(),
         current: None,
+        scope_saved: None,
         ended: false,
         overrides: overrides.clone(),
         variant_mode,
@@ -1743,6 +2129,9 @@ fn read(
         }
         if r.control.is_some() {
             r.control_line(l.line, &l.text)?;
+            continue;
+        }
+        if r.signal_card(l.line, &l.text)? {
             continue;
         }
         let is_param = l
@@ -1820,4 +2209,47 @@ fn element_of(e: &NetlistError) -> Option<&str> {
         NetlistError::DuplicateElement(n) => Some(n),
         _ => None,
     }
+}
+
+/// Splits trailing `tc1=x tc2=y` instance parameters off a behavioural expression.
+fn split_tc(body: &str) -> (String, Option<(String, String)>) {
+    let lower = body.to_ascii_lowercase();
+    let mut cut = body.len();
+    let mut vals = [String::from("0"), String::from("0")];
+    let mut found = false;
+    for (i, key) in ["tc1", "tc2"].iter().enumerate() {
+        let mut from = 0;
+        while let Some(pos) = lower.get(from..).and_then(|l| l.find(key)) {
+            let at = from + pos;
+            from = at + key.len();
+            let before_ok = at > 0
+                && lower
+                    .as_bytes()
+                    .get(at - 1)
+                    .is_some_and(|b| b.is_ascii_whitespace());
+            let after = lower.get(at + key.len()..).unwrap_or("").trim_start();
+            if !before_ok || !after.starts_with('=') {
+                continue;
+            }
+            let value_start = body.len() - after.len() + 1;
+            let tail = body.get(value_start..).unwrap_or("").trim_start();
+            let end = tail.find(char::is_whitespace).unwrap_or(tail.len());
+            let value = tail.get(..end).unwrap_or("");
+            if value.is_empty() || value.contains(['(', ')', '{']) {
+                continue;
+            }
+            vals[i] = value.to_string();
+            found = true;
+            cut = cut.min(at);
+            break;
+        }
+    }
+    if !found {
+        return (body.to_string(), None);
+    }
+    let [a, b] = vals;
+    (
+        body.get(..cut).unwrap_or(body).trim_end().to_string(),
+        Some((a, b)),
+    )
 }

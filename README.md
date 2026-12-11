@@ -44,7 +44,7 @@ You draw and edit a circuit with the mouse, or write it as code. The two stay in
 drawing and the code changes, edit the code and the drawing changes.
 
 > [!IMPORTANT]
-> **Circuito is at an early stage.** The board editor is basic (routing can go round obstacles but there is no push-and-shove, no
+> **Circuito is at an early stage.** The board editor is basic (routing can go round obstacles or move a few tracks aside, but it is not interactive push-and-shove, and there is no
 > autorouter, and a pour takes about a second to refill after an edit), and nothing here is certified or fit for safety-critical use. Keep a copy of
 > circuits that matter.
 
@@ -81,9 +81,14 @@ drawing and the code changes, edit the code and the drawing changes.
   capacitor, inductor, source value or the temperature and draws a family of curves; `.noise`
   gives the output and input-referred noise density of resistors and diodes, with each source's
   share. Transistor channel and flicker noise are not modelled (the result says so).
+- **A PLC simulator** (`circuito-plc`): IEC 61131-3 Structured Text with functions and function
+  blocks of your own, and ladder diagrams written as text, with the standard timers, counters, edge
+  detectors and bistables, run in a deterministic scan cycle from the command line
+  (`circuito plc run`). Experimental: no graphical ladder editor, FBD or SFC yet, and nothing is
+  connected to real equipment. See [`crates/circuito-plc/README.md`](crates/circuito-plc/README.md).
 - **SPICE files** (`circuito-spice`): reads and writes R, C, L, V, I, D, E, G, F, H, K, Q, M and S
-  cards, `.model`, `.op`, `.dc`, `.ac`, `.tran`, `.noise`, `.step` (also over parameters, with Monte Carlo and corner runs), `.tf`, `.pz`, `.sens`, `.four` and `.meas` (peaks, averages, rms, delays and the frequency where a gain falls to -3 dB, printed by `circuito sim`). Unsupported cards and
-  `.include` are errors, never skipped.
+  cards, `.model`, `.op`, `.dc`, `.ac`, `.tran`, `.noise`, `.step` (also over parameters, with Monte Carlo and corner runs), `.tf`, `.pz`, `.sens`, `.four` and `.meas` (peaks, averages, rms, delays and the frequency where a gain falls to -3 dB, printed by `circuito sim`). `.include` and `.lib` (from the netlist's folder, or the one named with
+  `--include-root`), `.global`, and `.model`/`.param` inside a subcircuit. Unsupported cards are errors, never skipped.
 - **An electrical rules check** (`circuito-erc`): 25 rules with stable codes, listed in the app and
   available as JSON.
 - **PCB outputs** (`circuito-pcb`): a board model, an exact-geometry design-rules check, Gerber
@@ -139,9 +144,9 @@ drawing and the code changes, edit the code and the drawing changes.
 What the engines were checked against is written in each crate's README. Simulation results were
 compared with analytic solutions and the published model equations, not with another simulator, and
 the Gerber and Excellon files were read back by our own readers, not opened in an external viewer.
-What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): push-and-shove routing (tracks can already go round obstacles), hierarchical sheets in
+What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): interactive push-and-shove routing (tracks can already go round obstacles or move a few others aside), hierarchical sheets in
 the editor, editing the symbols an import brings, a library of your own parts, KiCad schematic export, autorouting, a
-3D board, and PLC and FPGA tools.
+3D board, a graphical ladder editor, FBD and SFC, and FPGA tools.
 
 ## Download
 

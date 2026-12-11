@@ -14,7 +14,8 @@ use circuito_app::parts::Payload;
 use circuito_app::workspace::Open;
 use circuito_core::edit::{self, Item, Items};
 use circuito_core::library::{Library, PartDef, Shape};
-use circuito_core::schematic::{LabelScope, Part, Point, PowerStyle, Sheet};
+use circuito_core::schematic::hops::{self, Hop};
+use circuito_core::schematic::{LabelScope, Part, Point, PowerStyle, Sheet, Wire};
 use egui::{
     pos2, vec2, Align2, Color32, FontFamily, FontId, Key, PointerButton, Pos2, Rect, Sense, Stroke,
     Ui, UiBuilder,
@@ -38,7 +39,14 @@ pub struct Pen<'a> {
     pub tool: &'a Tool,
     pub ghost: Ghost,
     pub keys: bool,
+    /// Draw a small arc where one wire crosses another without joining it.
+    pub hops: bool,
 }
+
+/// Sheets with more wires than this are drawn without hops, so a huge sheet stays quick.
+const HOP_WIRE_LIMIT: usize = 5_000;
+/// How far a hop reaches to each side of the crossing, in grid units.
+const HOP_RADIUS: f32 = 0.45;
 
 struct Ink {
     part: Color32,
@@ -48,6 +56,39 @@ struct Ink {
     refdes: Color32,
     value: Color32,
     mark: Color32,
+}
+
+/// What the build in use does to the drawing: parts left off, and values that differ.
+#[derive(Default)]
+struct Build<'a> {
+    not_fitted: Vec<&'a str>,
+    values: std::collections::BTreeMap<&'a str, &'a str>,
+    hops: Vec<Hop>,
+}
+
+impl<'a> Build<'a> {
+    fn of(doc: &'a Open, hops: Vec<Hop>) -> Self {
+        let mut b = Build {
+            hops,
+            ..Build::default()
+        };
+        if let Some(x) = doc.circuit.extraction.as_deref() {
+            b.not_fitted = x.not_fitted.iter().map(String::as_str).collect();
+        }
+        let variant = doc
+            .circuit
+            .variant
+            .as_deref()
+            .and_then(|n| doc.circuit.schematic.as_ref()?.variant(n));
+        if let Some(v) = variant {
+            for (refdes, change) in &v.changes {
+                if let Some(value) = &change.value {
+                    b.values.insert(refdes.as_str(), value.as_str());
+                }
+            }
+        }
+        b
+    }
 }
 
 struct Frame {
@@ -400,7 +441,19 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, pen: &Pen) -> 
         doc.finding.is_some(),
         look,
     );
-    draw_sheet(&painter, &lib, &frame, sheet_data, &ink);
+    let hops = if pen.hops && sheet_data.wires.len() <= HOP_WIRE_LIMIT {
+        hops::hops(sheet_data)
+    } else {
+        Vec::new()
+    };
+    draw_sheet(
+        &painter,
+        &lib,
+        &frame,
+        sheet_data,
+        &ink,
+        &Build::of(doc, hops),
+    );
 
     if geometry::sheet_bounds(&lib, sheet_data).is_none() && doc.gesture == Gesture::Idle {
         painter.text(
@@ -635,7 +688,17 @@ fn draw_ghost(
             let mut part = edit::new_part(def, &def.prefix, at);
             part.rotation = ghost.rotation();
             part.mirror = ghost.mirror;
-            draw_part(painter, frame, &part, def, &ink, line, zoom >= 4.0, &font);
+            draw_part(
+                painter,
+                frame,
+                &part,
+                &part.value,
+                def,
+                &ink,
+                line,
+                zoom >= 4.0,
+                &font,
+            );
             for pin in edit::pin_points(lib, &part) {
                 painter.circle_filled(
                     frame.at((pin.x as f32, pin.y as f32)),
@@ -699,7 +762,17 @@ pub fn thumbnail(painter: &egui::Painter, rect: Rect, lib_id: &str, ink: Color32
         mark: ink,
     };
     let font = FontId::new(8.0, FontFamily::Monospace);
-    draw_part(painter, &frame, &part, def, &ink, 1.4, false, &font);
+    draw_part(
+        painter,
+        &frame,
+        &part,
+        &part.value,
+        def,
+        &ink,
+        1.4,
+        false,
+        &font,
+    );
 }
 
 /// A power port's symbol drawn to fill `rect`, for the palette.
@@ -813,22 +886,43 @@ fn draw_selection(
     }
 }
 
-fn draw_sheet(painter: &egui::Painter, lib: &Library, frame: &Frame, sheet: &Sheet, ink: &Ink) {
+fn draw_sheet(
+    painter: &egui::Painter,
+    lib: &Library,
+    frame: &Frame,
+    sheet: &Sheet,
+    ink: &Ink,
+    build: &Build<'_>,
+) {
     let zoom = frame.view.zoom;
     let line = (zoom * 0.13).clamp(1.1, 2.4);
     let text = zoom >= 4.0;
     let font = FontId::new((zoom * 0.8).clamp(8.0, 15.0), FontFamily::Monospace);
     let pt = |x: i32, y: i32| frame.at((x as f32, y as f32));
 
-    for wire in &sheet.wires {
-        let points: Vec<Pos2> = wire.points.iter().map(|q| pt(q.x, q.y)).collect();
+    for (wi, wire) in sheet.wires.iter().enumerate() {
+        let points = hopped_wire(frame, wire, wi, &build.hops);
         if points.len() >= 2 {
             painter.add(egui::Shape::line(points, Stroke::new(line, ink.wire)));
         }
     }
     for part in &sheet.parts {
         if let Some(def) = lib.get(&part.lib_id) {
-            draw_part(painter, frame, part, def, ink, line, text, &font);
+            let value = build
+                .values
+                .get(part.refdes.as_str())
+                .copied()
+                .unwrap_or(&part.value);
+            draw_part(painter, frame, part, value, def, ink, line, text, &font);
+            if build.not_fitted.contains(&part.refdes.as_str()) {
+                // A part that is not populated wears a cross over its body.
+                if let Some(b) = geometry::def_bounds(def, part) {
+                    let (a, c) = (frame.at((b.min.0, b.min.1)), frame.at((b.max.0, b.max.1)));
+                    let stroke = Stroke::new(line, ink.mark);
+                    painter.line_segment([a, c], stroke);
+                    painter.line_segment([pos2(a.x, c.y), pos2(c.x, a.y)], stroke);
+                }
+            }
         } else {
             // A symbol the library does not have: a marked box, so it is not silently missing.
             let at = pt(part.position.x, part.position.y);
@@ -900,11 +994,52 @@ fn draw_sheet(painter: &egui::Painter, lib: &Library, frame: &Frame, sheet: &She
     }
 }
 
+/// The corners of a wire in screen space, with a small arc over every crossing that is not joined.
+/// `hops` is sorted by wire, segment and position, as [`hops::hops`] returns it.
+fn hopped_wire(frame: &Frame, wire: &Wire, index: usize, hops: &[Hop]) -> Vec<Pos2> {
+    const STEPS: usize = 10;
+    let first = hops.partition_point(|h| h.wire < index);
+    let mine: Vec<&Hop> = hops
+        .get(first..)
+        .unwrap_or_default()
+        .iter()
+        .take_while(|h| h.wire == index)
+        .collect();
+    let at = |x: f32, y: f32| frame.at((x, y));
+    let mut out = Vec::with_capacity(wire.points.len() + mine.len() * (STEPS + 2));
+    for (si, pair) in wire.points.windows(2).enumerate() {
+        let (a, b) = (pair[0], pair[1]);
+        if si == 0 {
+            out.push(at(a.x as f32, a.y as f32));
+        }
+        let mut crossings: Vec<i32> = mine
+            .iter()
+            .filter(|h| h.segment == si)
+            .map(|h| h.at.x)
+            .collect();
+        let dir = if b.x >= a.x { 1.0 } else { -1.0 };
+        if dir < 0.0 {
+            crossings.reverse();
+        }
+        let y = a.y as f32;
+        for x in crossings {
+            let x = x as f32;
+            for k in 0..=STEPS {
+                let t = std::f32::consts::PI * k as f32 / STEPS as f32;
+                out.push(at(x - dir * HOP_RADIUS * t.cos(), y - HOP_RADIUS * t.sin()));
+            }
+        }
+        out.push(at(b.x as f32, b.y as f32));
+    }
+    out
+}
+
 #[allow(clippy::too_many_arguments)]
 fn draw_part(
     painter: &egui::Painter,
     frame: &Frame,
     part: &Part,
+    value: &str,
     def: &PartDef,
     ink: &Ink,
     line: f32,
@@ -990,7 +1125,7 @@ fn draw_part(
         painter.text(
             frame.at((cx, b.max.1 + pad)),
             Align2::CENTER_TOP,
-            &part.value,
+            value,
             font.clone(),
             ink.value,
         );
@@ -1005,7 +1140,7 @@ fn draw_part(
         painter.text(
             frame.at((b.max.0 + pad, cy + 0.2)),
             Align2::LEFT_TOP,
-            &part.value,
+            value,
             font.clone(),
             ink.value,
         );

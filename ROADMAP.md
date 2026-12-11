@@ -40,9 +40,10 @@ functional, validated (against analytic or published references), production-mat
 | Polygon boolean and offsets (own engine) | Validated against exact areas, the circle-lens formula, point sampling and an exact winding oracle (see `docs/parity.md`); integer nanometre geometry |
 | Copper zone fill (`circuito fill`, "Fill the pours" in the app) | Functional: clearances, thermal relief, minimum width, islands, priorities; checked by closed-form areas and the rules check. Refilled in the background after each edit (a setting); not compared with another tool's fill |
 | Walkaround routing (`circuito route`, "Walkaround" in the app) | Functional: the shortest clearance-keeping track, at 0/45/90° by default or at any angle (`--any-angle`, the "Any angle" toggle), checked against the closed-form length round a via and by the rules check on random obstacle fields and the demo board; the 45° legs come from a greedy pass over the any-angle path (about 3% longer round a via, not the optimum); never moves existing copper, avoids no pours, gives up above 2,500 corners |
-| Push-and-shove routing (first slice: `circuito route --shove` lays straight tracks in the way again, CLI only, no cascade), autorouting, differential-pair rules | Slice: Functional on synthetic channels; rest planned |
+| Push-and-shove routing (rip-up and re-route of a few straight tracks with cascade: `circuito route --shove` and the app's Shove toggle; not interactive, no vias or pads), autorouting, differential-pair rules | Slice: Functional on synthetic channels; rest planned |
 | Comparison with another simulator's output | Not done |
-| PLC, industrial electrical, FPGA, embedded | Planned |
+| PLC: IEC 61131-3 Structured Text (with your own functions and function blocks) and ladder as text, run in a simulated scan cycle (`circuito plc run`) | Experimental: no graphical ladder editor, no FBD/SFC, no fieldbus; not compared with another runtime |
+| Industrial electrical documentation, FPGA, embedded | Planned |
 
 The row-by-row comparison with what engineers expect from the established tools is in
 [`docs/parity.md`](docs/parity.md).

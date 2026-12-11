@@ -126,6 +126,10 @@ pub struct PartDef {
     pub default_value: Cow<'static, str>,
     /// Default model name, for parts that need one.
     pub default_model: Option<Cow<'static, str>>,
+    /// Groups of pin numbers the part joins inside itself (a jumper, a net tie): the pins of a
+    /// group are one net, whatever is drawn on them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub joined: Vec<Vec<String>>,
 }
 
 /// A power symbol: a net name drawn in a style.
@@ -199,6 +203,7 @@ fn def(
         shapes,
         default_value: Cow::Borrowed(default_value),
         default_model: default_model.map(Cow::Borrowed),
+        joined: Vec::new(),
     }
 }
 
@@ -599,6 +604,48 @@ fn build() -> Library {
         "1A",
         None,
     ));
+
+    // A closed link: the two pins are one net, and the board part joins its pads the same way.
+    let mut shapes = vec![line(&[(0, -4), (0, -3)]), line(&[(0, 3), (0, 4)])];
+    shapes.push(Shape::Arc {
+        center: p(0, 0),
+        radius: 3,
+        start_deg: -90,
+        end_deg: 90,
+    });
+    let mut jumper = def(
+        "JUMPER",
+        "Jumper",
+        "JP",
+        "A closed link or solder bridge: its two pins are one net",
+        Device::Generic,
+        vec![pin("1", "~", 0, -4, Passive), pin("2", "~", 0, 4, Passive)],
+        shapes,
+        "",
+        None,
+    );
+    jumper.joined = vec![vec!["1".into(), "2".into()]];
+    parts.push(jumper);
+
+    // Two nets that meet at one point only (analogue and digital ground, say).
+    let mut shapes = vec![line(&[(0, -4), (0, -1)]), line(&[(0, 1), (0, 4)])];
+    shapes.push(Shape::Rect {
+        min: p(-1, -1),
+        max: p(1, 1),
+    });
+    let mut tie = def(
+        "NETTIE",
+        "Net tie",
+        "NT",
+        "Joins two nets at one point: its two pins are one net",
+        Device::Generic,
+        vec![pin("1", "~", 0, -4, Passive), pin("2", "~", 0, 4, Passive)],
+        shapes,
+        "",
+        None,
+    );
+    tie.joined = vec![vec!["1".into(), "2".into()]];
+    parts.push(tie);
 
     let power = vec![
         PowerSymbol {

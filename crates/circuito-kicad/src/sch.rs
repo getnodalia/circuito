@@ -978,6 +978,7 @@ fn symbol_for(cx: &mut Ctx<'_>, lib: &LibSym, unit: u32, sim: Option<&Sim>) -> R
         shapes,
         default_value: String::new().into(),
         default_model: model.map(Into::into),
+        joined: Vec::new(),
     });
     cx.symbol_ids.insert(id.clone());
     Ok(id)

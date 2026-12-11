@@ -22,7 +22,7 @@ use circuito_pcb::transform::{pad_copper_layers, pad_hole, pad_shape, place_regi
 use circuito_pcb::units::Nm;
 
 use crate::geometry::Bounds;
-use crate::i18n::tr;
+use crate::i18n::{tr, trf};
 use crate::triangulate::{self, P};
 
 /// A point on the board in millimetres, Y down.
@@ -762,6 +762,8 @@ pub struct WalkKey {
     pub width: i64,
     /// Any angle, not only 0, 45 and 90 degrees.
     pub any_angle: bool,
+    /// Move tracks of other nets aside when there is no way round them.
+    pub shove: bool,
     pub from: circuito_pcb::geom::Point,
     pub to: circuito_pcb::geom::Point,
 }
@@ -787,10 +789,12 @@ pub struct State {
     pub walk: bool,
     /// Walkaround at any angle instead of 0, 45 and 90 degrees.
     pub walk_any: bool,
+    /// When the walkaround finds no way, move the straight tracks of other nets aside.
+    pub shove: bool,
     /// The search the pointer asks for now (made on a thread, see `Open::walk_wanted`).
     pub walk_want: Option<WalkKey>,
     /// The last search that finished, and what it found.
-    pub walk_found: Option<(WalkKey, Result<Vec<circuito_pcb::geom::Point>, String>)>,
+    pub walk_found: Option<(WalkKey, Result<circuito_pcb::shove::Shove, String>)>,
     /// A search is running.
     pub walk_busy: bool,
     /// The library package the place tool puts down.
@@ -824,6 +828,7 @@ impl Default for State {
             route: None,
             walk: false,
             walk_any: false,
+            shove: false,
             walk_want: None,
             walk_found: None,
             walk_busy: false,
@@ -912,6 +917,19 @@ pub fn rule_title(code: ViolationCode) -> &'static str {
         ZoneUnfilled => tr("Pour not filled"),
         ProfileLayers => tr("Too many layers for the process"),
         ProfileViaType => tr("Via type the process cannot make"),
+    }
+}
+
+/// What a suggested fix does, in the interface's language.
+pub fn fix_label(fix: &circuito_pcb::drc::fix::Fix) -> String {
+    use circuito_pcb::drc::fix::Fix;
+    let mm = |nm: i64| format!("{:.3}", nm as f64 / 1e6);
+    match fix {
+        Fix::WidenTrack { to, .. } => trf("Widen the track to {} mm", &[&mm(*to)]),
+        Fix::GrowVia { to, .. } => trf("Enlarge the via to {} mm", &[&mm(*to)]),
+        Fix::DeleteTrack { .. } => tr("Delete the track").to_owned(),
+        Fix::Reroute { .. } => tr("Lay the track again round what is in the way").to_owned(),
+        Fix::RelaxRule { to, .. } => trf("Lower the rule to {} mm", &[&mm(*to)]),
     }
 }
 

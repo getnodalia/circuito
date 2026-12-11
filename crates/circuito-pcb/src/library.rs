@@ -31,7 +31,7 @@ pub struct Package {
 }
 
 /// Every package in the library, in the order a list shows them.
-pub const PACKAGES: [Package; 12] = [
+pub const PACKAGES: [Package; 14] = [
     pkg("R_0402", "Resistor 0402", "R", 2),
     pkg("R_0603", "Resistor 0603", "R", 2),
     pkg("R_0805", "Resistor 0805", "R", 2),
@@ -44,6 +44,8 @@ pub const PACKAGES: [Package; 12] = [
     pkg("DIP-8", "IC DIP-8 (7.62 mm)", "U", 8),
     pkg("PinHeader_1x02", "Pin header 1x2 (2.54 mm)", "J", 2),
     pkg("PinHeader_1x04", "Pin header 1x4 (2.54 mm)", "J", 4),
+    pkg("SolderJumper_2_Bridged", "Solder jumper, bridged", "JP", 2),
+    pkg("NetTie_2", "Net tie, two pads", "NT", 2),
 ];
 
 const fn pkg(
@@ -160,6 +162,9 @@ fn specs(name: &str) -> Option<Vec<PadSpec>> {
         "DIP-8" => dual(8, 7.62, 2.54, Some((1.6, 0.8)), 0.0),
         "PinHeader_1x02" => header(2),
         "PinHeader_1x04" => header(4),
+        // Two pads a hair apart under one blob of solder, or two small pads that overlap.
+        "SolderJumper_2_Bridged" => chip(1.0, 1.5, 1.3),
+        "NetTie_2" => chip(0.5, 0.5, 0.4),
         _ => return None,
     })
 }
@@ -188,6 +193,7 @@ pub fn build(
     if reference.trim().is_empty() {
         return Err(PcbError::Invalid("a footprint needs a reference".into()));
     }
+    let joined = matches!(name, "SolderJumper_2_Bridged" | "NetTie_2");
     let mut next = first_id;
     let mut take = || {
         let id = Id(next);
@@ -271,7 +277,13 @@ pub fn build(
         courtyard,
         graphics,
         texts,
-        exclude_from_bom: false,
-        exclude_from_pos: false,
+        // A bridged jumper and a net tie carry no part: no bill-of-materials line, no placement.
+        exclude_from_bom: joined,
+        exclude_from_pos: joined,
+        joined: if joined {
+            vec![vec!["1".into(), "2".into()]]
+        } else {
+            Vec::new()
+        },
     })
 }

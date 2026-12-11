@@ -468,6 +468,17 @@ pub enum Element {
         /// Transresistance in ohms.
         rm: f64,
     },
+    /// Behavioural source `B`: a voltage or a current given by an expression of other signals.
+    Behavioral {
+        /// Name.
+        name: String,
+        /// Positive terminal (a current flows from here through the source).
+        p: NodeId,
+        /// Negative terminal.
+        n: NodeId,
+        /// The expression and what it reads.
+        behavior: crate::behav::Behavior,
+    },
     /// Mutual inductance `K` between two inductors with coupling `k`.
     Mutual {
         /// Name.
@@ -568,6 +579,7 @@ impl Element {
             | Element::Cccs { name, .. }
             | Element::Ccvs { name, .. }
             | Element::Mutual { name, .. }
+            | Element::Behavioral { name, .. }
             | Element::Switch { name, .. }
             | Element::Bjt { name, .. }
             | Element::Mosfet { name, .. }
@@ -589,6 +601,7 @@ impl Element {
             | Element::Cccs { name, .. }
             | Element::Ccvs { name, .. }
             | Element::Mutual { name, .. }
+            | Element::Behavioral { name, .. }
             | Element::Switch { name, .. }
             | Element::Bjt { name, .. }
             | Element::Mosfet { name, .. }
@@ -612,6 +625,7 @@ impl Element {
             Element::Cccs { .. } => 'F',
             Element::Ccvs { .. } => 'H',
             Element::Mutual { .. } => 'K',
+            Element::Behavioral { .. } => 'B',
             Element::Switch { .. } => 'S',
             Element::Bjt { .. } => 'Q',
             Element::Mosfet { .. } => 'M',
@@ -636,6 +650,15 @@ impl Element {
             | Element::Vccs { p, n, cp, cn, .. }
             | Element::Switch { p, n, cp, cn, .. } => vec![*p, *n, *cp, *cn],
             Element::Mutual { .. } => vec![],
+            Element::Behavioral { p, n, behavior, .. } => {
+                let mut v = vec![*p, *n];
+                for r in &behavior.vars {
+                    if let crate::behav::VarRef::Node(id) = r {
+                        v.push(*id);
+                    }
+                }
+                v
+            }
             Element::Bjt { c, b, e, .. } => vec![*c, *b, *e],
             Element::Mosfet { d, g, s, bulk, .. } => vec![*d, *g, *s, *bulk],
             Element::OpAmp { inp, inn, out, .. } => vec![*inp, *inn, *out],
@@ -672,6 +695,15 @@ impl Element {
                 *cn = f(*cn);
             }
             Element::Mutual { .. } => {}
+            Element::Behavioral { p, n, behavior, .. } => {
+                *p = f(*p);
+                *n = f(*n);
+                for r in &mut behavior.vars {
+                    if let crate::behav::VarRef::Node(id) = r {
+                        *id = f(*id);
+                    }
+                }
+            }
             Element::Bjt { c, b, e, .. } => {
                 *c = f(*c);
                 *b = f(*b);
@@ -706,6 +738,13 @@ impl Element {
                 up(l1);
                 up(l2);
             }
+            Element::Behavioral { behavior, .. } => {
+                for r in &mut behavior.vars {
+                    if let crate::behav::VarRef::Current(c) = r {
+                        up(c);
+                    }
+                }
+            }
             Element::Diode { model, .. }
             | Element::Switch { model, .. }
             | Element::Bjt { model, .. }
@@ -728,6 +767,13 @@ impl Element {
             Element::Mutual { l1, l2, .. } => {
                 add(l1);
                 add(l2);
+            }
+            Element::Behavioral { behavior, .. } => {
+                for r in &mut behavior.vars {
+                    if let crate::behav::VarRef::Current(c) = r {
+                        add(c);
+                    }
+                }
             }
             _ => {}
         }
@@ -1223,6 +1269,9 @@ pub struct Netlist {
     pub measures: Vec<Measure>,
     /// `.four` cards in file order.
     pub fours: Vec<Four>,
+    /// `.global` nodes: a node of this name inside a sub-circuit is the same node everywhere
+    /// instead of a private one of each instance. Compared without regard to case.
+    pub globals: Vec<String>,
 }
 
 impl Default for Netlist {
@@ -1248,6 +1297,7 @@ impl Netlist {
             nodesets: Vec::new(),
             measures: Vec::new(),
             fours: Vec::new(),
+            globals: Vec::new(),
             step: None,
         }
     }
@@ -1610,6 +1660,7 @@ impl Netlist {
             step: self.step.clone(),
             measures: self.measures.clone(),
             fours: self.fours.clone(),
+            globals: self.globals.clone(),
         };
         let mut stack: Vec<String> = Vec::new();
         for e in &self.elements {
@@ -1660,6 +1711,8 @@ impl Netlist {
                 map.push(NodeId::GROUND);
             } else if i <= actual.len() {
                 map.push(actual[i - 1]);
+            } else if self.globals.iter().any(|g| g.eq_ignore_ascii_case(local)) {
+                map.push(out.nodes.intern(local)?);
             } else {
                 map.push(out.nodes.intern(&format!("{inst}.{local}"))?);
             }
@@ -1859,6 +1912,31 @@ fn validate_elements(
                     }
                 }
             }
+            Element::Behavioral { behavior, .. } => {
+                for r in &behavior.vars {
+                    let crate::behav::VarRef::Current(c) = r else {
+                        continue;
+                    };
+                    match find(c) {
+                        Some(Element::VSource { .. } | Element::Inductor { .. }) => {}
+                        Some(Element::Behavioral { behavior, .. })
+                            if behavior.kind == crate::behav::BKind::Voltage => {}
+                        Some(_) => {
+                            return Err(NetlistError::WrongControlKind {
+                                element: name.to_string(),
+                                control: c.clone(),
+                                expected: "a voltage source, inductor or behavioural voltage source (its current is read)",
+                            })
+                        }
+                        None => {
+                            return Err(NetlistError::UnknownControl {
+                                element: name.to_string(),
+                                control: c.clone(),
+                            })
+                        }
+                    }
+                }
+            }
             Element::Switch { model, .. } => check_model(models, name, model, &[ModelKind::Sw])?,
             Element::Bjt { model, area, .. } => {
                 check_model(models, name, model, &[ModelKind::Npn, ModelKind::Pnp])?;
@@ -2012,6 +2090,35 @@ fn write_element(out: &mut String, e: &Element, nodes: &NodeTable) {
             write!(out, "{name} {} {} {control} {}", n(p), n(nn), v(*rm))
         }
         Element::Mutual { name, l1, l2, k } => write!(out, "{name} {l1} {l2} {}", v(*k)),
+        Element::Behavioral {
+            name,
+            p,
+            n: nn,
+            behavior,
+        } => {
+            let names: Vec<String> = behavior
+                .vars
+                .iter()
+                .map(|r| match r {
+                    crate::behav::VarRef::Node(id) => format!("V({})", n(id)),
+                    crate::behav::VarRef::Current(c) => format!("I({c})"),
+                })
+                .collect();
+            let text = behavior
+                .expr
+                .to_text(&|i| names.get(i).cloned().unwrap_or_default());
+            let kind = match behavior.kind {
+                crate::behav::BKind::Voltage => 'V',
+                crate::behav::BKind::Current => 'I',
+            };
+            // An E or G name only reads back through the VALUE form.
+            let first = name.chars().next().map(|c| c.to_ascii_uppercase());
+            if matches!(first, Some('E' | 'G')) {
+                write!(out, "{name} {} {} VALUE={{{text}}}", n(p), n(nn))
+            } else {
+                write!(out, "{name} {} {} {kind}={{{text}}}", n(p), n(nn))
+            }
+        }
         Element::Switch {
             name,
             p,
@@ -2104,6 +2211,9 @@ impl fmt::Display for Netlist {
         s.push('\n');
         for (k, v) in &self.params {
             let _ = writeln!(s, ".param {k}={}", format_value(*v));
+        }
+        if !self.globals.is_empty() {
+            let _ = writeln!(s, ".global {}", self.globals.join(" "));
         }
         if !self.options.is_empty() {
             s.push_str(".options");

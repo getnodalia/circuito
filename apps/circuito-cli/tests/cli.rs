@@ -1373,3 +1373,375 @@ fn route_refuses_bad_usage_and_blocked_ends() {
         assert!(!errtext(&o).is_empty());
     }
 }
+
+// ---- include ----------------------------------------------------------------------------------
+
+#[test]
+fn sim_reads_included_files_from_the_netlist_folder_only() {
+    let dir = scratch("include-dir");
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    std::fs::write(dir.join("sub/d.mod"), ".model DX D(IS=1e-12)\n").unwrap();
+    std::fs::write(
+        dir.join("main.cir"),
+        "t\n.include sub/d.mod\nV1 a 0 1\nR1 a b 1k\nD1 b 0 DX\n.op\n",
+    )
+    .unwrap();
+    let o = run(&["sim", dir.join("main.cir").to_str().unwrap()]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(out(&o).contains("V(b)"), "{}", out(&o));
+    // A file beside a sibling folder, outside the netlist's folder, is refused.
+    let outside = scratch("include-outside.mod");
+    std::fs::write(&outside, ".model DX D(IS=1e-12)\n").unwrap();
+    std::fs::write(
+        dir.join("bad.cir"),
+        format!(
+            "t\n.include {}\nV1 a 0 1\nR1 a b 1k\nD1 b 0 DX\n.op\n",
+            outside.display()
+        ),
+    )
+    .unwrap();
+    let o = run(&["sim", dir.join("bad.cir").to_str().unwrap()]);
+    assert_ne!(code(&o), 0);
+    assert!(
+        errtext(&o).contains("outside the folder"),
+        "{}",
+        errtext(&o)
+    );
+    // Standard input cannot include anything.
+    let o = run_stdin(&["sim", "-"], b"t\n.include x.mod\n.op\n");
+    assert_ne!(code(&o), 0);
+    assert!(errtext(&o).contains("standard input"), "{}", errtext(&o));
+}
+
+#[test]
+fn include_root_widens_the_folder_includes_may_come_from() {
+    let root = scratch("include-root");
+    std::fs::create_dir_all(root.join("lib")).unwrap();
+    std::fs::create_dir_all(root.join("ex/one")).unwrap();
+    std::fs::write(root.join("lib/d.mod"), ".model DX D(IS=1e-12)\n").unwrap();
+    std::fs::write(
+        root.join("ex/one/main.cir"),
+        "t\n.include ../../lib/d.mod\nV1 a 0 1\nR1 a b 1k\nD1 b 0 DX\n.op\n",
+    )
+    .unwrap();
+    let main = root.join("ex/one/main.cir");
+    let main = main.to_str().unwrap();
+    // Without the option the file above the netlist is refused and the message names the way out.
+    let o = run(&["sim", main]);
+    assert_ne!(code(&o), 0);
+    assert!(errtext(&o).contains("--include-root"), "{}", errtext(&o));
+    // With it, anything under the given folder is readable.
+    let o = run(&["sim", main, "--include-root", root.to_str().unwrap()]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(out(&o).contains("V(b)"), "{}", out(&o));
+    // A folder that does not contain the file still refuses it.
+    let o = run(&[
+        "sim",
+        main,
+        "--include-root",
+        root.join("ex").to_str().unwrap(),
+    ]);
+    assert_ne!(code(&o), 0);
+    assert!(
+        errtext(&o).contains("outside the --include-root"),
+        "{}",
+        errtext(&o)
+    );
+}
+
+/// `divider.circuito` with two variants, written next to the test outputs.
+fn variant_schematic() -> String {
+    static FILE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    FILE.get_or_init(write_variant_schematic).clone()
+}
+
+fn write_variant_schematic() -> String {
+    let text = std::fs::read_to_string(example("divider.circuito")).unwrap();
+    let mut v: serde_json::Value = serde_json::from_str(&text).unwrap();
+    v["variants"] = serde_json::json!([
+        {"name": "Lean", "note": "no R2, bigger R1",
+         "changes": {"R2": {"fitted": false}, "R1": {"value": "100k"}, "R99": {"fitted": false}}},
+        {"name": "Wide", "changes": {"R2": {"value": "10k"}}}
+    ]);
+    let path = scratch("divider-variants.circuito");
+    std::fs::write(&path, serde_json::to_string_pretty(&v).unwrap()).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+#[test]
+fn a_variant_changes_the_netlist_and_the_drawing_stays() {
+    let file = variant_schematic();
+    let base = run(&["netlist", &file]);
+    assert_eq!(code(&base), 0, "{}", errtext(&base));
+    assert!(out(&base).contains("R2 OUT 0 2.2k"), "{}", out(&base));
+    let wide = run(&["netlist", &file, "--variant", "wide"]);
+    assert_eq!(code(&wide), 0, "{}", errtext(&wide));
+    assert!(out(&wide).contains("R2 OUT 0 10k"), "{}", out(&wide));
+    let lean = run(&["netlist", &file, "--variant=Lean"]);
+    assert_eq!(code(&lean), 0, "{}", errtext(&lean));
+    assert!(!out(&lean).contains("R2 "), "{}", out(&lean));
+    assert!(out(&lean).contains("R1 IN OUT 100k"), "{}", out(&lean));
+    assert!(
+        errtext(&lean).contains("R99"),
+        "a stale change is a warning: {}",
+        errtext(&lean)
+    );
+}
+
+#[test]
+fn a_variant_runs_in_the_simulator_and_gives_the_other_answer() {
+    let file = variant_schematic();
+    let value = |args: &[&str]| -> f64 {
+        let o = run(args);
+        assert_eq!(code(&o), 0, "{}", errtext(&o));
+        let sections = csv_sections(&out(&o));
+        let (_, header, rows) = sections.first().unwrap();
+        let col = header.iter().position(|h| h == "V(OUT)").unwrap();
+        rows[0][col]
+    };
+    let base = value(&["sim", &file, "--csv"]);
+    let wide = value(&["sim", &file, "--csv", "--variant", "Wide"]);
+    // 10 V * R2 / (R1 + R2): 2.2k gives 6.875 V, 10k gives 9.0909 V.
+    assert!((base - 6.875).abs() < 1e-6, "{base}");
+    assert!((wide - 90.0 / 9.9).abs() < 1e-6, "{wide}");
+}
+
+#[test]
+fn an_unknown_variant_lists_the_ones_there_are_and_a_deck_has_none() {
+    let file = variant_schematic();
+    let o = run(&["erc", &file, "--variant", "nope"]);
+    assert_eq!(code(&o), 1);
+    assert!(errtext(&o).contains("Lean, Wide"), "{}", errtext(&o));
+    let deck = run(&["sim", &example("rc-lowpass.cir"), "--variant", "x"]);
+    assert_eq!(code(&deck), 1);
+    assert!(
+        errtext(&deck).contains("SPICE netlist"),
+        "{}",
+        errtext(&deck)
+    );
+}
+
+#[test]
+fn the_bom_follows_the_variant_and_the_gerbers_lose_the_paste() {
+    let file = variant_schematic();
+    let board = example("demo-board.circuito-pcb");
+    let plain = run(&["bom", &board]);
+    assert_eq!(code(&plain), 0, "{}", errtext(&plain));
+    assert!(out(&plain).contains("R2"), "{}", out(&plain));
+    let lean = run(&["bom", &board, "--schematic", &file, "--variant", "Lean"]);
+    assert_eq!(code(&lean), 0, "{}", errtext(&lean));
+    let text = out(&lean);
+    assert!(
+        !text.split([' ', ',', '"', '\n']).any(|w| w == "R2"),
+        "{text}"
+    );
+    assert!(text.contains("100k"), "{text}");
+    assert!(
+        errtext(&lean).contains("R99"),
+        "a part the board lacks is a warning: {}",
+        errtext(&lean)
+    );
+    let dir = scratch("lean-fab");
+    let _ = std::fs::remove_dir_all(&dir);
+    let g = run(&[
+        "gerber",
+        &board,
+        "--out",
+        &dir.to_string_lossy(),
+        "--schematic",
+        &file,
+        "--variant",
+        "Lean",
+    ]);
+    assert_eq!(code(&g), 0, "{}", errtext(&g));
+    let pos = std::fs::read_to_string(dir.join("amplifier-demo-pos.csv")).unwrap();
+    assert!(!pos.lines().any(|l| l.starts_with("R2,")), "{pos}");
+}
+
+#[test]
+fn fix_widens_a_narrow_track_and_only_lowers_a_rule_when_asked() {
+    use circuito_pcb::board::Board;
+    // a narrow track in the sample board: widening it is a fix that changes copper
+    let mut board =
+        Board::from_json(&std::fs::read_to_string(sample_board_path()).unwrap()).unwrap();
+    let id = board.tracks.first().unwrap().id;
+    board.tracks.first_mut().unwrap().width = 100_000;
+    let src = scratch("narrow.circuito-pcb");
+    std::fs::write(&src, board.to_json().unwrap()).unwrap();
+    let before = run(&["drc", src.to_str().unwrap()]);
+    assert!(out(&before).contains("track.width"), "{}", out(&before));
+    let dst = scratch("narrow-fixed.circuito-pcb");
+    let o = run(&["fix", src.to_str().unwrap(), "-o", dst.to_str().unwrap()]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    let text = out(&o);
+    assert!(
+        text.contains(&format!("track {} widened", id.0)) && text.contains("0 finding(s) left"),
+        "{text}"
+    );
+    let after = run(&["drc", dst.to_str().unwrap()]);
+    assert_eq!(code(&after), 0, "{}", out(&after));
+
+    // a clearance finding that no copper fix clears stays unless --relax is given
+    let file = board_with_planted_violation("planted-fix.circuito-pcb");
+    let dst = scratch("planted-fixed.circuito-pcb");
+    let o = run(&["fix", &file, "-o", dst.to_str().unwrap()]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(!errtext(&o).contains("lowered"), "{}", errtext(&o));
+    let o = run(&[
+        "fix",
+        &file,
+        "-o",
+        dst.to_str().unwrap(),
+        "--code",
+        "clearance.track_track",
+        "--relax",
+    ]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    let after = run(&["drc", dst.to_str().unwrap()]);
+    let clearance_left = out(&after).contains("clearance.track_track");
+    assert!(
+        !clearance_left,
+        "the finding is gone after --relax: {}",
+        out(&after)
+    );
+    // an unknown code is a usage error, not a silent no-op
+    let o = run(&["fix", &file, "-o", dst.to_str().unwrap(), "--code", "nope"]);
+    assert_ne!(code(&o), 0);
+}
+
+#[test]
+fn plc_run_follows_the_motor_example_and_is_reproducible() {
+    let st = example("plc/motor-start-stop.st");
+    let csv = example("plc/motor-start-stop.csv");
+    let a = run(&["plc", "run", &st, "--inputs", &csv, "--csv"]);
+    assert!(a.status.success(), "{}", errtext(&a));
+    let text = out(&a);
+    let head: Vec<&str> = text.lines().next().unwrap().split(',').collect();
+    let col = |n: &str| head.iter().position(|h| *h == n).unwrap();
+    let rows: Vec<Vec<&str>> = text
+        .lines()
+        .skip(1)
+        .map(|l| l.split(',').collect())
+        .collect();
+    let at = |t: &str| rows.iter().find(|r| r[0] == t).unwrap();
+    // Start pressed at 100 ms: the contactor pulls in 3 s later, not before.
+    assert_eq!(at("3090")[col("CONTACTOR")], "0");
+    assert_eq!(at("3100")[col("CONTACTOR")], "1");
+    assert_eq!(at("3100")[col("STARTS")], "1");
+    // Stop at 5 s drops it; the overload at 8 s cancels the second start before its 3 s are up.
+    assert_eq!(at("5000")[col("CONTACTOR")], "0");
+    assert_eq!(at("9080")[col("STARTS")], "1");
+    assert_eq!(rows.len(), 1100);
+    let b = run(&["plc", "run", &st, "--inputs", &csv, "--csv"]);
+    assert_eq!(out(&b), text);
+}
+
+#[test]
+fn plc_run_reads_a_ladder_file_and_matches_the_structured_text_motor() {
+    let table = example("plc/motor-start-stop.csv");
+    let ld = run(&[
+        "plc",
+        "run",
+        &example("plc/motor-start-stop.ld"),
+        "--inputs",
+        &table,
+        "--csv",
+    ]);
+    assert!(ld.status.success(), "{}", errtext(&ld));
+    let st = run(&[
+        "plc",
+        "run",
+        &example("plc/motor-start-stop.st"),
+        "--inputs",
+        &table,
+        "--csv",
+    ]);
+    let pick = |text: &str, name: &str| -> Vec<String> {
+        let head: Vec<&str> = text.lines().next().unwrap().split(',').collect();
+        let c = head.iter().position(|h| *h == name).unwrap();
+        text.lines()
+            .skip(1)
+            .map(|l| l.split(',').nth(c).unwrap().to_string())
+            .collect()
+    };
+    for name in ["CONTACTOR", "READY", "COUNT.CV"] {
+        assert_eq!(pick(&out(&ld), name), pick(&out(&st), name), "{name}");
+    }
+    assert!(
+        out(&ld).contains("RUNG_2"),
+        "the rung power flow is a column"
+    );
+}
+
+#[test]
+fn plc_run_tank_example_with_user_units_matches_an_independent_model() {
+    let st = example("plc/tank-hysteresis.st");
+    let csv = example("plc/tank-hysteresis.csv");
+    let o = run(&["plc", "run", &st, "--inputs", &csv, "--csv"]);
+    assert!(o.status.success(), "{}", errtext(&o));
+    let text = out(&o);
+    let head: Vec<&str> = text.lines().next().unwrap().split(',').collect();
+    let col = |n: &str| head.iter().position(|h| *h == n).unwrap();
+    let inputs = std::fs::read_to_string(&csv).unwrap();
+    let ma: Vec<f64> = inputs.lines().skip(1).map(|l| l.parse().unwrap()).collect();
+    let rows: Vec<Vec<&str>> = text
+        .lines()
+        .skip(1)
+        .map(|l| l.split(',').collect())
+        .collect();
+    assert_eq!(rows.len(), ma.len());
+    // The same control written here in plain Rust: scale 4-20 mA to 0-100 %, then a hysteresis
+    // that starts at or below 25 % and stops at or above 85 %.
+    let mut pump = false;
+    let mut switches = 0;
+    for (k, (row, ma)) in rows.iter().zip(&ma).enumerate() {
+        let pct = ((ma - 4.0) * 100.0 / 16.0).clamp(0.0, 100.0);
+        let was = pump;
+        if pct <= 25.0 {
+            pump = true;
+        } else if pct >= 85.0 {
+            pump = false;
+        }
+        switches += usize::from(was != pump);
+        let got: f64 = row[col("LEVEL_PCT")].parse().unwrap();
+        assert!((got - pct).abs() < 1e-9, "scan {k}: {got} vs {pct}");
+        assert_eq!(row[col("PUMP")], if pump { "1" } else { "0" }, "scan {k}");
+    }
+    assert_eq!(switches, 2, "the pump starts once and stops once");
+    // The alarm follows 2 s below 10 %, and holds its elapsed time at the preset.
+    let alarm_at = rows
+        .iter()
+        .position(|r| r[col("LOW_ALARM")] == "1")
+        .unwrap();
+    let below_at = ma
+        .iter()
+        .position(|m| (m - 4.0) * 100.0 / 16.0 < 10.0)
+        .unwrap();
+    assert_eq!(alarm_at - below_at, 200, "2 s at 10 ms per scan");
+}
+
+#[test]
+fn plc_run_reports_bad_programs_and_bad_arguments() {
+    let bad = scratch("bad.st");
+    std::fs::write(&bad, "PROGRAM p VAR x : INT; END_VAR x := y; END_PROGRAM").unwrap();
+    let o = run(&["plc", "run", bad.to_str().unwrap(), "--scans", "3"]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(
+        errtext(&o).contains("line 1") && errtext(&o).contains("not declared"),
+        "{}",
+        errtext(&o)
+    );
+    let st = example("plc/motor-start-stop.st");
+    let o = run(&["plc", "run", &st]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(errtext(&o).contains("--scans"), "{}", errtext(&o));
+    let o = run(&["plc", "run", &st, "--scans", "2", "--cycle", "0ms"]);
+    assert_eq!(o.status.code(), Some(1));
+    let o = run(&[
+        "plc", "run", &st, "--scans", "2", "--cycle", "5ms", "--json",
+    ]);
+    assert!(o.status.success(), "{}", errtext(&o));
+    assert!(out(&o).contains("\"time_ms\":5.0"), "{}", out(&o));
+    let o = run(&["plc", "stop"]);
+    assert_eq!(o.status.code(), Some(2));
+}

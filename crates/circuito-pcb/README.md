@@ -263,6 +263,6 @@ space; where none fits it splits the leg. It is greedy, so it is not the shortes
 
 Checked in `tests/walkaround.rs`: the closed-form length round a via (tangents plus arc), a wall
 of vias with a gap just wide enough and one just too narrow, ends inside a clearance, the board
-edge, hostile requests, and the rules check on 30 random obstacle fields. Not done: push-and-shove
-(existing copper never moves), optimal octilinear paths, avoiding pours of other nets, boards with more than
+edge, hostile requests, and the rules check on 30 random obstacle fields. Not done in `walkaround` itself: push-and-shove
+(existing copper never moves; `shove` does move a few straight tracks, with cascade, and the app's Shove toggle uses it), optimal octilinear paths, avoiding pours of other nets, boards with more than
 2,500 corners to go round (an error says so).

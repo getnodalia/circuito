@@ -53,6 +53,9 @@ pub struct Extraction {
     pub net_names: Vec<String>,
     /// Parts that were skipped, with the reason.
     pub issues: Vec<ExtractIssue>,
+    /// Reference designators of parts marked "do not populate": they are not in the netlist, as
+    /// on the built board, and are not issues.
+    pub not_fitted: Vec<String>,
 }
 
 /// Name every net. Returns the names and, per net, whether it is ground.
@@ -171,6 +174,7 @@ pub fn extract(s: &Schematic) -> Result<Extraction, SchematicError> {
         nl: Netlist::new(&s.title),
         issues: Vec::new(),
     };
+    let mut not_fitted: Vec<String> = Vec::new();
     for m in &s.models {
         // Duplicate model names in a schematic: the later one is reported by the rules check, the
         // first wins here.
@@ -181,6 +185,10 @@ pub fn extract(s: &Schematic) -> Result<Extraction, SchematicError> {
             let Some(def) = lib.get(&part.lib_id) else {
                 continue;
             };
+            if !part.is_fitted() {
+                not_fitted.push(part.refdes.clone());
+                continue;
+            }
             let nodes: Result<Vec<NodeId>, String> =
                 (0..def.pins.len()).map(|k| cx.node(si, pi, k)).collect();
             let issue = |kind, message: String| ExtractIssue {
@@ -211,6 +219,7 @@ pub fn extract(s: &Schematic) -> Result<Extraction, SchematicError> {
         resolution: res,
         net_names: names,
         issues,
+        not_fitted,
     })
 }
 
@@ -590,6 +599,65 @@ mod tests {
         assert!(text.contains("V1 IN 0 DC 10"), "{text}");
         assert!(text.contains("R1 IN OUT 1k"), "{text}");
         assert!(text.contains("R2 OUT 0 2.2k"), "{text}");
+        x.netlist.validate().unwrap();
+    }
+
+    #[test]
+    fn a_variant_changes_the_circuit_that_is_simulated() {
+        use circuito_core::schematic::Variant;
+        let mut s = divider();
+        let mut v = Variant::new("Wide");
+        v.value("R2", "10k");
+        let mut open = Variant::new("Open");
+        open.not_fitted("R2");
+        s.variants.push(v);
+        s.variants.push(open);
+        let wide = extract(&s.with_variant("wide").unwrap().schematic).unwrap();
+        assert!(
+            wide.netlist.to_string().contains("R2 OUT 0 10k"),
+            "{}",
+            wide.netlist
+        );
+        assert!(wide.not_fitted.is_empty());
+        let open = extract(&s.with_variant("Open").unwrap().schematic).unwrap();
+        let text = open.netlist.to_string();
+        assert!(!text.contains("R2 "), "{text}");
+        assert_eq!(open.not_fitted, ["R2"]);
+        assert!(open.issues.is_empty(), "{:?}", open.issues);
+        // The drawing itself is unchanged.
+        assert!(extract(&s)
+            .unwrap()
+            .netlist
+            .to_string()
+            .contains("R2 OUT 0 2.2k"));
+    }
+
+    #[test]
+    fn a_jumper_between_two_labels_makes_them_one_node_and_is_not_a_part() {
+        let mut b = Builder::new("linked");
+        let v = b.place("V", "V1", "10", 0, 0);
+        let r1 = b.place("R", "R1", "1k", 20, 0);
+        let jp = b.place("JUMPER", "JP1", "", 30, 0);
+        let r2 = b.place("R", "R2", "2.2k", 40, 0);
+        b.power_pin(v, "2", "GND");
+        b.power_pin(r2, "2", "0");
+        b.label_pin(v, "1", "IN");
+        b.label_pin(r1, "1", "IN");
+        b.label_pin(r1, "2", "A");
+        b.label_pin(jp, "1", "A");
+        b.label_pin(jp, "2", "B");
+        b.label_pin(r2, "1", "B");
+        let x = extract(&b.build()).unwrap();
+        let text = x.netlist.to_string();
+        assert!(!text.contains("JP1"), "{text}");
+        // one node carries both names; both resistors name the same one
+        let r1_out = text.lines().find(|l| l.starts_with("R1 ")).unwrap();
+        let r2_in = text.lines().find(|l| l.starts_with("R2 ")).unwrap();
+        assert_eq!(
+            r1_out.split_whitespace().nth(2),
+            r2_in.split_whitespace().nth(1),
+            "{text}"
+        );
         x.netlist.validate().unwrap();
     }
 

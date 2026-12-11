@@ -66,6 +66,8 @@ pub fn tree() -> Vec<(&'static str, Vec<Entry>)> {
                 some(RotateLeft),
                 some(MirrorHorizontal),
                 some(MirrorVertical),
+                None,
+                some(DesignRules),
             ]),
         ),
         (
@@ -83,6 +85,7 @@ pub fn tree() -> Vec<(&'static str, Vec<Entry>)> {
                 some(RouteFlip),
                 some(RouteWalk),
                 some(RouteWalkAngle),
+                some(RouteShove),
             ]),
         ),
         (

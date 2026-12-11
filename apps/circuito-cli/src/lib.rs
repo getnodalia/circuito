@@ -16,6 +16,7 @@ pub mod args;
 pub mod load;
 pub mod output;
 mod pcb;
+mod plc;
 
 use args::{Command, Format};
 use circuito_core::value::format_value;
@@ -27,13 +28,16 @@ const USAGE: &str = "\
 circuito: simulate circuits, check schematics and boards, export netlists and Gerber files
 
 USAGE
-  circuito sim <file> [--format table|csv|json] [-o <out>] [-a <n>] [--summary]
-  circuito erc <file.circuito|file.circ> [--json] [--deny-warnings]
-  circuito netlist <file.circuito|file.circ> [-o <out>]
+  circuito sim <file> [--format table|csv|json] [-o <out>] [-a <n>] [--summary] [--variant <name>]
+  circuito plc run <program.st> [--cycle <10ms>] [--scans <n>] [--inputs <table.csv>] [--format table|csv|json] [-o <out>]
+  circuito erc <file.circuito|file.circ> [--json] [--deny-warnings] [--variant <name>]
+  circuito netlist <file.circuito|file.circ> [-o <out>] [--variant <name>]
   circuito drc <board.circuito-pcb> [--profile <name>] [--json] [--deny-warnings]
   circuito fill <board.circuito-pcb> --out <board.circuito-pcb> [--profile <name>] [--keep-islands]
+  circuito fix <board.circuito-pcb> --out <board.circuito-pcb> [--code <rule.code>] [--relax]
   circuito route <board.circuito-pcb> --out <board.circuito-pcb> --from <x,y> --to <x,y> [--net <name>] [--layer <name>] [--width <mm>] [--any-angle] [--shove] [--profile <name>]
-  circuito gerber <board.circuito-pcb> --out <dir>
+  circuito gerber <board.circuito-pcb> --out <dir> [--schematic <file> [--variant <name>]]
+  circuito bom <board.circuito-pcb> [-o <out>] [--schematic <file> [--variant <name>]]
   circuito import-kicad <board.kicad_pcb> --out <board.circuito-pcb>
   circuito import-kicad <schematic.kicad_sch> --out <schematic.circuito>
   circuito import-kicad <footprint.kicad_mod> --out <board.circuito-pcb>
@@ -47,6 +51,11 @@ COMMANDS
            card (1-based). Without -o the results go to standard output. A `.step param run`
            (Monte Carlo or corner runs) also prints the mean, standard deviation and extremes
            of every result over the runs; --summary prints only those.
+  plc run  Run an IEC 61131-3 Structured Text program in a simulated scan cycle (default 10 ms
+           per scan) and print every variable after each scan. --inputs takes a CSV whose header
+           names VAR_INPUTs and whose rows give their values per scan (the last row holds on);
+           without it the inputs stay at their initial values and --scans is required. Time is
+           simulated, so a run is exactly reproducible. Nothing is connected to real hardware.
   erc      Electrical rules check of a schematic. Exit 1 if it has errors (or warnings with
            --deny-warnings).
   netlist  Write the SPICE netlist extracted from a schematic. Exit 1 if some parts could not
@@ -62,8 +71,22 @@ COMMANDS
   fill     Fill the copper zones of a board (clearances, board edge, thermal relief, minimum width,
            islands) with the rules of a manufacturer profile and write the board with the fills.
            Zones that touch no copper of their net are dropped as islands unless --keep-islands.
+  fix      Make the suggested fixes for the findings of the design rules check, one at a time, and
+           write the board: widen a narrow track, grow a small via, delete a stub, lay a track
+           again round the copper in its way. A fix that would leave more findings is skipped.
+           --code limits it to one rule (for example track.width); --relax then also lowers the
+           board's own rule to what it measures for the findings nothing else clears, and says so.
   gerber   Write the manufacturing files of a board into <dir>: Gerber RS-274X/X2 for every
-           layer, Excellon drills, pick-and-place and bill of materials CSV.
+           layer, Excellon drills, pick-and-place and bill of materials CSV. With --schematic
+           the parts that file marks as not populated (by `dnp` or by --variant) are left out
+           of the bill, the positions and the solder paste; copper and drills do not change.
+  bom      Print the bill of materials of a board (the same CSV), for a build when --schematic
+           and --variant are given.
+
+  Variants   A schematic can hold design variants: named builds that leave parts off, change
+           values or models, and share everything else. --variant <name> on sim, erc and netlist
+           works on that build of the schematic. A change that names a part the schematic does
+           not have is reported as a warning.
 
   import-kicad  Convert a KiCad board (.kicad_pcb, KiCad 7 and 8) into a .circuito-pcb board, or
            a KiCad schematic (.kicad_sch, KiCad 6 to 9) into a .circuito schematic, or a library
@@ -119,6 +142,8 @@ pub fn run_with_stdin(
             output,
             analysis,
             summary,
+            include_root,
+            variant,
         } => {
             let request = SimRequest {
                 file: &file,
@@ -126,6 +151,8 @@ pub fn run_with_stdin(
                 output: output.as_deref(),
                 which: analysis,
                 summary,
+                include_root: include_root.as_deref(),
+                variant: variant.as_deref(),
             };
             cmd_sim(&request, stdin, out, err)
         }
@@ -133,8 +160,28 @@ pub fn run_with_stdin(
             file,
             json,
             deny_warnings,
-        } => cmd_erc(&file, json, deny_warnings, stdin, out, err),
-        Command::Netlist { file, output } => cmd_netlist(&file, output.as_deref(), stdin, out, err),
+            variant,
+        } => cmd_erc(
+            &file,
+            json,
+            deny_warnings,
+            variant.as_deref(),
+            stdin,
+            out,
+            err,
+        ),
+        Command::Netlist {
+            file,
+            output,
+            variant,
+        } => cmd_netlist(
+            &file,
+            output.as_deref(),
+            variant.as_deref(),
+            stdin,
+            out,
+            err,
+        ),
         Command::Drc {
             file,
             profile,
@@ -145,6 +192,26 @@ pub fn run_with_stdin(
             profile.as_deref(),
             json,
             deny_warnings,
+            stdin,
+            out,
+            err,
+        ),
+        Command::PlcRun {
+            file,
+            cycle,
+            scans,
+            inputs,
+            format,
+            output,
+        } => plc::cmd_run(
+            &plc::Request {
+                file: &file,
+                cycle: cycle.as_deref(),
+                scans,
+                inputs: inputs.as_deref(),
+                format,
+                output: output.as_deref(),
+            },
             stdin,
             out,
             err,
@@ -163,6 +230,12 @@ pub fn run_with_stdin(
             out,
             err,
         ),
+        Command::Fix {
+            file,
+            output,
+            code,
+            relax,
+        } => pcb::cmd_fix(&file, &output, code.as_deref(), relax, stdin, out, err),
         Command::Route {
             file,
             output,
@@ -191,7 +264,34 @@ pub fn run_with_stdin(
             out,
             err,
         ),
-        Command::Gerber { file, out_dir } => pcb::cmd_gerber(&file, &out_dir, stdin, out, err),
+        Command::Gerber {
+            file,
+            out_dir,
+            schematic,
+            variant,
+        } => pcb::cmd_gerber(
+            &file,
+            &out_dir,
+            schematic.as_deref(),
+            variant.as_deref(),
+            stdin,
+            out,
+            err,
+        ),
+        Command::Bom {
+            file,
+            output,
+            schematic,
+            variant,
+        } => pcb::cmd_bom(
+            &file,
+            output.as_deref(),
+            schematic.as_deref(),
+            variant.as_deref(),
+            stdin,
+            out,
+            err,
+        ),
         Command::ImportKicad { file, output } => {
             pcb::cmd_import_kicad(&file, &output, stdin, out, err)
         }
@@ -202,7 +302,7 @@ pub fn run_with_stdin(
 }
 
 /// Run `f` on the output file (written atomically through a temporary sibling) or on `out`.
-fn with_output(
+pub(crate) fn with_output(
     path: Option<&str>,
     out: &mut dyn Write,
     f: &mut dyn FnMut(&mut dyn Write) -> io::Result<()>,
@@ -235,6 +335,8 @@ struct SimRequest<'a> {
     output: Option<&'a str>,
     which: Option<usize>,
     summary: bool,
+    include_root: Option<&'a str>,
+    variant: Option<&'a str>,
 }
 
 fn cmd_sim(
@@ -249,8 +351,10 @@ fn cmd_sim(
         output,
         which,
         summary,
+        include_root,
+        variant,
     } = *request;
-    let loaded = match load::load_netlist(file, stdin) {
+    let loaded = match load::load_netlist(file, include_root, variant, stdin) {
         Ok(l) => l,
         Err(e) => return fail(err, &e),
     };
@@ -481,6 +585,7 @@ fn cmd_erc(
     file: &str,
     json: bool,
     deny_warnings: bool,
+    variant: Option<&str>,
     stdin: &mut dyn Read,
     out: &mut dyn Write,
     err: &mut dyn Write,
@@ -489,8 +594,13 @@ fn cmd_erc(
         Ok(t) => t,
         Err(e) => return fail(err, &e),
     };
-    let schematic = match load::schematic_from_text(file, &text) {
-        Ok(s) => s,
+    let schematic = match load::schematic_variant(file, &text, variant) {
+        Ok((s, warnings)) => {
+            for w in warnings {
+                let _ = writeln!(err, "circuito: warning: {file}: {w}");
+            }
+            s
+        }
         Err(e) => return fail(err, &e),
     };
     let report = circuito_erc::check(&schematic);
@@ -539,6 +649,7 @@ fn print_report(
 fn cmd_netlist(
     file: &str,
     output: Option<&str>,
+    variant: Option<&str>,
     stdin: &mut dyn Read,
     out: &mut dyn Write,
     err: &mut dyn Write,
@@ -547,10 +658,13 @@ fn cmd_netlist(
         Ok(t) => t,
         Err(e) => return fail(err, &e),
     };
-    let (extraction, _) = match load::extract_text(file, &text) {
+    let (extraction, warnings) = match load::extract_text(file, &text, variant) {
         Ok(x) => x,
         Err(e) => return fail(err, &e),
     };
+    for w in &warnings {
+        let _ = writeln!(err, "circuito: warning: {file}: {w}");
+    }
     let spice = match circuito_spice::write(&extraction.netlist) {
         Ok(s) => s,
         Err(e) => return fail(err, &format!("{file}: {e}")),

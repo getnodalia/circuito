@@ -100,6 +100,7 @@ fn footprint(
         texts: vec![],
         exclude_from_bom: false,
         exclude_from_pos: false,
+        joined: Vec::new(),
     }
 }
 

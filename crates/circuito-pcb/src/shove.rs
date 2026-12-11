@@ -11,9 +11,11 @@
 //! This is rip-up and re-route of a few tracks, not push-and-shove in the sense of a router that
 //! pushes a bundle along as the cursor moves. What it does not do: move vias, pads, arcs or a
 //! track that crosses the new one's way end to end (a track cannot be pushed out of a crossing);
-//! cascade (a re-laid track never moves another); keep the soft tracks' ends where they were
-//! (they do stay, since each is laid between its own ends); or choose the cheapest set of tracks
-//! to move. It only runs when the plain walkaround has failed.
+//! choose the cheapest set of tracks to move; or keep a moved track's ends anywhere but where they
+//! were (they do stay, since each is laid between its own ends). It does cascade, in rounds: when
+//! a lifted track cannot be laid again, the straight tracks near *its* line are lifted too and
+//! the attempt starts over, up to [`MAX_ROUNDS`] times and [`MAX_SOFT`] tracks in all. It only
+//! runs when the plain walkaround has failed.
 
 use crate::board::{Board, Id, Track, TrackGeom};
 use crate::drc::{run_drc, Rules, Severity};
@@ -22,8 +24,14 @@ use crate::geom::dist::segment_segment_dist2;
 use crate::geom::Point;
 use crate::walkaround::{walkaround, WalkOptions, WalkRequest};
 
-/// The most tracks one shove may lift.
-pub const MAX_SOFT: usize = 6;
+/// The most tracks one shove may lift, all rounds together.
+pub const MAX_SOFT: usize = 10;
+
+/// How many times the set of lifted tracks may grow when one of them cannot be laid again.
+pub const MAX_ROUNDS: usize = 3;
+
+/// The most tracks one round adds to the set.
+const PER_ROUND: usize = 4;
 
 /// A moved track may be this many times as long as it was, plus a millimetre.
 const MAX_STRETCH: f64 = 3.0;
@@ -59,6 +67,21 @@ pub struct Shove {
 /// The request is invalid, or neither the walkaround nor the shove found a way that passes the
 /// rules check; the message of the walkaround's own failure is kept.
 pub fn shove(board: &Board, rules: &Rules, req: &WalkRequest, opts: &WalkOptions) -> Result<Shove> {
+    shove_rounds(board, rules, req, opts, MAX_ROUNDS)
+}
+
+/// [`shove`] with the number of cascade rounds chosen (`0`: the tracks near the new one are the
+/// only ones that may move).
+///
+/// # Errors
+/// As [`shove`].
+pub fn shove_rounds(
+    board: &Board,
+    rules: &Rules,
+    req: &WalkRequest,
+    opts: &WalkOptions,
+    rounds: usize,
+) -> Result<Shove> {
     let first = match walkaround(board, rules, req, opts) {
         Ok(path) => {
             return Ok(Shove {
@@ -69,16 +92,51 @@ pub fn shove(board: &Board, rules: &Rules, req: &WalkRequest, opts: &WalkOptions
         Err(e) => e,
     };
     // Only a "no way" is worth a shove; a bad request or an end that is not free is not.
-    let soft = soft_tracks(board, rules, req);
+    let mut soft = soft_tracks(board, rules, req, &[], MAX_SOFT.min(PER_ROUND + 2), 0);
     if soft.is_empty() {
         return Err(first);
     }
-    attempt(board, rules, req, opts, &soft).map_err(|e| {
-        PcbError::Invalid(format!(
-            "{first}; moving {} track(s) did not help either: {e}",
-            soft.len()
-        ))
-    })
+    let mut round = 0;
+    loop {
+        let failed = match attempt(board, rules, req, opts, &soft) {
+            Ok(done) => return Ok(done),
+            Err(f) => f,
+        };
+        // The track that could not be laid again may be in the way of others: lift those too.
+        let more = match (&failed.again, round < rounds && soft.len() < MAX_SOFT) {
+            (Some(again), true) => soft_tracks(
+                board,
+                rules,
+                again,
+                &soft,
+                PER_ROUND.min(MAX_SOFT - soft.len()),
+                // A track that has to move over needs a lane beside the one it was in.
+                again.width.saturating_add(rules.clearance.track_track),
+            ),
+            _ => Vec::new(),
+        };
+        if more.is_empty() {
+            return Err(PcbError::Invalid(format!(
+                "{first}; moving {} track(s) did not help either: {}",
+                soft.len(),
+                failed.error
+            )));
+        }
+        soft.extend(more);
+        round += 1;
+    }
+}
+
+/// A shove attempt that failed, and the lifted track whose laying again was the failure.
+struct Failed {
+    error: PcbError,
+    again: Option<WalkRequest>,
+}
+
+impl From<PcbError> for Failed {
+    fn from(error: PcbError) -> Self {
+        Self { error, again: None }
+    }
 }
 
 /// Apply a shove to `board`: the moved tracks are replaced and the new track is added. Returns the
@@ -104,20 +162,29 @@ pub fn apply(board: &mut Board, req: &WalkRequest, result: &Shove) -> Result<Vec
 }
 
 /// The straight tracks of other nets on the layer that come within reach of the straight line
-/// from the start to the end, nearest first, at most [`MAX_SOFT`].
-fn soft_tracks(board: &Board, rules: &Rules, req: &WalkRequest) -> Vec<Id> {
+/// from the start to the end (plus `spare` of room to move over), nearest first, at most `most`,
+/// leaving out the ones in `skip`.
+fn soft_tracks(
+    board: &Board,
+    rules: &Rules,
+    req: &WalkRequest,
+    skip: &[Id],
+    most: usize,
+    spare: i64,
+) -> Vec<Id> {
     let mut found: Vec<(u128, Id)> = Vec::new();
     for t in &board.tracks {
         let TrackGeom::Segment { start, end } = t.geom else {
             continue;
         };
-        if t.layer != req.layer || (req.net.is_some() && t.net == req.net) {
+        if skip.contains(&t.id) || t.layer != req.layer || (req.net.is_some() && t.net == req.net) {
             continue;
         }
         let reach = rules
             .clearance
             .track_track
             .saturating_add(req.width / 2 + t.width / 2)
+            .saturating_add(spare)
             .saturating_add(1);
         let d = segment_segment_dist2(req.from, req.to, start, end).floor_double_dist();
         if d < (reach as u128).saturating_mul(2) {
@@ -125,7 +192,7 @@ fn soft_tracks(board: &Board, rules: &Rules, req: &WalkRequest) -> Vec<Id> {
         }
     }
     found.sort();
-    found.truncate(MAX_SOFT);
+    found.truncate(most);
     found.into_iter().map(|(_, id)| id).collect()
 }
 
@@ -135,7 +202,7 @@ fn attempt(
     req: &WalkRequest,
     opts: &WalkOptions,
     soft: &[Id],
-) -> Result<Shove> {
+) -> std::result::Result<Shove, Failed> {
     let lifted: Vec<Track> = board
         .tracks
         .iter()
@@ -185,15 +252,25 @@ fn attempt(
             from: a,
             to: b,
         };
-        let path = walkaround(&work, rules, &again, opts)?;
+        let path = walkaround(&work, rules, &again, opts).map_err(|error| Failed {
+            error,
+            again: Some(again),
+        })?;
         if length(&path) > MAX_STRETCH * length(&[a, b]) + 1_000_000.0 {
-            return Err(PcbError::Invalid(
-                "a moved track would have to go a long way round (a track cannot be pushed out of a crossing)"
-                    .into(),
-            ));
+            return Err(Failed {
+                error: PcbError::Invalid(
+                    "a moved track would have to go a long way round (a track cannot be pushed out of a crossing)"
+                        .into(),
+                ),
+                again: None,
+            });
         }
         crate::edit::add_route(&mut work, t.net, t.layer, t.width, &path)?;
-        result.relaid.push(Relaid { id: t.id, path });
+        // A lifted track that went back as it was (a wall that only had to be looked at) is not
+        // a change.
+        if path != [a, b] {
+            result.relaid.push(Relaid { id: t.id, path });
+        }
     }
     verify(board, rules, req, &result)?;
     Ok(result)

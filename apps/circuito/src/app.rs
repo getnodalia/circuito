@@ -33,6 +33,8 @@ pub enum Overlay {
     Preferences,
     Shortcuts(String),
     About,
+    /// The board's design rules, being edited (the draft is applied or dropped).
+    DesignRules(Box<circuito_pcb::drc::Rules>),
     /// A circuit with changes the file does not have is about to go.
     Unsaved(Pending),
 }
@@ -97,7 +99,7 @@ enum Msg {
     WalkFound {
         id: u64,
         key: circuito_app::pcbview::WalkKey,
-        result: Result<Vec<circuito_pcb::geom::Point>, String>,
+        result: Result<circuito_pcb::shove::Shove, String>,
     },
     /// The rules check of a board, made for revision `rev`.
     BoardChecked {
@@ -862,6 +864,19 @@ impl App {
     }
 
     /// A command that means something else on a board. Returns whether it was handled.
+    /// Open the design rules of the board shown for editing.
+    fn open_design_rules(&mut self) {
+        let rules = self
+            .ws
+            .active()
+            .and_then(|d| d.circuit.board.as_deref())
+            .map(circuito_pcb::board::Board::design_rules);
+        match rules {
+            Some(r) => self.overlay = Overlay::DesignRules(Box::new(r)),
+            None => self.toast(tr("The design rules belong to a board.")),
+        }
+    }
+
     fn board_command(&mut self, cmd: Cmd) -> bool {
         if self.ws.tab() != Tab::Board {
             return false;
@@ -907,6 +922,14 @@ impl App {
                     tr("Walkaround now goes at any angle.").to_owned()
                 } else {
                     tr("Walkaround goes at 0, 45 and 90 degrees.").to_owned()
+                });
+            }
+            Cmd::RouteShove => {
+                say = Some(if doc.toggle_shove() {
+                    tr("Tracks of other nets in the way are moved aside when there is no other way.")
+                        .to_owned()
+                } else {
+                    tr("Tracks of other nets stay where they are.").to_owned()
                 });
             }
             Cmd::RouteWalk => {
@@ -1090,7 +1113,9 @@ impl App {
             | Cmd::RouteVia
             | Cmd::RouteFlip
             | Cmd::RouteWalk
-            | Cmd::RouteWalkAngle => {}
+            | Cmd::RouteWalkAngle
+            | Cmd::RouteShove => {}
+            Cmd::DesignRules => self.open_design_rules(),
             Cmd::ToggleScript => self.toggle(|s| &mut s.show_script),
             Cmd::Home => self.home = true,
             Cmd::FitView => {

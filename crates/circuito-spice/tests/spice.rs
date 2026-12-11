@@ -553,3 +553,217 @@ fn a_model_of_another_level_is_refused_not_simulated_as_level_one() {
     // Level 1, written or implied, is fine.
     parse("t\n.model Q1 NPN LEVEL=1 BF=100\nV1 a 0 1\nR1 a 0 1k\n.op\n").unwrap();
 }
+
+mod includes {
+    use circuito_spice::{parse, parse_with};
+    use std::collections::HashMap;
+
+    fn files(list: &[(&str, &str)]) -> HashMap<String, String> {
+        list.iter()
+            .map(|(n, t)| (n.to_string(), t.to_string()))
+            .collect()
+    }
+
+    fn run(
+        text: &str,
+        fs: &HashMap<String, String>,
+    ) -> Result<circuito_spice::Parsed, circuito_spice::ParseError> {
+        parse_with(text, &mut |name, _from| {
+            fs.get(name)
+                .cloned()
+                .ok_or_else(|| format!("no file `{name}`"))
+        })
+    }
+
+    #[test]
+    fn an_included_model_is_used_and_the_end_of_the_file_is_not_the_end() {
+        let fs = files(&[("d.mod", ".model DX D(IS=1e-12)\n.end\n")]);
+        let p = run(
+            "t\n.include \"d.mod\"\nV1 a 0 1\nR1 a b 1k\nD1 b 0 DX\n.op\n.end\n",
+            &fs,
+        )
+        .unwrap();
+        assert_eq!(p.netlist.models.len(), 1);
+        assert_eq!(p.netlist.analyses.len(), 1);
+        // Without a loader the card is still refused.
+        assert!(parse("t\n.include d.mod\n.op\n").is_err());
+    }
+
+    #[test]
+    fn a_lib_section_takes_only_its_own_lines() {
+        let fs = files(&[(
+            "l.lib",
+            ".lib fast\n.model DX D(IS=1e-12)\n.endl\n.lib slow\n.model DX D(IS=1e-9)\n.endl\n",
+        )]);
+        let p = run("t\n.lib l.lib slow\nV1 a 0 1\nD1 a 0 DX\n.op\n", &fs).unwrap();
+        let is = p
+            .netlist
+            .models
+            .values()
+            .next()
+            .unwrap()
+            .params
+            .get("IS")
+            .copied()
+            .unwrap();
+        assert!((is - 1e-9).abs() < 1e-21, "{is}");
+        let e = run("t\n.lib l.lib nope\n.op\n", &fs)
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("nope") && e.contains("section"), "{e}");
+    }
+
+    #[test]
+    fn an_error_inside_an_included_file_names_the_file_and_its_line() {
+        let fs = files(&[("bad.inc", "* comment\nR1 a b notanumber\n")]);
+        let e = run("t\nV1 a 0 1\n.include bad.inc\n.op\n", &fs).unwrap_err();
+        assert_eq!(e.line, 2, "{e}");
+        assert!(e.to_string().contains("bad.inc"), "{e}");
+    }
+
+    #[test]
+    fn a_file_that_includes_itself_stops_at_the_depth_limit() {
+        let fs = files(&[("loop.inc", ".include loop.inc\n")]);
+        let e = run("t\n.include loop.inc\n.op\n", &fs)
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("nested"), "{e}");
+    }
+
+    #[test]
+    fn a_file_the_loader_refuses_is_an_error_on_the_card() {
+        let e = run("t\nV1 a 0 1\n.include nothere.inc\n.op\n", &files(&[])).unwrap_err();
+        assert_eq!(e.line, 3);
+        assert!(e.to_string().contains("nothere.inc"), "{e}");
+    }
+}
+
+#[test]
+fn a_global_node_is_shared_by_every_instance_and_round_trips() {
+    let text = "t\n.global vdd\n.subckt LOAD out\nR1 vdd out 1k\nR2 out 0 1k\n.ends\n\
+                V1 vdd 0 4\nX1 a LOAD\nX2 b LOAD\n.op\n";
+    let p = parse(text).unwrap();
+    assert_eq!(p.netlist.globals, vec!["vdd".to_string()]);
+    let flat = p.netlist.flatten().unwrap();
+    // One `vdd`, no private `X1.vdd` or `X2.vdd`.
+    let names: Vec<&str> = flat.nodes.names().collect();
+    assert!(names.contains(&"vdd"), "{names:?}");
+    assert!(!names.iter().any(|n| n.ends_with(".vdd")), "{names:?}");
+    // Without `.global` each instance gets a private floating node.
+    let plain = parse(&text.replace(".global vdd\n", ""))
+        .unwrap()
+        .netlist
+        .flatten()
+        .unwrap();
+    assert!(plain.nodes.names().any(|n| n.ends_with(".vdd")));
+    let again = parse(&write(&p.netlist).unwrap()).unwrap();
+    assert_eq!(again.netlist.globals, p.netlist.globals);
+    assert!(parse("t\n.global\n.op\n").is_err());
+}
+
+mod scopes {
+    use super::*;
+
+    #[test]
+    fn a_model_inside_a_subckt_is_global_like_ngspice() {
+        let p = parse("t\n.subckt CLAMP a b\n.model DX D(IS=1e-12)\nD1 a b DX\n.ends\nV1 n 0 1\nR1 n m 1k\nX1 m 0 CLAMP\n.op\n")
+            .unwrap();
+        assert!(p.netlist.models.contains_key("DX"));
+        p.netlist.flatten().unwrap().validate().unwrap();
+    }
+
+    #[test]
+    fn the_same_model_card_in_a_parametrised_subckt_is_read_once_per_use_not_twice() {
+        let text = "t\n.subckt LOAD a b params: r=1k\n.model DX D(IS=1e-12)\nR1 a b {r}\nD1 b 0 DX\n.ends\n\
+                    V1 n 0 1\nX1 n x LOAD r=1k\nX2 n y LOAD r=2k\n.op\n";
+        let p = parse(text).unwrap();
+        assert_eq!(p.netlist.models.len(), 1);
+        assert_eq!(p.netlist.subckts.len(), 2);
+    }
+
+    #[test]
+    fn a_model_given_again_with_other_values_in_a_subckt_is_an_error() {
+        let e = parse("t\n.model DX D(IS=1e-12)\n.subckt S a b\n.model DX D(IS=2e-12)\nD1 a b DX\n.ends\n.op\n")
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("already defined"), "{e}");
+    }
+
+    #[test]
+    fn a_param_inside_a_subckt_is_local_to_it() {
+        let text = "t\n.param k=2\n.subckt S a b\n.param k=5\nR1 a b {k*1k}\n.ends\nR2 n 0 {k*1k}\nX1 n m S\nV1 n 0 1\n.op\n";
+        let p = parse(text).unwrap();
+        let flat = p.netlist.flatten().unwrap();
+        let value = |name: &str| match flat.element(name) {
+            Some(Element::Resistor { value, .. }) => *value,
+            other => panic!("{name}: {other:?}"),
+        };
+        assert_eq!(value("R2"), 2000.0);
+        assert_eq!(value("R1.X1"), 5000.0);
+        // The global parameter is not changed by the subcircuit.
+        assert_eq!(p.netlist.params, vec![("K".to_string(), 2.0)]);
+    }
+
+    #[test]
+    fn a_param_inside_a_parametrised_subckt_sees_the_parameters_and_stays_inside() {
+        let text = "t\n.subckt DIV a b params: r=1k\n.param r2={r*3}\nR1 a b {r2}\n.ends\n\
+                    V1 n 0 1\nX1 n 0 DIV r=1k\nX2 n 0 DIV r=2k\nR3 n 0 {r2}\n.op\n";
+        // `r2` exists only inside the subcircuit, so the top-level use is an error.
+        assert!(parse(text).is_err());
+        let ok = parse(&text.replace("R3 n 0 {r2}\n", "")).unwrap();
+        let flat = ok.netlist.flatten().unwrap();
+        let mut values: Vec<f64> = flat
+            .elements
+            .iter()
+            .filter_map(|e| match e {
+                Element::Resistor { value, .. } => Some(*value),
+                _ => None,
+            })
+            .collect();
+        values.sort_by(f64::total_cmp);
+        assert_eq!(values, vec![3000.0, 6000.0]);
+    }
+
+    #[test]
+    fn a_two_source_dc_card_is_an_inner_sweep_with_the_second_source_as_the_step() {
+        let p =
+            parse("t\nV1 a 0 0\nV2 b 0 0\nR1 a o 1k\nR2 b o 1k\n.dc V1 0 4 2 V2 1 3 1\n").unwrap();
+        assert!(matches!(&p.netlist.analyses[..], [Analysis::Dc { source, .. }] if source == "V1"));
+        let step = p.netlist.step.as_ref().unwrap();
+        assert_eq!(step.target, "V2");
+        assert_eq!(step.values, vec![1.0, 2.0, 3.0]);
+        // A descending outer sweep keeps its direction.
+        let q =
+            parse("t\nV1 a 0 0\nV2 b 0 0\nR1 a o 1k\nR2 b o 1k\n.dc V1 0 4 2 V2 3 1 1\n").unwrap();
+        assert_eq!(q.netlist.step.as_ref().unwrap().values, vec![3.0, 2.0, 1.0]);
+        // It cannot also have a .step card.
+        let e = parse("t\nV1 a 0 0\nV2 b 0 0\nR1 a o 1k\nR2 b o 1k\n.step R1 list 1k 2k\n.dc V1 0 4 2 V2 1 3 1\n")
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains(".step"), "{e}");
+    }
+}
+
+#[test]
+fn a_single_quoted_expression_means_the_braced_one_and_method_gear_is_named_not_obeyed() {
+    let p = parse("t\n.param vcc=5\nV1 a 0 'vcc/2'\nR1 a b '2*1k'\n.options method=gear\n.op\n")
+        .unwrap();
+    assert!(
+        p.warnings.iter().any(|w| w.message.contains("GEAR")),
+        "{:?}",
+        p.warnings
+    );
+    let flat = p.netlist.flatten().unwrap();
+    match flat.element("R1") {
+        Some(Element::Resistor { value, .. }) => assert_eq!(*value, 2000.0),
+        other => panic!("{other:?}"),
+    }
+    let q = parse("t\n.param w='1u*3'\nR1 a 0 {w*1e6}\n.op\n").unwrap();
+    assert_eq!(q.netlist.params, vec![("W".to_string(), 3e-6)]);
+}
+
+#[test]
+fn a_bsim_model_is_refused_for_its_level_not_for_its_version_string() {
+    let e = fail("t\n.model N1 NMOS (LEVEL=14 VERSION=4.3.0 TNOM=27)\n.op\n");
+    assert!(e.contains("level 1") && e.contains("LEVEL=14"), "{e}");
+}

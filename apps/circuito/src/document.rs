@@ -112,6 +112,11 @@ pub struct Circuit {
     pub scene: Option<Arc<Scene>>,
     /// The design rules check of the board (boards only).
     pub drc: Option<Arc<DrcReport>>,
+    /// The build of the schematic that the netlist, the rules check and the simulation are made
+    /// from (`None`: the schematic as drawn).
+    pub variant: Option<String>,
+    /// Changes of that variant that matched no part of the schematic.
+    pub variant_notes: Vec<String>,
 }
 
 impl Circuit {
@@ -224,6 +229,8 @@ impl Circuit {
             board: Some(Arc::new(board)),
             scene: Some(Arc::new(scene)),
             drc: report.map(Arc::new),
+            variant: None,
+            variant_notes: Vec::new(),
         }
     }
 
@@ -322,14 +329,28 @@ impl Circuit {
                 board: None,
                 scene: None,
                 drc: None,
+                variant: None,
+                variant_notes: Vec::new(),
             })
         }
     }
 
     /// A drawn schematic: its rules check and its extracted netlist.
     pub fn from_schematic(schematic: Schematic) -> Circuit {
-        let report = circuito_erc::check(&schematic);
-        let (extraction, blocked, text) = match circuito_erc::extract(&schematic) {
+        Circuit::from_schematic_as(schematic, None)
+    }
+
+    /// A drawn schematic as built in `variant` (`None`: as drawn). A name the schematic does not
+    /// have is read as the drawing itself.
+    pub fn from_schematic_as(schematic: Schematic, variant: Option<String>) -> Circuit {
+        let variant = variant.filter(|v| schematic.variant(v).is_some());
+        let (built, variant_notes) = match variant.as_deref().map(|v| schematic.with_variant(v)) {
+            Some(Ok(applied)) => (Some(applied.schematic), applied.warnings),
+            _ => (None, Vec::new()),
+        };
+        let shown = built.as_ref().unwrap_or(&schematic);
+        let report = circuito_erc::check(shown);
+        let (extraction, blocked, text) = match circuito_erc::extract(shown) {
             Ok(x) => {
                 let blocked = blocked_by(&x.issues);
                 let text =
@@ -355,6 +376,8 @@ impl Circuit {
             board: None,
             scene: None,
             drc: None,
+            variant,
+            variant_notes,
         }
     }
 
@@ -376,12 +399,13 @@ impl Circuit {
         let Some(schematic) = self.schematic.take() else {
             return;
         };
-        let (path, sample, warnings) = (
+        let (path, sample, warnings, variant) = (
             self.path.take(),
             self.sample.take(),
             std::mem::take(&mut self.warnings),
+            self.variant.take(),
         );
-        *self = Circuit::from_schematic(schematic);
+        *self = Circuit::from_schematic_as(schematic, variant);
         self.path = path;
         self.sample = sample;
         self.warnings = warnings;
@@ -558,7 +582,7 @@ pub fn board_profile(board: &Board) -> CapabilityProfile {
 pub fn check_board(board: &Board) -> (Option<drc::DrcReport>, Vec<String>) {
     let profile = board_profile(board);
     let mut warnings = Vec::new();
-    match drc::run_drc(board, &profile.rules()) {
+    match drc::run_drc(board, &board.design_rules()) {
         Ok(mut r) => {
             match drc::check_profile(board, &profile) {
                 Ok(extra) => r.violations.extend(extra),

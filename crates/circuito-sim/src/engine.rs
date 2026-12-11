@@ -118,6 +118,8 @@ pub(crate) struct Asm {
     pub b: Vec<f64>,
     /// Charge of every storage slot at the linearisation point.
     pub q: Vec<f64>,
+    /// Set when an expression could not be evaluated at the point being linearised.
+    pub fail: Option<String>,
 }
 
 impl Asm {
@@ -128,9 +130,11 @@ impl Asm {
             c: vec![0.0; n * n],
             b: vec![0.0; n],
             q: vec![0.0; n_store],
+            fail: None,
         }
     }
     pub(crate) fn clear(&mut self) {
+        self.fail = None;
         self.g.iter_mut().for_each(|v| *v = 0.0);
         self.c.iter_mut().for_each(|v| *v = 0.0);
         self.b.iter_mut().for_each(|v| *v = 0.0);
@@ -354,6 +358,53 @@ impl Circuit {
                 Dev::F { p, n, ctl, gain } => {
                     asm.ga(*p, *ctl, *gain);
                     asm.ga(*n, *ctl, -gain);
+                }
+                Dev::B {
+                    p,
+                    n,
+                    br,
+                    voltage,
+                    expr,
+                    cols,
+                    temp,
+                } => {
+                    let xs: Vec<f64> = cols.iter().map(|c| v(x, *c)).collect();
+                    let d = match expr.eval(&xs, ctx.t, *temp) {
+                        Ok(d) => d,
+                        Err(m) => {
+                            if asm.fail.is_none() {
+                                let name = self.dev_names.get(di).cloned().unwrap_or_default();
+                                asm.fail = Some(format!("{name}: {m}"));
+                            }
+                            continue;
+                        }
+                    };
+                    // f(x) ~ f0 + sum g_k (x_k - x0_k): the constant part of the linearisation.
+                    let mut f0 = d.v * ctx.scale;
+                    let grads: Vec<f64> = cols
+                        .iter()
+                        .enumerate()
+                        .map(|(k, _)| d.g.get(k).copied().unwrap_or(0.0) * ctx.scale)
+                        .collect();
+                    for (g, xk) in grads.iter().zip(&xs) {
+                        f0 -= g * xk;
+                    }
+                    if *voltage {
+                        asm.ga(*p, *br, 1.0);
+                        asm.ga(*n, *br, -1.0);
+                        asm.ga(*br, *p, 1.0);
+                        asm.ga(*br, *n, -1.0);
+                        for (c, g) in cols.iter().zip(&grads) {
+                            asm.ga(*br, *c, -g);
+                        }
+                        asm.ba(*br, f0);
+                    } else {
+                        let up: Vec<(usize, f64)> =
+                            cols.iter().copied().zip(grads.iter().copied()).collect();
+                        let down: Vec<(usize, f64)> = up.iter().map(|&(c, g)| (c, -g)).collect();
+                        asm.row(*p, &up, f0);
+                        asm.row(*n, &down, -f0);
+                    }
                 }
                 Dev::H { p, n, br, ctl, rm } => {
                     asm.ga(*p, *br, 1.0);
@@ -615,6 +666,8 @@ pub(crate) struct Solver<'a> {
     pub stats: Stats,
     pub asm: Asm,
     tol_abs: Vec<f64>,
+    /// The last time a behavioural expression could not be evaluated, for the error message.
+    pub eval_error: Option<String>,
 }
 
 const SWITCH_ROUNDS: usize = 40;
@@ -633,6 +686,7 @@ impl<'a> Solver<'a> {
             stats: Stats::default(),
             asm: Asm::new(ckt.n, ckt.n_store),
             tol_abs,
+            eval_error: None,
         }
     }
 
@@ -688,6 +742,15 @@ impl<'a> Solver<'a> {
             let limited = self
                 .ckt
                 .assemble(&st.x, &mut st.lim, &st.sw_on, ctx, &mut self.asm);
+            if let Some(m) = self.asm.fail.take() {
+                // Not a number at this guess: let the fallbacks (smaller steps, gmin and source
+                // stepping) try; the reason is kept for the error if none of them works.
+                self.eval_error = Some(m);
+                return Ok(Newton::Failed {
+                    iters: it,
+                    worst: 0,
+                });
+            }
             let xn = self.solve_system(ctx.alpha)?;
             self.stats.newton_iterations += 1;
             if !self.ckt.nonlinear {
@@ -762,8 +825,11 @@ impl<'a> Solver<'a> {
             at: String::new(),
             iterations: iters,
             worst: self.ckt.names.get(worst).cloned().unwrap_or_default(),
-            tried: "Newton-Raphson with junction limiting, gmin stepping and source stepping"
-                .into(),
+            tried: match &self.eval_error {
+                Some(m) => format!("Newton-Raphson with junction limiting, gmin stepping and source stepping (an expression failed: {m})"),
+                None => "Newton-Raphson with junction limiting, gmin stepping and source stepping"
+                    .into(),
+            },
         })
     }
 
