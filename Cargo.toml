@@ -22,7 +22,7 @@ nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "
 # Files opened from the file manager: the command line, the macOS open-documents Apple event and
 # the hand-over to the Circuito already running.
 nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "23da5ff98e3348c0ddf190cafc40850f7fbf3a67", features = ["egui", "engineering", "creator"] }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "98cb23f1b16674a45734f70631843299d9206390", features = ["egui", "engineering", "creator"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

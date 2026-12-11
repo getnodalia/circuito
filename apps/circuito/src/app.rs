@@ -275,6 +275,7 @@ impl App {
             Appearance::Dark => for_egui::apply(ctx, &appearance(true)),
         }
         eng::apply_text_styles(ctx);
+        ctx.all_styles_mut(|style| eng::flat_controls(&mut style.visuals));
     }
 
     pub fn toast(&mut self, text: impl Into<String>) {
