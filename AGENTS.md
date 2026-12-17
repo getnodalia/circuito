@@ -105,3 +105,7 @@ artwork there and rerun the script, not each installer. What is still missing is
 A change is ready when the gate passes, new behaviour has a test that fails without it, UI changes
 come with a screenshot taken from the running app, and docs that describe the behaviour are
 updated. `main` changes only through pull requests.
+
+## Parity and superiority directive
+
+This repository follows Foundation's [parity and superiority directive](https://github.com/getnodalia/foundation/blob/main/standards/parity-directive.md): a pull request that implements, fixes or validates a feature updates the matching rows of this repository's parity matrix in the same PR ([schema](https://github.com/getnodalia/foundation/blob/main/standards/parity-matrix-schema.md)). The matrix in this repository is the source of truth.
