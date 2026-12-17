@@ -98,9 +98,9 @@ impl Module {
     /// The icon of the shared set that stands for it.
     pub fn icon(self) -> &'static str {
         match self {
-            Module::Schematic => "sketch",
-            Module::Board => "layers",
-            Module::Spice => "code",
+            Module::Schematic => "schematic",
+            Module::Board => "pcb-board",
+            Module::Spice => "spice-deck",
         }
     }
 }
