@@ -16,9 +16,9 @@ use nodalia_theme::for_egui::color;
 use nodalia_theme::Mode;
 
 use crate::app::{App, Overlay};
-use crate::panels::HomeAction;
+use crate::home::HomeAction;
 use crate::widgets::icon_button;
-use crate::{canvas, chrome, codepane, inspector, overlays, palette, panels};
+use crate::{canvas, chrome, codepane, home, inspector, overlays, palette, panels};
 
 const RIBBON_H: f32 = 84.0 + layout::RIBBON_TABS + 4.0;
 const MIN_CENTER: f32 = 440.0;
@@ -46,6 +46,19 @@ pub fn show(ui: &mut Ui, app: &mut App) {
 
     let title = Rect::from_min_size(full.min, vec2(full.width(), layout::TITLE_BAR));
     title_bar(ui, title, app, &look, mode, ndl, &mut cmds);
+
+    if app.home || app.ws.active().is_none() {
+        home_screen(ui, &look, app, full, title, &mut cmds);
+        overlays::show(&ctx, app, &look);
+        toasts(ui, app, &look);
+        if ndl {
+            chrome::resize_edges(ui, full);
+        }
+        for cmd in cmds {
+            app.run(cmd);
+        }
+        return;
+    }
 
     let ribbon = Rect::from_min_max(
         pos2(full.left() + gap, title.bottom()),
@@ -184,6 +197,39 @@ pub fn show(ui: &mut Ui, app: &mut App) {
     }
 }
 
+/// Home: the whole window under the title bar, with no ribbon or status bar (there is nothing
+/// open to work on).
+fn home_screen(
+    ui: &mut Ui,
+    look: &Look,
+    app: &mut App,
+    full: Rect,
+    title: Rect,
+    cmds: &mut Vec<Cmd>,
+) {
+    let area = Rect::from_min_max(pos2(full.left(), title.bottom() + layout::GAP), full.max);
+    let icon = app.icon(ui.ctx());
+    let has_doc = app.ws.active().is_some();
+    let asked = ui
+        .scope_builder(UiBuilder::new().max_rect(area).id_salt("home"), |ui| {
+            home::show(ui, look, icon, &app.settings, app.home_page, has_doc)
+        })
+        .inner;
+    match asked {
+        Some(HomeAction::New) => cmds.push(Cmd::New),
+        Some(HomeAction::Sample(s)) => app.open_sample(s),
+        Some(HomeAction::SampleBoard) => app.open_sample_board(),
+        Some(HomeAction::BlankBoard) => app.open_blank_board(),
+        Some(HomeAction::SampleDeck) => app.open_sample_deck(),
+        Some(HomeAction::Open) => cmds.push(Cmd::Open),
+        Some(HomeAction::Recent(path)) => app.open_path(path),
+        Some(HomeAction::Page(page)) => app.home_page = page,
+        Some(HomeAction::Back) => app.home = false,
+        Some(HomeAction::Preferences) => cmds.push(Cmd::Preferences),
+        None => {}
+    }
+}
+
 /// A rounded panel surface filling `rect`.
 fn island(ui: &mut Ui, look: &Look, rect: Rect, id: &str, add: impl FnOnce(&mut Ui)) {
     ui.scope_builder(UiBuilder::new().max_rect(rect).id_salt(id), |ui| {
@@ -236,18 +282,6 @@ fn centre_content(
     ctx: &egui::Context,
     cmds: &mut Vec<Cmd>,
 ) {
-    if app.home || app.ws.active().is_none() {
-        let icon = app.icon(ctx);
-        match panels::home(ui, look, icon, &app.settings) {
-            Some(HomeAction::New) => cmds.push(Cmd::New),
-            Some(HomeAction::Sample(s)) => app.open_sample(s),
-            Some(HomeAction::SampleBoard) => app.open_sample_board(),
-            Some(HomeAction::Open) => cmds.push(Cmd::Open),
-            Some(HomeAction::Recent(path)) => app.open_path(path),
-            None => {}
-        }
-        return;
-    }
     if app.ws.active().is_some_and(|d| d.circuit.board.is_some()) {
         board_content(ui, look, app);
         return;
@@ -261,25 +295,6 @@ fn centre_content(
     } else {
         Tab::Netlist
     };
-    if has_drawing {
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 2.0;
-            if let Some(doc) = app.ws.active() {
-                if let Some(s) = &doc.circuit.schematic {
-                    if let Some(sheet) = s.sheets.get(doc.sheet) {
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            ui.label(
-                                egui::RichText::new(&sheet.name)
-                                    .font(eng::caption())
-                                    .color(color(look.palette.text_secondary)),
-                            );
-                        });
-                    }
-                }
-            }
-        });
-        ui.add_space(4.0);
-    }
     let grid = app.settings.show_grid;
     match tab {
         Tab::Schematic => {

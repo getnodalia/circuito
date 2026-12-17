@@ -45,6 +45,66 @@ pub enum Kind {
     Board,
 }
 
+/// The kinds of work Circuito has a screen for: each has its own start page and its own files.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Module {
+    /// Schematic capture, with the rules check and the simulation.
+    Schematic,
+    /// Board layout and the design rules check.
+    Board,
+    /// A SPICE deck, read and simulated as written.
+    Spice,
+}
+
+impl Module {
+    pub const ALL: [Module; 3] = [Module::Schematic, Module::Board, Module::Spice];
+
+    /// The module a file belongs to, from its extension (a schematic when it has none of ours).
+    pub fn of_path(path: &Path) -> Module {
+        let extension = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .map(str::to_ascii_lowercase)
+            .unwrap_or_default();
+        if BOARD_EXTENSIONS.contains(&extension.as_str())
+            || KICAD_BOARD_EXTENSIONS.contains(&extension.as_str())
+        {
+            Module::Board
+        } else if SPICE_EXTENSIONS.contains(&extension.as_str()) {
+            Module::Spice
+        } else {
+            Module::Schematic
+        }
+    }
+
+    /// The English name (translated where it is drawn).
+    pub fn label(self) -> &'static str {
+        match self {
+            Module::Schematic => "Schematic",
+            Module::Board => "PCB layout",
+            Module::Spice => "SPICE deck",
+        }
+    }
+
+    /// One line on what the module is for.
+    pub fn detail(self) -> &'static str {
+        match self {
+            Module::Schematic => "Draw, check and simulate",
+            Module::Board => "Place parts and route tracks",
+            Module::Spice => "Read and run a netlist",
+        }
+    }
+
+    /// The icon of the shared set that stands for it.
+    pub fn icon(self) -> &'static str {
+        match self {
+            Module::Schematic => "sketch",
+            Module::Board => "layers",
+            Module::Spice => "code",
+        }
+    }
+}
+
 /// The circuits that come with the app.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sample {
@@ -70,7 +130,7 @@ impl Sample {
         match self {
             Sample::RcLowPass => "Frequency and step response",
             Sample::SeriesRlc => "A resonance at 5 kHz",
-            Sample::Divider => "Operating point and DC sweep",
+            Sample::Divider => "Operating point and sweep",
         }
     }
 
@@ -206,6 +266,24 @@ impl Circuit {
         const TEXT: &str = include_str!("../../../examples/sample-board.circuito-pcb");
         let board = Board::from_json(TEXT).map_err(|e| e.to_string())?;
         Ok(Circuit::from_board(board))
+    }
+
+    /// An empty two-layer board to start laying out.
+    ///
+    /// # Errors
+    /// Never while the layer count is valid; the engine's message otherwise.
+    pub fn blank_board() -> Result<Circuit, String> {
+        let board = Board::new("New board", 2).map_err(|e| e.to_string())?;
+        Ok(Circuit::from_board(board))
+    }
+
+    /// The SPICE deck that ships with the app, to read and simulate without a file.
+    ///
+    /// # Errors
+    /// Never in a build that passes its tests: the text is checked by one.
+    pub fn sample_deck() -> Result<Circuit, String> {
+        const TEXT: &str = include_str!("../../../examples/rc-lowpass.cir");
+        Circuit::from_text(None, TEXT)
     }
 
     /// A board: what it draws and what the design rules check finds.
@@ -686,6 +764,31 @@ pub fn write_atomically(path: &Path, text: &str) -> Result<(), String> {
 mod tests {
     use super::*;
     use circuito_erc::Severity;
+
+    #[test]
+    fn a_file_belongs_to_the_module_its_extension_names() {
+        let of = |name: &str| Module::of_path(Path::new(name));
+        assert_eq!(of("a.circuito"), Module::Schematic);
+        assert_eq!(of("a.circ"), Module::Schematic);
+        assert_eq!(of("noext"), Module::Schematic);
+        assert_eq!(of("a.CIR"), Module::Spice);
+        assert_eq!(of("a.ckt"), Module::Spice);
+        assert_eq!(of("a.circuito-pcb"), Module::Board);
+        assert_eq!(of("a.kicad_pcb"), Module::Board);
+    }
+
+    #[test]
+    fn every_module_starts_from_something_that_opens() {
+        let board = Circuit::blank_board().unwrap();
+        assert_eq!(board.kind, Kind::Board);
+        let deck = Circuit::sample_deck().unwrap();
+        assert_eq!(deck.kind, Kind::Spice);
+        assert!(deck.netlist.is_some());
+        assert_eq!(Circuit::sample_board().unwrap().kind, Kind::Board);
+        for m in Module::ALL {
+            assert!(!m.label().is_empty() && !m.detail().is_empty() && !m.icon().is_empty());
+        }
+    }
 
     #[test]
     fn the_examples_written_as_code_open_and_are_ready_to_simulate() {

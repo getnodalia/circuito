@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use circuito_app::boardedit::FillOutcome;
 use circuito_app::commands::Cmd;
-use circuito_app::document::{self, Circuit, Sample};
+use circuito_app::document::{self, Circuit, Module, Sample};
 use circuito_app::editing::Tool;
 use circuito_app::i18n::{self, tr, trf, Lang};
 use circuito_app::pcbview::BoardTool;
@@ -115,6 +115,8 @@ pub struct App {
     pub overlay: Overlay,
     /// Home (start cards and recent files) covers the document.
     pub home: bool,
+    /// The module whose page Home shows (`None` is the first page).
+    pub home_page: Option<Module>,
     pub toasts: Vec<Toast>,
     /// Files being read.
     pub loading: usize,
@@ -173,6 +175,7 @@ impl App {
             settings,
             overlay: Overlay::None,
             home: false,
+            home_page: None,
             toasts: Vec::new(),
             loading: 0,
             hover: None,
@@ -205,18 +208,13 @@ impl App {
         app
     }
 
-    /// The first circuits: the files named on the command line, the sample on the very first
-    /// launch, else Home.
+    /// The first circuits: the files named on the command line, else Home.
     fn start(&mut self, open: Vec<PathBuf>) {
         let given: Vec<PathBuf> = open.into_iter().filter(|p| p.is_file()).collect();
         if !given.is_empty() {
             for path in given {
                 self.load(path, Target::New);
             }
-        } else if !self.settings.sample_shown {
-            self.settings.sample_shown = true;
-            self.save_settings();
-            self.open_sample(Sample::RcLowPass);
         } else {
             self.home = true;
         }
@@ -370,6 +368,26 @@ impl App {
     pub fn open_sample(&mut self, sample: Sample) {
         self.ws.open(Circuit::sample(sample));
         self.opened();
+    }
+
+    pub fn open_blank_board(&mut self) {
+        match Circuit::blank_board() {
+            Ok(c) => {
+                self.ws.open(c);
+                self.opened();
+            }
+            Err(e) => self.toast(&e),
+        }
+    }
+
+    pub fn open_sample_deck(&mut self) {
+        match Circuit::sample_deck() {
+            Ok(c) => {
+                self.ws.open(c);
+                self.opened();
+            }
+            Err(e) => self.toast(&e),
+        }
     }
 
     pub fn open_sample_board(&mut self) {
