@@ -47,33 +47,38 @@ pub fn show(ui: &mut Ui, app: &mut App) {
     let title = Rect::from_min_size(full.min, vec2(full.width(), layout::TITLE_BAR));
     title_bar(ui, title, app, &look, mode, ndl, &mut cmds);
 
+    // Home has nothing to act on, so it shows no tool bar at all.
+    let on_home = app.home || app.ws.active().is_none();
+    let ribbon_h = if on_home { 0.0 } else { RIBBON_H };
     let ribbon = Rect::from_min_max(
         pos2(full.left() + gap, title.bottom()),
-        pos2(full.right() - gap, title.bottom() + RIBBON_H),
+        pos2(full.right() - gap, title.bottom() + ribbon_h),
     );
-    island(ui, &look, ribbon, "ribbon", |ui| {
-        let board = app.ws.active().is_some_and(|d| d.circuit.board.is_some());
-        let tabs = [
-            Cmd::ShowSchematic,
-            Cmd::ShowNetlist,
-            Cmd::ShowProblems,
-            Cmd::ShowSimulation,
-        ];
-        let shown = if board { &tabs[..3] } else { &tabs[..] };
-        let names: Vec<&str> = shown.iter().map(|c| tab_label(*c)).collect();
-        let open = match (app.home, app.ws.tab()) {
-            (true, _) => None,
-            (false, Tab::Schematic) => Some(0),
-            (false, Tab::Netlist) => Some(1),
-            (false, _) => Some(0),
-        };
-        if let Some(i) = eng::ribbon_tabs(ui, &look, &names, open, |_| {}) {
-            if let Some(cmd) = shown.get(i) {
-                cmds.push(*cmd);
+    if !on_home {
+        island(ui, &look, ribbon, "ribbon", |ui| {
+            let board = app.ws.active().is_some_and(|d| d.circuit.board.is_some());
+            let tabs = [
+                Cmd::ShowSchematic,
+                Cmd::ShowNetlist,
+                Cmd::ShowProblems,
+                Cmd::ShowSimulation,
+            ];
+            let shown = if board { &tabs[..3] } else { &tabs[..] };
+            let names: Vec<&str> = shown.iter().map(|c| tab_label(*c)).collect();
+            let open = match (app.home, app.ws.tab()) {
+                (true, _) => None,
+                (false, Tab::Schematic) => Some(0),
+                (false, Tab::Netlist) => Some(1),
+                (false, _) => Some(0),
+            };
+            if let Some(i) = eng::ribbon_tabs(ui, &look, &names, open, |_| {}) {
+                if let Some(cmd) = shown.get(i) {
+                    cmds.push(*cmd);
+                }
             }
-        }
-        ribbon_tools(ui, &look, app, &mut cmds)
-    });
+            ribbon_tools(ui, &look, app, &mut cmds)
+        });
+    }
 
     let status = Rect::from_min_max(
         pos2(full.left() + gap, full.bottom() - layout::STATUS_BAR),
