@@ -24,6 +24,7 @@ mod boardpanels;
 mod canvas;
 mod chrome;
 mod codepane;
+mod home;
 mod inspector;
 #[cfg(target_os = "linux")]
 mod linux_menu;

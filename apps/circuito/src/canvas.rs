@@ -273,9 +273,16 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, pen: &Pen) -> 
     let painter = ui.painter_at(rect);
     painter.rect_filled(rect, 8.0, color(p.surface_sunken));
     let size = (rect.width().max(1.0), rect.height().max(1.0));
-    if doc.current_sheet().is_none() {
+    let Some(sheet_name) = doc.current_sheet().map(|s| s.name.clone()) else {
         return out;
-    }
+    };
+    painter.text(
+        rect.right_top() + vec2(-14.0, 12.0),
+        egui::Align2::RIGHT_TOP,
+        sheet_name,
+        eng::caption(),
+        color(p.text_secondary),
+    );
 
     if doc.fit_pending {
         if let Some(bounds) = doc

@@ -3,11 +3,9 @@
 //! panel, the netlist, the status bar and Home. They draw and collect what the person did; the
 //! workspace carries it out.
 
-use std::path::PathBuf;
 use std::time::Duration;
 
 use circuito_app::commands::Cmd;
-use circuito_app::document::Sample;
 use circuito_app::findings;
 use circuito_app::format::eng;
 use circuito_app::geometry::{Selection, View};
@@ -18,7 +16,7 @@ use circuito_app::workspace::{describe, Open, RunState, Workspace};
 use circuito_erc::Severity;
 use circuito_sim::Unit;
 use egui::{vec2, Align2, Color32, Rect, RichText, Sense, Stroke, Ui};
-use nodalia_theme::engineering::{self as eng_ui, Look, StartCard, TreeHit, TreeRow};
+use nodalia_theme::engineering::{self as eng_ui, Look, TreeHit, TreeRow};
 use nodalia_theme::for_egui::color;
 
 use crate::plotview;
@@ -803,109 +801,4 @@ pub fn status(
             }
         },
     );
-}
-
-// --- Home ---------------------------------------------------------------------------------------
-
-/// What Home asked for.
-pub enum HomeAction {
-    New,
-    Sample(Sample),
-    SampleBoard,
-    Open,
-    Recent(PathBuf),
-}
-
-pub fn home(
-    ui: &mut Ui,
-    look: &Look,
-    icon: egui::TextureId,
-    settings: &Settings,
-) -> Option<HomeAction> {
-    let mut action = None;
-    egui::ScrollArea::vertical()
-        .id_salt("home-scroll")
-        .auto_shrink([false, false])
-        .show(ui, |ui| {
-            ui.add_space(12.0);
-            eng_ui::home_header(
-                ui,
-                look,
-                Some(icon),
-                circuito_app::NAME,
-                tr("Schematics and SPICE decks to open, check and simulate."),
-            );
-            ui.label(
-                RichText::new(tr("Start"))
-                    .font(eng_ui::panel_title())
-                    .color(color(look.palette.text_primary)),
-            );
-            ui.add_space(8.0);
-            let mut cards: Vec<StartCard> = vec![StartCard {
-                icon: "new",
-                name: tr("New circuit"),
-                detail: tr("An empty sheet to draw on or to write as code"),
-            }];
-            cards.extend(Sample::ALL.iter().map(|s| StartCard {
-                icon: "sketch",
-                name: tr(s.label()),
-                detail: tr(s.detail()),
-            }));
-            cards.push(StartCard {
-                icon: "layers",
-                name: tr("Sample board"),
-                detail: tr("A board to look at: layers, nets and rules-check findings"),
-            });
-            cards.push(StartCard {
-                icon: "open",
-                name: tr("Open…"),
-                detail: tr("A circuit or SPICE deck from your computer"),
-            });
-            match eng_ui::start_cards(ui, look, &cards) {
-                Some(0) => action = Some(HomeAction::New),
-                Some(i) if i <= Sample::ALL.len() => {
-                    if let Some(s) = Sample::ALL.get(i - 1) {
-                        action = Some(HomeAction::Sample(*s));
-                    }
-                }
-                Some(i) if i == Sample::ALL.len() + 1 => action = Some(HomeAction::SampleBoard),
-                Some(_) => action = Some(HomeAction::Open),
-                None => {}
-            }
-            ui.add_space(22.0);
-            ui.label(
-                RichText::new(tr("Recent circuits"))
-                    .font(eng_ui::panel_title())
-                    .color(color(look.palette.text_primary)),
-            );
-            ui.add_space(8.0);
-            let names: Vec<(String, String)> = settings
-                .recent
-                .iter()
-                .map(|p| {
-                    (
-                        circuito_app::document::file_name(p),
-                        crate::app::folder_of(p),
-                    )
-                })
-                .collect();
-            let list: Vec<eng_ui::RecentDocument> = names
-                .iter()
-                .map(|(name, folder)| eng_ui::RecentDocument {
-                    name,
-                    folder,
-                    when: "",
-                    icon: "sketch",
-                    thumbnail: None,
-                })
-                .collect();
-            if let Some(i) =
-                eng_ui::recent_documents(ui, look, &list, tr("Circuits you open appear here."))
-            {
-                if let Some(path) = settings.recent.get(i) {
-                    action = Some(HomeAction::Recent(path.clone()));
-                }
-            }
-        });
-    action
 }
