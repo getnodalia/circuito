@@ -60,7 +60,7 @@ fn dim(c: Color32, by: f32) -> Color32 {
 }
 
 /// Draw `doc`'s board in the room `ui` has.
-pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool) -> Out {
+pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, grid_px: f32) -> Out {
     let p = &look.palette;
     let mut out = Out::default();
     let rect = ui.available_rect_before_wrap();
@@ -186,7 +186,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool) -> Out {
     }
 
     if grid {
-        draw_grid(&painter, rect, &frame, color(p.border_subtle));
+        draw_grid(&painter, rect, &frame, color(p.border_subtle), grid_px);
     }
     draw_board(&painter, look, &frame, rect, &scene, doc, &board);
     draw_airwires(&painter, look, &frame, rect, doc);
@@ -258,15 +258,15 @@ fn describe(
     }
 }
 
-fn draw_grid(painter: &egui::Painter, rect: Rect, frame: &Frame, ink: Color32) {
-    // Dots on a round number of millimetres, thinned out until they are 14 points apart.
+fn draw_grid(painter: &egui::Painter, rect: Rect, frame: &Frame, ink: Color32, min_px: f32) {
+    // Dots on a round number of millimetres, thinned out until they are `min_px` points apart.
     const STEPS: [f32; 13] = [
         0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 25.0, 50.0, 100.0, 250.0, 500.0, 1000.0,
     ];
     let step = STEPS
         .iter()
         .copied()
-        .find(|s| s * frame.view.zoom >= 14.0)
+        .find(|s| s * frame.view.zoom >= min_px)
         .unwrap_or(1000.0);
     let (w0, w1) = (
         frame.view.to_world((0.0, 0.0), frame.size),

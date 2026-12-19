@@ -264,7 +264,7 @@ fn wire_click(doc: &mut Open, at: Point) {
     }
 }
 
-pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, pen: &Pen) -> Out {
+pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, grid_px: f32, pen: &Pen) -> Out {
     let lib = doc.library();
     let p = &look.palette;
     let mut out = Out::default();
@@ -427,7 +427,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, pen: &Pen) -> 
         return out;
     };
     if grid {
-        draw_grid(&painter, rect, &frame, color(p.border_subtle));
+        draw_grid(&painter, rect, &frame, color(p.border_subtle), grid_px);
     }
     let ink = Ink {
         part: color(p.text_primary),
@@ -811,10 +811,10 @@ pub fn thumbnail_power(painter: &egui::Painter, rect: Rect, name: &str, ink: Col
     );
 }
 
-fn draw_grid(painter: &egui::Painter, rect: Rect, frame: &Frame, ink: Color32) {
-    // Dots a grid unit apart, thinned out until they are at least 14 points apart.
+fn draw_grid(painter: &egui::Painter, rect: Rect, frame: &Frame, ink: Color32, min_px: f32) {
+    // Dots a grid unit apart, thinned out until they are at least `min_px` points apart.
     let mut step = 1.0_f32;
-    while step * frame.view.zoom < 14.0 && step < 1000.0 {
+    while step * frame.view.zoom < min_px && step < 1000.0 {
         step *= if step < 5.0 { 5.0 } else { 2.0 };
     }
     let (w0, w1) = (

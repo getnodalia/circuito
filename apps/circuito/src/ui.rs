@@ -296,6 +296,7 @@ fn centre_content(
         Tab::Netlist
     };
     let grid = app.settings.show_grid;
+    let grid_px = app.settings.grid_spacing.min_points();
     match tab {
         Tab::Schematic => {
             let keys = app.overlay == Overlay::None && !ctx.egui_wants_keyboard_input();
@@ -321,14 +322,14 @@ fn centre_content(
                 );
                 if let Some(doc) = app.ws.active_mut() {
                     ui.scope_builder(UiBuilder::new().max_rect(left), |ui| {
-                        drew = Some(canvas::show(ui, look, doc, grid, &pen));
+                        drew = Some(canvas::show(ui, look, doc, grid, grid_px, &pen));
                     });
                     ui.scope_builder(UiBuilder::new().max_rect(right).id_salt("code"), |ui| {
                         codepane::show(ui, look, doc, now);
                     });
                 }
             } else if let Some(doc) = app.ws.active_mut() {
-                drew = Some(canvas::show(ui, look, doc, grid, &pen));
+                drew = Some(canvas::show(ui, look, doc, grid, grid_px, &pen));
             }
             if let Some(out) = drew {
                 app.hover = out.hover;
@@ -351,6 +352,7 @@ fn centre_content(
 /// The centre of the window for a board: a line on what it is, and the board.
 fn board_content(ui: &mut Ui, look: &Look, app: &mut App) {
     let grid = app.settings.show_grid;
+    let grid_px = app.settings.grid_spacing.min_points();
     let Some(doc) = app.ws.active_mut() else {
         return;
     };
@@ -377,7 +379,7 @@ fn board_content(ui: &mut Ui, look: &Look, app: &mut App) {
         }
     });
     ui.add_space(4.0);
-    let out = crate::boardcanvas::show(ui, look, doc, grid);
+    let out = crate::boardcanvas::show(ui, look, doc, grid, grid_px);
     app.hover = out.hover;
     if let Some(message) = out.message {
         app.toast(message);

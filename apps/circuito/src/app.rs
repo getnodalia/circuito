@@ -134,7 +134,7 @@ pub struct App {
     pub part_filter: String,
     /// The window may close: nothing is left to ask about.
     quitting: bool,
-    applied: Option<(Appearance, bool, bool)>,
+    applied: Option<(Appearance, bool, bool, u16)>,
     decorated: Option<bool>,
     #[cfg(target_os = "linux")]
     menu: Option<crate::linux_menu::GlobalMenu>,
@@ -256,11 +256,13 @@ impl App {
             self.settings.appearance,
             self.settings.high_contrast,
             self.settings.reduced_motion,
+            self.settings.ui_scale,
         );
         if self.applied == Some(key) {
             return;
         }
         self.applied = Some(key);
+        ctx.set_zoom_factor(f32::from(self.settings.ui_scale) / 100.0);
         let appearance = |dark: bool| NdlAppearance {
             mode: mode_for(dark, self.settings.high_contrast),
             accent: Accent::Circuito,
@@ -854,7 +856,9 @@ impl App {
     // --- Commands -----------------------------------------------------------------------------
 
     fn run_analyses(&mut self, which: Which) {
-        self.settings.show_results = true;
+        if self.settings.open_results_on_run {
+            self.settings.show_results = true;
+        }
         self.ws.bottom = Bottom::Simulation;
         match self.ws.run(which) {
             Ok(_) => {}
