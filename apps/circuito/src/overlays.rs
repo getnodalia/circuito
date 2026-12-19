@@ -196,6 +196,7 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
             prefs::Page::new("appearance", tr("Appearance"), tr("Interface")),
             prefs::Page::new("language", tr("Language"), tr("Interface")),
             prefs::Page::new("panels", tr("Panels"), tr("Interface")),
+            prefs::Page::new("files", tr("Files"), tr("Interface")),
             prefs::Page::new("simulation", tr("Simulation"), tr("Design")),
             prefs::Page::new("schematic", tr("Schematic"), tr("Design")),
             prefs::Page::new("board", tr("Board"), tr("Design")),
@@ -225,6 +226,17 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
                             ] {
                                 if ui.selectable_label(s.appearance == a, label).clicked() {
                                     s.appearance = a;
+                                    changed.set(true);
+                                }
+                            }
+                        });
+                        cx.row(ui, tr("Interface size"), tr("Scales text and controls of the whole window"), |ui| {
+                            for percent in [150_u16, 125, 110, 100, 90, 80] {
+                                if ui
+                                    .selectable_label(s.ui_scale == percent, format!("{percent}%"))
+                                    .clicked()
+                                {
+                                    s.ui_scale = percent;
                                     changed.set(true);
                                 }
                             }
@@ -260,7 +272,34 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
                         flag(ui, tr("Netlist"), tr("The circuit's text form beside the drawing"), &mut s.show_script);
                         flag(ui, tr("Show the grid"), tr("A grid behind the schematic and the board"), &mut s.show_grid);
                     }),
+                    "files" => cx.section(ui, tr("Recent files"), |ui| {
+                        cx.row(ui, tr("Recent files kept"), tr("How many circuits Home and File > Open recent list"), |ui| {
+                            let mut n = s.recent_limit;
+                            if ui
+                                .add(egui::DragValue::new(&mut n).range(
+                                    circuito_app::settings::MIN_RECENT_LIMIT..=circuito_app::settings::MAX_RECENT_LIMIT,
+                                ))
+                                .changed()
+                            {
+                                s.recent_limit = n;
+                                s.sanitize();
+                                changed.set(true);
+                            }
+                        });
+                        cx.row(ui, tr("Forget the recent files"), tr("Empties the list; the files stay where they are"), |ui| {
+                            if ui.button(tr("Clear")).clicked() {
+                                s.recent.clear();
+                                changed.set(true);
+                            }
+                        });
+                    }),
                     "simulation" => cx.section(ui, tr("Simulation"), |ui| {
+                        flag(
+                            ui,
+                            tr("Open the results when an analysis runs"),
+                            tr("Shows the Results panel as soon as you start an analysis"),
+                            &mut s.open_results_on_run,
+                        );
                         flag(
                             ui,
                             tr("Run the analyses when a circuit opens or changes"),
@@ -269,6 +308,7 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
                         );
                     }),
                     "schematic" => cx.section(ui, tr("Schematic"), |ui| {
+                        grid_spacing(ui, cx, s, &changed);
                         flag(
                             ui,
                             tr("Draw a hop where wires cross without joining"),
@@ -277,6 +317,7 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
                         );
                     }),
                     "board" => cx.section(ui, tr("Board"), |ui| {
+                        grid_spacing(ui, cx, s, &changed);
                         flag(
                             ui,
                             tr("Fill the pours again when the board is edited"),
@@ -305,6 +346,33 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
     } else {
         (Overlay::Preferences, false)
     }
+}
+
+/// The grid-spacing row, shared by the schematic and the board pages.
+fn grid_spacing(
+    ui: &mut Ui,
+    cx: &nodalia_theme::engineering::preferences::Cx,
+    s: &mut circuito_app::settings::Settings,
+    changed: &std::cell::Cell<bool>,
+) {
+    use circuito_app::settings::GridSpacing;
+    cx.row(
+        ui,
+        tr("Grid spacing"),
+        tr("How close together the dots of the grid are drawn"),
+        |ui| {
+            for (g, label) in [
+                (GridSpacing::Coarse, tr("Coarse")),
+                (GridSpacing::Normal, tr("Normal")),
+                (GridSpacing::Fine, tr("Fine")),
+            ] {
+                if ui.selectable_label(s.grid_spacing == g, label).clicked() {
+                    s.grid_spacing = g;
+                    changed.set(true);
+                }
+            }
+        },
+    );
 }
 
 // --- Keyboard shortcuts -------------------------------------------------------------------------

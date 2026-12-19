@@ -11,8 +11,36 @@ use serde::{Deserialize, Serialize};
 
 /// Largest settings file read, in bytes.
 const MAX_BYTES: u64 = 1 << 20;
-/// How many recent files are kept.
+/// How many recent files are kept unless the person chose otherwise.
 pub const MAX_RECENT: usize = 8;
+/// The most recent files a person can ask to keep.
+pub const MAX_RECENT_LIMIT: usize = 20;
+/// The fewest recent files a person can ask to keep.
+pub const MIN_RECENT_LIMIT: usize = 3;
+/// Interface scale bounds, in percent.
+pub const MIN_SCALE: u16 = 80;
+pub const MAX_SCALE: u16 = 160;
+
+/// How far apart the dots of the grid are drawn.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum GridSpacing {
+    Fine,
+    #[default]
+    Normal,
+    Coarse,
+}
+
+impl GridSpacing {
+    /// The least distance between two dots, in points.
+    pub fn min_points(self) -> f32 {
+        match self {
+            GridSpacing::Fine => 8.0,
+            GridSpacing::Normal => 14.0,
+            GridSpacing::Coarse => 26.0,
+        }
+    }
+}
 
 /// Light, dark, or whatever the system uses.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -30,6 +58,8 @@ pub struct Settings {
     pub appearance: Appearance,
     pub high_contrast: bool,
     pub reduced_motion: bool,
+    /// The size of the interface, in percent (80 to 160).
+    pub ui_scale: u16,
     /// Linux: use the desktop's own window buttons instead of NDL's.
     pub native_window_controls: bool,
     /// `auto`, `es` or `en`.
@@ -41,6 +71,12 @@ pub struct Settings {
     /// Draw an arc where one wire crosses another without joining it.
     pub hop_wires: bool,
     pub show_grid: bool,
+    /// How close the dots of the grid may be drawn.
+    pub grid_spacing: GridSpacing,
+    /// Open the Results panel when an analysis is started.
+    pub open_results_on_run: bool,
+    /// How many recent files are remembered (3 to 20).
+    pub recent_limit: usize,
     pub show_navigator: bool,
     pub show_properties: bool,
     pub show_results: bool,
@@ -59,12 +95,16 @@ impl Default for Settings {
             appearance: Appearance::System,
             high_contrast: false,
             reduced_motion: false,
+            ui_scale: 100,
             native_window_controls: false,
             language: "auto".into(),
             auto_run: true,
             auto_fill: true,
             hop_wires: true,
             show_grid: true,
+            grid_spacing: GridSpacing::Normal,
+            open_results_on_run: true,
+            recent_limit: MAX_RECENT,
             show_navigator: true,
             show_properties: true,
             show_results: true,
@@ -100,7 +140,7 @@ impl Settings {
             .and_then(|f| f.take(MAX_BYTES).read_to_string(&mut text))
             .map_err(|e| e.to_string())?;
         let mut s: Settings = serde_json::from_str(&text).map_err(|e| e.to_string())?;
-        s.recent.truncate(MAX_RECENT);
+        s.sanitize();
         Ok(s)
     }
 
@@ -133,11 +173,18 @@ impl Settings {
         let _ = spawned;
     }
 
+    /// Pull values read from a file back into their ranges.
+    pub fn sanitize(&mut self) {
+        self.ui_scale = self.ui_scale.clamp(MIN_SCALE, MAX_SCALE);
+        self.recent_limit = self.recent_limit.clamp(MIN_RECENT_LIMIT, MAX_RECENT_LIMIT);
+        self.recent.truncate(self.recent_limit);
+    }
+
     /// Put `path` first in the recent files.
     pub fn remember(&mut self, path: &Path) {
         self.recent.retain(|p| p != path);
         self.recent.insert(0, path.to_path_buf());
-        self.recent.truncate(MAX_RECENT);
+        self.sanitize();
     }
 }
 
@@ -194,6 +241,26 @@ mod tests {
     }
 
     #[test]
+    fn out_of_range_values_are_pulled_back_and_old_files_keep_defaults() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("s.json");
+        std::fs::write(
+            &path,
+            r#"{"ui_scale":900,"recent_limit":0,"grid_spacing":"coarse"}"#,
+        )
+        .unwrap();
+        let s = Settings::read(&path).unwrap();
+        assert_eq!(s.ui_scale, MAX_SCALE);
+        assert_eq!(s.recent_limit, MIN_RECENT_LIMIT);
+        assert_eq!(s.grid_spacing, GridSpacing::Coarse);
+        assert!(s.open_results_on_run);
+        std::fs::write(&path, r#"{"ui_scale":1}"#).unwrap();
+        assert_eq!(Settings::read(&path).unwrap().ui_scale, MIN_SCALE);
+        assert_eq!(Settings::default().ui_scale, 100);
+        assert!(GridSpacing::Fine.min_points() < GridSpacing::Coarse.min_points());
+    }
+
+    #[test]
     fn a_huge_file_is_not_read_whole() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("s.json");
@@ -220,5 +287,16 @@ mod tests {
                 .count(),
             1
         );
+        let mut s = Settings {
+            recent_limit: 12,
+            ..Settings::default()
+        };
+        for i in 0..20 {
+            s.remember(Path::new(&format!("/g/{i}.circuito")));
+        }
+        assert_eq!(s.recent.len(), 12);
+        s.recent_limit = 4;
+        s.sanitize();
+        assert_eq!(s.recent.len(), 4);
     }
 }
