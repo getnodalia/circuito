@@ -851,13 +851,7 @@ fn toasts(ui: &mut Ui, app: &App, look: &Look) {
             egui::Order::Tooltip,
             Id::unique(("circuito-toast", toast.text.len())),
         ));
-        painter.rect_filled(rect, 12.0, color(p.surface_overlay));
-        painter.rect_stroke(
-            rect,
-            12.0,
-            egui::Stroke::new(1.0, color(p.border_default)),
-            egui::StrokeKind::Inside,
-        );
+        painter.rect_filled(rect, eng::layout::ISLAND_RADIUS, color(p.surface_overlay));
         painter.galley(rect.min + vec2(14.0, 9.0), galley, color(p.text_primary));
         y = rect.top() - 8.0;
     }
