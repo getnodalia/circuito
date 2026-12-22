@@ -734,7 +734,11 @@ fn title_bar(
     if ndl {
         chrome::controls(
             ui,
-            if controls_left { bar } else { out.controls },
+            if controls_left || chrome::WINDOWS_CAPTION {
+                bar
+            } else {
+                out.controls
+            },
             &look.palette,
             mode,
         );

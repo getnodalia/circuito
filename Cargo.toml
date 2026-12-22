@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/*", "apps/*"]
 
 [workspace.package]
-version = "0.19.0"
+version = "0.19.1"
 edition = "2021"
 rust-version = "1.91"
 license = "MIT OR Apache-2.0"
@@ -21,6 +21,7 @@ egui = "0.37"
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", features = ["egui"] }
 # Files opened from the file manager: the command line, the macOS open-documents Apple event and
 # the hand-over to the Circuito already running.
+nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "e862fd8e6151bde3903a45d0f659fd0087652011" }
 nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
 # The loading banner and the eframe wrapper that shows it while the app gets ready.
 nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "a996063857f50d350b2d3acd0d3f9867caa31c02", features = ["glow", "jpeg"] }

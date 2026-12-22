@@ -233,7 +233,7 @@ impl App {
     }
 
     pub fn ndl_controls(&self) -> bool {
-        chrome::NDL_CONTROLS_POSSIBLE && !self.settings.native_window_controls
+        chrome::draws_frame(self.settings.native_window_controls)
     }
 
     pub fn dark(&self, ctx: &egui::Context) -> bool {

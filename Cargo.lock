@@ -627,7 +627,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-app"
-version = "0.19.0"
+version = "0.19.1"
 dependencies = [
  "circuito-core",
  "circuito-erc",
@@ -639,6 +639,7 @@ dependencies = [
  "directories",
  "eframe",
  "egui",
+ "nodalia-caption",
  "nodalia-global-menu",
  "nodalia-open",
  "nodalia-splash",
@@ -657,7 +658,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-cli"
-version = "0.19.0"
+version = "0.19.1"
 dependencies = [
  "circuito-core",
  "circuito-erc",
@@ -672,7 +673,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-core"
-version = "0.19.0"
+version = "0.19.1"
 dependencies = [
  "proptest",
  "serde",
@@ -682,7 +683,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-erc"
-version = "0.19.0"
+version = "0.19.1"
 dependencies = [
  "circuito-core",
  "serde",
@@ -691,7 +692,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-kicad"
-version = "0.19.0"
+version = "0.19.1"
 dependencies = [
  "circuito-core",
  "circuito-erc",
@@ -702,7 +703,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-pcb"
-version = "0.19.0"
+version = "0.19.1"
 dependencies = [
  "proptest",
  "serde",
@@ -712,14 +713,14 @@ dependencies = [
 
 [[package]]
 name = "circuito-plc"
-version = "0.19.0"
+version = "0.19.1"
 dependencies = [
  "proptest",
 ]
 
 [[package]]
 name = "circuito-script"
-version = "0.19.0"
+version = "0.19.1"
 dependencies = [
  "circuito-core",
  "circuito-erc",
@@ -729,7 +730,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-sim"
-version = "0.19.0"
+version = "0.19.1"
 dependencies = [
  "circuito-core",
  "circuito-spice",
@@ -740,7 +741,7 @@ dependencies = [
 
 [[package]]
 name = "circuito-spice"
-version = "0.19.0"
+version = "0.19.1"
 dependencies = [
  "circuito-core",
  "proptest",
@@ -1996,6 +1997,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873"
 dependencies = [
  "jni-sys 0.3.1",
+]
+
+[[package]]
+name = "nodalia-caption"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=e862fd8e6151bde3903a45d0f659fd0087652011#e862fd8e6151bde3903a45d0f659fd0087652011"
+dependencies = [
+ "egui",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
