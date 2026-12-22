@@ -639,6 +639,7 @@ dependencies = [
  "directories",
  "eframe",
  "egui",
+ "nodalia-caption",
  "nodalia-global-menu",
  "nodalia-open",
  "nodalia-splash",
@@ -1996,6 +1997,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873"
 dependencies = [
  "jni-sys 0.3.1",
+]
+
+[[package]]
+name = "nodalia-caption"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=e862fd8e6151bde3903a45d0f659fd0087652011#e862fd8e6151bde3903a45d0f659fd0087652011"
+dependencies = [
+ "egui",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
