@@ -15,7 +15,7 @@ use circuito_app::workspace::Open;
 use circuito_core::edit::{self, Item, Items};
 use circuito_core::library::{Library, PartDef, Shape};
 use circuito_core::schematic::hops::{self, Hop};
-use circuito_core::schematic::{LabelScope, Part, Point, PowerStyle, Sheet, Wire};
+use circuito_core::schematic::{LabelScope, Part, Point, PowerStyle, Schematic, Sheet, Wire};
 use egui::{
     pos2, vec2, Align2, Color32, FontFamily, FontId, Key, PointerButton, Pos2, Rect, Sense, Stroke,
     Ui, UiBuilder,
@@ -56,6 +56,21 @@ struct Ink {
     refdes: Color32,
     value: Color32,
     mark: Color32,
+}
+
+impl Ink {
+    fn of(look: &Look) -> Self {
+        let p = &look.palette;
+        Ink {
+            part: color(p.text_primary),
+            wire: color(p.status_success_fg),
+            label: color(p.status_info_fg),
+            power: color(p.status_warning_fg),
+            refdes: color(p.accent_text),
+            value: color(p.text_secondary),
+            mark: color(p.status_danger_fg),
+        }
+    }
 }
 
 /// What the build in use does to the drawing: parts left off, and values that differ.
@@ -429,15 +444,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, grid_px: f32, 
     if grid {
         draw_grid(&painter, rect, &frame, color(p.border_subtle), grid_px);
     }
-    let ink = Ink {
-        part: color(p.text_primary),
-        wire: color(p.status_success_fg),
-        label: color(p.status_info_fg),
-        power: color(p.status_warning_fg),
-        refdes: color(p.accent_text),
-        value: color(p.text_secondary),
-        mark: color(p.status_danger_fg),
-    };
+    let ink = Ink::of(look);
     draw_selection(
         &painter,
         &lib,
@@ -742,6 +749,33 @@ fn draw_ghost(
         }
         Tool::Select | Tool::Wire => {}
     }
+}
+
+/// The first sheet of `schematic` with something on it, drawn to fill `rect`: a picture of the
+/// file. Text is left out, since it could not be read at that size.
+pub fn preview(painter: &egui::Painter, look: &Look, rect: Rect, schematic: &Schematic) {
+    let lib = schematic.library();
+    let Some((sheet, bounds)) = schematic
+        .sheets
+        .iter()
+        .find_map(|s| Some((s, geometry::sheet_bounds(&lib, s)?)))
+    else {
+        return;
+    };
+    let size = (rect.width().max(1.0), rect.height().max(1.0));
+    let frame = Frame {
+        origin: rect.min,
+        size,
+        view: View::fit(bounds, size, 6.0),
+    };
+    draw_sheet(
+        painter,
+        &lib,
+        &frame,
+        sheet,
+        &Ink::of(look),
+        &Build::default(),
+    );
 }
 
 /// A part's symbol drawn to fill `rect`, for the palette.

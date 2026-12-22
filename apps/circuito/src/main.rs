@@ -33,6 +33,7 @@ mod overlays;
 mod palette;
 mod panels;
 mod plotview;
+mod recent_thumbs;
 mod ui;
 mod updates;
 mod widgets;

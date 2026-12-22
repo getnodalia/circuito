@@ -140,6 +140,8 @@ pub struct App {
     menu: Option<crate::linux_menu::GlobalMenu>,
     ctx: egui::Context,
     icon: Option<egui::TextureHandle>,
+    /// Pictures of the recent files on Home.
+    pub thumbs: nodalia_theme::thumbs::Thumbs,
     updates: crate::updates::Runtime,
     /// Circuits that reach Circuito from the file manager after it started (Finder, Open With, a
     /// second launch with a file).
@@ -196,6 +198,7 @@ impl App {
             ),
             ctx,
             icon: None,
+            thumbs: crate::recent_thumbs::new(),
             updates: crate::updates::Runtime::default(),
             opener,
         };

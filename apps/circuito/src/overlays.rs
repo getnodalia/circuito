@@ -206,6 +206,7 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
             no_match: tr("No setting matches"),
         };
         let s = &mut app.settings;
+        let thumbs = &mut app.thumbs;
         ui.allocate_ui(vec2(width - 40.0, height), |ui| {
             prefs::show(ui, look, &pages, &mut state, &labels, |ui, cx, page| {
                 let flag = |ui: &mut Ui, label: &'static str, hint: &'static str, v: &mut bool| {
@@ -287,6 +288,20 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
                             if ui.button(tr("Clear")).clicked() {
                                 s.recent.clear();
                                 changed.set(true);
+                            }
+                        });
+                        flag(
+                            ui,
+                            tr("Pictures of the recent files"),
+                            tr("Home shows each schematic or board; made in the background and kept on disk"),
+                            &mut s.recent_thumbnails,
+                        );
+                        let on_disk = trf("{} on disk; they are made again when needed", &[
+                            &nodalia_theme::thumbs::size_text(thumbs.cache_bytes()),
+                        ]);
+                        cx.row(ui, tr("Delete the saved pictures"), &on_disk, |ui| {
+                            if ui.button(tr("Delete")).clicked() {
+                                thumbs.clear();
                             }
                         });
                     }),
