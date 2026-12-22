@@ -35,6 +35,7 @@ mod palette;
 mod panels;
 mod plotview;
 mod prefs;
+mod ribbon;
 mod ui;
 mod updates;
 mod widgets;
