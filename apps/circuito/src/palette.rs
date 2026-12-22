@@ -22,6 +22,7 @@ pub fn show(
     look: &Look,
     ws: &mut Workspace,
     filter: &mut String,
+    zigzag: bool,
     cmds: &mut Vec<Cmd>,
 ) {
     let p = look.palette;
@@ -94,7 +95,13 @@ pub fn show(
                         entry.id,
                         active,
                         |painter, rect| {
-                            canvas::thumbnail(painter, rect, entry.id, color(p.text_primary));
+                            canvas::thumbnail(
+                                painter,
+                                rect,
+                                entry.id,
+                                color(p.text_primary),
+                                zigzag,
+                            );
                         },
                     );
                     if r.clicked() {

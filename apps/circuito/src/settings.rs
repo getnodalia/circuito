@@ -42,6 +42,108 @@ impl GridSpacing {
     }
 }
 
+/// What marks the grid.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum GridStyle {
+    #[default]
+    Dots,
+    Lines,
+    Crosses,
+}
+
+/// The symbol of a resistor.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ResistorSymbol {
+    /// The rectangle of IEC 60617.
+    #[default]
+    Box,
+    /// The zigzag of IEEE 315.
+    Zigzag,
+}
+
+/// The sheet the schematic is drawn on.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Paper {
+    /// The interface's own theme.
+    #[default]
+    Theme,
+    Light,
+    Dark,
+}
+
+/// How heavy something is drawn: a wire, a junction, a trace of a plot.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Weight {
+    Light,
+    #[default]
+    Normal,
+    Heavy,
+}
+
+impl Weight {
+    pub const ALL: [Weight; 3] = [Weight::Light, Weight::Normal, Weight::Heavy];
+
+    /// What the usual size is multiplied by.
+    pub fn factor(self) -> f32 {
+        match self {
+            Weight::Light => 0.65,
+            Weight::Normal => 1.0,
+            Weight::Heavy => 1.7,
+        }
+    }
+}
+
+/// How the router lays a track when a board is opened.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Routing {
+    /// A fixed elbow at 45 degrees.
+    #[default]
+    Elbow,
+    /// Round the copper in the way.
+    Around,
+    /// Round it at any angle.
+    AnyAngle,
+    /// Round it, moving the tracks of other nets aside when there is no way.
+    Shove,
+}
+
+/// The snap grids offered for a board, in nanometres.
+pub const BOARD_GRIDS: [i64; 5] = [50_000, 100_000, 250_000, 500_000, 1_000_000];
+
+/// How a board looks and behaves when it is opened.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct BoardDefaults {
+    pub look: crate::boardlook::Look,
+    pub mask: crate::boardlook::Mask,
+    pub routing: Routing,
+    /// The snap grid, in nanometres.
+    pub grid: i64,
+}
+
+impl Default for BoardDefaults {
+    fn default() -> Self {
+        BoardDefaults {
+            look: Default::default(),
+            mask: Default::default(),
+            routing: Routing::default(),
+            grid: 100_000,
+        }
+    }
+}
+
+/// Text on the drawing, in percent of its usual size.
+pub const MIN_DRAWING_TEXT: u16 = 70;
+pub const MAX_DRAWING_TEXT: u16 = 160;
+/// Zoom speed bounds, in percent.
+pub const MIN_ZOOM_SPEED: u16 = 25;
+pub const MAX_ZOOM_SPEED: u16 = 300;
+
 /// Light, dark, or whatever the system uses.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -73,6 +175,25 @@ pub struct Settings {
     pub show_grid: bool,
     /// How close the dots of the grid may be drawn.
     pub grid_spacing: GridSpacing,
+    pub grid_style: GridStyle,
+    pub resistor: ResistorSymbol,
+    pub paper: Paper,
+    pub wire_weight: Weight,
+    pub junction_size: Weight,
+    /// Write the reference (R1) beside each part.
+    pub show_references: bool,
+    /// Write the value (4.7k) beside each part.
+    pub show_values: bool,
+    /// The size of the text on the drawing, in percent.
+    pub drawing_text: u16,
+    /// How much one step of the wheel zooms, in percent.
+    pub zoom_speed: u16,
+    /// Turning the wheel away zooms out instead of in.
+    pub zoom_inverted: bool,
+    pub trace_weight: Weight,
+    /// Draw the grid behind the plots.
+    pub plot_grid: bool,
+    pub board: BoardDefaults,
     /// Open the Results panel when an analysis is started.
     pub open_results_on_run: bool,
     /// How many recent files are remembered (3 to 20).
@@ -103,6 +224,19 @@ impl Default for Settings {
             hop_wires: true,
             show_grid: true,
             grid_spacing: GridSpacing::Normal,
+            grid_style: GridStyle::Dots,
+            resistor: ResistorSymbol::Box,
+            paper: Paper::Theme,
+            wire_weight: Weight::Normal,
+            junction_size: Weight::Normal,
+            show_references: true,
+            show_values: true,
+            drawing_text: 100,
+            zoom_speed: 100,
+            zoom_inverted: false,
+            trace_weight: Weight::Normal,
+            plot_grid: true,
+            board: BoardDefaults::default(),
             open_results_on_run: true,
             recent_limit: MAX_RECENT,
             show_navigator: true,
@@ -117,6 +251,12 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// What a scroll of `delta` points multiplies the zoom of a drawing by.
+    pub fn zoom_factor(&self, delta: f32) -> f32 {
+        let sign = if self.zoom_inverted { -1.0 } else { 1.0 };
+        (sign * delta * 0.0015 * f32::from(self.zoom_speed) / 100.0).exp()
+    }
+
     /// The settings file, when a config folder can be found.
     pub fn file() -> Option<PathBuf> {
         if let Some(dir) = std::env::var_os("CIRCUITO_CONFIG_DIR").filter(|d| !d.is_empty()) {
@@ -178,6 +318,11 @@ impl Settings {
         self.ui_scale = self.ui_scale.clamp(MIN_SCALE, MAX_SCALE);
         self.recent_limit = self.recent_limit.clamp(MIN_RECENT_LIMIT, MAX_RECENT_LIMIT);
         self.recent.truncate(self.recent_limit);
+        self.drawing_text = self.drawing_text.clamp(MIN_DRAWING_TEXT, MAX_DRAWING_TEXT);
+        self.zoom_speed = self.zoom_speed.clamp(MIN_ZOOM_SPEED, MAX_ZOOM_SPEED);
+        if !BOARD_GRIDS.contains(&self.board.grid) {
+            self.board.grid = BoardDefaults::default().grid;
+        }
     }
 
     /// Put `path` first in the recent files.
@@ -258,6 +403,51 @@ mod tests {
         assert_eq!(Settings::read(&path).unwrap().ui_scale, MIN_SCALE);
         assert_eq!(Settings::default().ui_scale, 100);
         assert!(GridSpacing::Fine.min_points() < GridSpacing::Coarse.min_points());
+    }
+
+    #[test]
+    fn drawing_settings_round_trip_and_bad_ones_are_pulled_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("s.json");
+        let s = Settings {
+            grid_style: GridStyle::Crosses,
+            resistor: ResistorSymbol::Zigzag,
+            paper: Paper::Dark,
+            wire_weight: Weight::Heavy,
+            show_values: false,
+            board: BoardDefaults {
+                mask: crate::boardlook::Mask::Purple,
+                routing: Routing::AnyAngle,
+                grid: 250_000,
+                ..BoardDefaults::default()
+            },
+            ..Settings::default()
+        };
+        s.write(&path).unwrap();
+        assert_eq!(Settings::read(&path).unwrap(), s);
+        let odd = r#"{"drawing_text":9,"zoom_speed":9000,"board":{"grid":-4}}"#;
+        std::fs::write(&path, odd).unwrap();
+        let s = Settings::read(&path).unwrap();
+        assert_eq!(s.drawing_text, MIN_DRAWING_TEXT);
+        assert_eq!(s.zoom_speed, MAX_ZOOM_SPEED);
+        assert_eq!(s.board, BoardDefaults::default());
+    }
+
+    #[test]
+    fn the_wheel_follows_its_speed_and_direction() {
+        let s = Settings::default();
+        assert!(s.zoom_factor(100.0) > 1.0);
+        let fast = Settings {
+            zoom_speed: 200,
+            ..Settings::default()
+        };
+        assert!(fast.zoom_factor(100.0) > s.zoom_factor(100.0));
+        let turned = Settings {
+            zoom_inverted: true,
+            ..Settings::default()
+        };
+        assert!(turned.zoom_factor(100.0) < 1.0);
+        assert_eq!(turned.zoom_factor(0.0), 1.0);
     }
 
     #[test]

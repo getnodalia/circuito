@@ -11,6 +11,7 @@ use circuito_app::boardlook;
 use circuito_app::geometry::View;
 use circuito_app::i18n::{tr, trf};
 use circuito_app::pcbview::{self, BoardTool, Item, Prim, Role, Scene};
+use circuito_app::settings::Settings;
 use circuito_app::workspace::Open;
 use circuito_pcb::board::{Board, TrackGeom};
 use circuito_pcb::drc::Severity;
@@ -18,9 +19,7 @@ use circuito_pcb::edit::Target;
 use circuito_pcb::geom::Point;
 use circuito_pcb::layer::Layer;
 use egui::epaint::{Mesh, Vertex};
-use egui::{
-    pos2, vec2, Align2, Color32, PointerButton, Pos2, Rect, Sense, Shape, Stroke, TextureId, Ui,
-};
+use egui::{pos2, Align2, Color32, PointerButton, Pos2, Rect, Sense, Shape, Stroke, TextureId, Ui};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::for_egui::color;
 
@@ -60,7 +59,7 @@ fn dim(c: Color32, by: f32) -> Color32 {
 }
 
 /// Draw `doc`'s board in the room `ui` has.
-pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, grid_px: f32) -> Out {
+pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings) -> Out {
     let p = &look.palette;
     let mut out = Out::default();
     let rect = ui.available_rect_before_wrap();
@@ -117,7 +116,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, grid_px: f32) 
     }
     if response.hovered() {
         let (scroll, pinch) = ui.input(|i| (i.smooth_scroll_delta.y, i.zoom_delta()));
-        let factor = pinch * (scroll * 0.0015).exp();
+        let factor = pinch * settings.zoom_factor(scroll);
         if (factor - 1.0).abs() > 1e-4 {
             if let Some(at) = response.hover_pos() {
                 doc.view =
@@ -185,8 +184,8 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, grid_px: f32) 
             });
     }
 
-    if grid {
-        draw_grid(&painter, rect, &frame, color(p.border_subtle), grid_px);
+    if settings.show_grid {
+        draw_grid(&painter, rect, &frame, color(p.border_subtle), settings);
     }
     draw_board(&painter, look, &frame, rect, &scene, doc, &board);
     draw_airwires(&painter, look, &frame, rect, doc);
@@ -258,8 +257,15 @@ fn describe(
     }
 }
 
-fn draw_grid(painter: &egui::Painter, rect: Rect, frame: &Frame, ink: Color32, min_px: f32) {
-    // Dots on a round number of millimetres, thinned out until they are `min_px` points apart.
+fn draw_grid(
+    painter: &egui::Painter,
+    rect: Rect,
+    frame: &Frame,
+    ink: Color32,
+    settings: &Settings,
+) {
+    let min_px = settings.grid_spacing.min_points();
+    // Marks on a round number of millimetres, thinned out until they are `min_px` points apart.
     const STEPS: [f32; 13] = [
         0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 25.0, 50.0, 100.0, 250.0, 500.0, 1000.0,
     ];
@@ -277,14 +283,13 @@ fn draw_grid(painter: &egui::Painter, rect: Rect, frame: &Frame, ink: Color32, m
     if (x1 - x0).saturating_mul(y1 - y0) > 40_000 {
         return;
     }
-    for gx in x0..=x1 {
-        for gy in y0..=y1 {
-            let at = frame.at((gx as f32 * step, gy as f32 * step));
-            if rect.contains(at) {
-                painter.rect_filled(Rect::from_center_size(at, vec2(1.6, 1.6)), 0.0, ink);
-            }
-        }
-    }
+    let xs: Vec<f32> = (x0..=x1)
+        .map(|x| frame.at((x as f32 * step, 0.0)).x)
+        .collect();
+    let ys: Vec<f32> = (y0..=y1)
+        .map(|y| frame.at((0.0, y as f32 * step)).y)
+        .collect();
+    crate::drawing::grid(painter, rect, &xs, &ys, settings.grid_style, ink);
 }
 
 pub(crate) fn visible(frame: &Frame, rect: Rect, item: &Item) -> bool {
