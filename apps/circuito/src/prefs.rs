@@ -39,6 +39,13 @@ pub fn show(ui: &mut Ui, look: &Look, s: &mut Settings) -> bool {
             tr("The colours, the size and the movement of the whole window."),
         ),
         page(
+            "startup",
+            "home",
+            tr("Startup"),
+            interface,
+            tr("What Circuito does while it opens."),
+        ),
+        page(
             "panels",
             "panel-right",
             tr("Panels"),
@@ -105,6 +112,7 @@ pub fn show(ui: &mut Ui, look: &Look, s: &mut Settings) -> bool {
     prefs::show(ui, look, &pages, &mut state, &labels, |ui, cx, page| {
         changed |= match page {
             "appearance" => appearance(ui, cx, s),
+            "startup" => startup(ui, cx, s),
             "panels" => panels(ui, cx, s),
             "language" => language(ui, cx, s),
             "schematic" => schematic(ui, cx, s),
@@ -239,6 +247,25 @@ fn appearance(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
             );
             changed |= choose(picked, &[false, true], &mut s.native_window_controls);
         }
+    });
+    changed
+}
+
+fn startup(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
+    let mut changed = false;
+    cx.section(ui, tr("Startup"), |ui| {
+        changed |= cx.switch(
+            ui,
+            tr("Open on Home"),
+            tr("Off, Circuito starts with a new circuit"),
+            &mut s.start_on_home,
+        );
+        changed |= cx.switch(
+            ui,
+            tr("Show the loading banner"),
+            tr("Circuito's banner while the window gets ready"),
+            &mut s.loading_banner,
+        );
     });
     changed
 }
