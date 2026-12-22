@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! The loading banner: Circuito's portrait over a photograph of ENIAC while the window gets ready.
+
+use circuito_app::i18n::{self, tr, Lang};
+use circuito_app::settings::Settings;
+use nodalia_splash::{Colors, Splash};
+use nodalia_theme::for_egui::color;
+use nodalia_theme::Accent;
+
+const BACKDROP: &[u8] = include_bytes!("../../../assets/splash/circuito.jpg");
+/// Who made the photograph, as the banner prints it.
+const CREDIT: &str = "ENIAC, U.S. Army";
+
+/// The banner in the person's theme and language, or `None` when they switched it off.
+pub fn banner(ctx: &egui::Context, settings: &Settings) -> Option<Splash> {
+    if !settings.loading_banner {
+        return None;
+    }
+    i18n::set(Lang::from_setting(&settings.language));
+    let p = crate::app::mode_for(
+        crate::app::is_dark(settings.appearance, ctx),
+        settings.high_contrast,
+    )
+    .palette_with(Accent::Circuito);
+    let colors = Colors::new(
+        color(p.surface_window),
+        color(p.surface_panel),
+        color(p.text_primary),
+        color(p.text_secondary),
+        color(p.accent_default),
+        color(p.control_track),
+    );
+    let mut splash = Splash::new(circuito_app::NAME, env!("CARGO_PKG_VERSION"), colors)
+        .with_status(tr("Starting…"))
+        .with_backdrop_jpeg(BACKDROP)
+        .with_credit(CREDIT);
+    if let Some((w, h, rgba)) = circuito_app::icon::rgba(circuito_app::icon::LARGE) {
+        if let (Ok(w), Ok(h)) = (u32::try_from(w), u32::try_from(h)) {
+            splash = splash.with_icon_rgba(rgba, w, h);
+        }
+    }
+    Some(splash)
+}

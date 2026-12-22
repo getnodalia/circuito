@@ -203,6 +203,10 @@ pub struct Settings {
     pub show_results: bool,
     /// The circuit's text form beside the drawing.
     pub show_script: bool,
+    /// Open on Home; off opens a new circuit.
+    pub start_on_home: bool,
+    /// Show the loading banner while the app starts.
+    pub loading_banner: bool,
     /// Look for a new release when the app starts.
     pub check_updates: bool,
     /// The sample circuit was opened on the first launch.
@@ -243,6 +247,8 @@ impl Default for Settings {
             show_properties: true,
             show_results: true,
             show_script: true,
+            start_on_home: true,
+            loading_banner: true,
             check_updates: true,
             sample_shown: false,
             recent: Vec::new(),
@@ -383,6 +389,23 @@ mod tests {
         };
         off.write(&path).unwrap();
         assert!(!Settings::read(&path).unwrap().check_updates);
+    }
+
+    #[test]
+    fn home_and_the_banner_are_on_unless_switched_off() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("s.json");
+        std::fs::write(&path, r#"{"appearance":"dark"}"#).unwrap();
+        let s = Settings::read(&path).unwrap();
+        assert!(s.start_on_home && s.loading_banner, "old files get both");
+        let off = Settings {
+            start_on_home: false,
+            loading_banner: false,
+            ..Settings::default()
+        };
+        off.write(&path).unwrap();
+        let s = Settings::read(&path).unwrap();
+        assert!(!s.start_on_home && !s.loading_banner);
     }
 
     #[test]
