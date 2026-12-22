@@ -109,7 +109,16 @@ pub fn tree() -> Vec<(&'static str, Vec<Entry>)> {
         ),
         (
             tr("Simulation"),
-            items(&[some(Run), some(RunAll), some(Stop)]),
+            items(&[
+                some(Run),
+                some(RunAll),
+                some(Stop),
+                None,
+                some(AddOp),
+                some(AddDc),
+                some(AddAc),
+                some(AddTran),
+            ]),
         ),
         (
             tr("Go"),
