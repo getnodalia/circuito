@@ -16,7 +16,7 @@ use circuito_app::workspace::{NodeVoltage, Open};
 use circuito_core::edit::{self, Item, Items};
 use circuito_core::library::{Device, Library, PartDef, Shape};
 use circuito_core::schematic::hops::{self, Hop};
-use circuito_core::schematic::{LabelScope, Part, Point, PowerStyle, Sheet, Wire};
+use circuito_core::schematic::{LabelScope, Part, Point, PowerStyle, Schematic, Sheet, Wire};
 use egui::{
     pos2, vec2, Align2, Color32, FontFamily, FontId, Key, PointerButton, Pos2, Rect, Sense, Stroke,
     Ui, UiBuilder,
@@ -826,6 +826,34 @@ fn draw_ghost(
         }
         Tool::Select | Tool::Wire => {}
     }
+}
+
+/// The first sheet of `schematic` with something on it, drawn to fill `rect`: a picture of the
+/// file. Text is left out, since it could not be read at that size.
+pub fn file_picture(painter: &egui::Painter, look: &Look, rect: Rect, schematic: &Schematic) {
+    let lib = schematic.library();
+    let Some((sheet, bounds)) = schematic
+        .sheets
+        .iter()
+        .find_map(|s| Some((s, geometry::sheet_bounds(&lib, s)?)))
+    else {
+        return;
+    };
+    let size = (rect.width().max(1.0), rect.height().max(1.0));
+    let frame = Frame {
+        origin: rect.min,
+        size,
+        view: View::fit(bounds, size, 6.0),
+    };
+    draw_sheet(
+        painter,
+        &lib,
+        &frame,
+        sheet,
+        &Ink::of(look),
+        &Build::default(),
+        &Settings::default(),
+    );
 }
 
 /// A part's symbol drawn to fill `rect`, for the palette.

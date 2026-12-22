@@ -202,37 +202,14 @@ impl Circuit {
     /// # Errors
     /// The file cannot be read, is not text, or is not a valid schematic or deck.
     pub fn open(path: &Path) -> Result<Circuit, String> {
-        let extension = path
-            .extension()
-            .and_then(|e| e.to_str())
-            .map(str::to_ascii_lowercase)
-            .unwrap_or_default();
-        let board = BOARD_EXTENSIONS.contains(&extension.as_str())
-            || KICAD_BOARD_EXTENSIONS.contains(&extension.as_str());
-        let limit = if board {
-            circuito_pcb::io::MAX_FILE_BYTES
+        let (extension, text) = read_text(path)?;
+        if is_board(&extension) {
+            Circuit::open_board(path, &text, &extension)
+        } else if KICAD_EXTENSIONS.contains(&extension.as_str()) {
+            Circuit::from_kicad(path, &text)
         } else {
-            MAX_FILE_BYTES
-        };
-        let mut buf = Vec::new();
-        std::fs::File::open(path)
-            .and_then(|f| f.take(limit as u64 + 1).read_to_end(&mut buf))
-            .map_err(|e| e.to_string())?;
-        if buf.len() > limit {
-            return Err(format!("the file is larger than {limit} bytes"));
+            Circuit::from_text(Some(path), &text)
         }
-        let text = String::from_utf8(buf).map_err(|_| "the file is not UTF-8 text".to_owned())?;
-        if board {
-            return Circuit::open_board(path, &text, &extension);
-        }
-        let kicad = path
-            .extension()
-            .and_then(|e| e.to_str())
-            .is_some_and(|e| KICAD_EXTENSIONS.contains(&e.to_ascii_lowercase().as_str()));
-        if kicad {
-            return Circuit::from_kicad(path, &text);
-        }
-        Circuit::from_text(Some(path), &text)
     }
 
     /// Read a board: a `.circuito-pcb` file, or a KiCad `.kicad_pcb` (which has no path of its
@@ -328,24 +305,7 @@ impl Circuit {
     /// # Errors
     /// The text is not a KiCad schematic.
     pub fn from_kicad(path: &Path, text: &str) -> Result<Circuit, String> {
-        let dir = path.parent().map(Path::to_path_buf);
-        let mut loader = |relative: &str| -> Result<String, String> {
-            let dir = dir.as_ref().ok_or("the file has no folder")?;
-            let mut buf = Vec::new();
-            std::fs::File::open(dir.join(relative))
-                .and_then(|f| f.take(MAX_FILE_BYTES as u64 + 1).read_to_end(&mut buf))
-                .map_err(|e| e.to_string())?;
-            if buf.len() > MAX_FILE_BYTES {
-                return Err(format!("larger than {MAX_FILE_BYTES} bytes"));
-            }
-            String::from_utf8(buf).map_err(|_| "not UTF-8 text".to_owned())
-        };
-        let name = path
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .unwrap_or("KiCad schematic");
-        let imported = circuito_kicad::sch::import_with(text, name, Some(&mut loader))
-            .map_err(|e| e.to_string())?;
+        let imported = import_kicad(path, text)?;
         let mut circuit = Circuit::from_schematic(imported.schematic);
         circuit.warnings = imported.warnings;
         Ok(circuit)
@@ -502,6 +462,90 @@ impl Circuit {
         let key = PinRef { sheet, part, pin };
         let net = *x.resolution.pin_net.get(&key)?;
         x.net_names.get(net).map(String::as_str)
+    }
+}
+
+/// The extension of `path` in lower case and its text, read up to the limit of its format.
+fn read_text(path: &Path) -> Result<(String, String), String> {
+    let extension = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)
+        .unwrap_or_default();
+    let limit = if is_board(&extension) {
+        circuito_pcb::io::MAX_FILE_BYTES
+    } else {
+        MAX_FILE_BYTES
+    };
+    let mut buf = Vec::new();
+    std::fs::File::open(path)
+        .and_then(|f| f.take(limit as u64 + 1).read_to_end(&mut buf))
+        .map_err(|e| e.to_string())?;
+    if buf.len() > limit {
+        return Err(format!("the file is larger than {limit} bytes"));
+    }
+    let text = String::from_utf8(buf).map_err(|_| "the file is not UTF-8 text".to_owned())?;
+    Ok((extension, text))
+}
+
+fn is_board(extension: &str) -> bool {
+    BOARD_EXTENSIONS.contains(&extension) || KICAD_BOARD_EXTENSIONS.contains(&extension)
+}
+
+fn import_kicad(path: &Path, text: &str) -> Result<circuito_kicad::sch::Import, String> {
+    let dir = path.parent().map(Path::to_path_buf);
+    let mut loader = |relative: &str| -> Result<String, String> {
+        let dir = dir.as_ref().ok_or("the file has no folder")?;
+        let mut buf = Vec::new();
+        std::fs::File::open(dir.join(relative))
+            .and_then(|f| f.take(MAX_FILE_BYTES as u64 + 1).read_to_end(&mut buf))
+            .map_err(|e| e.to_string())?;
+        if buf.len() > MAX_FILE_BYTES {
+            return Err(format!("larger than {MAX_FILE_BYTES} bytes"));
+        }
+        String::from_utf8(buf).map_err(|_| "not UTF-8 text".to_owned())
+    };
+    let name = path
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("KiCad schematic");
+    circuito_kicad::sch::import_with(text, name, Some(&mut loader)).map_err(|e| e.to_string())
+}
+
+/// What a file draws, without the netlist and the checks [`Circuit::open`] makes: all a picture of
+/// it needs.
+#[derive(Clone, Debug)]
+pub enum Drawing {
+    Schematic(Box<Schematic>),
+    Board(Box<Board>),
+}
+
+impl Drawing {
+    /// Read the drawing in `path`.
+    ///
+    /// # Errors
+    /// The file cannot be read, is not valid, or draws nothing (a SPICE deck is only text).
+    pub fn read(path: &Path) -> Result<Drawing, String> {
+        let (extension, text) = read_text(path)?;
+        let has = |list: &[&str]| list.contains(&extension.as_str());
+        if has(&KICAD_BOARD_EXTENSIONS) {
+            let imported = circuito_kicad::pcb::import(&text, "").map_err(|e| e.to_string())?;
+            Ok(Drawing::Board(Box::new(imported.board)))
+        } else if has(&BOARD_EXTENSIONS) {
+            let board = Board::from_json(&text).map_err(|e| e.to_string())?;
+            Ok(Drawing::Board(Box::new(board)))
+        } else if has(&KICAD_EXTENSIONS) {
+            let imported = import_kicad(path, &text)?;
+            Ok(Drawing::Schematic(Box::new(imported.schematic)))
+        } else if has(&SCRIPT_EXTENSIONS) {
+            let s = circuito_script::compile(&text).map_err(|e| e.to_string())?;
+            Ok(Drawing::Schematic(Box::new(s)))
+        } else if has(&SCHEMATIC_EXTENSIONS) {
+            let s = Schematic::from_json(&text).map_err(|e| e.to_string())?;
+            Ok(Drawing::Schematic(Box::new(s)))
+        } else {
+            Err("a SPICE deck has no drawing".to_owned())
+        }
     }
 }
 

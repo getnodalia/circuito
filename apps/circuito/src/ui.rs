@@ -193,7 +193,16 @@ fn home_screen(
     let has_doc = app.ws.active().is_some();
     let asked = ui
         .scope_builder(UiBuilder::new().max_rect(area).id_salt("home"), |ui| {
-            home::show(ui, look, icon, &app.settings, app.home_page, has_doc)
+            app.thumbs.set_enabled(app.settings.recent_thumbnails);
+            home::show(
+                ui,
+                look,
+                icon,
+                &app.settings,
+                &mut app.thumbs,
+                app.home_page,
+                has_doc,
+            )
         })
         .inner;
     match asked {

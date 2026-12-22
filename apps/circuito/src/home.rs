@@ -12,6 +12,7 @@ use circuito_app::settings::Settings;
 use egui::Ui;
 use nodalia_theme::engineering::{self as eng, Look, RecentDocument, StartCard};
 use nodalia_theme::office::{self, Entry, Nav};
+use nodalia_theme::thumbs::Thumbs;
 
 use crate::app::folder_of;
 
@@ -101,6 +102,7 @@ pub fn show(
     look: &Look,
     icon: egui::TextureId,
     settings: &Settings,
+    thumbs: &mut Thumbs,
     page: Option<Module>,
     has_doc: bool,
 ) -> Option<HomeAction> {
@@ -136,7 +138,10 @@ pub fn show(
             folder,
             when: "",
             icon: Module::of_path(path).icon(),
-            thumbnail: None,
+            thumbnail: path
+                .to_str()
+                .and_then(|p| thumbs.get(ui.ctx(), p))
+                .map(|(texture, _)| texture),
         })
         .collect();
     let (heading, caption) = match page {
