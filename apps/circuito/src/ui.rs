@@ -231,15 +231,16 @@ fn home_screen(
     }
 }
 
-/// A rounded panel surface filling `rect`.
+/// A rounded panel surface filling `rect` exactly: what does not fit is cut off at its edge, so
+/// the panel never grows over the gap to its neighbours.
 fn island(ui: &mut Ui, look: &Look, rect: Rect, id: &str, add: impl FnOnce(&mut Ui)) {
-    ui.scope_builder(UiBuilder::new().max_rect(rect).id_salt(id), |ui| {
-        eng::island(look).show(ui, |ui| {
-            let inner = vec2(rect.width() - 16.0, rect.height() - 12.0);
-            ui.set_min_size(inner);
-            ui.set_max_size(inner);
-            add(ui);
-        });
+    let frame = eng::island(look);
+    ui.painter()
+        .rect_filled(rect, frame.corner_radius, frame.fill);
+    let inner = rect - frame.inner_margin;
+    ui.scope_builder(UiBuilder::new().max_rect(inner).id_salt(id), |ui| {
+        ui.shrink_clip_rect(rect);
+        add(ui);
     });
 }
 
@@ -853,5 +854,41 @@ fn toasts(ui: &mut Ui, app: &App, look: &Look) {
         painter.rect_filled(rect, eng::layout::ISLAND_RADIUS, color(p.surface_overlay));
         painter.galley(rect.min + vec2(14.0, 9.0), galley, color(p.text_primary));
         y = rect.top() - 8.0;
+    }
+}
+
+#[cfg(test)]
+mod island_tests {
+    use super::*;
+    use eframe::egui;
+    use nodalia_theme::{Accent, Mode};
+
+    #[test]
+    fn a_panel_keeps_its_place_when_its_content_does_not_fit() {
+        let ctx = egui::Context::default();
+        let look = Look::new(eng::palette(Mode::Light, Accent::Circuito));
+        let place = Rect::from_min_size(pos2(20.0, 20.0), vec2(120.0, 80.0));
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            island(ui, &look, place, "crowded", |ui| {
+                ui.allocate_space(vec2(400.0, 300.0));
+                ui.painter()
+                    .rect_filled(ui.min_rect(), 0.0, egui::Color32::RED);
+            });
+        });
+        out.textures_delta.clear();
+        let fill = eng::island(&look).fill;
+        let panel = out.shapes.iter().find_map(|s| match &s.shape {
+            egui::Shape::Rect(r) if r.fill == fill => Some(r.rect),
+            _ => None,
+        });
+        assert_eq!(panel, Some(place), "the panel grew with its content");
+        let content = out.shapes.iter().find_map(|s| match &s.shape {
+            egui::Shape::Rect(r) if r.fill == egui::Color32::RED => Some(s.clip_rect),
+            _ => None,
+        });
+        assert!(
+            content.is_some_and(|clip| place.contains_rect(clip)),
+            "the content is drawn over the gap: {content:?}"
+        );
     }
 }
