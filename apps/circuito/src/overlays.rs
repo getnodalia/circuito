@@ -191,6 +191,7 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
         ui.add_space(6.0);
         let pages = [
             prefs::Page::new("appearance", tr("Appearance"), tr("Interface")),
+            prefs::Page::new("startup", tr("Startup"), tr("Interface")),
             prefs::Page::new("language", tr("Language"), tr("Interface")),
             prefs::Page::new("panels", tr("Panels"), tr("Interface")),
             prefs::Page::new("files", tr("Files"), tr("Interface")),
@@ -248,6 +249,20 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
                                 &mut s.native_window_controls,
                             );
                         }
+                    }),
+                    "startup" => cx.section(ui, tr("Startup"), |ui| {
+                        flag(
+                            ui,
+                            tr("Open on Home"),
+                            tr("Off, Circuito starts with a new circuit"),
+                            &mut s.start_on_home,
+                        );
+                        flag(
+                            ui,
+                            tr("Show the loading banner"),
+                            tr("Circuito's banner while the window gets ready"),
+                            &mut s.loading_banner,
+                        );
                     }),
                     "language" => cx.section(ui, tr("Language"), |ui| {
                         cx.row(ui, tr("Language"), tr("The language of the interface"), |ui| {

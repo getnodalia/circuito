@@ -33,6 +33,7 @@ mod overlays;
 mod palette;
 mod panels;
 mod plotview;
+mod splash;
 mod ui;
 mod updates;
 mod widgets;
@@ -101,7 +102,15 @@ fn main() -> ExitCode {
         circuito_app::NAME,
         options,
         Box::new(move |cc| {
-            Ok(Box::new(app::App::new(cc, settings, open, opener)) as Box<dyn eframe::App>)
+            // The window appears with this first frame, so the app itself is built behind the banner.
+            let banner = splash::banner(&cc.egui_ctx, &settings);
+            let boot = nodalia_splash::Boot::start(
+                &cc.egui_ctx,
+                banner,
+                |_| (),
+                move |ctx, ()| app::App::new(ctx, settings, open, opener),
+            );
+            Ok(Box::new(boot) as Box<dyn eframe::App>)
         }),
     );
     match result {
