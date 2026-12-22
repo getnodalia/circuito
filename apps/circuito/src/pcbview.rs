@@ -8,6 +8,7 @@
 //! in some detail (an arc with too many segments, a pour that will not triangulate) still draws:
 //! what was approximated is listed in [`Scene::notes`].
 
+use crate::settings::{BoardDefaults, Routing};
 use std::collections::{BTreeMap, BTreeSet};
 
 use circuito_pcb::artwork::{collect_artwork, ArtGeom};
@@ -848,6 +849,29 @@ impl Default for State {
 }
 
 impl State {
+    /// Take the person's defaults for boards: all of them, or only what differs from `before`, so
+    /// changing one preference leaves the rest of an open board as it was set.
+    pub fn adopt(&mut self, before: Option<BoardDefaults>, now: BoardDefaults) {
+        let moved = |same: fn(&BoardDefaults, &BoardDefaults) -> bool| {
+            before.is_none_or(|b| !same(&b, &now))
+        };
+        if moved(|a, b| a.look == b.look) {
+            self.look = now.look;
+        }
+        if moved(|a, b| a.mask == b.mask) {
+            self.mask = now.mask;
+        }
+        if moved(|a, b| a.grid == b.grid) {
+            self.grid = now.grid;
+        }
+        // A track being laid keeps the way it was started.
+        if self.route.is_none() && moved(|a, b| a.routing == b.routing) {
+            self.walk = now.routing != Routing::Elbow;
+            self.walk_any = now.routing == Routing::AnyAngle;
+            self.shove = now.routing == Routing::Shove;
+        }
+    }
+
     pub fn toggle_layer(&mut self, layer: Layer) {
         if !self.hidden.remove(&layer) {
             self.hidden.insert(layer);
@@ -959,6 +983,31 @@ pub fn finding_at(v: &Violation) -> Option<Pt> {
 /// The findings of the design rules check, ready to list.
 pub fn counts(report: &circuito_pcb::drc::DrcReport) -> (usize, usize) {
     (report.errors(), report.warnings())
+}
+
+#[cfg(test)]
+mod default_tests {
+    use super::*;
+    use crate::boardlook::Mask;
+
+    #[test]
+    fn a_changed_default_leaves_the_rest_of_an_open_board_alone() {
+        let mut s = State::default();
+        let first = BoardDefaults {
+            routing: Routing::Shove,
+            ..BoardDefaults::default()
+        };
+        s.adopt(None, first);
+        assert!(s.walk && s.shove && !s.walk_any);
+        // The person picks another colour for this board; then only the grid preference moves.
+        s.mask = Mask::Red;
+        let second = BoardDefaults {
+            grid: 500_000,
+            ..first
+        };
+        s.adopt(Some(first), second);
+        assert_eq!((s.mask, s.grid), (Mask::Red, 500_000));
+    }
 }
 
 #[cfg(test)]

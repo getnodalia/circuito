@@ -356,7 +356,13 @@ pub fn rules(ui: &mut Ui, look: &Look, ws: &mut Workspace, cmds: &mut Vec<Cmd>) 
 
 // --- Simulation ---------------------------------------------------------------------------------
 
-pub fn simulation(ui: &mut Ui, look: &Look, ws: &mut Workspace, cmds: &mut Vec<Cmd>) {
+pub fn simulation(
+    ui: &mut Ui,
+    look: &Look,
+    ws: &mut Workspace,
+    settings: &Settings,
+    cmds: &mut Vec<Cmd>,
+) {
     let p = &look.palette;
     let Some(i) = ws.active_index() else {
         centred_message(ui, look, tr("No circuit is open."));
@@ -478,7 +484,7 @@ pub fn simulation(ui: &mut Ui, look: &Look, ws: &mut Workspace, cmds: &mut Vec<C
                     let h = (ui.available_height() - 22.0).max(60.0);
                     ui.allocate_ui_with_layout(vec2(plot_w, h), top_down(), |ui| {
                         if let Some(plot) = &plot {
-                            plotview::show(ui, look, plot);
+                            plotview::show(ui, look, plot, settings);
                         }
                     });
                     ui.allocate_ui_with_layout(vec2(side, h), top_down(), |ui| {

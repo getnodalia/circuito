@@ -13,13 +13,16 @@ use circuito_pcb::layer::{Layer, Side};
 use circuito_pcb::transform::Placement;
 use circuito_pcb::units::Nm;
 
+use serde::{Deserialize, Serialize};
+
 use crate::pcbview::Pt;
 
 /// A colour as red, green and blue bytes.
 pub type Rgb = [u8; 3];
 
 /// How the board is drawn.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Look {
     /// Mask, copper, pads, silkscreen and parts, as the finished board is seen from the top.
     #[default]
@@ -29,7 +32,8 @@ pub enum Look {
 }
 
 /// The colour of the solder mask.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Mask {
     #[default]
     Green,

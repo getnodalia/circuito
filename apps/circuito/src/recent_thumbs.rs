@@ -32,7 +32,7 @@ fn render(path: &Path) -> Option<Thumbnail> {
         None,
         paper,
         |painter, rect| match &drawing {
-            Drawing::Schematic(s) => canvas::preview(painter, &look, rect, s),
+            Drawing::Schematic(s) => canvas::file_picture(painter, &look, rect, s),
             Drawing::Board(b) => boardcanvas::preview(painter, &look, rect, b),
         },
     )

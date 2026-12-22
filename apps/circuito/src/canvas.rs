@@ -11,9 +11,10 @@ use circuito_app::geometry::{self, Selection, View};
 use circuito_app::hit;
 use circuito_app::i18n::tr;
 use circuito_app::parts::Payload;
+use circuito_app::settings::{ResistorSymbol, Settings};
 use circuito_app::workspace::Open;
 use circuito_core::edit::{self, Item, Items};
-use circuito_core::library::{Library, PartDef, Shape};
+use circuito_core::library::{Device, Library, PartDef, Shape};
 use circuito_core::schematic::hops::{self, Hop};
 use circuito_core::schematic::{LabelScope, Part, Point, PowerStyle, Schematic, Sheet, Wire};
 use egui::{
@@ -22,6 +23,8 @@ use egui::{
 };
 use nodalia_theme::engineering::{self as eng, menu, Look, ViewItem};
 use nodalia_theme::for_egui::color;
+
+use crate::drawing;
 
 /// What the person did on the canvas this frame.
 #[derive(Default)]
@@ -39,8 +42,6 @@ pub struct Pen<'a> {
     pub tool: &'a Tool,
     pub ghost: Ghost,
     pub keys: bool,
-    /// Draw a small arc where one wire crosses another without joining it.
-    pub hops: bool,
 }
 
 /// Sheets with more wires than this are drawn without hops, so a huge sheet stays quick.
@@ -59,7 +60,7 @@ struct Ink {
 }
 
 impl Ink {
-    fn of(look: &Look) -> Self {
+    fn of(look: &Look) -> Ink {
         let p = &look.palette;
         Ink {
             part: color(p.text_primary),
@@ -69,6 +70,56 @@ impl Ink {
             refdes: color(p.accent_text),
             value: color(p.text_secondary),
             mark: color(p.status_danger_fg),
+        }
+    }
+
+    /// Everything in one colour.
+    fn plain(ink: Color32) -> Ink {
+        Ink {
+            part: ink,
+            wire: ink,
+            label: ink,
+            power: ink,
+            refdes: ink,
+            value: ink,
+            mark: ink,
+        }
+    }
+}
+
+/// How a symbol is drawn: the width of its lines, the face of its words, and which of them the
+/// person wants beside it.
+struct Hand {
+    line: f32,
+    font: FontId,
+    names: bool,
+    references: bool,
+    values: bool,
+    zigzag: bool,
+}
+
+impl Hand {
+    fn of(s: &Settings, zoom: f32) -> Hand {
+        let names = zoom >= 4.0;
+        Hand {
+            line: drawing::line_width(s, zoom),
+            font: drawing::font(s, zoom),
+            names,
+            references: names && s.show_references,
+            values: names && s.show_values,
+            zigzag: s.resistor == ResistorSymbol::Zigzag,
+        }
+    }
+
+    /// For a small picture of one symbol: no words.
+    fn thumbnail(zigzag: bool) -> Hand {
+        Hand {
+            line: 1.4,
+            font: FontId::new(8.0, FontFamily::Monospace),
+            names: false,
+            references: false,
+            values: false,
+            zigzag,
         }
     }
 }
@@ -279,8 +330,12 @@ fn wire_click(doc: &mut Open, at: Point) {
     }
 }
 
-pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, grid_px: f32, pen: &Pen) -> Out {
+pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings, pen: &Pen) -> Out {
     let lib = doc.library();
+    // The tools that float over the sheet keep the interface's colours.
+    let chrome = look;
+    let paper = drawing::paper(look, settings);
+    let look: &Look = &paper;
     let p = &look.palette;
     let mut out = Out::default();
     let rect = ui.available_rect_before_wrap();
@@ -320,7 +375,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, grid_px: f32, 
     }
     if response.hovered() {
         let (scroll, pinch) = ui.input(|i| (i.smooth_scroll_delta.y, i.zoom_delta()));
-        let factor = pinch * (scroll * 0.0015).exp();
+        let factor = pinch * settings.zoom_factor(scroll);
         if (factor - 1.0).abs() > 1e-4 {
             if let Some(at) = response.hover_pos() {
                 doc.view =
@@ -407,7 +462,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, grid_px: f32, 
             }
         }
         let mut commands = Vec::new();
-        response.context_menu(|ui| context_menu(ui, look, doc, &mut commands));
+        response.context_menu(|ui| context_menu(ui, chrome, doc, &mut commands));
         out.commands.extend(commands);
     }
 
@@ -441,8 +496,8 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, grid_px: f32, 
     let Some(sheet_data) = doc.current_sheet() else {
         return out;
     };
-    if grid {
-        draw_grid(&painter, rect, &frame, color(p.border_subtle), grid_px);
+    if settings.show_grid {
+        draw_grid(&painter, rect, &frame, color(p.border_subtle), settings);
     }
     let ink = Ink::of(look);
     draw_selection(
@@ -455,7 +510,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, grid_px: f32, 
         doc.finding.is_some(),
         look,
     );
-    let hops = if pen.hops && sheet_data.wires.len() <= HOP_WIRE_LIMIT {
+    let hops = if settings.hop_wires && sheet_data.wires.len() <= HOP_WIRE_LIMIT {
         hops::hops(sheet_data)
     } else {
         Vec::new()
@@ -467,6 +522,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, grid_px: f32, 
         sheet_data,
         &ink,
         &Build::of(doc, hops),
+        settings,
     );
 
     if geometry::sheet_bounds(&lib, sheet_data).is_none() && doc.gesture == Gesture::Idle {
@@ -503,7 +559,9 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, grid_px: f32, 
         _ => None,
     };
     if let (Some(tool), Some(at), true) = (placing, snapped, hover_world.is_some()) {
-        draw_ghost(&painter, &lib, &frame, &tool, pen.ghost, at, &ink, look);
+        draw_ghost(
+            &painter, &lib, &frame, &tool, pen.ghost, at, &ink, look, settings,
+        );
     }
     // The wire being drawn.
     if let Gesture::Wire { from, flip, .. } = &doc.gesture {
@@ -531,7 +589,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, grid: bool, grid_px: f32, 
         );
     }
 
-    view_bar(ui, look, rect, grid, &mut out);
+    view_bar(ui, chrome, rect, settings.show_grid, &mut out);
     out
 }
 
@@ -680,6 +738,7 @@ fn draw_ghost(
     at: Point,
     ink: &Ink,
     look: &Look,
+    settings: &Settings,
 ) {
     let faint = |c: Color32| c.gamma_multiply(0.55);
     let ink = Ink {
@@ -692,8 +751,8 @@ fn draw_ghost(
         mark: faint(ink.mark),
     };
     let zoom = frame.view.zoom;
-    let line = (zoom * 0.13).clamp(1.1, 2.4);
-    let font = FontId::new((zoom * 0.8).clamp(8.0, 15.0), FontFamily::Monospace);
+    let hand = Hand::of(settings, zoom);
+    let line = hand.line;
     match tool {
         Tool::Part(id) => {
             let Some(def) = lib.get(id) else {
@@ -702,17 +761,7 @@ fn draw_ghost(
             let mut part = edit::new_part(def, &def.prefix, at);
             part.rotation = ghost.rotation();
             part.mirror = ghost.mirror;
-            draw_part(
-                painter,
-                frame,
-                &part,
-                &part.value,
-                def,
-                &ink,
-                line,
-                zoom >= 4.0,
-                &font,
-            );
+            draw_part(painter, frame, &part, &part.value, def, &ink, &hand);
             for pin in edit::pin_points(lib, &part) {
                 painter.circle_filled(
                     frame.at((pin.x as f32, pin.y as f32)),
@@ -723,18 +772,7 @@ fn draw_ghost(
         }
         Tool::Power(name) => {
             let port = edit::new_power_port(name, at);
-            draw_power(
-                painter,
-                frame,
-                at.x,
-                at.y,
-                port.style,
-                name,
-                &ink,
-                line,
-                zoom >= 4.0,
-                &font,
-            );
+            draw_power(painter, frame, at.x, at.y, port.style, name, &ink, &hand);
         }
         Tool::Label => {
             let a = frame.at((at.x as f32, at.y as f32));
@@ -753,7 +791,7 @@ fn draw_ghost(
 
 /// The first sheet of `schematic` with something on it, drawn to fill `rect`: a picture of the
 /// file. Text is left out, since it could not be read at that size.
-pub fn preview(painter: &egui::Painter, look: &Look, rect: Rect, schematic: &Schematic) {
+pub fn file_picture(painter: &egui::Painter, look: &Look, rect: Rect, schematic: &Schematic) {
     let lib = schematic.library();
     let Some((sheet, bounds)) = schematic
         .sheets
@@ -775,11 +813,12 @@ pub fn preview(painter: &egui::Painter, look: &Look, rect: Rect, schematic: &Sch
         sheet,
         &Ink::of(look),
         &Build::default(),
+        &Settings::default(),
     );
 }
 
 /// A part's symbol drawn to fill `rect`, for the palette.
-pub fn thumbnail(painter: &egui::Painter, rect: Rect, lib_id: &str, ink: Color32) {
+pub fn thumbnail(painter: &egui::Painter, rect: Rect, lib_id: &str, ink: Color32, zigzag: bool) {
     let Some(def) = Library::builtin().get(lib_id) else {
         return;
     };
@@ -793,26 +832,14 @@ pub fn thumbnail(painter: &egui::Painter, rect: Rect, lib_id: &str, ink: Color32
         size,
         view: View::fit(bounds, size, 3.0),
     };
-    let ink = Ink {
-        part: ink,
-        wire: ink,
-        label: ink,
-        power: ink,
-        refdes: ink,
-        value: ink,
-        mark: ink,
-    };
-    let font = FontId::new(8.0, FontFamily::Monospace);
     draw_part(
         painter,
         &frame,
         &part,
         &part.value,
         def,
-        &ink,
-        1.4,
-        false,
-        &font,
+        &Ink::plain(ink),
+        &Hand::thumbnail(zigzag),
     );
 }
 
@@ -830,23 +857,70 @@ pub fn thumbnail_power(painter: &egui::Painter, rect: Rect, name: &str, ink: Col
         size,
         view: View { centre, zoom },
     };
-    let ink = Ink {
-        part: ink,
-        wire: ink,
-        label: ink,
-        power: ink,
-        refdes: ink,
-        value: ink,
-        mark: ink,
-    };
-    let font = FontId::new(8.0, FontFamily::Monospace);
     draw_power(
-        painter, &frame, 0, 0, port.style, name, &ink, 1.4, false, &font,
+        painter,
+        &frame,
+        0,
+        0,
+        port.style,
+        name,
+        &Ink::plain(ink),
+        &Hand::thumbnail(false),
     );
 }
 
-fn draw_grid(painter: &egui::Painter, rect: Rect, frame: &Frame, ink: Color32, min_px: f32) {
-    // Dots a grid unit apart, thinned out until they are at least `min_px` points apart.
+/// `sheet` drawn to fill `rect` the way `settings` would draw it, for Preferences.
+pub fn preview(
+    painter: &egui::Painter,
+    rect: Rect,
+    look: &Look,
+    sheet: &Sheet,
+    settings: &Settings,
+) {
+    let lib = Library::builtin();
+    let paper = drawing::paper(look, settings);
+    let p = &paper.palette;
+    painter.rect_filled(rect, 6.0, color(p.surface_sunken));
+    let Some(bounds) = geometry::sheet_bounds(lib, sheet) else {
+        return;
+    };
+    let size = (rect.width().max(1.0), rect.height().max(1.0));
+    let frame = Frame {
+        origin: rect.min,
+        size,
+        view: View::fit(bounds, size, 12.0),
+    };
+    if settings.show_grid {
+        draw_grid(painter, rect, &frame, color(p.border_subtle), settings);
+    }
+    let build = Build {
+        hops: if settings.hop_wires {
+            hops::hops(sheet)
+        } else {
+            Vec::new()
+        },
+        ..Build::default()
+    };
+    draw_sheet(
+        painter,
+        lib,
+        &frame,
+        sheet,
+        &Ink::of(&paper),
+        &build,
+        settings,
+    );
+}
+
+fn draw_grid(
+    painter: &egui::Painter,
+    rect: Rect,
+    frame: &Frame,
+    ink: Color32,
+    settings: &Settings,
+) {
+    let min_px = settings.grid_spacing.min_points();
+    // Marks a grid unit apart, thinned out until they are at least `min_px` points apart.
     let mut step = 1.0_f32;
     while step * frame.view.zoom < min_px && step < 1000.0 {
         step *= if step < 5.0 { 5.0 } else { 2.0 };
@@ -861,19 +935,13 @@ fn draw_grid(painter: &egui::Painter, rect: Rect, frame: &Frame, ink: Color32, m
     if (x1 - x0).saturating_mul(y1 - y0) > 40_000 {
         return;
     }
-    let half = 0.9;
-    for gx in x0..=x1 {
-        for gy in y0..=y1 {
-            let at = frame.at((gx as f32 * step, gy as f32 * step));
-            if rect.contains(at) {
-                painter.rect_filled(
-                    Rect::from_center_size(at, vec2(half * 2.0, half * 2.0)),
-                    0.0,
-                    ink,
-                );
-            }
-        }
-    }
+    let xs: Vec<f32> = (x0..=x1)
+        .map(|x| frame.at((x as f32 * step, 0.0)).x)
+        .collect();
+    let ys: Vec<f32> = (y0..=y1)
+        .map(|y| frame.at((0.0, y as f32 * step)).y)
+        .collect();
+    drawing::grid(painter, rect, &xs, &ys, settings.grid_style, ink);
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -934,11 +1002,11 @@ fn draw_sheet(
     sheet: &Sheet,
     ink: &Ink,
     build: &Build<'_>,
+    settings: &Settings,
 ) {
     let zoom = frame.view.zoom;
-    let line = (zoom * 0.13).clamp(1.1, 2.4);
-    let text = zoom >= 4.0;
-    let font = FontId::new((zoom * 0.8).clamp(8.0, 15.0), FontFamily::Monospace);
+    let hand = Hand::of(settings, zoom);
+    let (line, text, font) = (hand.line, hand.names, &hand.font);
     let pt = |x: i32, y: i32| frame.at((x as f32, y as f32));
 
     for (wi, wire) in sheet.wires.iter().enumerate() {
@@ -954,7 +1022,7 @@ fn draw_sheet(
                 .get(part.refdes.as_str())
                 .copied()
                 .unwrap_or(&part.value);
-            draw_part(painter, frame, part, value, def, ink, line, text, &font);
+            draw_part(painter, frame, part, value, def, ink, &hand);
             if build.not_fitted.contains(&part.refdes.as_str()) {
                 // A part that is not populated wears a cross over its body.
                 if let Some(b) = geometry::def_bounds(def, part) {
@@ -988,7 +1056,7 @@ fn draw_sheet(
     for j in &sheet.junctions {
         painter.circle_filled(
             pt(j.position.x, j.position.y),
-            (zoom * 0.2).clamp(2.0, 5.0),
+            drawing::junction_radius(settings, zoom),
             ink.wire,
         );
     }
@@ -1008,9 +1076,7 @@ fn draw_sheet(
             port.style,
             &port.name,
             ink,
-            line,
-            text,
-            &font,
+            &hand,
         );
     }
     for label in &sheet.labels {
@@ -1083,11 +1149,10 @@ fn draw_part(
     value: &str,
     def: &PartDef,
     ink: &Ink,
-    line: f32,
-    text: bool,
-    font: &FontId,
+    hand: &Hand,
 ) {
-    let stroke = Stroke::new(line, ink.part);
+    let stroke = Stroke::new(hand.line, ink.part);
+    let zigzag = hand.zigzag && matches!(def.device, Device::Resistor | Device::Potentiometer);
     let at = |q: circuito_core::schematic::Point| frame.at(geometry::place(part, q));
     for shape in &def.shapes {
         match shape {
@@ -1107,6 +1172,19 @@ fn draw_part(
                 } else {
                     painter.add(egui::Shape::line(pts, stroke));
                 }
+            }
+            // The body of a resistor in the other of the two standard symbols.
+            Shape::Rect { min, max } if zigzag => {
+                let (x, top) = ((min.x + max.x) as f32 / 2.0, min.y as f32);
+                let (half, step) = ((max.x - min.x) as f32 / 2.0, (max.y - min.y) as f32 / 12.0);
+                let mut pts = vec![frame.at(geometry::place_f(part, (x, top)))];
+                for i in 0..6 {
+                    let side = if i % 2 == 0 { half } else { -half };
+                    let y = top + step * (2 * i + 1) as f32;
+                    pts.push(frame.at(geometry::place_f(part, (x + side, y))));
+                }
+                pts.push(frame.at(geometry::place_f(part, (x, max.y as f32))));
+                painter.add(egui::Shape::line(pts, stroke));
             }
             Shape::Rect { min, max } => {
                 let corners = vec![
@@ -1147,7 +1225,7 @@ fn draw_part(
             }
         }
     }
-    if !text {
+    if !hand.references && !hand.values {
         return;
     }
     let Some(b) = geometry::def_bounds(def, part) else {
@@ -1155,36 +1233,29 @@ fn draw_part(
     };
     let (cx, cy) = b.centre();
     let pad = 0.9;
-    if b.width() >= b.height() {
-        painter.text(
-            frame.at((cx, b.min.1 - pad)),
-            Align2::CENTER_BOTTOM,
-            &part.refdes,
-            font.clone(),
-            ink.refdes,
-        );
-        painter.text(
-            frame.at((cx, b.max.1 + pad)),
-            Align2::CENTER_TOP,
-            value,
-            font.clone(),
-            ink.value,
-        );
+    let (name_at, value_at) = if b.width() >= b.height() {
+        (
+            ((cx, b.min.1 - pad), Align2::CENTER_BOTTOM),
+            ((cx, b.max.1 + pad), Align2::CENTER_TOP),
+        )
+    } else if hand.references && hand.values {
+        (
+            ((b.max.0 + pad, cy - 0.2), Align2::LEFT_BOTTOM),
+            ((b.max.0 + pad, cy + 0.2), Align2::LEFT_TOP),
+        )
     } else {
-        painter.text(
-            frame.at((b.max.0 + pad, cy - 0.2)),
-            Align2::LEFT_BOTTOM,
-            &part.refdes,
-            font.clone(),
-            ink.refdes,
-        );
-        painter.text(
-            frame.at((b.max.0 + pad, cy + 0.2)),
-            Align2::LEFT_TOP,
-            value,
-            font.clone(),
-            ink.value,
-        );
+        // Alone beside the part, a word sits at its middle.
+        let middle = ((b.max.0 + pad, cy), Align2::LEFT_CENTER);
+        (middle, middle)
+    };
+    let write = |(at, align), text: &str, ink| {
+        painter.text(frame.at(at), align, text, hand.font.clone(), ink);
+    };
+    if hand.references {
+        write(name_at, &part.refdes, ink.refdes);
+    }
+    if hand.values {
+        write(value_at, value, ink.value);
     }
 }
 
@@ -1197,13 +1268,11 @@ fn draw_power(
     style: PowerStyle,
     name: &str,
     ink: &Ink,
-    line: f32,
-    text: bool,
-    font: &FontId,
+    hand: &Hand,
 ) {
     let z = frame.view.zoom;
     let at = frame.at((x as f32, y as f32));
-    let stroke = Stroke::new(line, ink.power);
+    let stroke = Stroke::new(hand.line, ink.power);
     match style {
         PowerStyle::Ground => {
             let bottom = at + vec2(0.0, z * 1.0);
@@ -1220,12 +1289,12 @@ fn draw_power(
             let top = at - vec2(0.0, z * 1.2);
             painter.line_segment([at, top], stroke);
             painter.line_segment([top - vec2(z * 0.9, 0.0), top + vec2(z * 0.9, 0.0)], stroke);
-            if text {
+            if hand.names {
                 painter.text(
                     top - vec2(0.0, z * 0.3),
                     Align2::CENTER_BOTTOM,
                     name,
-                    font.clone(),
+                    hand.font.clone(),
                     ink.power,
                 );
             }

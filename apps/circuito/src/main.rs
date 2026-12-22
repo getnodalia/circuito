@@ -24,6 +24,7 @@ mod boardpanels;
 mod canvas;
 mod chrome;
 mod codepane;
+mod drawing;
 mod home;
 mod inspector;
 #[cfg(target_os = "linux")]
@@ -33,6 +34,7 @@ mod overlays;
 mod palette;
 mod panels;
 mod plotview;
+mod prefs;
 mod recent_thumbs;
 mod splash;
 mod ui;
