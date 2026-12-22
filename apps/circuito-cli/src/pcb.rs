@@ -565,6 +565,9 @@ pub(crate) fn cmd_bom(
         Ok(c) => c,
         Err(e) => return fail(err, &format!("{file}: {e}")),
     };
+    for w in circuito_pcb::assembly::reference_notes(&board) {
+        let _ = writeln!(err, "circuito: warning: {file}: {w}");
+    }
     match crate::with_output(output, out, &mut |w| w.write_all(csv.as_bytes())) {
         Ok(()) => 0,
         Err(e) => fail(err, &e),

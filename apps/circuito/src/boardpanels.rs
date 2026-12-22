@@ -740,18 +740,19 @@ pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open, asked: &mut Asked) {
                 ))
                 .wrap(),
             );
-            if !doc.circuit.warnings.is_empty() {
+            let notices = doc.notices();
+            if !notices.is_empty() {
                 ui.add_space(10.0);
                 eng_ui::panel_header(ui, look, tr("Notices"), |_| {});
-                for w in doc.circuit.warnings.iter().take(20) {
-                    ui.add(egui::Label::new(caption(look, w.as_str())).wrap());
+                for w in notices.iter().take(20) {
+                    ui.add(egui::Label::new(caption(look, *w)).wrap());
                 }
-                if doc.circuit.warnings.len() > 20 {
+                if notices.len() > 20 {
                     ui.label(caption(
                         look,
                         trf(
                             "and {} more",
-                            &[&(doc.circuit.warnings.len() - 20).to_string()],
+                            &[&(notices.len() - 20).to_string()],
                         ),
                     ));
                 }

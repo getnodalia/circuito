@@ -109,6 +109,8 @@ pub struct Open {
     pub fit_pending: bool,
     /// The view that fitted the drawing and the canvas it was for, until the person moves it.
     fitted: Option<(View, (f32, f32))>,
+    /// What the last manufacturing files made from this board had to say about it.
+    pub export_notes: Vec<String>,
     pub selection: Option<Selection>,
     /// The finding the person is looking at (an index into the report).
     pub finding: Option<usize>,
@@ -191,6 +193,7 @@ impl Open {
             view: View::default(),
             fit_pending: true,
             fitted: None,
+            export_notes: Vec::new(),
             selection: None,
             finding: None,
             runs,
@@ -785,6 +788,15 @@ pub fn short_names(analyses: &[Analysis]) -> Vec<String> {
 }
 
 impl Open {
+    /// What to show under Notices: the last export's, then what the reader said.
+    pub fn notices(&self) -> Vec<&str> {
+        self.export_notes
+            .iter()
+            .chain(&self.circuit.warnings)
+            .map(String::as_str)
+            .collect()
+    }
+
     /// Fit the drawing to a canvas of `size` pixels when that is due: the first time it is shown,
     /// when asked, and when the canvas changes size while the person has not moved the view.
     pub fn fit_view(&mut self, size: (f32, f32), bounds: impl FnOnce(&Open) -> Option<Bounds>) {
@@ -881,6 +893,17 @@ mod tests {
                 doc.view
             );
         }
+    }
+
+    #[test]
+    fn notices_start_with_what_the_last_export_said() {
+        let mut ws = workspace();
+        ws.open(Circuit::sample(Sample::RcLowPass));
+        let doc = ws.active_mut().unwrap();
+        doc.circuit.warnings = vec!["read".to_owned()];
+        assert_eq!(doc.notices(), ["read"]);
+        doc.export_notes = vec!["made".to_owned()];
+        assert_eq!(doc.notices(), ["made", "read"]);
     }
 
     #[test]

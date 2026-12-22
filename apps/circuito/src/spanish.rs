@@ -685,6 +685,7 @@ pub const SPANISH: &[(&str, &str)] = &[
     ("{} does not give one net per pin", "{} no da una red por cada pin"),
     ("{} errors", "{} errores"),
     ("{} files written to {}", "{} archivos escritos en {}"),
+    ("{} files written to {}; {} notices to read in the board panel", "{} archivos escritos en {}; {} avisos que leer en el panel de la placa"),
     ("{} footprints", "{} huellas"),
     ("{} has no pin or field `{}` (pins: {})", "{} no tiene el pin ni el campo `{}` (pines: {})"),
     ("{} has no value", "{} no tiene valor"),
