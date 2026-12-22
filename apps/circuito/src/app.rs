@@ -157,15 +157,24 @@ pub fn mode_for(dark: bool, high_contrast: bool) -> Mode {
     }
 }
 
+/// Whether `appearance` means dark on this computer now.
+pub fn is_dark(appearance: Appearance, ctx: &egui::Context) -> bool {
+    match appearance {
+        Appearance::System => ctx.theme() == egui::Theme::Dark,
+        Appearance::Light => false,
+        Appearance::Dark => true,
+    }
+}
+
 impl App {
     pub fn new(
-        cc: &eframe::CreationContext<'_>,
+        ctx: &egui::Context,
         settings: Settings,
         open: Vec<PathBuf>,
         opener: nodalia_open::Opener,
     ) -> App {
         i18n::set(Lang::from_setting(&settings.language));
-        let ctx = cc.egui_ctx.clone();
+        let ctx = ctx.clone();
         let wake = ctx.clone();
         opener.set_wake(move || wake.request_repaint());
         eng::install_fonts(&ctx);
@@ -211,15 +220,17 @@ impl App {
         app
     }
 
-    /// The first circuits: the files named on the command line, else Home.
+    /// The first circuits: the files named on the command line, else Home or a new circuit.
     fn start(&mut self, open: Vec<PathBuf>) {
         let given: Vec<PathBuf> = open.into_iter().filter(|p| p.is_file()).collect();
         if !given.is_empty() {
             for path in given {
                 self.load(path, Target::New);
             }
-        } else {
+        } else if self.settings.start_on_home {
             self.home = true;
+        } else {
+            self.run(Cmd::New);
         }
     }
 
@@ -228,11 +239,7 @@ impl App {
     }
 
     pub fn dark(&self, ctx: &egui::Context) -> bool {
-        match self.settings.appearance {
-            Appearance::System => ctx.theme() == egui::Theme::Dark,
-            Appearance::Light => false,
-            Appearance::Dark => true,
-        }
+        is_dark(self.settings.appearance, ctx)
     }
 
     /// The colours to draw with, following the system theme when asked to.

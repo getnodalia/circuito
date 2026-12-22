@@ -14,6 +14,7 @@ Every asset in this repository, with its author, source and licence. Code is `MI
 | `docs/images/circuito-board-dark.png` | README screenshot: the board view with one net lit up on the sample board, dark theme | Nodalia contributors | Screenshot of the running app on an original sample board, taken for this README | `MIT OR Apache-2.0`; no third-party content |
 | `docs/images/circuito-editor-light-es.png` | README screenshot: the same circuit in the light theme, in Spanish | Nodalia contributors | Screenshot of the running app on an original sample document, taken for this README | `MIT OR Apache-2.0`; no third-party content |
 | `docs/images/circuito-context-menu-es.png` | README screenshot: the schematic context menu, light theme, in Spanish | Nodalia contributors | Screenshot of the running app on an original sample document, taken for this README | `MIT OR Apache-2.0`; no third-party content |
+| `assets/splash/circuito.jpg` | Loading banner background: changing a tube in ENIAC, caption cropped, recompressed. SHA-256 `f18ba07212c0e99e60ebd702a420a0d79389a571ce64befa52ac8688b2e3245d` | U.S. Army photograph, from the archives of M. Weik | [Wikimedia Commons: ENIAC-changing a tube.jpg](https://commons.wikimedia.org/wiki/File:ENIAC-changing_a_tube.jpg) | Public domain |
 
 No other asset files are committed. Interface icons, colours and the window controls are drawn by
 `nodalia-theme`, from [nodalia-design](https://github.com/getnodalia/nodalia-design) (MIT).
