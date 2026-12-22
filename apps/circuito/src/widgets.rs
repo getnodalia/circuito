@@ -67,12 +67,5 @@ pub fn icon_button(
     response.on_hover_text(label)
 }
 
-/// The frame of a text field: a fill a shade off the panel it sits on (the field colour is the
-/// panel's own in the light theme, so it would vanish), no outline, rounded corners.
-pub fn field(look: &Look) -> egui::Frame {
-    let p = &look.palette;
-    egui::Frame::NONE
-        .fill(color(p.control_bg))
-        .corner_radius(CornerRadius::same(7))
-        .inner_margin(egui::Margin::symmetric(8, 4))
-}
+/// The frame of a text field: the engineering suite's.
+pub use nodalia_theme::engineering::field;
