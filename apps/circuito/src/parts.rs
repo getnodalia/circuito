@@ -137,9 +137,26 @@ pub fn power_label(name: &str) -> String {
     }
 }
 
+/// The name of a part of the built-in library in the interface's language.
+pub fn name_of(id: &str) -> Option<&'static str> {
+    GROUPS
+        .iter()
+        .flat_map(|g| g.entries)
+        .find(|e| e.id == id)
+        .map(Entry::label)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_part_on_the_sheet_is_called_what_the_list_calls_it() {
+        for entry in GROUPS.iter().flat_map(|g| g.entries) {
+            assert_eq!(name_of(entry.id), Some(entry.label()));
+        }
+        assert_eq!(name_of("somebody's own symbol"), None);
+    }
 
     #[test]
     fn every_entry_is_a_library_part_with_a_name() {

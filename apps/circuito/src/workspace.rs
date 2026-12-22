@@ -15,7 +15,8 @@ use circuito_sim::AnalysisResult;
 
 use crate::document::{Circuit, Kind};
 use crate::editing::{Gesture, Ghost, Tool};
-use crate::geometry::{self, Selection, View};
+use crate::geometry::{self, Bounds, Selection, View};
+use crate::i18n::tr;
 use crate::pcbview;
 use crate::plot::{self, Plot};
 use crate::script::Script;
@@ -106,6 +107,8 @@ pub struct Open {
     pub view: View,
     /// Fit the drawing to the canvas the next time its size is known.
     pub fit_pending: bool,
+    /// The view that fitted the drawing and the canvas it was for, until the person moves it.
+    fitted: Option<(View, (f32, f32))>,
     pub selection: Option<Selection>,
     /// The finding the person is looking at (an index into the report).
     pub finding: Option<usize>,
@@ -187,6 +190,7 @@ impl Open {
             sheet: 0,
             view: View::default(),
             fit_pending: true,
+            fitted: None,
             selection: None,
             finding: None,
             runs,
@@ -749,6 +753,57 @@ pub fn describe(a: &Analysis) -> String {
     a.to_string()
 }
 
+/// The icon and the name in words of what an analysis works out.
+pub fn analysis_kind(a: &Analysis) -> (&'static str, &'static str) {
+    match a {
+        Analysis::Op => ("probe", tr("Operating point")),
+        Analysis::Dc { .. } => ("math-step", tr("DC sweep")),
+        Analysis::Ac { .. } => ("sine-wave", tr("Frequency sweep")),
+        Analysis::Tran { .. } => ("charge-curve", tr("Transient")),
+        Analysis::Noise { .. } => ("waveform", tr("Noise")),
+        Analysis::Tf { .. } => ("math-transfer", tr("Transfer function")),
+        Analysis::Pz { .. } => ("coordinates", tr("Poles and zeros")),
+        Analysis::Sens { .. } => ("slider", tr("Sensitivity")),
+    }
+}
+
+/// What to call each analysis where there is room for one short name: the name in words, or the
+/// line itself for those that share a name with another.
+pub fn short_names(analyses: &[Analysis]) -> Vec<String> {
+    let names: Vec<&str> = analyses.iter().map(|a| analysis_kind(a).1).collect();
+    analyses
+        .iter()
+        .zip(&names)
+        .map(|(a, name)| {
+            if names.iter().filter(|n| *n == name).count() > 1 {
+                describe(a)
+            } else {
+                (*name).to_owned()
+            }
+        })
+        .collect()
+}
+
+impl Open {
+    /// Fit the drawing to a canvas of `size` pixels when that is due: the first time it is shown,
+    /// when asked, and when the canvas changes size while the person has not moved the view.
+    pub fn fit_view(&mut self, size: (f32, f32), bounds: impl FnOnce(&Open) -> Option<Bounds>) {
+        let resized = self
+            .fitted
+            .is_some_and(|(view, canvas)| view == self.view && canvas != size);
+        if !(self.fit_pending || resized) {
+            return;
+        }
+        self.fit_pending = false;
+        self.fitted = bounds(self).map(|b| {
+            // A small canvas spends less of itself on the margin.
+            let margin = (size.0.min(size.1) * 0.12).clamp(8.0, 56.0);
+            self.view = View::fit(b, size, margin);
+            (self.view, size)
+        });
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -776,6 +831,96 @@ mod tests {
         let r1 = b.place("R", "R1", "1k", 0, 0);
         b.label_pin(r1, "1", "a");
         Circuit::from_schematic(b.build())
+    }
+
+    #[test]
+    fn analyses_are_named_in_words_until_two_share_the_name() {
+        let ac = |points| Analysis::Ac {
+            sweep: circuito_core::netlist::Sweep::Dec,
+            points,
+            fstart: 1.0,
+            fstop: 1e3,
+        };
+        assert_eq!(
+            short_names(&[Analysis::Op, ac(10)]),
+            ["Operating point", "Frequency sweep"]
+        );
+        let twice = [Analysis::Op, ac(10), ac(20)];
+        let names = short_names(&twice);
+        assert_eq!(names.first().map(String::as_str), Some("Operating point"));
+        assert_eq!(names.get(1), Some(&describe(&ac(10))));
+        assert_eq!(names.get(2), Some(&describe(&ac(20))));
+    }
+
+    fn shown(doc: &mut Open, size: (f32, f32)) {
+        doc.fit_view(size, |d| {
+            geometry::sheet_bounds(&d.library(), d.current_sheet()?)
+        });
+    }
+
+    fn all_in_sight(doc: &Open, size: (f32, f32)) -> bool {
+        let b = geometry::sheet_bounds(&doc.library(), doc.current_sheet().unwrap()).unwrap();
+        let (a, z) = (
+            doc.view.to_screen(b.min, size),
+            doc.view.to_screen(b.max, size),
+        );
+        a.0 >= 0.0 && a.1 >= 0.0 && z.0 <= size.0 && z.1 <= size.1
+    }
+
+    #[test]
+    fn the_drawing_stays_in_sight_when_the_canvas_shrinks() {
+        let mut ws = workspace();
+        ws.open(Circuit::sample(Sample::RcLowPass));
+        let doc = ws.active_mut().unwrap();
+        for size in [(900.0, 600.0), (480.0, 170.0), (120.0, 60.0)] {
+            shown(doc, size);
+            assert!(!doc.fit_pending);
+            assert!(
+                all_in_sight(doc, size),
+                "cut off at {size:?}: {:?}",
+                doc.view
+            );
+        }
+    }
+
+    #[test]
+    fn a_view_the_person_moved_is_left_alone_when_the_canvas_shrinks() {
+        let mut ws = workspace();
+        ws.open(Circuit::sample(Sample::RcLowPass));
+        let doc = ws.active_mut().unwrap();
+        shown(doc, (900.0, 600.0));
+        assert_ne!(doc.view, View::default(), "never fitted");
+        doc.view = doc.view.panned((40.0, 0.0));
+        let moved = doc.view;
+        shown(doc, (480.0, 170.0));
+        assert_eq!(doc.view, moved);
+    }
+
+    #[test]
+    fn every_analysis_has_an_icon_that_exists_and_a_name_in_words() {
+        let (out, src) = (|| "out".to_owned(), || "V1".to_owned());
+        let all = [
+            Analysis::Op,
+            Analysis::Tf {
+                output: out(),
+                source: src(),
+            },
+            Analysis::Pz {
+                output: out(),
+                source: src(),
+            },
+            Analysis::Sens { output: out() },
+        ];
+        let mut seen = HashSet::new();
+        for a in &all {
+            let (icon, name) = analysis_kind(a);
+            assert!(
+                nodalia_theme::icons::get(icon).is_some(),
+                "{a}: no icon {icon:?}"
+            );
+            assert!(!name.is_empty() && !name.starts_with('.'), "{a}: {name:?}");
+            assert!(seen.insert(name), "{a}: {name:?} names two analyses");
+        }
     }
 
     #[test]

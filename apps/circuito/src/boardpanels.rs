@@ -102,12 +102,12 @@ fn layers(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
             doc.pcb.show_all();
         }
     });
-    editing_controls(ui, look, doc, board);
-    ui.add_space(6.0);
     egui::ScrollArea::vertical()
         .id_salt("board-layers")
         .auto_shrink([false, false])
         .show(ui, |ui| {
+            editing_controls(ui, look, doc, board);
+            ui.add_space(6.0);
             for layer in pcbview::drawn_layers(board) {
                 let hidden = doc.pcb.hidden.contains(&layer);
                 let (rect, response) =

@@ -37,6 +37,7 @@ mod plotview;
 mod prefs;
 mod ribbon;
 mod splash;
+mod tree;
 mod ui;
 mod updates;
 mod widgets;

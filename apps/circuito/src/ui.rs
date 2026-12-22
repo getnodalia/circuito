@@ -26,8 +26,8 @@ const MIN_CENTER: f32 = 440.0;
 const RESULTS_H: f32 = 250.0;
 /// The same with plots in it: a gain and a phase, one over the other.
 const PLOTS_H: f32 = 340.0;
-const RESULTS_MIN: f32 = 140.0;
-const DRAWING_MIN: f32 = 200.0;
+const RESULTS_MIN: f32 = 160.0;
+const DRAWING_MIN: f32 = 180.0;
 /// The code pane beside the drawing.
 const CODE_WIDTH: std::ops::RangeInclusive<f32> = 260.0..=380.0;
 
@@ -281,12 +281,12 @@ fn left_panel(ui: &mut Ui, look: &Look, app: &mut App) {
         });
         ui.add_space(4.0);
     }
+    let zigzag = app.settings.resistor == ResistorSymbol::Zigzag;
     match side {
         Side::Parts => {
-            let zigzag = app.settings.resistor == ResistorSymbol::Zigzag;
             palette::show(ui, look, &mut app.ws, &mut app.part_filter, zigzag);
         }
-        Side::Navigator => panels::navigator(ui, look, &mut app.ws),
+        Side::Navigator => panels::navigator(ui, look, &mut app.ws, zigzag),
     }
 }
 

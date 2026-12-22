@@ -12,7 +12,7 @@ use circuito_app::geometry::{Selection, View};
 use circuito_app::i18n::{tr, trf};
 use circuito_app::plot;
 use circuito_app::settings::Settings;
-use circuito_app::workspace::{describe, Open, RunState, Workspace};
+use circuito_app::workspace::{describe, short_names, Open, RunState, Workspace};
 use circuito_erc::Severity;
 use circuito_sim::Unit;
 use egui::{vec2, Align2, Color32, Rect, RichText, Sense, Stroke, Ui};
@@ -20,6 +20,7 @@ use nodalia_theme::engineering::{self as eng_ui, Look, TreeHit, TreeRow};
 use nodalia_theme::for_egui::color;
 
 use crate::plotview;
+use crate::tree;
 use crate::widgets::{action_button, icon_button};
 
 /// The most parts the navigator lists; a bigger sheet says how many more there are.
@@ -63,12 +64,13 @@ fn centred_message(ui: &mut Ui, look: &Look, text: &str) {
 
 // --- Navigator ----------------------------------------------------------------------------------
 
-pub fn navigator(ui: &mut Ui, look: &Look, ws: &mut Workspace) {
+pub fn navigator(ui: &mut Ui, look: &Look, ws: &mut Workspace, zigzag: bool) {
     let Some(doc) = ws.active() else {
         eng_ui::panel_header(ui, look, tr("Navigator"), |_| {});
         centred_message(ui, look, tr("No circuit is open."));
         return;
     };
+    let lib = doc.library();
     let mut pick_sheet: Option<usize> = None;
     let mut pick_part: Option<usize> = None;
     let mut pick_analysis: Option<usize> = None;
@@ -78,6 +80,7 @@ pub fn navigator(ui: &mut Ui, look: &Look, ws: &mut Workspace) {
         .id_salt("navigator-scroll")
         .auto_shrink([false, false])
         .show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 2.0;
             if let Some(schematic) = &doc.circuit.schematic {
                 eng_ui::panel_header(ui, look, tr("Sheets"), |ui| {
                     ui.label(caption(look, schematic.sheets.len().to_string()));
@@ -89,7 +92,7 @@ pub fn navigator(ui: &mut Ui, look: &Look, ws: &mut Workspace) {
                         &TreeRow {
                             depth: 0,
                             expanded: Some(i == doc.sheet),
-                            icon: "layers",
+                            icon: "schematic",
                             label: &sheet.name,
                             selected: i == doc.sheet,
                             muted: false,
@@ -100,22 +103,9 @@ pub fn navigator(ui: &mut Ui, look: &Look, ws: &mut Workspace) {
                     }
                     if i == doc.sheet {
                         for (k, part) in sheet.parts.iter().take(MAX_LISTED).enumerate() {
-                            let label = format!("{}  {}", part.refdes, part.value);
                             let selected =
                                 doc.selection == Some(Selection::Part { sheet: i, part: k });
-                            let (_, hit) = eng_ui::tree_row(
-                                ui,
-                                look,
-                                &TreeRow {
-                                    depth: 1,
-                                    expanded: None,
-                                    icon: "symbol",
-                                    label: &label,
-                                    selected,
-                                    muted: false,
-                                },
-                            );
-                            if hit != TreeHit::None {
+                            if tree::part_row(ui, look, &lib, part, selected, zigzag).clicked() {
                                 pick_part = Some(k);
                             }
                         }
@@ -136,32 +126,10 @@ pub fn navigator(ui: &mut Ui, look: &Look, ws: &mut Workspace) {
             if doc.runs.is_empty() {
                 ui.label(caption(look, tr("The circuit asks for no analysis.")));
             }
-            for (i, run) in doc.runs.iter().enumerate() {
-                let label = doc
-                    .circuit
-                    .analyses()
-                    .get(i)
-                    .map_or_else(String::new, describe);
-                let icon = match run {
-                    RunState::Idle => "play",
-                    RunState::Queued(_) | RunState::Running(_) => "refresh",
-                    RunState::Done { .. } => "check",
-                    RunState::Failed(_) => "error",
-                    RunState::Cancelled => "stop",
-                };
-                let (_, hit) = eng_ui::tree_row(
-                    ui,
-                    look,
-                    &TreeRow {
-                        depth: 0,
-                        expanded: None,
-                        icon,
-                        label: &label,
-                        selected: i == doc.analysis,
-                        muted: matches!(run, RunState::Idle),
-                    },
-                );
-                if hit != TreeHit::None {
+            for (i, (run, analysis)) in doc.runs.iter().zip(doc.circuit.analyses()).enumerate() {
+                let progress = ws.progress(i);
+                let selected = i == doc.analysis;
+                if tree::analysis_row(ui, look, analysis, run, progress, selected).clicked() {
                     pick_analysis = Some(i);
                 }
             }
@@ -391,8 +359,10 @@ pub fn simulation(
         }
         ui.add_space(8.0);
         if let Some(doc) = ws.active() {
-            for (k, a) in doc.circuit.analyses().iter().enumerate() {
-                if eng_ui::ribbon_tab(ui, look, &describe(a), k == chosen).clicked() {
+            let analyses = doc.circuit.analyses();
+            for (k, (name, a)) in short_names(analyses).iter().zip(analyses).enumerate() {
+                let tab = eng_ui::ribbon_tab(ui, look, name, k == chosen);
+                if tab.on_hover_text(describe(a)).clicked() {
                     pick = Some(k);
                 }
             }
@@ -463,6 +433,7 @@ pub fn simulation(
         RunState::Cancelled => centred_message(ui, look, tr("Stopped before it finished.")),
         RunState::Done { result, elapsed } => {
             let footer = footer_text(&result, elapsed);
+            let footed = footer_height(ui) > 0.0;
             if result.kind == circuito_sim::Kind::Pz {
                 pole_zero_list(ui, look, &result);
             } else if matches!(
@@ -478,7 +449,7 @@ pub fn simulation(
                 ui.horizontal_top(|ui| {
                     let side = 196.0;
                     let plot_w = (ui.available_width() - side - 8.0).max(120.0);
-                    let h = (ui.available_height() - 22.0).max(60.0);
+                    let h = (ui.available_height() - footer_height(ui)).max(60.0);
                     ui.allocate_ui_with_layout(vec2(plot_w, h), top_down(), |ui| {
                         if let Some(plot) = &plot {
                             plotview::show(ui, look, plot, settings);
@@ -503,8 +474,20 @@ pub fn simulation(
                     ws.toggle_signal(&name);
                 }
             }
-            ui.label(caption(look, footer));
+            if footed {
+                ui.label(caption(look, footer));
+            }
         }
+    }
+}
+
+/// The room to leave under the results for the line that says how they were worked out: none in a
+/// panel so low that the results need it all.
+fn footer_height(ui: &Ui) -> f32 {
+    if ui.available_height() < 90.0 {
+        0.0
+    } else {
+        22.0
     }
 }
 
@@ -578,7 +561,7 @@ fn operating_point(ui: &mut Ui, look: &Look, result: &circuito_sim::AnalysisResu
         ),
     ];
     let shown = groups.iter().filter(|(_, r)| !r.is_empty()).count().max(1) as f32;
-    let h = (ui.available_height() - 22.0).max(40.0);
+    let h = (ui.available_height() - footer_height(ui)).max(40.0);
     egui::ScrollArea::vertical()
         .id_salt("op-scroll")
         .max_height(h)
@@ -656,7 +639,7 @@ fn pole_zero_list(ui: &mut Ui, look: &Look, result: &circuito_sim::AnalysisResul
         centred_message(ui, look, tr("No poles or zeros."));
         return;
     }
-    let h = (ui.available_height() - 22.0).max(40.0);
+    let h = (ui.available_height() - footer_height(ui)).max(40.0);
     egui::ScrollArea::vertical()
         .id_salt("pz-scroll")
         .max_height(h)
@@ -823,6 +806,8 @@ pub fn status(
                 ui.label(RichText::new(tr("Simulating…")).color(color(p.accent_text)));
             } else if doc.result().is_some() {
                 ui.label(RichText::new(tr("Result ready")).color(color(p.status_success_fg)));
+            } else if matches!(doc.runs.get(doc.analysis), Some(RunState::Failed(_))) {
+                ui.label(RichText::new(tr("Simulation failed")).color(color(p.status_danger_fg)));
             } else {
                 ui.label(RichText::new(tr("Ready")).color(color(p.text_secondary)));
             }
