@@ -8,6 +8,7 @@
 //! only turns the pointer into those calls and draws the result.
 
 use circuito_app::boardlook;
+use circuito_app::commands::Cmd;
 use circuito_app::geometry::View;
 use circuito_app::i18n::{tr, trf};
 use circuito_app::pcbview::{self, BoardTool, Item, Prim, Role, Scene};
@@ -19,9 +20,13 @@ use circuito_pcb::edit::Target;
 use circuito_pcb::geom::Point;
 use circuito_pcb::layer::Layer;
 use egui::epaint::{Mesh, Vertex};
-use egui::{pos2, Align2, Color32, PointerButton, Pos2, Rect, Sense, Shape, Stroke, TextureId, Ui};
-use nodalia_theme::engineering::{self as eng, Look};
+use egui::{
+    pos2, vec2, Align2, Color32, PointerButton, Pos2, Rect, Sense, Shape, Stroke, TextureId, Ui,
+};
+use nodalia_theme::engineering::{self as eng, layout, Look};
 use nodalia_theme::for_egui::color;
+
+use crate::drawing;
 
 /// What the person did on the board this frame.
 #[derive(Default)]
@@ -30,6 +35,7 @@ pub struct Out {
     pub hover: Option<(f32, f32)>,
     /// Something the person should be told (an edit the engine refused).
     pub message: Option<String>,
+    pub commands: Vec<Cmd>,
 }
 
 pub(crate) struct Frame {
@@ -65,7 +71,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings) -> Ou
     let rect = ui.available_rect_before_wrap();
     let response = ui.allocate_rect(rect, Sense::click_and_drag());
     let painter = ui.painter_at(rect);
-    painter.rect_filled(rect, 8.0, color(p.surface_sunken));
+    painter.rect_filled(rect, layout::ISLAND_RADIUS, drawing::sheet(look));
     let size = (rect.width().max(1.0), rect.height().max(1.0));
     let (Some(scene), Some(board)) = (doc.circuit.scene.clone(), doc.circuit.board.clone()) else {
         return out;
@@ -185,7 +191,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings) -> Ou
     }
 
     if settings.show_grid {
-        draw_grid(&painter, rect, &frame, color(p.border_subtle), settings);
+        draw_grid(&painter, rect, &frame, drawing::grid_ink(look), settings);
     }
     draw_board(&painter, look, &frame, rect, &scene, doc, &board);
     draw_airwires(&painter, look, &frame, rect, doc);
@@ -193,6 +199,21 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings) -> Ou
     draw_route(&painter, look, &frame, doc, hover_world, slack_nm);
     draw_place(&painter, look, &frame, doc, hover_world);
     draw_findings(&painter, look, &frame, rect, doc);
+
+    painter.text(
+        rect.right_top() + vec2(-14.0, 12.0),
+        Align2::RIGHT_TOP,
+        trf(
+            "{} copper layers · {} footprints",
+            &[
+                &board.copper_layers.to_string(),
+                &board.footprints.len().to_string(),
+            ],
+        ),
+        eng::caption(),
+        color(p.text_secondary),
+    );
+    crate::canvas::view_bar(ui, look, rect, &mut out.commands);
 
     if let Some(world) = hover_world {
         if let Some(text) = describe(&scene, &board, doc, world, slack) {
@@ -354,7 +375,7 @@ fn draw_board(
         }
     }
     let zoom = frame.view.zoom;
-    let hole = color(p.surface_sunken);
+    let hole = drawing::sheet(look);
     for item in &scene.holes {
         if !visible(frame, rect, item) {
             continue;

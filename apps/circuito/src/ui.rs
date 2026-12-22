@@ -4,9 +4,7 @@
 //! frame, so no widget holds a borrow of the state it changes.
 
 use circuito_app::commands::Cmd;
-use circuito_app::editing::Tool;
-use circuito_app::i18n::{tr, trf};
-use circuito_app::pcbview::BoardTool;
+use circuito_app::i18n::tr;
 use circuito_app::settings::ResistorSymbol;
 use circuito_app::workspace::{Bottom, Side, Tab};
 use egui::{pos2, vec2, Id, Rect, Sense, Ui, UiBuilder};
@@ -19,11 +17,19 @@ use nodalia_theme::Mode;
 use crate::app::{App, Overlay};
 use crate::home::HomeAction;
 use crate::widgets::icon_button;
-use crate::{canvas, chrome, codepane, home, inspector, overlays, palette, panels};
+use crate::{canvas, chrome, codepane, home, inspector, overlays, palette, panels, ribbon};
 
 const RIBBON_H: f32 = 84.0 + layout::RIBBON_TABS + 4.0;
 const MIN_CENTER: f32 = 440.0;
-const RESULTS_H: f32 = 330.0;
+/// The results panel: how high it starts, the least it can be and how much of the column it leaves
+/// to the drawing.
+const RESULTS_H: f32 = 250.0;
+/// The same with plots in it: a gain and a phase, one over the other.
+const PLOTS_H: f32 = 340.0;
+const RESULTS_MIN: f32 = 140.0;
+const DRAWING_MIN: f32 = 200.0;
+/// The code pane beside the drawing.
+const CODE_WIDTH: std::ops::RangeInclusive<f32> = 260.0..=380.0;
 
 fn file_menu_id() -> Id {
     Id::unique("circuito-file-menu")
@@ -66,27 +72,7 @@ pub fn show(ui: &mut Ui, app: &mut App) {
         pos2(full.right() - gap, title.bottom() + RIBBON_H),
     );
     island(ui, &look, ribbon, "ribbon", |ui| {
-        let board = app.ws.active().is_some_and(|d| d.circuit.board.is_some());
-        let tabs = [
-            Cmd::ShowSchematic,
-            Cmd::ShowNetlist,
-            Cmd::ShowProblems,
-            Cmd::ShowSimulation,
-        ];
-        let shown = if board { &tabs[..3] } else { &tabs[..] };
-        let names: Vec<&str> = shown.iter().map(|c| tab_label(*c)).collect();
-        let open = match (app.home, app.ws.tab()) {
-            (true, _) => None,
-            (false, Tab::Schematic) => Some(0),
-            (false, Tab::Netlist) => Some(1),
-            (false, _) => Some(0),
-        };
-        if let Some(i) = eng::ribbon_tabs(ui, &look, &names, open, |_| {}) {
-            if let Some(cmd) = shown.get(i) {
-                cmds.push(*cmd);
-            }
-        }
-        ribbon_tools(ui, &look, app, &mut cmds)
+        ribbon::show(ui, &look, app, &mut cmds);
     });
 
     let status = Rect::from_min_max(
@@ -124,9 +110,7 @@ pub fn show(ui: &mut Ui, app: &mut App) {
             body.min,
             pos2(body.left() + layout::BROWSER_WIDTH, body.bottom()),
         );
-        island(ui, &look, r, "navigator", |ui| {
-            left_panel(ui, &look, app, &mut cmds)
-        });
+        island(ui, &look, r, "navigator", |ui| left_panel(ui, &look, app));
         x0 = r.right() + gap;
     }
     if right {
@@ -149,27 +133,23 @@ pub fn show(ui: &mut Ui, app: &mut App) {
     }
     let column = Rect::from_min_max(pos2(x0, body.top()), pos2(x1, body.bottom()));
     let show_results = app.settings.show_results && has_doc;
-    let results_h = if show_results {
-        RESULTS_H.min(column.height() * 0.46).max(160.0)
-    } else {
-        0.0
-    };
-    let centre = Rect::from_min_max(
-        column.min,
-        pos2(
-            column.right(),
-            column.bottom() - if show_results { results_h + gap } else { 0.0 },
-        ),
-    );
-    island(ui, &look, centre, "document", |ui| {
-        centre_content(ui, &look, app, &ctx, &mut cmds);
-    });
-    if show_results {
-        let r = Rect::from_min_max(pos2(column.left(), centre.bottom() + gap), column.max);
-        island(ui, &look, r, "results", |ui| {
+    let plots = app.ws.bottom == Bottom::Simulation
+        && app
+            .ws
+            .active()
+            .and_then(|d| d.result())
+            .is_some_and(|r| r.table.axis.len() > 1);
+    let start = if plots { PLOTS_H } else { RESULTS_H };
+    let centre = if show_results {
+        let (above, below) = split_results(ui, &look, column, start);
+        island(ui, &look, below, "results", |ui| {
             results(ui, &look, app, &mut cmds)
         });
-    }
+        above
+    } else {
+        column
+    };
+    centre_content(ui, &look, app, centre, &ctx, &mut cmds);
 
     ui.scope_builder(UiBuilder::new().max_rect(status), |ui| {
         let busy = app.ws.busy();
@@ -231,6 +211,36 @@ fn home_screen(
     }
 }
 
+/// Share `column` between the drawing and the results below it. The gap between them is dragged to
+/// give one or the other more room; a double click puts it back.
+fn split_results(ui: &mut Ui, look: &Look, column: Rect, start: f32) -> (Rect, Rect) {
+    let id = Id::unique("circuito-results-height");
+    let gap = layout::GAP;
+    let most = (column.height() - DRAWING_MIN - gap).max(RESULTS_MIN);
+    let wanted: f32 = ui.data(|d| d.get_temp(id)).unwrap_or(start);
+    let height = wanted.clamp(RESULTS_MIN, most);
+    let top = column.bottom() - height;
+    let bar = Rect::from_min_max(pos2(column.left(), top - gap), pos2(column.right(), top));
+    let response = ui
+        .interact(bar, id, Sense::click_and_drag())
+        .on_hover_cursor(egui::CursorIcon::ResizeVertical);
+    if response.double_clicked() {
+        ui.data_mut(|d| d.remove::<f32>(id));
+    } else if response.dragged() {
+        let next = (height - response.drag_delta().y).clamp(RESULTS_MIN, most);
+        ui.data_mut(|d| d.insert_temp(id, next));
+    }
+    if response.hovered() || response.dragged() {
+        let grip = Rect::from_center_size(bar.center(), vec2(44.0, 4.0));
+        ui.painter()
+            .rect_filled(grip, 2.0, color(look.palette.accent_default));
+    }
+    (
+        Rect::from_min_max(column.min, pos2(column.right(), bar.top())),
+        Rect::from_min_max(pos2(column.left(), top), column.max),
+    )
+}
+
 /// A rounded panel surface filling `rect`.
 fn island(ui: &mut Ui, look: &Look, rect: Rect, id: &str, add: impl FnOnce(&mut Ui)) {
     ui.scope_builder(UiBuilder::new().max_rect(rect).id_salt(id), |ui| {
@@ -244,7 +254,7 @@ fn island(ui: &mut Ui, look: &Look, rect: Rect, id: &str, add: impl FnOnce(&mut 
 }
 
 /// The left panel: the parts to draw with, or the sheets and analyses of the circuit.
-fn left_panel(ui: &mut Ui, look: &Look, app: &mut App, cmds: &mut Vec<Cmd>) {
+fn left_panel(ui: &mut Ui, look: &Look, app: &mut App) {
     if let Some(doc) = app.ws.active_mut().filter(|d| d.circuit.board.is_some()) {
         let said = crate::boardpanels::side(ui, look, doc);
         if let Some(text) = said {
@@ -273,115 +283,85 @@ fn left_panel(ui: &mut Ui, look: &Look, app: &mut App, cmds: &mut Vec<Cmd>) {
     match side {
         Side::Parts => {
             let zigzag = app.settings.resistor == ResistorSymbol::Zigzag;
-            palette::show(ui, look, &mut app.ws, &mut app.part_filter, zigzag, cmds);
+            palette::show(ui, look, &mut app.ws, &mut app.part_filter, zigzag);
         }
         Side::Navigator => panels::navigator(ui, look, &mut app.ws),
     }
 }
 
+/// The middle of the window: the drawing on the whole of `rect` with the code beside it, the board,
+/// or the netlist.
 fn centre_content(
     ui: &mut Ui,
     look: &Look,
     app: &mut App,
+    rect: Rect,
     ctx: &egui::Context,
     cmds: &mut Vec<Cmd>,
 ) {
-    if app.ws.active().is_some_and(|d| d.circuit.board.is_some()) {
-        board_content(ui, look, app);
-        return;
-    }
-    let has_drawing = app
-        .ws
-        .active()
-        .is_some_and(|d| d.circuit.schematic.is_some());
-    let tab = if has_drawing {
-        app.ws.tab
-    } else {
-        Tab::Netlist
-    };
-    match tab {
-        Tab::Schematic => {
-            let keys = app.overlay == Overlay::None && !ctx.egui_wants_keyboard_input();
-            let tool = app.ws.tool.clone();
-            let ghost = app.ws.ghost;
-            let show_code = app.settings.show_script
-                && app.ws.active().is_some_and(|d| d.script_available())
-                && ui.available_width() > 640.0;
-            let now = ctx.input(|i| i.time);
-            let mut drew = None;
-            let pen = canvas::Pen {
-                tool: &tool,
-                ghost,
-                keys,
-            };
-            if show_code {
-                let width = (ui.available_width() * 0.30).clamp(260.0, 400.0);
-                let full = ui.available_rect_before_wrap();
-                let (left, right) = (
-                    Rect::from_min_max(full.min, pos2(full.right() - width - 8.0, full.bottom())),
-                    Rect::from_min_max(pos2(full.right() - width, full.top()), full.max),
-                );
-                if let Some(doc) = app.ws.active_mut() {
-                    ui.scope_builder(UiBuilder::new().max_rect(left), |ui| {
-                        drew = Some(canvas::show(ui, look, doc, &app.settings, &pen));
-                    });
-                    ui.scope_builder(UiBuilder::new().max_rect(right).id_salt("code"), |ui| {
-                        codepane::show(ui, look, doc, now);
-                    });
-                }
-            } else if let Some(doc) = app.ws.active_mut() {
-                drew = Some(canvas::show(ui, look, doc, &app.settings, &pen));
-            }
-            if let Some(out) = drew {
-                app.hover = out.hover;
-                cmds.extend(out.commands);
-                if let Some(tool) = out.tool {
-                    app.ws.tool = tool;
-                }
-            }
-        }
-        Tab::Netlist => {
+    match app.ws.tab() {
+        Tab::Schematic => schematic_content(ui, look, app, rect, ctx, cmds),
+        Tab::Netlist => island(ui, look, rect, "document", |ui| {
             if let Some(doc) = app.ws.active() {
                 panels::netlist(ui, look, doc);
             }
+        }),
+        Tab::Board => {
+            let Some(doc) = app.ws.active_mut() else {
+                return;
+            };
+            let out = ui
+                .scope_builder(UiBuilder::new().max_rect(rect).id_salt("document"), |ui| {
+                    crate::boardcanvas::show(ui, look, doc, &app.settings)
+                })
+                .inner;
+            app.hover = out.hover;
+            cmds.extend(out.commands);
+            if let Some(message) = out.message {
+                app.toast(message);
+            }
         }
-        // A board is drawn by `board_content`, before the tabs.
-        Tab::Board => {}
     }
 }
 
-/// The centre of the window for a board: a line on what it is, and the board.
-fn board_content(ui: &mut Ui, look: &Look, app: &mut App) {
+fn schematic_content(
+    ui: &mut Ui,
+    look: &Look,
+    app: &mut App,
+    rect: Rect,
+    ctx: &egui::Context,
+    cmds: &mut Vec<Cmd>,
+) {
+    let tool = app.ws.tool.clone();
+    let pen = canvas::Pen {
+        tool: &tool,
+        ghost: app.ws.ghost,
+        keys: app.overlay == Overlay::None && !ctx.egui_wants_keyboard_input(),
+        voltages: app.settings.show_results && app.ws.bottom == Bottom::Simulation,
+    };
     let Some(doc) = app.ws.active_mut() else {
         return;
     };
-    ui.horizontal(|ui| {
-        ui.label(
-            egui::RichText::new(&doc.circuit.title)
-                .font(eng::body())
-                .color(color(look.palette.text_primary)),
-        );
-        if let Some(board) = &doc.circuit.board {
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.label(
-                    egui::RichText::new(trf(
-                        "{} copper layers · {} footprints",
-                        &[
-                            &board.copper_layers.to_string(),
-                            &board.footprints.len().to_string(),
-                        ],
-                    ))
-                    .font(eng::caption())
-                    .color(color(look.palette.text_secondary)),
-                );
-            });
-        }
-    });
-    ui.add_space(4.0);
-    let out = crate::boardcanvas::show(ui, look, doc, &app.settings);
+    let show_code = app.settings.show_script && doc.script_available() && rect.width() > 640.0;
+    let mut sheet = rect;
+    if show_code {
+        let width = (rect.width() * 0.32).clamp(*CODE_WIDTH.start(), *CODE_WIDTH.end());
+        let code = rect.with_min_x(rect.right() - width);
+        sheet.set_right(code.left() - layout::GAP);
+        let now = ctx.input(|i| i.time);
+        island(ui, look, code, "code", |ui| {
+            codepane::show(ui, look, doc, now)
+        });
+    }
+    let out = ui
+        .scope_builder(UiBuilder::new().max_rect(sheet).id_salt("document"), |ui| {
+            canvas::show(ui, look, doc, &app.settings, &pen)
+        })
+        .inner;
     app.hover = out.hover;
-    if let Some(message) = out.message {
-        app.toast(message);
+    cmds.extend(out.commands);
+    if let Some(tool) = out.tool {
+        app.ws.tool = tool;
     }
 }
 
@@ -389,7 +369,16 @@ fn results(ui: &mut Ui, look: &Look, app: &mut App, cmds: &mut Vec<Cmd>) {
     let board = app.ws.active().is_some_and(|d| d.circuit.board.is_some());
     let (errors, warnings, _) = app.ws.active().map_or((0, 0, 0), |d| d.counts());
     let findings = errors + warnings;
-    let bottom = app.ws.bottom;
+    let deck = app.ws.tab() == Tab::Netlist
+        && app
+            .ws
+            .active()
+            .is_some_and(|d| d.circuit.schematic.is_none());
+    let bottom = if deck {
+        Bottom::Simulation
+    } else {
+        app.ws.bottom
+    };
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
         let title = if board {
@@ -402,7 +391,8 @@ fn results(ui: &mut Ui, look: &Look, app: &mut App, cmds: &mut Vec<Cmd>) {
         } else {
             title.to_owned()
         };
-        if eng::ribbon_tab(ui, look, &rules, board || bottom == Bottom::Rules).clicked() {
+        // A SPICE deck has no drawing for the rules check to read.
+        if !deck && eng::ribbon_tab(ui, look, &rules, board || bottom == Bottom::Rules).clicked() {
             cmds.push(Cmd::ShowProblems);
         }
         if !board
@@ -421,242 +411,6 @@ fn results(ui: &mut Ui, look: &Look, app: &mut App, cmds: &mut Vec<Cmd>) {
         _ if board => crate::boardpanels::rules(ui, look, &mut app.ws, cmds),
         Bottom::Rules => panels::rules(ui, look, &mut app.ws, cmds),
         Bottom::Simulation => panels::simulation(ui, look, &mut app.ws, &app.settings, cmds),
-    }
-}
-
-fn ribbon_tools(ui: &mut Ui, look: &Look, app: &App, cmds: &mut Vec<Cmd>) {
-    let doc = app.ws.active();
-    let has = doc.is_some() && !app.home;
-    let board = doc.is_some_and(|d| d.circuit.board.is_some());
-    let drawing = doc.is_some_and(|d| d.circuit.schematic.is_some()) || board;
-    let editing = has && doc.is_some_and(|d| d.editable()) && app.ws.tab() == Tab::Schematic;
-    let board_editing = has && board;
-    let board_tool = doc.map(|d| d.pcb.tool);
-    let routing = doc.is_some_and(|d| d.pcb.route.is_some());
-    let walking = doc.is_some_and(|d| d.pcb.walk);
-    let walking_any = doc.is_some_and(|d| d.pcb.walk_any);
-    let shoving = doc.is_some_and(|d| d.pcb.shove);
-    let can_run = doc.is_some_and(|d| d.circuit.blocked.is_none() && !d.runs.is_empty());
-    let busy = app.ws.busy();
-    let s = &app.settings;
-    let tool = |ui: &mut Ui, cmd: Cmd, enabled: bool, active: bool, cmds: &mut Vec<Cmd>| {
-        let name = cmd.icon().unwrap_or("more-horizontal");
-        let response = ui
-            .add_enabled_ui(enabled, |ui| {
-                eng::ribbon_tool(ui, look, name, short_label(cmd), active)
-            })
-            .inner;
-        let hint = match cmd.shortcut_label(cfg!(target_os = "macos")) {
-            Some(k) => format!("{}  {k}", cmd.translated()),
-            None => cmd.translated().to_owned(),
-        };
-        if response.on_hover_text(hint).clicked() && enabled {
-            cmds.push(cmd);
-        }
-    };
-    let offset_id = ui.scope_id().with("ribbon-offset");
-    let offset: f32 = ui.ctx().data(|d| d.get_temp(offset_id)).unwrap_or(0.0);
-    let scrolled = egui::ScrollArea::horizontal()
-        .id_salt("ribbon-scroll")
-        .horizontal_scroll_offset(offset)
-        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
-        .show(ui, |ui| {
-            ui.horizontal_top(|ui| {
-                ui.spacing_mut().item_spacing.x = 2.0;
-                eng::ribbon_group(ui, look, tr("Circuit"), |ui| {
-                    tool(ui, Cmd::New, true, false, cmds);
-                    tool(ui, Cmd::Open, true, false, cmds);
-                    tool(ui, Cmd::Save, editing || board_editing, false, cmds);
-                });
-                eng::ribbon_group(ui, look, tr("Edit"), |ui| {
-                    tool(ui, Cmd::Undo, editing || board_editing, false, cmds);
-                    tool(ui, Cmd::Redo, editing || board_editing, false, cmds);
-                    tool(ui, Cmd::Delete, editing || board_editing, false, cmds);
-                });
-                if board {
-                    eng::ribbon_group(ui, look, tr("Board"), |ui| {
-                        let now = board_tool.unwrap_or_default();
-                        tool(
-                            ui,
-                            Cmd::ToolSelect,
-                            board_editing,
-                            now == BoardTool::Select,
-                            cmds,
-                        );
-                        tool(
-                            ui,
-                            Cmd::ToolPlace,
-                            board_editing,
-                            now == BoardTool::Place,
-                            cmds,
-                        );
-                        tool(
-                            ui,
-                            Cmd::ToolRoute,
-                            board_editing,
-                            now == BoardTool::Route,
-                            cmds,
-                        );
-                        tool(ui, Cmd::RouteVia, board_editing && routing, false, cmds);
-                        tool(ui, Cmd::RouteFlip, board_editing && routing, false, cmds);
-                        tool(ui, Cmd::RouteWalk, board_editing, walking, cmds);
-                        tool(
-                            ui,
-                            Cmd::RouteWalkAngle,
-                            board_editing && walking,
-                            walking_any,
-                            cmds,
-                        );
-                        tool(ui, Cmd::RouteShove, board_editing && walking, shoving, cmds);
-                        tool(ui, Cmd::RotateRight, board_editing, false, cmds);
-                    });
-                }
-                if !board {
-                    eng::ribbon_group(ui, look, tr("Draw"), |ui| {
-                        let now = &app.ws.tool;
-                        tool(ui, Cmd::ToolSelect, editing, *now == Tool::Select, cmds);
-                        tool(ui, Cmd::ToolWire, editing, *now == Tool::Wire, cmds);
-                        tool(ui, Cmd::ToolLabel, editing, *now == Tool::Label, cmds);
-                        tool(
-                            ui,
-                            Cmd::ToolPower,
-                            editing,
-                            matches!(now, Tool::Power(_)),
-                            cmds,
-                        );
-                        tool(ui, Cmd::RotateRight, editing, false, cmds);
-                        tool(ui, Cmd::MirrorHorizontal, editing, false, cmds);
-                    });
-                }
-                eng::ribbon_group(ui, look, tr("View"), |ui| {
-                    tool(ui, Cmd::FitView, drawing, false, cmds);
-                    tool(ui, Cmd::ToggleGrid, drawing, s.show_grid, cmds);
-                    tool(ui, Cmd::ToggleScript, editing, s.show_script, cmds);
-                });
-                eng::ribbon_group(ui, look, tr("Panels"), |ui| {
-                    tool(ui, Cmd::ToggleNavigator, true, s.show_navigator, cmds);
-                    tool(ui, Cmd::ToggleProperties, true, s.show_properties, cmds);
-                    tool(ui, Cmd::ToggleBottomPanel, true, s.show_results, cmds);
-                });
-                eng::ribbon_group(ui, look, tr("Simulation"), |ui| {
-                    tool(ui, Cmd::Run, can_run, false, cmds);
-                    tool(ui, Cmd::RunAll, can_run, false, cmds);
-                    tool(ui, Cmd::Stop, busy, false, cmds);
-                });
-                eng::ribbon_group(ui, look, tr("Rules"), |ui| {
-                    tool(ui, Cmd::PreviousProblem, drawing, false, cmds);
-                    tool(ui, Cmd::NextProblem, drawing, false, cmds);
-                });
-            });
-        });
-    ribbon_arrows(ui, look, offset_id, &scrolled);
-}
-
-/// When the ribbon is wider than the window, an arrow at each end that has more to show, so a
-/// tool is never cut off with no way to know there is another one behind it.
-fn ribbon_arrows(
-    ui: &mut Ui,
-    look: &Look,
-    offset_id: egui::Id,
-    scrolled: &egui::scroll_area::ScrollAreaOutput<()>,
-) {
-    let view = scrolled.inner_rect;
-    let max = (scrolled.content_size.x - view.width()).max(0.0);
-    let at = scrolled.state.clamped_offset().x.clamp(0.0, max);
-    ui.ctx().data_mut(|d| d.insert_temp(offset_id, at));
-    if max < 1.0 {
-        return;
-    }
-    for (side, enabled) in [(-1.0_f32, at > 1.0), (1.0, at < max - 1.0)] {
-        if !enabled {
-            continue;
-        }
-        let w = 22.0;
-        let rect = if side < 0.0 {
-            Rect::from_min_size(view.left_top(), vec2(w, view.height()))
-        } else {
-            Rect::from_min_size(pos2(view.right() - w, view.top()), vec2(w, view.height()))
-        };
-        let response = ui
-            .interact(rect, offset_id.with(side as i32), Sense::click())
-            .on_hover_cursor(egui::CursorIcon::PointingHand);
-        let fill = if response.hovered() {
-            color(look.palette.control_bg_hover)
-        } else {
-            color(look.palette.surface_panel)
-        };
-        let painter = ui.painter();
-        painter.rect_filled(rect, 8.0, fill);
-        let c = rect.center();
-        let (dx, dy) = (3.0 * -side, 5.5);
-        painter.line_segment(
-            [pos2(c.x + dx, c.y - dy), pos2(c.x - dx, c.y)],
-            egui::Stroke::new(1.8, color(look.palette.text_primary)),
-        );
-        painter.line_segment(
-            [pos2(c.x - dx, c.y), pos2(c.x + dx, c.y + dy)],
-            egui::Stroke::new(1.8, color(look.palette.text_primary)),
-        );
-        if response.clicked() {
-            let next = (at + side * 260.0).clamp(0.0, max);
-            ui.ctx().data_mut(|d| d.insert_temp(offset_id, next));
-            ui.ctx().request_repaint();
-        }
-    }
-}
-
-/// The workspace tab for a view command.
-fn tab_label(cmd: Cmd) -> &'static str {
-    match cmd {
-        Cmd::ShowSchematic => tr("Schematic"),
-        Cmd::ShowNetlist => tr("Netlist"),
-        Cmd::ShowProblems => tr("Rules check"),
-        _ => tr("Simulation"),
-    }
-}
-
-/// A command's label as it fits under a ribbon icon.
-fn short_label(cmd: Cmd) -> &'static str {
-    match cmd {
-        Cmd::New => tr("New"),
-        Cmd::Save => tr("Save"),
-        Cmd::Undo => tr("Undo"),
-        Cmd::Redo => tr("Redo"),
-        Cmd::Duplicate => tr("Duplicate"),
-        Cmd::Delete => tr("Delete"),
-        Cmd::ToolSelect => tr("Select"),
-        Cmd::ToolWire => tr("Wire"),
-        Cmd::ToolLabel => tr("Label"),
-        Cmd::ToolPower => tr("Ground"),
-        Cmd::ToolNoConnect => tr("No-connect"),
-        Cmd::ToolRoute => tr("Route"),
-        Cmd::ToolPlace => tr("Place"),
-        Cmd::RouteVia => tr("Via"),
-        Cmd::RouteFlip => tr("Elbow"),
-        Cmd::RouteWalk => tr("Walkaround"),
-        Cmd::RouteWalkAngle => tr("Any angle"),
-        Cmd::RouteShove => tr("Shove"),
-        Cmd::RotateRight => tr("Rotate"),
-        Cmd::MirrorHorizontal => tr("Mirror"),
-        Cmd::ToggleScript => tr("Code"),
-        Cmd::Open => tr("Open"),
-        Cmd::ExportManufacturing => tr("Export"),
-        Cmd::Reload => tr("Reload"),
-        Cmd::FitView => tr("Fit"),
-        Cmd::ZoomIn => tr("Zoom in"),
-        Cmd::ZoomOut => tr("Zoom out"),
-        Cmd::ToggleGrid => tr("Grid"),
-        Cmd::ShowSchematic => tr("Schematic"),
-        Cmd::ShowNetlist => tr("Netlist"),
-        Cmd::ToggleNavigator => tr("Navigator"),
-        Cmd::ToggleProperties => tr("Properties"),
-        Cmd::ToggleBottomPanel => tr("Results"),
-        Cmd::Run => tr("Run"),
-        Cmd::RunAll => tr("Run all"),
-        Cmd::Stop => tr("Stop"),
-        Cmd::PreviousProblem => tr("Previous"),
-        Cmd::NextProblem => tr("Next"),
-        other => other.translated(),
     }
 }
 
@@ -696,6 +450,16 @@ fn title_bar(
         .map(|(d, modified)| Document { modified, ..d })
         .collect();
     let icon = app.icon(&ctx);
+    // A deck is read only here, so only what can be edited has these.
+    let editable = app
+        .ws
+        .active()
+        .is_some_and(|d| d.editable() || d.is_board());
+    let quick: &[TitleAction] = if app.home || !editable {
+        &[]
+    } else {
+        &[TitleAction::Save, TitleAction::Undo, TitleAction::Redo]
+    };
     let title = TitleBar {
         app: circuito_app::NAME,
         icon: Some(icon),
@@ -716,7 +480,7 @@ fn title_bar(
             search: tr("Search commands"),
             menu: tr("Main menu"),
         },
-        quick_access: &[],
+        quick_access: quick,
         controls_width,
         leading_width,
     };

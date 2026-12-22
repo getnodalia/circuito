@@ -92,6 +92,10 @@ pub enum Cmd {
     Run,
     RunAll,
     Stop,
+    AddOp,
+    AddDc,
+    AddAc,
+    AddTran,
     NextProblem,
     PreviousProblem,
     NextDocument,
@@ -120,7 +124,7 @@ const CMD_SHIFT: Modifiers = Modifiers {
 };
 
 impl Cmd {
-    pub const ALL: [Cmd; 58] = [
+    pub const ALL: [Cmd; 62] = [
         Cmd::New,
         Cmd::Open,
         Cmd::Save,
@@ -169,6 +173,10 @@ impl Cmd {
         Cmd::Run,
         Cmd::RunAll,
         Cmd::Stop,
+        Cmd::AddOp,
+        Cmd::AddDc,
+        Cmd::AddAc,
+        Cmd::AddTran,
         Cmd::NextProblem,
         Cmd::PreviousProblem,
         Cmd::NextDocument,
@@ -232,6 +240,10 @@ impl Cmd {
             Cmd::Run => "sim.run",
             Cmd::RunAll => "sim.run_all",
             Cmd::Stop => "sim.stop",
+            Cmd::AddOp => "sim.add_op",
+            Cmd::AddDc => "sim.add_dc",
+            Cmd::AddAc => "sim.add_ac",
+            Cmd::AddTran => "sim.add_tran",
             Cmd::NextProblem => "go.next_problem",
             Cmd::PreviousProblem => "go.previous_problem",
             Cmd::NextDocument => "go.next_document",
@@ -300,6 +312,10 @@ impl Cmd {
             Cmd::Run => "Run the analysis",
             Cmd::RunAll => "Run every analysis",
             Cmd::Stop => "Stop the simulation",
+            Cmd::AddOp => "Add an operating point",
+            Cmd::AddDc => "Add a DC sweep",
+            Cmd::AddAc => "Add a frequency sweep",
+            Cmd::AddTran => "Add a transient",
             Cmd::NextProblem => "Next finding",
             Cmd::PreviousProblem => "Previous finding",
             Cmd::NextDocument => "Next circuit",
@@ -359,7 +375,13 @@ impl Cmd {
             | Cmd::ToggleBottomPanel
             | Cmd::ShowProblems
             | Cmd::ShowSimulation => Category::View,
-            Cmd::Run | Cmd::RunAll | Cmd::Stop => Category::Simulation,
+            Cmd::Run
+            | Cmd::RunAll
+            | Cmd::Stop
+            | Cmd::AddOp
+            | Cmd::AddDc
+            | Cmd::AddAc
+            | Cmd::AddTran => Category::Simulation,
             Cmd::Home
             | Cmd::NextProblem
             | Cmd::PreviousProblem
@@ -424,6 +446,7 @@ impl Cmd {
             Cmd::Run => s(NONE, Key::F5),
             Cmd::RunAll => s(SHIFT, Key::F5),
             Cmd::Stop | Cmd::ExportManufacturing | Cmd::DesignRules => None,
+            Cmd::AddOp | Cmd::AddDc | Cmd::AddAc | Cmd::AddTran => None,
             Cmd::NextProblem => s(NONE, Key::F8),
             Cmd::PreviousProblem => s(SHIFT, Key::F8),
             Cmd::NextDocument => s(CMD, Key::Tab),
@@ -491,8 +514,12 @@ impl Cmd {
             Cmd::ShowProblems => "shield-check",
             Cmd::ShowSimulation => "sine-wave",
             Cmd::Run => "run",
-            Cmd::RunAll => "play",
+            Cmd::RunAll => "fast-forward",
             Cmd::Stop => "stop",
+            Cmd::AddOp => "probe",
+            Cmd::AddDc => "math-step",
+            Cmd::AddAc => "sine-wave",
+            Cmd::AddTran => "charge-curve",
             Cmd::NextProblem => "arrow-down",
             Cmd::PreviousProblem => "arrow-up",
             Cmd::NextDocument => "chevron-right",
@@ -646,6 +673,6 @@ mod tests {
     #[test]
     fn the_command_list_is_complete() {
         // Adding a command without listing it in ALL would leave it with no menu entry.
-        assert_eq!(Cmd::ALL.len(), 58);
+        assert_eq!(Cmd::ALL.len(), 62);
     }
 }

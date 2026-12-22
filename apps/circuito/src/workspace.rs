@@ -21,6 +21,7 @@ use crate::plot::{self, Plot};
 use crate::script::Script;
 use crate::settings::BoardDefaults;
 use crate::sim::{Outcome, Reply, Runner};
+use crate::tasks::Task;
 
 /// The left panel's pages.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -84,6 +85,17 @@ pub enum RunError {
     /// The circuit cannot be simulated; the engine's reason.
     Blocked(String),
     WorkerLost,
+}
+
+/// A straight run of wire, from one end to the other.
+pub type Run = ((f32, f32), (f32, f32));
+
+/// The voltage of a net, to write on the drawing.
+#[derive(Clone, Debug, PartialEq)]
+pub struct NodeVoltage {
+    /// The net's straight runs of wire on the sheet, longest first, in grid units.
+    pub runs: Vec<Run>,
+    pub text: String,
 }
 
 /// One open circuit.
@@ -224,6 +236,54 @@ impl Open {
         }
     }
 
+    /// The voltage of every net of the shown sheet but ground, when the chosen result is an
+    /// operating point of the drawing as it is: what to write on the schematic, and where.
+    pub fn node_voltages(&self) -> Vec<NodeVoltage> {
+        let Some(result) = self
+            .result()
+            .filter(|r| r.kind == circuito_sim::Kind::Op && self.derived_rev == self.rev)
+        else {
+            return Vec::new();
+        };
+        let (Some(x), Some(sheet)) = (self.circuit.extraction.as_deref(), self.current_sheet())
+        else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for (net, name) in x.resolution.nets.iter().zip(&x.net_names) {
+            if name == "0" {
+                continue;
+            }
+            let wanted = format!("V({name})");
+            let Some(volts) = result
+                .table
+                .signals
+                .iter()
+                .find(|s| s.name.eq_ignore_ascii_case(&wanted))
+                .and_then(|s| s.real(0))
+            else {
+                continue;
+            };
+            let mut runs: Vec<Run> = net
+                .wires
+                .iter()
+                .filter(|(s, _)| *s == self.sheet)
+                .filter_map(|(_, w)| sheet.wires.get(*w))
+                .flat_map(|w| w.points.iter().zip(w.points.iter().skip(1)))
+                .map(|(a, b)| ((a.x as f32, a.y as f32), (b.x as f32, b.y as f32)))
+                .collect();
+            let length = |(a, b): &Run| (b.0 - a.0).abs() + (b.1 - a.1).abs();
+            runs.sort_by(|a, b| length(b).total_cmp(&length(a)));
+            if !runs.is_empty() {
+                out.push(NodeVoltage {
+                    runs,
+                    text: crate::format::eng(volts, "V"),
+                });
+            }
+        }
+        out
+    }
+
     /// The plot of the chosen analysis, built when first asked for.
     pub fn plot(&mut self) -> Option<Arc<Plot>> {
         if self.plot.is_none() {
@@ -301,6 +361,8 @@ pub struct Workspace {
     pub ghost: Ghost,
     /// Which of the left panel's pages shows.
     pub side: Side,
+    /// The ribbon tab last opened; read it through [`Task::within`] the open document's kind.
+    pub task: Task,
     runner: Option<Runner>,
     board_defaults: BoardDefaults,
 }
@@ -324,6 +386,7 @@ impl Workspace {
             tool: Tool::default(),
             ghost: Ghost::default(),
             side: Side::Parts,
+            task: Task::default(),
             board_defaults: BoardDefaults::default(),
             runner,
         }
@@ -944,5 +1007,29 @@ mod tests {
         assert!(!doc.fit_pending);
         assert!(doc.runs.iter().all(|r| *r == RunState::Idle));
         ws.replace(9, Circuit::sample(Sample::Divider));
+    }
+
+    #[test]
+    fn the_operating_point_is_written_on_the_nets_until_the_drawing_changes() {
+        let mut ws = workspace();
+        ws.open(Circuit::sample(Sample::Divider));
+        assert!(ws.active().unwrap().node_voltages().is_empty());
+        ws.run(Which::All).unwrap();
+        settle(&mut ws);
+        let doc = ws.active_mut().unwrap();
+        doc.analysis = doc
+            .runs
+            .iter()
+            .position(|r| {
+                matches!(r, RunState::Done { result, .. } if result.kind == circuito_sim::Kind::Op)
+            })
+            .unwrap();
+        let nodes = doc.node_voltages();
+        assert!(!nodes.is_empty());
+        for n in &nodes {
+            assert!(n.text.ends_with('V') && !n.runs.is_empty(), "{n:?}");
+        }
+        doc.rev += 1;
+        assert!(doc.node_voltages().is_empty());
     }
 }
