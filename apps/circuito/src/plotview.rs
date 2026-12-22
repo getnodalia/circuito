@@ -5,6 +5,7 @@
 
 use circuito_app::i18n::tr;
 use circuito_app::plot::{Panel, Plot};
+use circuito_app::settings::Settings;
 use egui::{pos2, vec2, Align2, Color32, Id, Rect, Sense, Ui, UiBuilder};
 use nodalia_theme::engineering::chart::{self, Chart, ChartView, Series};
 use nodalia_theme::engineering::{self as eng_ui, Look};
@@ -15,7 +16,7 @@ pub fn series_color(look: &Look, slot: usize) -> Color32 {
     chart::series_color(look, slot)
 }
 
-fn chart_of(plot: &Plot, panel: &Panel, last: bool) -> Chart {
+fn chart_of(plot: &Plot, panel: &Panel, last: bool, settings: &Settings) -> Chart {
     let log = plot.x_log && panel.x.0 > 0.0;
     Chart {
         title: tr(panel.title()).to_string(),
@@ -34,12 +35,14 @@ fn chart_of(plot: &Plot, panel: &Panel, last: bool) -> Chart {
         }),
         y_range: Some(panel.y),
         hide_x_labels: !last,
+        trace: chart::TRACE * settings.trace_weight.factor(),
+        hide_grid: !settings.plot_grid,
         ..Chart::default()
     }
 }
 
 /// Draw `plot` in the room `ui` has. Each panel's zoom is kept between frames.
-pub fn show(ui: &mut Ui, look: &Look, plot: &Plot) {
+pub fn show(ui: &mut Ui, look: &Look, plot: &Plot, settings: &Settings) {
     let rect = ui.available_rect_before_wrap();
     ui.allocate_rect(rect, Sense::hover());
     if plot.panels.is_empty() {
@@ -63,7 +66,7 @@ pub fn show(ui: &mut Ui, look: &Look, plot: &Plot) {
             vec2(rect.width(), each),
         );
         let last = i + 1 == plot.panels.len();
-        let chart = chart_of(plot, panel, last);
+        let chart = chart_of(plot, panel, last, settings);
         ui.scope_builder(UiBuilder::new().max_rect(r), |ui| {
             chart::show(ui, look, &chart, view, Id::unique(("circuito-plot", i)));
         });

@@ -19,6 +19,7 @@ use crate::geometry::{self, Selection, View};
 use crate::pcbview;
 use crate::plot::{self, Plot};
 use crate::script::Script;
+use crate::settings::BoardDefaults;
 use crate::sim::{Outcome, Reply, Runner};
 
 /// The left panel's pages.
@@ -301,9 +302,18 @@ pub struct Workspace {
     /// Which of the left panel's pages shows.
     pub side: Side,
     runner: Option<Runner>,
+    board_defaults: BoardDefaults,
 }
 
 impl Workspace {
+    /// How boards open from now on. What changed is also applied to the ones already open.
+    pub fn set_board_defaults(&mut self, defaults: BoardDefaults) {
+        for doc in &mut self.docs {
+            doc.pcb.adopt(Some(self.board_defaults), defaults);
+        }
+        self.board_defaults = defaults;
+    }
+
     pub fn new(runner: Option<Runner>) -> Workspace {
         Workspace {
             docs: Vec::new(),
@@ -314,6 +324,7 @@ impl Workspace {
             tool: Tool::default(),
             ghost: Ghost::default(),
             side: Side::Parts,
+            board_defaults: BoardDefaults::default(),
             runner,
         }
     }
@@ -379,7 +390,9 @@ impl Workspace {
         }
         let id = self.next_id;
         self.next_id += 1;
-        self.docs.push(Open::new(id, circuit));
+        let mut doc = Open::new(id, circuit);
+        doc.pcb.adopt(None, self.board_defaults);
+        self.docs.push(doc);
         self.active = self.docs.len() - 1;
         self.docs.len() - 1
     }
@@ -393,6 +406,7 @@ impl Workspace {
         let id = self.next_id;
         self.next_id += 1;
         *doc = Open::new(id, circuit);
+        doc.pcb.adopt(None, self.board_defaults);
         doc.view = view;
         doc.fit_pending = false;
         doc.sheet = sheet.min(

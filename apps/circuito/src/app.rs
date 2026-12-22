@@ -211,6 +211,7 @@ impl App {
         if app.settings.check_updates {
             app.updates.start(false);
         }
+        app.ws.set_board_defaults(app.settings.board);
         let ctx = app.ctx.clone();
         app.apply_appearance(&ctx);
         app.start(open);

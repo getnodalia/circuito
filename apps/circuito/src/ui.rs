@@ -7,6 +7,7 @@ use circuito_app::commands::Cmd;
 use circuito_app::editing::Tool;
 use circuito_app::i18n::{tr, trf};
 use circuito_app::pcbview::BoardTool;
+use circuito_app::settings::ResistorSymbol;
 use circuito_app::workspace::{Bottom, Side, Tab};
 use egui::{pos2, vec2, Id, Rect, Sense, Ui, UiBuilder};
 use nodalia_theme::engineering::{
@@ -270,7 +271,10 @@ fn left_panel(ui: &mut Ui, look: &Look, app: &mut App, cmds: &mut Vec<Cmd>) {
         ui.add_space(4.0);
     }
     match side {
-        Side::Parts => palette::show(ui, look, &mut app.ws, &mut app.part_filter, cmds),
+        Side::Parts => {
+            let zigzag = app.settings.resistor == ResistorSymbol::Zigzag;
+            palette::show(ui, look, &mut app.ws, &mut app.part_filter, zigzag, cmds);
+        }
         Side::Navigator => panels::navigator(ui, look, &mut app.ws),
     }
 }
@@ -295,8 +299,6 @@ fn centre_content(
     } else {
         Tab::Netlist
     };
-    let grid = app.settings.show_grid;
-    let grid_px = app.settings.grid_spacing.min_points();
     match tab {
         Tab::Schematic => {
             let keys = app.overlay == Overlay::None && !ctx.egui_wants_keyboard_input();
@@ -311,7 +313,6 @@ fn centre_content(
                 tool: &tool,
                 ghost,
                 keys,
-                hops: app.settings.hop_wires,
             };
             if show_code {
                 let width = (ui.available_width() * 0.30).clamp(260.0, 400.0);
@@ -322,14 +323,14 @@ fn centre_content(
                 );
                 if let Some(doc) = app.ws.active_mut() {
                     ui.scope_builder(UiBuilder::new().max_rect(left), |ui| {
-                        drew = Some(canvas::show(ui, look, doc, grid, grid_px, &pen));
+                        drew = Some(canvas::show(ui, look, doc, &app.settings, &pen));
                     });
                     ui.scope_builder(UiBuilder::new().max_rect(right).id_salt("code"), |ui| {
                         codepane::show(ui, look, doc, now);
                     });
                 }
             } else if let Some(doc) = app.ws.active_mut() {
-                drew = Some(canvas::show(ui, look, doc, grid, grid_px, &pen));
+                drew = Some(canvas::show(ui, look, doc, &app.settings, &pen));
             }
             if let Some(out) = drew {
                 app.hover = out.hover;
@@ -351,8 +352,6 @@ fn centre_content(
 
 /// The centre of the window for a board: a line on what it is, and the board.
 fn board_content(ui: &mut Ui, look: &Look, app: &mut App) {
-    let grid = app.settings.show_grid;
-    let grid_px = app.settings.grid_spacing.min_points();
     let Some(doc) = app.ws.active_mut() else {
         return;
     };
@@ -379,7 +378,7 @@ fn board_content(ui: &mut Ui, look: &Look, app: &mut App) {
         }
     });
     ui.add_space(4.0);
-    let out = crate::boardcanvas::show(ui, look, doc, grid, grid_px);
+    let out = crate::boardcanvas::show(ui, look, doc, &app.settings);
     app.hover = out.hover;
     if let Some(message) = out.message {
         app.toast(message);
@@ -421,7 +420,7 @@ fn results(ui: &mut Ui, look: &Look, app: &mut App, cmds: &mut Vec<Cmd>) {
     match bottom {
         _ if board => crate::boardpanels::rules(ui, look, &mut app.ws, cmds),
         Bottom::Rules => panels::rules(ui, look, &mut app.ws, cmds),
-        Bottom::Simulation => panels::simulation(ui, look, &mut app.ws, cmds),
+        Bottom::Simulation => panels::simulation(ui, look, &mut app.ws, &app.settings, cmds),
     }
 }
 

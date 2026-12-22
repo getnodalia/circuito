@@ -4,8 +4,7 @@
 //! button or a click outside it.
 
 use circuito_app::commands::{Category, Cmd};
-use circuito_app::i18n::{self, tr, trf, Lang};
-use circuito_app::settings::Appearance;
+use circuito_app::i18n::{tr, trf};
 use egui::{vec2, Align, Align2, Id, Key, Layout, RichText, Sense, Ui};
 use nodalia_theme::about::{self, Info, Link};
 use nodalia_theme::engineering::{self as eng, Look};
@@ -181,176 +180,21 @@ fn search(ctx: &egui::Context, app: &mut App, look: &Look, mut query: String) ->
 // --- Preferences --------------------------------------------------------------------------------
 
 fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
-    use nodalia_theme::engineering::preferences as prefs;
-    let changed = std::cell::Cell::new(false);
     let mut closed = false;
-    let width = (ctx.content_rect().width() - 80.0).clamp(560.0, 860.0);
-    let height = (ctx.content_rect().height() - 190.0).clamp(280.0, 520.0);
+    let mut changed = false;
+    // One size for every page: only a small window makes it smaller.
+    let room = ctx.content_rect().size();
+    let width = (room.x - 80.0).clamp(560.0, 940.0);
+    let height = (room.y - 150.0).clamp(280.0, 620.0);
     let dismissed = modal(ctx, look, "circuito-preferences", width, false, |ui| {
         closed = heading(ui, look, tr("Preferences"), "prefs");
         ui.add_space(6.0);
-        let pages = [
-            prefs::Page::new("appearance", tr("Appearance"), tr("Interface")),
-            prefs::Page::new("startup", tr("Startup"), tr("Interface")),
-            prefs::Page::new("language", tr("Language"), tr("Interface")),
-            prefs::Page::new("panels", tr("Panels"), tr("Interface")),
-            prefs::Page::new("files", tr("Files"), tr("Interface")),
-            prefs::Page::new("simulation", tr("Simulation"), tr("Design")),
-            prefs::Page::new("schematic", tr("Schematic"), tr("Design")),
-            prefs::Page::new("board", tr("Board"), tr("Design")),
-            prefs::Page::new("updates", tr("Updates"), tr("Design")),
-        ];
-        let id = Id::NULL.with("circuito-preferences-state");
-        let mut state: prefs::State = ui.data(|d| d.get_temp(id)).unwrap_or_default();
-        let labels = prefs::Labels {
-            search: tr("Search settings"),
-            no_match: tr("No setting matches"),
-        };
-        let s = &mut app.settings;
-        ui.allocate_ui(vec2(width - 40.0, height), |ui| {
-            prefs::show(ui, look, &pages, &mut state, &labels, |ui, cx, page| {
-                let flag = |ui: &mut Ui, label: &'static str, hint: &'static str, v: &mut bool| {
-                    changed.set(changed.get() | cx
-                        .row(ui, label, hint, |ui| ui.checkbox(v, "").changed())
-                        .unwrap_or(false));
-                };
-                match page {
-                    "appearance" => cx.section(ui, tr("Theme"), |ui| {
-                        cx.row(ui, tr("Appearance"), tr("Light, dark or the desktop's own"), |ui| {
-                            for (a, label) in [
-                                (Appearance::Dark, tr("Dark")),
-                                (Appearance::Light, tr("Light")),
-                                (Appearance::System, tr("System")),
-                            ] {
-                                if ui.selectable_label(s.appearance == a, label).clicked() {
-                                    s.appearance = a;
-                                    changed.set(true);
-                                }
-                            }
-                        });
-                        cx.row(ui, tr("Interface size"), tr("Scales text and controls of the whole window"), |ui| {
-                            for percent in [150_u16, 125, 110, 100, 90, 80] {
-                                if ui
-                                    .selectable_label(s.ui_scale == percent, format!("{percent}%"))
-                                    .clicked()
-                                {
-                                    s.ui_scale = percent;
-                                    changed.set(true);
-                                }
-                            }
-                        });
-                        flag(ui, tr("High contrast"), tr("Stronger borders and text for low vision"), &mut s.high_contrast);
-                        flag(ui, tr("Reduce motion"), tr("Turns off animations and the scroll bounce"), &mut s.reduced_motion);
-                        if crate::chrome::NDL_CONTROLS_POSSIBLE {
-                            flag(
-                                ui,
-                                tr("Use the desktop's own window buttons"),
-                                tr("The window buttons of your desktop instead of Nodalia's"),
-                                &mut s.native_window_controls,
-                            );
-                        }
-                    }),
-                    "startup" => cx.section(ui, tr("Startup"), |ui| {
-                        flag(
-                            ui,
-                            tr("Open on Home"),
-                            tr("Off, Circuito starts with a new circuit"),
-                            &mut s.start_on_home,
-                        );
-                        flag(
-                            ui,
-                            tr("Show the loading banner"),
-                            tr("Circuito's banner while the window gets ready"),
-                            &mut s.loading_banner,
-                        );
-                    }),
-                    "language" => cx.section(ui, tr("Language"), |ui| {
-                        cx.row(ui, tr("Language"), tr("The language of the interface"), |ui| {
-                            for (code, label) in
-                                [("en", "English"), ("es", "Español"), ("auto", tr("System"))]
-                            {
-                                if ui.selectable_label(s.language == code, label).clicked() {
-                                    s.language = code.to_owned();
-                                    i18n::set(Lang::from_setting(code));
-                                    changed.set(true);
-                                }
-                            }
-                        });
-                    }),
-                    "panels" => cx.section(ui, tr("Panels"), |ui| {
-                        flag(ui, tr("Navigator"), tr("The parts and the sheets of the circuit"), &mut s.show_navigator);
-                        flag(ui, tr("Properties"), tr("Inspector and selection details"), &mut s.show_properties);
-                        flag(ui, tr("Results"), tr("Plots and measurements of the analyses"), &mut s.show_results);
-                        flag(ui, tr("Netlist"), tr("The circuit's text form beside the drawing"), &mut s.show_script);
-                        flag(ui, tr("Show the grid"), tr("A grid behind the schematic and the board"), &mut s.show_grid);
-                    }),
-                    "files" => cx.section(ui, tr("Recent files"), |ui| {
-                        cx.row(ui, tr("Recent files kept"), tr("How many circuits Home and File > Open recent list"), |ui| {
-                            let mut n = s.recent_limit;
-                            if ui
-                                .add(egui::DragValue::new(&mut n).range(
-                                    circuito_app::settings::MIN_RECENT_LIMIT..=circuito_app::settings::MAX_RECENT_LIMIT,
-                                ))
-                                .changed()
-                            {
-                                s.recent_limit = n;
-                                s.sanitize();
-                                changed.set(true);
-                            }
-                        });
-                        cx.row(ui, tr("Forget the recent files"), tr("Empties the list; the files stay where they are"), |ui| {
-                            if ui.button(tr("Clear")).clicked() {
-                                s.recent.clear();
-                                changed.set(true);
-                            }
-                        });
-                    }),
-                    "simulation" => cx.section(ui, tr("Simulation"), |ui| {
-                        flag(
-                            ui,
-                            tr("Open the results when an analysis runs"),
-                            tr("Shows the Results panel as soon as you start an analysis"),
-                            &mut s.open_results_on_run,
-                        );
-                        flag(
-                            ui,
-                            tr("Run the analyses when a circuit opens or changes"),
-                            tr("Analyses run on a worker thread, so the window stays responsive."),
-                            &mut s.auto_run,
-                        );
-                    }),
-                    "schematic" => cx.section(ui, tr("Schematic"), |ui| {
-                        grid_spacing(ui, cx, s, &changed);
-                        flag(
-                            ui,
-                            tr("Draw a hop where wires cross without joining"),
-                            tr("A small arc where two wires cross and are not connected"),
-                            &mut s.hop_wires,
-                        );
-                    }),
-                    "board" => cx.section(ui, tr("Board"), |ui| {
-                        grid_spacing(ui, cx, s, &changed);
-                        flag(
-                            ui,
-                            tr("Fill the pours again when the board is edited"),
-                            tr("Pours are refilled once the board has been edited, never when it opens"),
-                            &mut s.auto_fill,
-                        );
-                    }),
-                    _ => cx.section(ui, tr("Updates"), |ui| {
-                        flag(
-                            ui,
-                            tr("Check for updates when Circuito starts"),
-                            tr("Looks for a new release in the background"),
-                            &mut s.check_updates,
-                        );
-                    }),
-                }
-            });
+        ui.allocate_ui(vec2(width, height), |ui| {
+            changed = crate::prefs::show(ui, look, &mut app.settings);
         });
-        ui.data_mut(|d| d.insert_temp(id, state));
     });
-    if changed.get() {
+    if changed {
+        app.ws.set_board_defaults(app.settings.board);
         app.save_settings();
     }
     if closed || dismissed {
@@ -358,33 +202,6 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
     } else {
         (Overlay::Preferences, false)
     }
-}
-
-/// The grid-spacing row, shared by the schematic and the board pages.
-fn grid_spacing(
-    ui: &mut Ui,
-    cx: &nodalia_theme::engineering::preferences::Cx,
-    s: &mut circuito_app::settings::Settings,
-    changed: &std::cell::Cell<bool>,
-) {
-    use circuito_app::settings::GridSpacing;
-    cx.row(
-        ui,
-        tr("Grid spacing"),
-        tr("How close together the dots of the grid are drawn"),
-        |ui| {
-            for (g, label) in [
-                (GridSpacing::Coarse, tr("Coarse")),
-                (GridSpacing::Normal, tr("Normal")),
-                (GridSpacing::Fine, tr("Fine")),
-            ] {
-                if ui.selectable_label(s.grid_spacing == g, label).clicked() {
-                    s.grid_spacing = g;
-                    changed.set(true);
-                }
-            }
-        },
-    );
 }
 
 // --- Keyboard shortcuts -------------------------------------------------------------------------
