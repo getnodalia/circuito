@@ -24,10 +24,7 @@ fn modal(
     top: bool,
     add: impl FnOnce(&mut Ui),
 ) -> bool {
-    let p = &look.palette;
-    let frame = eng::island(look)
-        .inner_margin(16)
-        .stroke(egui::Stroke::new(1.0, color(p.border_subtle)));
+    let frame = eng::island(look).inner_margin(16);
     let mut modal = egui::Modal::new(Id::unique(id)).frame(frame);
     if top {
         modal = modal.area(
