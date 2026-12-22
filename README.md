@@ -69,7 +69,8 @@ drawing and the code changes, edit the code and the drawing changes.
 
 - **A schematic editor.** Drag parts from the list onto the sheet, draw wires that snap to pins and
   to other wires, add net labels, power ports and no-connect flags, and edit references, values and
-  models in the properties panel.
+  models in the properties panel. The ribbon changes with the task, and a solved operating point
+  writes each net's voltage beside its wire.
 - **Circuit code** (`circuito-script`): a short text form of a schematic, one line per part
   (`R1 1k in out`), drawn with automatic placement and routing and written back from a drawing.
   Applying a text to a drawing keeps what you placed. See [`docs/script.md`](docs/script.md).

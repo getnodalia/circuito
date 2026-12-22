@@ -1,30 +1,26 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! The parts palette: the tools that draw (select, wire, label, ground, no-connect) and the
-//! library's parts, grouped, searchable and draggable onto the drawing.
+//! The parts palette: the library's parts as tiles with their symbol, grouped, searchable and
+//! draggable onto the drawing.
 
-use circuito_app::commands::Cmd;
 use circuito_app::editing::Tool;
 use circuito_app::i18n::tr;
 use circuito_app::parts::{self, Payload};
 use circuito_app::workspace::Workspace;
-use egui::{vec2, Rect, RichText, Sense, Ui};
+use egui::text::LayoutJob;
+use egui::{vec2, Align, Color32, Rect, RichText, Sense, Ui, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::for_egui::color;
 
 use crate::canvas;
-use crate::widgets::{field, icon_button};
+use crate::widgets::field;
 
-const ROW_H: f32 = 40.0;
+const COLUMNS: usize = 3;
+const GAP: f32 = 2.0;
+const SYMBOL_H: f32 = 34.0;
+const TILE_H: f32 = 72.0;
 
 /// Draw the palette. `filter` is what is typed in its search field.
-pub fn show(
-    ui: &mut Ui,
-    look: &Look,
-    ws: &mut Workspace,
-    filter: &mut String,
-    zigzag: bool,
-    cmds: &mut Vec<Cmd>,
-) {
+pub fn show(ui: &mut Ui, look: &Look, ws: &mut Workspace, filter: &mut String, zigzag: bool) {
     let p = look.palette;
     let editable = ws.active().is_some_and(|d| d.editable());
     if !editable {
@@ -39,26 +35,8 @@ pub fn show(
         );
         return;
     }
-    // The drawing tools.
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 2.0;
-        for (cmd, tool) in [
-            (Cmd::ToolSelect, Tool::Select),
-            (Cmd::ToolWire, Tool::Wire),
-            (Cmd::ToolLabel, Tool::Label),
-            (Cmd::ToolPower, Tool::Power("GND".to_owned())),
-            (Cmd::ToolNoConnect, Tool::NoConnect),
-        ] {
-            let active =
-                ws.tool == tool || matches!((&ws.tool, &tool), (Tool::Power(_), Tool::Power(_)));
-            let name = cmd.icon().unwrap_or("more-horizontal");
-            if icon_button(ui, look, name, cmd.translated(), 30.0, active).clicked() {
-                cmds.push(cmd);
-            }
-        }
-    });
-    ui.add_space(6.0);
     field(look).show(ui, |ui| {
+        ui.spacing_mut().interact_size.y = 16.0;
         ui.add(
             egui::TextEdit::singleline(filter)
                 .frame(egui::Frame::NONE)
@@ -86,29 +64,23 @@ pub fn show(
                 }
                 any = true;
                 eng::panel_header(ui, look, group.label(), |_| {});
-                for entry in entries {
+                tiles(ui, &entries, |ui, size, entry| {
                     let active = ws.tool == Tool::Part(entry.id.to_owned());
-                    let r = row(
+                    let r = tile(
                         ui,
                         look,
+                        size,
                         entry.label(),
-                        entry.id,
                         active,
-                        |painter, rect| {
-                            canvas::thumbnail(
-                                painter,
-                                rect,
-                                entry.id,
-                                color(p.text_primary),
-                                zigzag,
-                            );
+                        |painter, rect, ink| {
+                            canvas::thumbnail(painter, rect, entry.id, ink, zigzag);
                         },
                     );
                     if r.clicked() {
                         ws.tool = Tool::Part(entry.id.to_owned());
                     }
                     r.dnd_set_drag_payload(Payload::Part(entry.id));
-                }
+                });
                 ui.add_space(6.0);
             }
             let ports: Vec<&str> = parts::POWER_PORTS
@@ -123,17 +95,17 @@ pub fn show(
             if !ports.is_empty() {
                 any = true;
                 eng::panel_header(ui, look, tr("Power and ground"), |_| {});
-                for name in ports {
-                    let active = ws.tool == Tool::Power(name.to_owned());
+                tiles(ui, &ports, |ui, size, name| {
+                    let active = ws.tool == Tool::Power((*name).to_owned());
                     let label = parts::power_label(name);
-                    let r = row(ui, look, &label, name, active, |painter, rect| {
+                    let r = tile(ui, look, size, &label, active, |painter, rect, _| {
                         canvas::thumbnail_power(painter, rect, name, color(p.status_warning_fg));
                     });
                     if r.clicked() {
-                        ws.tool = Tool::Power(name.to_owned());
+                        ws.tool = Tool::Power((*name).to_owned());
                     }
-                    r.dnd_set_drag_payload(Payload::Power(name.to_owned()));
-                }
+                    r.dnd_set_drag_payload(Payload::Power((*name).to_owned()));
+                });
             }
             if !any {
                 ui.label(
@@ -145,49 +117,71 @@ pub fn show(
         });
 }
 
-/// One entry: a thumbnail, the name and the id, highlighted when it is the tool in hand.
-fn row(
+/// Lay `entries` out in rows of [`COLUMNS`] tiles as wide as the panel lets them be.
+fn tiles<T>(ui: &mut Ui, entries: &[T], mut add: impl FnMut(&mut Ui, Vec2, &T)) {
+    let room = ui.available_width() - GAP * (COLUMNS as f32 - 1.0);
+    let size = vec2((room / COLUMNS as f32).floor().max(40.0), TILE_H);
+    ui.scope(|ui| {
+        ui.spacing_mut().item_spacing = vec2(GAP, GAP);
+        for row in entries.chunks(COLUMNS) {
+            ui.horizontal(|ui| {
+                for entry in row {
+                    add(ui, size, entry);
+                }
+            });
+        }
+    });
+}
+
+/// One entry: its symbol over its name, highlighted when it is the tool in hand.
+fn tile(
     ui: &mut Ui,
     look: &Look,
+    size: Vec2,
     label: &str,
-    id: &str,
     active: bool,
-    thumb: impl FnOnce(&egui::Painter, Rect),
+    symbol: impl FnOnce(&egui::Painter, Rect, Color32),
 ) -> egui::Response {
-    let p = look.palette;
-    let (rect, response) =
-        ui.allocate_exact_size(vec2(ui.available_width(), ROW_H), Sense::click_and_drag());
+    let p = &look.palette;
+    let (rect, response) = ui.allocate_exact_size(size, Sense::click_and_drag());
     let fill = if active {
-        Some(color(p.accent_subtle))
+        Some(p.accent_subtle)
     } else if response.hovered() {
-        Some(color(p.control_bg_hover))
+        Some(p.control_bg_hover)
     } else {
         None
     };
     if let Some(fill) = fill {
-        ui.painter().rect_filled(rect, 8.0, fill);
+        ui.painter().rect_filled(rect, 8.0, color(fill));
     }
-    let thumb_rect = Rect::from_min_size(rect.min + vec2(6.0, 4.0), vec2(44.0, ROW_H - 8.0));
-    thumb(&ui.painter_at(thumb_rect), thumb_rect);
-    let text_x = rect.left() + 60.0;
-    ui.painter().text(
-        egui::pos2(text_x, rect.center().y - 7.0),
-        egui::Align2::LEFT_CENTER,
-        label,
-        eng::body(),
+    let ink = color(if active {
+        p.accent_text
+    } else {
+        p.text_primary
+    });
+    let top = Rect::from_min_size(
+        rect.min + vec2(6.0, 5.0),
+        vec2(rect.width() - 12.0, SYMBOL_H),
+    );
+    symbol(&ui.painter_at(top), top, ink);
+    // The name takes up to two lines and is centred; what does not fit is in the tooltip.
+    let mut job = LayoutJob::simple(
+        label.to_owned(),
+        eng::caption(),
         color(if active {
             p.accent_text
         } else {
-            p.text_primary
+            p.text_secondary
         }),
+        rect.width() - 4.0,
     );
-    ui.painter().text(
-        egui::pos2(text_x, rect.center().y + 9.0),
-        egui::Align2::LEFT_CENTER,
-        id,
-        eng::caption(),
-        color(p.text_secondary),
-    );
+    job.halign = Align::Center;
+    job.wrap.max_rows = 2;
+    let galley = ui.fonts_mut(|f| f.layout_job(job));
+    ui.painter()
+        .galley(egui::pos2(rect.center().x, top.bottom() + 3.0), galley, ink);
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
-    response.on_hover_cursor(egui::CursorIcon::Grab)
+    response
+        .on_hover_cursor(egui::CursorIcon::Grab)
+        .on_hover_text(label)
 }

@@ -67,5 +67,67 @@ pub fn icon_button(
     response.on_hover_text(label)
 }
 
+/// The switch of a panel: the icon in full ink while the panel shows and faint while it does not.
+/// It has no fill, so a row of panels that are all open does not shout.
+pub fn panel_switch(ui: &mut Ui, look: &Look, name: &str, label: &str, on: bool) -> Response {
+    let p = &look.palette;
+    let (rect, response) = ui.allocate_exact_size(vec2(28.0, 26.0), Sense::click());
+    if response.hovered() || response.has_focus() {
+        ui.painter()
+            .rect_filled(rect, CornerRadius::same(7), color(p.control_bg_hover));
+    }
+    let ink = color(if on { p.text_primary } else { p.text_disabled });
+    if let Some(i) = icons::get(name) {
+        let at = egui::Rect::from_center_size(rect.center(), vec2(16.0, 16.0));
+        icons::paint(ui.painter(), at, i, icons::Style::regular(ink));
+    }
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, label));
+    response.on_hover_text(label)
+}
+
+/// The one button a panel is for: the accent's fill, an icon and its name.
+pub fn action_button(ui: &mut Ui, look: &Look, name: &str, label: &str) -> Response {
+    let p = &look.palette;
+    let enabled = ui.is_enabled();
+    let ink = if enabled {
+        color(p.text_on_accent)
+    } else {
+        color(p.text_disabled)
+    };
+    let galley =
+        ui.painter()
+            .layout_no_wrap(label.to_owned(), nodalia_theme::engineering::label(), ink);
+    let (rect, response) =
+        ui.allocate_exact_size(vec2(galley.size().x + 42.0, 28.0), Sense::click());
+    let fill = if !enabled {
+        p.control_bg
+    } else if response.is_pointer_button_down_on() {
+        p.accent_pressed
+    } else if response.hovered() {
+        p.accent_hover
+    } else {
+        p.accent_default
+    };
+    ui.painter()
+        .rect_filled(rect, CornerRadius::same(7), color(fill));
+    if response.has_focus() {
+        ui.painter().rect_stroke(
+            rect.expand(2.0),
+            CornerRadius::same(9),
+            Stroke::new(2.0, color(p.border_focus)),
+            egui::StrokeKind::Outside,
+        );
+    }
+    if let Some(i) = icons::get(name) {
+        let at =
+            egui::Rect::from_center_size(rect.left_center() + vec2(18.0, 0.0), vec2(14.0, 14.0));
+        icons::paint(ui.painter(), at, i, icons::Style::bold(ink));
+    }
+    let at = rect.left_center() + vec2(30.0, -galley.size().y / 2.0);
+    ui.painter().galley(at, galley, ink);
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
+    response
+}
+
 /// The frame of a text field: the engineering suite's.
 pub use nodalia_theme::engineering::field;

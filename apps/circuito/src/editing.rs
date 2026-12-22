@@ -6,12 +6,13 @@
 use std::borrow::Cow;
 
 use circuito_core::edit::{self, Clip, Item, Items, RenameError};
-use circuito_core::library::Library;
+use circuito_core::library::{Device, Library};
 use circuito_core::netlist::Analysis;
 use circuito_core::schematic::{Label, LabelScope, NoConnect, Point, Rotation, Schematic, Sheet};
 use circuito_core::schematic::{PartChange, Variant};
 use circuito_script::{apply, design_of, parse, print, PrintOptions};
 
+use crate::commands::Cmd;
 use crate::geometry::Selection;
 use crate::i18n::{tr, trf};
 use crate::workspace::{Open, RunState};
@@ -126,6 +127,33 @@ impl Open {
     /// Whether this circuit can be drawn on.
     pub fn editable(&self) -> bool {
         self.circuit.editable()
+    }
+
+    /// The analysis a command adds, as text, with values that suit most circuits. A sweep of a
+    /// source takes the first voltage source of the drawing.
+    pub fn usual_analysis(&self, cmd: Cmd) -> Result<String, String> {
+        let line = match cmd {
+            Cmd::AddOp => ".op".to_owned(),
+            Cmd::AddAc => ".ac dec 20 10 1Meg".to_owned(),
+            Cmd::AddTran => ".tran 10u 10m".to_owned(),
+            Cmd::AddDc => {
+                let lib = self.library();
+                let source = self
+                    .circuit
+                    .schematic
+                    .iter()
+                    .flat_map(|s| &s.sheets)
+                    .flat_map(|s| &s.parts)
+                    .find(|p| {
+                        lib.get(&p.lib_id)
+                            .is_some_and(|d| d.device == Device::VSource)
+                    })
+                    .ok_or_else(|| tr("A DC sweep needs a voltage source.").to_owned())?;
+                format!(".dc {} 0 5 0.1", source.refdes)
+            }
+            _ => return Err(nothing()),
+        };
+        Ok(line)
     }
 
     /// Whether the circuit has changes the file does not have.
@@ -1199,5 +1227,21 @@ mod tests {
             .unwrap()
             .not_fitted
             .is_empty());
+    }
+
+    #[test]
+    fn a_dc_sweep_needs_a_source_and_every_usual_analysis_can_be_added() {
+        let o = open();
+        assert!(o.usual_analysis(Cmd::AddDc).is_err());
+        assert!(o.usual_analysis(Cmd::Copy).is_err());
+        let mut ws = Workspace::new(None);
+        ws.open(Circuit::sample(Sample::Divider));
+        for cmd in [Cmd::AddOp, Cmd::AddDc, Cmd::AddAc, Cmd::AddTran] {
+            let doc = ws.active_mut().unwrap();
+            let before = doc.analysis_lines().len();
+            let line = doc.usual_analysis(cmd).unwrap();
+            doc.apply(Action::Analysis(None, line.clone())).unwrap();
+            assert_eq!(doc.analysis_lines().len(), before + 1, "{line}");
+        }
     }
 }
