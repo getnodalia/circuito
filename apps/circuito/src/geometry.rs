@@ -118,7 +118,28 @@ pub fn def_bounds(def: &PartDef, part: &Part) -> Option<Bounds> {
                 add(place(part, Point::new(min.x, max.y)));
                 add(place(part, Point::new(max.x, min.y)));
             }
-            Shape::Circle { center, radius } | Shape::Arc { center, radius, .. } => {
+            Shape::Arc {
+                center,
+                radius,
+                start_deg,
+                end_deg,
+            } => {
+                // Only the piece that is drawn: the whole circle would make a shallow arc's
+                // symbol look several times its size.
+                let (start, mut end) = (*start_deg as f32, *end_deg as f32);
+                if end < start {
+                    end += 360.0;
+                }
+                for i in 0..=8 {
+                    let a = (start + (end - start) * i as f32 / 8.0).to_radians();
+                    let r = *radius as f32;
+                    add(place_f(
+                        part,
+                        (center.x as f32 + r * a.cos(), center.y as f32 - r * a.sin()),
+                    ));
+                }
+            }
+            Shape::Circle { center, radius } => {
                 for (dx, dy) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
                     add(place(
                         part,
@@ -535,5 +556,20 @@ mod tests {
         let s = b.build();
         assert!(part_bounds(Library::builtin(), &s.sheets[0].parts[0]).is_none());
         assert!(sheet_bounds(Library::builtin(), &Sheet::default()).is_none());
+    }
+
+    #[test]
+    fn a_shallow_arc_does_not_make_its_symbol_larger() {
+        let lib = Library::builtin();
+        let size = |id: &str| {
+            let def = lib.get(id).unwrap();
+            let part = circuito_core::edit::new_part(def, &def.prefix, Point::new(0, 0));
+            let b = def_bounds(def, &part).unwrap();
+            (b.width(), b.height())
+        };
+        // The curved plate is a piece of a circle of radius 5 centred outside the symbol.
+        let (plain, polarised) = (size("C"), size("C_POL"));
+        assert!((polarised.0 - plain.0).abs() < 0.1, "{polarised:?}");
+        assert!((polarised.1 - plain.1).abs() < 0.1, "{polarised:?}");
     }
 }

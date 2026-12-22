@@ -17,6 +17,7 @@ use circuito_app::i18n::{self, tr, trf, Lang};
 use circuito_app::pcbview::BoardTool;
 use circuito_app::settings::{Appearance, Settings};
 use circuito_app::sim::Runner;
+use circuito_app::tasks::Task;
 use circuito_app::workspace::{Bottom, RunError, Tab, Which, Workspace};
 use circuito_core::edit::Clip;
 use nodalia_theme::engineering::{self as eng, Look};
@@ -233,7 +234,7 @@ impl App {
     }
 
     pub fn ndl_controls(&self) -> bool {
-        chrome::NDL_CONTROLS_POSSIBLE && !self.settings.native_window_controls
+        chrome::draws_frame(self.settings.native_window_controls)
     }
 
     pub fn dark(&self, ctx: &egui::Context) -> bool {
@@ -411,6 +412,7 @@ impl App {
     /// What follows a circuit coming up as the shown one.
     fn opened(&mut self) {
         self.home = false;
+        self.ws.task = Task::default();
         let has_drawing = self
             .ws
             .active()
@@ -1030,7 +1032,46 @@ impl App {
         self.save_settings();
     }
 
+    /// Whether something was copied to paste.
+    pub fn can_paste(&self) -> bool {
+        !self.clip.is_empty()
+    }
+
+    /// Add the analysis `cmd` names with usual values, and leave it chosen: it runs with the
+    /// drawing, and its line in the properties changes it.
+    fn add_analysis(&mut self, cmd: Cmd) {
+        let Some(doc) = self.editable() else {
+            return;
+        };
+        let added = doc.usual_analysis(cmd).and_then(|line| {
+            // Asking twice for the same analysis shows the one there is.
+            if let Some(i) = doc
+                .analysis_lines()
+                .iter()
+                .position(|l| l.eq_ignore_ascii_case(&line))
+            {
+                return Ok(i);
+            }
+            doc.apply(circuito_app::editing::Action::Analysis(None, line))?;
+            doc.refresh();
+            Ok(doc.runs.len().saturating_sub(1))
+        });
+        match added {
+            Ok(index) => {
+                self.ws.choose_analysis(index);
+                self.show_results(Bottom::Simulation);
+            }
+            Err(message) => self.toast(message),
+        }
+    }
+
     pub fn run(&mut self, cmd: Cmd) {
+        if let Some(task) = Task::opened_by(cmd) {
+            self.ws.task = task;
+            if task != Task::Netlist && self.ws.tab() == Tab::Netlist {
+                self.ws.tab = Tab::Schematic;
+            }
+        }
         if self.board_command(cmd) {
             return;
         }
@@ -1176,6 +1217,7 @@ impl App {
             Cmd::Run => self.run_analyses(Which::Chosen),
             Cmd::RunAll => self.run_analyses(Which::All),
             Cmd::Stop => self.ws.stop(),
+            Cmd::AddOp | Cmd::AddDc | Cmd::AddAc | Cmd::AddTran => self.add_analysis(cmd),
             Cmd::NextProblem | Cmd::PreviousProblem => {
                 self.home = false;
                 self.show_results(Bottom::Rules);

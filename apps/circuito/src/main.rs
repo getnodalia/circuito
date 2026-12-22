@@ -35,6 +35,7 @@ mod palette;
 mod panels;
 mod plotview;
 mod prefs;
+mod ribbon;
 mod splash;
 mod ui;
 mod updates;
@@ -80,7 +81,7 @@ fn main() -> ExitCode {
         .init();
 
     let settings = Settings::load();
-    let ndl_controls = chrome::NDL_CONTROLS_POSSIBLE && !settings.native_window_controls;
+    let ndl_controls = chrome::draws_frame(settings.native_window_controls);
     let mut viewport = chrome::frame(
         egui::ViewportBuilder::default()
             .with_title(circuito_app::NAME)

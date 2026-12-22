@@ -52,6 +52,8 @@ pub(crate) fn text(ui: &mut Ui, look: &Look, id: Id, current: &str, hint: &str) 
     }
     let response = field(look)
         .show(ui, |ui| {
+            // The frame gives the field its height; egui would add a button's to it.
+            ui.spacing_mut().interact_size.y = 16.0;
             ui.add(
                 egui::TextEdit::singleline(&mut buffer)
                     .id(id)
