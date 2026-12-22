@@ -20,7 +20,7 @@ use nodalia_theme::engineering::{self as eng_ui, Look, TreeHit, TreeRow};
 use nodalia_theme::for_egui::color;
 
 use crate::plotview;
-use crate::widgets::icon_button;
+use crate::widgets::{action_button, icon_button};
 
 /// The most parts the navigator lists; a bigger sheet says how many more there are.
 const MAX_LISTED: usize = 500;
@@ -378,20 +378,17 @@ pub fn simulation(
     let mut pick: Option<usize> = None;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
-        let can_run = blocked.is_none() && count > 0;
-        ui.add_enabled_ui(can_run, |ui| {
-            if icon_button(ui, look, "run", tr("Run the analysis"), 28.0, false).clicked() {
-                cmds.push(Cmd::Run);
-            }
-            if icon_button(ui, look, "play", tr("Run every analysis"), 28.0, false).clicked() {
-                cmds.push(Cmd::RunAll);
-            }
-        });
-        ui.add_enabled_ui(busy, |ui| {
-            if icon_button(ui, look, "stop", tr("Stop the simulation"), 28.0, false).clicked() {
+        if busy {
+            if action_button(ui, look, "stop", tr("Stop")).clicked() {
                 cmds.push(Cmd::Stop);
             }
-        });
+        } else {
+            ui.add_enabled_ui(blocked.is_none() && count > 0, |ui| {
+                if action_button(ui, look, "run", tr("Run")).clicked() {
+                    cmds.push(Cmd::Run);
+                }
+            });
+        }
         ui.add_space(8.0);
         if let Some(doc) = ws.active() {
             for (k, a) in doc.circuit.analyses().iter().enumerate() {
@@ -566,37 +563,89 @@ fn signal_row(ui: &mut Ui, look: &Look, name: &str, slot: usize, shown: bool) ->
 
 fn operating_point(ui: &mut Ui, look: &Look, result: &circuito_sim::AnalysisResult) {
     let rows = plot::operating_point(result);
+    let is = |want: Unit| move |r: &&(String, f64, Unit)| r.2 == want;
+    let groups: [(&str, Vec<_>); 3] = [
+        (tr("Voltages"), rows.iter().filter(is(Unit::Volt)).collect()),
+        (
+            tr("Currents"),
+            rows.iter().filter(is(Unit::Ampere)).collect(),
+        ),
+        (
+            tr("Values"),
+            rows.iter()
+                .filter(|r| !matches!(r.2, Unit::Volt | Unit::Ampere))
+                .collect(),
+        ),
+    ];
+    let shown = groups.iter().filter(|(_, r)| !r.is_empty()).count().max(1) as f32;
     let h = (ui.available_height() - 22.0).max(40.0);
     egui::ScrollArea::vertical()
         .id_salt("op-scroll")
         .max_height(h)
         .auto_shrink([false, false])
         .show(ui, |ui| {
-            let unit = |u: Unit| match u {
-                Unit::Volt => "V",
-                Unit::Ampere => "A",
-                Unit::VoltPerRootHz => "V/√Hz",
-                Unit::AmpPerRootHz => "A/√Hz",
-                Unit::Ratio => "",
-                Unit::Ohm => "Ω",
-                Unit::RadPerSecond => "rad/s",
-                Unit::Hertz => "Hz",
-                Unit::VoltPerOhm => "V/Ω",
-            };
-            let half = rows.len().div_ceil(2).max(4);
-            ui.columns(if rows.len() > 6 { 2 } else { 1 }, |cols| {
-                for (i, (c, chunk)) in cols.iter_mut().zip(rows.chunks(half)).enumerate() {
-                    // Each column is its own table: two with one id would draw over each other.
-                    eng_ui::properties(c, &format!("op-table-{i}"), |ui| {
-                        for (name, v, u) in chunk {
-                            eng_ui::property(ui, look, name, |ui| {
-                                value(ui, look, &eng(*v, unit(*u)))
-                            });
+            ui.horizontal_top(|ui| {
+                ui.spacing_mut().item_spacing.x = 24.0;
+                let width = ((ui.available_width() - 24.0 * (shown - 1.0)) / shown)
+                    .clamp(120.0, VALUES_WIDTH);
+                for (title, rows) in groups.iter().filter(|(_, r)| !r.is_empty()) {
+                    ui.allocate_ui_with_layout(vec2(width, 0.0), top_down(), |ui| {
+                        ui.spacing_mut().item_spacing.y = 0.0;
+                        ui.label(caption(look, *title));
+                        ui.add_space(4.0);
+                        for (i, (name, v, u)) in rows.iter().enumerate() {
+                            result_row(ui, look, name, &eng(*v, unit_text(*u)), i % 2 == 0);
                         }
                     });
                 }
             });
         });
+}
+
+/// The widest a column of results gets: a name and its value stay close enough to read across.
+const VALUES_WIDTH: f32 = 300.0;
+
+fn unit_text(u: Unit) -> &'static str {
+    match u {
+        Unit::Volt => "V",
+        Unit::Ampere => "A",
+        Unit::VoltPerRootHz => "V/√Hz",
+        Unit::AmpPerRootHz => "A/√Hz",
+        Unit::Ratio => "",
+        Unit::Ohm => "Ω",
+        Unit::RadPerSecond => "rad/s",
+        Unit::Hertz => "Hz",
+        Unit::VoltPerOhm => "V/Ω",
+    }
+}
+
+/// A signal and its value at the two ends of a row; every other row is tinted.
+fn result_row(ui: &mut Ui, look: &Look, name: &str, value: &str, tinted: bool) {
+    let p = &look.palette;
+    let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 26.0), Sense::hover());
+    if tinted {
+        ui.painter()
+            .rect_filled(rect, 6.0, color(p.control_bg).gamma_multiply(0.6));
+    }
+    let painter = ui.painter_at(rect);
+    let font = eng_ui::value_font();
+    painter.text(
+        rect.left_center() + vec2(10.0, 0.0),
+        Align2::LEFT_CENTER,
+        name,
+        font.clone(),
+        color(p.text_secondary),
+    );
+    painter.text(
+        rect.right_center() - vec2(10.0, 0.0),
+        Align2::RIGHT_CENTER,
+        value,
+        font,
+        color(p.text_primary),
+    );
+    response.widget_info(|| {
+        egui::WidgetInfo::labeled(egui::Role::Label, true, format!("{name} {value}"))
+    });
 }
 
 /// The poles, then the zeros, of a `.pz` result: position in rad/s and the frequency it means.
@@ -741,10 +790,13 @@ pub fn status(
                     &trf("{} lines", &[&doc.circuit.netlist_lines.len().to_string()]),
                 );
             }
-            ui.label(RichText::new("·").color(color(p.text_tertiary)));
             let (e, w, _) = doc.counts();
-            if doc.circuit.report.is_none() && doc.circuit.drc.is_none() {
-                ui.label(RichText::new(tr("Not a schematic")).color(color(p.text_secondary)));
+            let checked = doc.circuit.report.is_some() || doc.circuit.drc.is_some();
+            if checked {
+                ui.label(RichText::new("·").color(color(p.text_tertiary)));
+            }
+            if !checked {
+                // A SPICE deck has no drawing for the rules check to read.
             } else if e > 0 {
                 ui.label(
                     RichText::new(trf("{} errors", &[&e.to_string()]))

@@ -12,7 +12,7 @@ use circuito_app::hit;
 use circuito_app::i18n::tr;
 use circuito_app::parts::Payload;
 use circuito_app::settings::{ResistorSymbol, Settings};
-use circuito_app::workspace::Open;
+use circuito_app::workspace::{NodeVoltage, Open};
 use circuito_core::edit::{self, Item, Items};
 use circuito_core::library::{Device, Library, PartDef, Shape};
 use circuito_core::schematic::hops::{self, Hop};
@@ -21,7 +21,7 @@ use egui::{
     pos2, vec2, Align2, Color32, FontFamily, FontId, Key, PointerButton, Pos2, Rect, Sense, Stroke,
     Ui, UiBuilder,
 };
-use nodalia_theme::engineering::{self as eng, menu, Look, ViewItem};
+use nodalia_theme::engineering::{self as eng, layout, menu, Look, ViewItem};
 use nodalia_theme::for_egui::color;
 
 use crate::drawing;
@@ -42,6 +42,8 @@ pub struct Pen<'a> {
     pub tool: &'a Tool,
     pub ghost: Ghost,
     pub keys: bool,
+    /// Write the operating point's voltages on their nets.
+    pub voltages: bool,
 }
 
 /// Sheets with more wires than this are drawn without hops, so a huge sheet stays quick.
@@ -341,7 +343,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings, pen: 
     let rect = ui.available_rect_before_wrap();
     let response = ui.allocate_rect(rect, Sense::click_and_drag());
     let painter = ui.painter_at(rect);
-    painter.rect_filled(rect, 8.0, color(p.surface_sunken));
+    painter.rect_filled(rect, layout::ISLAND_RADIUS, drawing::sheet(look));
     let size = (rect.width().max(1.0), rect.height().max(1.0));
     let Some(sheet_name) = doc.current_sheet().map(|s| s.name.clone()) else {
         return out;
@@ -497,7 +499,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings, pen: 
         return out;
     };
     if settings.show_grid {
-        draw_grid(&painter, rect, &frame, color(p.border_subtle), settings);
+        draw_grid(&painter, rect, &frame, drawing::grid_ink(look), settings);
     }
     let ink = Ink::of(look);
     draw_selection(
@@ -515,7 +517,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings, pen: 
     } else {
         Vec::new()
     };
-    draw_sheet(
+    let taken = draw_sheet(
         &painter,
         &lib,
         &frame,
@@ -524,6 +526,17 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings, pen: 
         &Build::of(doc, hops),
         settings,
     );
+
+    if pen.voltages {
+        draw_voltages(
+            &painter,
+            &frame,
+            &doc.node_voltages(),
+            taken,
+            look,
+            settings,
+        );
+    }
 
     if geometry::sheet_bounds(&lib, sheet_data).is_none() && doc.gesture == Gesture::Idle {
         painter.text(
@@ -589,7 +602,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings, pen: 
         );
     }
 
-    view_bar(ui, chrome, rect, settings.show_grid, &mut out);
+    view_bar(ui, chrome, rect, &mut out.commands);
     out
 }
 
@@ -681,15 +694,14 @@ fn context_menu(ui: &mut Ui, look: &Look, doc: &Open, commands: &mut Vec<Cmd>) {
 }
 
 /// The view tools float over the drawing.
-fn view_bar(ui: &mut Ui, look: &Look, rect: Rect, grid: bool, out: &mut Out) {
+pub(crate) fn view_bar(ui: &mut Ui, look: &Look, rect: Rect, commands: &mut Vec<Cmd>) {
     let bar = Rect::from_min_size(
         pos2(rect.left() + 12.0, rect.bottom() - 48.0),
-        vec2(180.0, 38.0),
+        vec2(110.0, 38.0),
     );
     let zoom_out = tr("Zoom out");
     let fit = tr("Fit to window");
     let zoom_in = tr("Zoom in");
-    let grid_name = tr("Show the grid");
     let items = [
         ViewItem::Tool {
             icon: "zoom-out",
@@ -706,12 +718,6 @@ fn view_bar(ui: &mut Ui, look: &Look, rect: Rect, grid: bool, out: &mut Out) {
             name: zoom_in,
             active: false,
         },
-        ViewItem::Separator,
-        ViewItem::Tool {
-            icon: "grid",
-            name: grid_name,
-            active: grid,
-        },
     ];
     let picked = ui
         .scope_builder(UiBuilder::new().max_rect(bar), |ui| {
@@ -719,11 +725,44 @@ fn view_bar(ui: &mut Ui, look: &Look, rect: Rect, grid: bool, out: &mut Out) {
         })
         .inner;
     match picked {
-        Some(0) => out.commands.push(Cmd::ZoomOut),
-        Some(1) => out.commands.push(Cmd::FitView),
-        Some(2) => out.commands.push(Cmd::ZoomIn),
-        Some(4) => out.commands.push(Cmd::ToggleGrid),
+        Some(0) => commands.push(Cmd::ZoomOut),
+        Some(1) => commands.push(Cmd::FitView),
+        Some(2) => commands.push(Cmd::ZoomIn),
         _ => {}
+    }
+}
+
+/// The operating point on the drawing: each net's voltage in a small tag beside its wire.
+fn draw_voltages(
+    painter: &egui::Painter,
+    frame: &Frame,
+    nodes: &[NodeVoltage],
+    mut taken: Vec<Rect>,
+    look: &Look,
+    settings: &Settings,
+) {
+    if frame.view.zoom < 5.0 {
+        return;
+    }
+    let p = &look.palette;
+    let mut font = drawing::font(settings, frame.view.zoom);
+    font.size = (font.size * 0.92).max(9.0);
+    for node in nodes {
+        let galley =
+            painter.layout_no_wrap(node.text.clone(), font.clone(), color(p.status_info_fg));
+        let size = galley.size() + vec2(12.0, 5.0);
+        let runs: Vec<(Pos2, Pos2)> = node
+            .runs
+            .iter()
+            .map(|(a, b)| (frame.at(*a), frame.at(*b)))
+            .collect();
+        // With no room for it the voltage is still in the table, and zooming in makes room.
+        let Some(tag) = drawing::beside(&runs, size, &taken) else {
+            continue;
+        };
+        painter.rect_filled(tag, tag.height() / 2.0, color(p.status_info_bg));
+        painter.galley(tag.min + vec2(6.0, 2.5), galley, color(p.status_info_fg));
+        taken.push(tag);
     }
 }
 
@@ -879,8 +918,7 @@ pub fn preview(
 ) {
     let lib = Library::builtin();
     let paper = drawing::paper(look, settings);
-    let p = &paper.palette;
-    painter.rect_filled(rect, 6.0, color(p.surface_sunken));
+    painter.rect_filled(rect, 6.0, drawing::sheet(&paper));
     let Some(bounds) = geometry::sheet_bounds(lib, sheet) else {
         return;
     };
@@ -891,7 +929,7 @@ pub fn preview(
         view: View::fit(bounds, size, 12.0),
     };
     if settings.show_grid {
-        draw_grid(painter, rect, &frame, color(p.border_subtle), settings);
+        draw_grid(painter, rect, &frame, drawing::grid_ink(&paper), settings);
     }
     let build = Build {
         hops: if settings.hop_wires {
@@ -994,7 +1032,8 @@ fn draw_selection(
         painter.circle_stroke(at, r, Stroke::new(1.5, stroke));
     }
 }
-
+/// Draws the sheet and returns where its parts and words are, so that what is written on top of it
+/// can keep off them.
 fn draw_sheet(
     painter: &egui::Painter,
     lib: &Library,
@@ -1003,7 +1042,8 @@ fn draw_sheet(
     ink: &Ink,
     build: &Build<'_>,
     settings: &Settings,
-) {
+) -> Vec<Rect> {
+    let mut taken = Vec::new();
     let zoom = frame.view.zoom;
     let hand = Hand::of(settings, zoom);
     let (line, text, font) = (hand.line, hand.names, &hand.font);
@@ -1012,6 +1052,12 @@ fn draw_sheet(
     for (wi, wire) in sheet.wires.iter().enumerate() {
         let points = hopped_wire(frame, wire, wi, &build.hops);
         if points.len() >= 2 {
+            // A tag over another net's wire would seem to be about that net.
+            taken.extend(
+                points
+                    .windows(2)
+                    .map(|w| Rect::from_two_pos(w[0], w[1]).expand(1.0)),
+            );
             painter.add(egui::Shape::line(points, Stroke::new(line, ink.wire)));
         }
     }
@@ -1022,7 +1068,10 @@ fn draw_sheet(
                 .get(part.refdes.as_str())
                 .copied()
                 .unwrap_or(&part.value);
-            draw_part(painter, frame, part, value, def, ink, &hand);
+            if let Some(b) = geometry::def_bounds(def, part) {
+                taken.push(Rect::from_two_pos(frame.at(b.min), frame.at(b.max)));
+            }
+            taken.extend(draw_part(painter, frame, part, value, def, ink, &hand));
             if build.not_fitted.contains(&part.refdes.as_str()) {
                 // A part that is not populated wears a cross over its body.
                 if let Some(b) = geometry::def_bounds(def, part) {
@@ -1068,7 +1117,7 @@ fn draw_sheet(
         painter.line_segment([at + vec2(-d, d), at + vec2(d, -d)], stroke);
     }
     for port in &sheet.power_ports {
-        draw_power(
+        taken.push(draw_power(
             painter,
             frame,
             port.position.x,
@@ -1077,12 +1126,12 @@ fn draw_sheet(
             &port.name,
             ink,
             &hand,
-        );
+        ));
     }
     for label in &sheet.labels {
         let at = pt(label.position.x, label.position.y);
         let galley = painter.layout_no_wrap(label.name.clone(), font.clone(), ink.label);
-        let w = galley.size().x;
+        let (w, galley_height) = (galley.size().x, galley.size().y);
         let inset = zoom * 0.4;
         if text {
             painter.galley(at + vec2(inset, -galley.size().y - 1.0), galley, ink.label);
@@ -1094,11 +1143,16 @@ fn draw_sheet(
             at.x + zoom * 3.0
         };
         painter.line_segment([at, pos2(end, at.y)], stroke);
+        taken.push(Rect::from_min_max(
+            pos2(at.x, at.y - galley_height - 1.0),
+            pos2(end, at.y + 1.0),
+        ));
         if label.scope == LabelScope::Global {
             // A global label wears a small flag at the anchor.
             painter.circle_filled(at, (zoom * 0.22).clamp(2.0, 5.0), ink.label);
         }
     }
+    taken
 }
 
 /// The corners of a wire in screen space, with a small arc over every crossing that is not joined.
@@ -1150,7 +1204,7 @@ fn draw_part(
     def: &PartDef,
     ink: &Ink,
     hand: &Hand,
-) {
+) -> [Rect; 2] {
     let stroke = Stroke::new(hand.line, ink.part);
     let zigzag = hand.zigzag && matches!(def.device, Device::Resistor | Device::Potentiometer);
     let at = |q: circuito_core::schematic::Point| frame.at(geometry::place(part, q));
@@ -1225,11 +1279,12 @@ fn draw_part(
             }
         }
     }
+    let mut words = [Rect::NOTHING; 2];
     if !hand.references && !hand.values {
-        return;
+        return words;
     }
     let Some(b) = geometry::def_bounds(def, part) else {
-        return;
+        return words;
     };
     let (cx, cy) = b.centre();
     let pad = 0.9;
@@ -1249,14 +1304,15 @@ fn draw_part(
         (middle, middle)
     };
     let write = |(at, align), text: &str, ink| {
-        painter.text(frame.at(at), align, text, hand.font.clone(), ink);
+        painter.text(frame.at(at), align, text, hand.font.clone(), ink)
     };
     if hand.references {
-        write(name_at, &part.refdes, ink.refdes);
+        words[0] = write(name_at, &part.refdes, ink.refdes);
     }
     if hand.values {
-        write(value_at, value, ink.value);
+        words[1] = write(value_at, value, ink.value);
     }
+    words
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1269,7 +1325,7 @@ fn draw_power(
     name: &str,
     ink: &Ink,
     hand: &Hand,
-) {
+) -> Rect {
     let z = frame.view.zoom;
     let at = frame.at((x as f32, y as f32));
     let stroke = Stroke::new(hand.line, ink.power);
@@ -1284,19 +1340,23 @@ fn draw_power(
                     stroke,
                 );
             }
+            Rect::from_min_max(at - vec2(z, 0.0), at + vec2(z, z * 2.0))
         }
         PowerStyle::Supply => {
             let top = at - vec2(0.0, z * 1.2);
             painter.line_segment([at, top], stroke);
             painter.line_segment([top - vec2(z * 0.9, 0.0), top + vec2(z * 0.9, 0.0)], stroke);
+            let mark = Rect::from_min_max(top - vec2(z, 0.0), at + vec2(z, 0.0));
             if hand.names {
-                painter.text(
+                mark.union(painter.text(
                     top - vec2(0.0, z * 0.3),
                     Align2::CENTER_BOTTOM,
                     name,
                     hand.font.clone(),
                     ink.power,
-                );
+                ))
+            } else {
+                mark
             }
         }
     }

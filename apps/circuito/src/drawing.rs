@@ -5,8 +5,9 @@
 use std::borrow::Cow;
 
 use circuito_app::settings::{GridStyle, Paper, Settings};
-use egui::{pos2, vec2, Color32, FontFamily, FontId, Painter, Rect, Stroke};
+use egui::{pos2, vec2, Color32, FontFamily, FontId, Painter, Pos2, Rect, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
+use nodalia_theme::for_egui::color;
 use nodalia_theme::Accent;
 
 use crate::app::mode_for;
@@ -23,6 +24,31 @@ pub fn paper<'a>(look: &'a Look, s: &Settings) -> Cow<'a, Look> {
         mode_for(dark, s.high_contrast),
         Accent::Circuito,
     )))
+}
+
+/// The sheet itself. On a light theme it is paper white, as the panels are; on a dark one it is
+/// the darkest surface, so the drawing stands out.
+pub fn sheet(look: &Look) -> Color32 {
+    let p = &look.palette;
+    if light(look) {
+        color(p.surface_panel)
+    } else {
+        color(p.surface_sunken)
+    }
+}
+
+/// The marks of the grid: faint, and still there on white paper.
+pub fn grid_ink(look: &Look) -> Color32 {
+    let p = &look.palette;
+    if light(look) {
+        color(p.border_default)
+    } else {
+        color(p.border_subtle)
+    }
+}
+
+fn light(look: &Look) -> bool {
+    color(look.palette.surface_panel).intensity() > 0.5
 }
 
 /// The width of a wire or of a symbol's line at `zoom` points a grid unit.
@@ -71,11 +97,34 @@ pub fn grid(painter: &Painter, rect: Rect, xs: &[f32], ys: &[f32], style: GridSt
     }
 }
 
+/// Where a tag of `size` goes beside one of the `runs` of a wire (longest first) without covering
+/// anything in `taken`: the middle of a run is tried first, then towards its ends, on both sides.
+pub fn beside(runs: &[(Pos2, Pos2)], size: Vec2, taken: &[Rect]) -> Option<Rect> {
+    const GAP: f32 = 5.0;
+    for (a, b) in runs {
+        let upright = (b.y - a.y).abs() > (b.x - a.x).abs();
+        let away = if upright {
+            vec2(size.x / 2.0 + GAP, 0.0)
+        } else {
+            vec2(0.0, -size.y / 2.0 - GAP)
+        };
+        for along in [0.5, 0.35, 0.65, 0.2, 0.8, 0.0, 1.0] {
+            let at = *a + (*b - *a) * along;
+            for side in [away, -away] {
+                let tag = Rect::from_center_size(at + side, size);
+                if !taken.iter().any(|t| t.intersects(tag)) {
+                    return Some(tag);
+                }
+            }
+        }
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use circuito_app::settings::Weight;
-    use nodalia_theme::for_egui::color;
 
     #[test]
     fn a_junction_is_never_thinner_than_its_wire() {
@@ -107,6 +156,15 @@ mod tests {
     }
 
     #[test]
+    fn the_grid_reads_on_the_sheet_in_both_themes() {
+        for dark in [false, true] {
+            let look = Look::new(eng::palette(mode_for(dark, false), Accent::Circuito));
+            let gap = (sheet(&look).intensity() - grid_ink(&look).intensity()).abs();
+            assert!(gap > 0.05, "dark {dark}: {gap}");
+        }
+    }
+
+    #[test]
     fn every_grid_style_draws() {
         let ctx = egui::Context::default();
         let rect = Rect::from_min_size(pos2(0.0, 0.0), vec2(60.0, 60.0));
@@ -118,5 +176,21 @@ mod tests {
             assert!(!out.shapes.is_empty(), "{style:?}");
             out.textures_delta.clear();
         }
+    }
+
+    #[test]
+    fn a_tag_keeps_off_what_is_drawn_and_gives_up_when_there_is_no_room() {
+        let run = [(pos2(0.0, 0.0), pos2(200.0, 0.0))];
+        let size = vec2(40.0, 14.0);
+        let free = beside(&run, size, &[]).unwrap();
+        assert_eq!((free.center().x, free.max.y), (100.0, -5.0));
+        // A word over the middle of the wire sends it to the other side of the wire.
+        let word = Rect::from_center_size(pos2(100.0, -10.0), vec2(30.0, 12.0));
+        let moved = beside(&run, size, &[word]).unwrap();
+        assert_eq!((moved.center().x, moved.min.y), (100.0, 5.0));
+        assert!(!moved.intersects(word));
+        let all = Rect::from_center_size(pos2(100.0, 0.0), vec2(900.0, 900.0));
+        assert_eq!(beside(&run, size, &[all]), None);
+        assert_eq!(beside(&[], size, &[]), None);
     }
 }

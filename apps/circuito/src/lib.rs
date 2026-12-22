@@ -39,6 +39,7 @@ pub mod script;
 pub mod settings;
 pub mod sim;
 mod spanish;
+pub mod tasks;
 pub mod triangulate;
 pub mod workspace;
 
