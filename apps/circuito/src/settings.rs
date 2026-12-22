@@ -207,6 +207,8 @@ pub struct Settings {
     pub start_on_home: bool,
     /// Show the loading banner while the app starts.
     pub loading_banner: bool,
+    /// Seconds the banner stays at least; 0 closes it as soon as the app is ready.
+    pub banner_stay: u64,
     /// Look for a new release when the app starts.
     pub check_updates: bool,
     /// The sample circuit was opened on the first launch.
@@ -249,6 +251,7 @@ impl Default for Settings {
             show_script: true,
             start_on_home: true,
             loading_banner: true,
+            banner_stay: 0,
             check_updates: true,
             sample_shown: false,
             recent: Vec::new(),
@@ -401,11 +404,13 @@ mod tests {
         let off = Settings {
             start_on_home: false,
             loading_banner: false,
+            banner_stay: 3,
             ..Settings::default()
         };
         off.write(&path).unwrap();
         let s = Settings::read(&path).unwrap();
         assert!(!s.start_on_home && !s.loading_banner);
+        assert_eq!(s.banner_stay, 3);
     }
 
     #[test]
