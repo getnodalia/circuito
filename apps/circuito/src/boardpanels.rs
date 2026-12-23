@@ -7,6 +7,7 @@ use circuito_app::commands::Cmd;
 use circuito_app::geometry::View;
 use circuito_app::i18n::{tr, trf};
 use circuito_app::pcbview::{self, BoardTool, Panel};
+use circuito_app::region::{pair, shown};
 use circuito_app::workspace::{Open, Workspace};
 use circuito_pcb::board::{Board, NetId, TrackGeom};
 use circuito_pcb::drc::Severity;
@@ -235,7 +236,7 @@ fn editing_controls(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
 /// A grid step as millimetres without trailing zeros (`0.1`, `1.27`).
 fn mm_grid(nm: i64) -> String {
     let text = format!("{:.2}", nm as f64 / 1e6);
-    text.trim_end_matches('0').trim_end_matches('.').to_owned()
+    shown(text.trim_end_matches('0').trim_end_matches('.'))
 }
 
 /// The filter box of the nets and footprints lists.
@@ -427,7 +428,7 @@ fn parts(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
 // --- Right --------------------------------------------------------------------------------------
 
 fn mm_text(nm: i64) -> String {
-    format!("{:.3}", nm as f64 / 1e6)
+    shown(&format!("{:.3}", nm as f64 / 1e6))
 }
 
 fn length_mm(board: &Board, net: NetId) -> f64 {
@@ -480,7 +481,7 @@ pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open, asked: &mut Asked) {
                         read_only(
                             ui,
                             look,
-                            &format!("{}, {} mm", mm_text(f.position.x), mm_text(f.position.y)),
+                            &format!("{} mm", pair(&mm_text(f.position.x), &mm_text(f.position.y))),
                         );
                     });
                     eng_ui::property(ui, look, tr("Rotation"), |ui| {
@@ -577,9 +578,8 @@ pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open, asked: &mut Asked) {
                                     ui,
                                     look,
                                     &format!(
-                                        "{}, {} mm",
-                                        mm_text(v.position.x),
-                                        mm_text(v.position.y)
+                                        "{} mm",
+                                        pair(&mm_text(v.position.x), &mm_text(v.position.y))
                                     ),
                                 );
                             });
@@ -622,7 +622,7 @@ pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open, asked: &mut Asked) {
                     });
                     eng_ui::property(ui, look, tr("Vias"), |ui| read_only(ui, look, &vias.to_string()));
                     eng_ui::property(ui, look, tr("Track length"), |ui| {
-                        read_only(ui, look, &format!("{:.2} mm", length_mm(board, net)));
+                        read_only(ui, look, &shown(&format!("{:.2} mm", length_mm(board, net))));
                     });
                 });
                 ui.add_space(10.0);
@@ -688,7 +688,11 @@ pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open, asked: &mut Asked) {
                         read_only(
                             ui,
                             look,
-                            &format!("{:.2} × {:.2} mm", b.width() - 0.15, b.height() - 0.15),
+                            &format!(
+                                "{} × {} mm",
+                                shown(&format!("{:.2}", b.width() - 0.15)),
+                                shown(&format!("{:.2}", b.height() - 0.15))
+                            ),
                         );
                     });
                 }

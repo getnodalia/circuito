@@ -7,6 +7,7 @@ use circuito_app::document::Kind;
 use circuito_app::editing::Action;
 use circuito_app::i18n::{tr, trf};
 use circuito_app::parts;
+use circuito_app::region::typed_value;
 use circuito_app::workspace::Open;
 use circuito_core::edit::Item;
 use circuito_core::library::Library;
@@ -252,7 +253,7 @@ fn part(
         if def.is_some_and(circuito_script::takes_value) {
             eng_ui::property(ui, look, tr("Value"), |ui| {
                 if let Some(v) = text(ui, look, key(&format!("value{k}")), &p.value, "") {
-                    asked.actions.push(Action::Value(v));
+                    asked.actions.push(Action::Value(typed_value(&v)));
                 }
             });
         }
@@ -374,7 +375,9 @@ fn in_variant(
                 &current,
                 &p.value,
             ) {
-                asked.actions.push(Action::VariantValue(Some(v)));
+                asked
+                    .actions
+                    .push(Action::VariantValue(Some(typed_value(&v))));
             }
         });
     });
