@@ -1,6 +1,4 @@
-Circuito 0.25.0 estrena los iconos propios de Nodalia y un icono de aplicación nuevo.
-
-*Circuito 0.25.0 brings Nodalia's own icons and a new app icon.*
+# Pendiente para la próxima versión · Pending for the next release
 
 ## Español
 
@@ -19,18 +17,3 @@ Circuito 0.25.0 estrena los iconos propios de Nodalia y un icono de aplicación 
 - **One language.** All the Engineering apps draw their icons from the same set, so the same command looks the same in every one.
 - **Sharp in light and dark.** Edges are fitted to the pixels of the screen, and a disabled command is drawn in a single tone.
 - **A new app icon.** Gustav Kirchhoff is still the face of Circuito, now drawn by Nodalia, between copper tracks. The Engineering apps share the graphite ground and one luminous shape in their colour, so they are recognised together at a glance.
-
-## Descargas · Downloads
-
-| Sistema · System | Archivo · File |
-|---|---|
-| macOS (Apple Silicon e Intel) | `circuito-0.25.0-macos-universal.dmg` |
-| macOS · línea de comandos / CLI | `circuito-cli-0.25.0-macos-universal.zip` |
-| Windows x64 | `circuito-0.25.0-windows-x64.msi` · `circuito-0.25.0-windows-x64-portable.zip` |
-| Linux x86_64 · AppImage | `circuito-0.25.0-linux-x86_64.AppImage` |
-| Debian, Ubuntu | `circuito-0.25.0-linux-x86_64.deb` |
-| Fedora, openSUSE | `circuito-0.25.0-linux-x86_64.rpm` |
-| Linux x86_64 · tar.gz | `circuito-0.25.0-linux-x86_64.tar.gz` |
-
-- **AppImage:** `chmod +x circuito-0.25.0-linux-x86_64.AppImage` y ábrela · *then run it*.
-- Sumas SHA-256 en `SHA256SUMS`, `SHA256SUMS-macos` y `SHA256SUMS-windows`.
