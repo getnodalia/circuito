@@ -90,7 +90,7 @@ impl Module {
     pub fn detail(self) -> &'static str {
         match self {
             Module::Schematic => "Draw, check and simulate",
-            Module::Board => "Place parts and route tracks",
+            Module::Board => "Parts and tracks",
             Module::Spice => "Read and run a netlist",
         }
     }
@@ -128,7 +128,7 @@ impl Sample {
     /// One line on what it shows.
     pub fn detail(self) -> &'static str {
         match self {
-            Sample::RcLowPass => "Frequency and step response",
+            Sample::RcLowPass => "Frequency and step",
             Sample::SeriesRlc => "A resonance at 5 kHz",
             Sample::Divider => "Operating point and sweep",
         }

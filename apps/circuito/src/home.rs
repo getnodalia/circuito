@@ -62,11 +62,7 @@ fn cards(page: Option<Module>) -> (Vec<StartCard<'static>>, Vec<HomeAction>) {
             }
         }
         Some(Module::Schematic) => {
-            cards.push(card(
-                "new",
-                "New circuit",
-                "An empty sheet to draw or write",
-            ));
+            cards.push(card("new", "New circuit", "An empty sheet"));
             actions.push(HomeAction::New);
             for s in Sample::ALL {
                 cards.push(card("sketch", s.label(), s.detail()));
@@ -183,5 +179,29 @@ pub fn show(
             .find(|m| module_id(**m) == id)
             .map(|m| HomeAction::Page(Some(*m))),
         None => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use circuito_app::i18n::SPANISH;
+
+    /// What fits on the one line a start card gives its detail, in the widest text drawn today.
+    const FITS: usize = 27;
+
+    #[test]
+    fn every_card_detail_fits_on_its_line_in_both_languages() {
+        for page in [None].into_iter().chain(Module::ALL.map(Some)) {
+            for card in cards(page).0 {
+                let (en, es) = SPANISH
+                    .iter()
+                    .find(|(en, es)| *en == card.detail || *es == card.detail)
+                    .unwrap();
+                for text in [en, es] {
+                    assert!(text.chars().count() <= FITS, "cut short: {text}");
+                }
+            }
+        }
     }
 }
