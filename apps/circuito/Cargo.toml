@@ -23,16 +23,20 @@ circuito-core = { path = "../../crates/circuito-core" }
 circuito-erc = { path = "../../crates/circuito-erc" }
 circuito-kicad = { path = "../../crates/circuito-kicad" }
 circuito-pcb = { path = "../../crates/circuito-pcb" }
+circuito-plc = { path = "../../crates/circuito-plc" }
 circuito-script = { path = "../../crates/circuito-script" }
 circuito-spice = { path = "../../crates/circuito-spice" }
 circuito-sim = { path = "../../crates/circuito-sim" }
 eframe.workspace = true
 egui.workspace = true
+nodalia-assistant.workspace = true
 nodalia-caption.workspace = true
 nodalia-open.workspace = true
+nodalia-region.workspace = true
 nodalia-splash.workspace = true
 nodalia-theme.workspace = true
 nodalia-update.workspace = true
+image = { version = "0.25", default-features = false, features = ["png"] }
 png = "0.18"
 serde.workspace = true
 serde_json.workspace = true

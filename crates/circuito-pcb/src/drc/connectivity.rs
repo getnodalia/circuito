@@ -80,8 +80,8 @@ pub(crate) struct Open {
     pub more: usize,
 }
 
-/// Every island of pads that is not joined to its net's main one, in a stable order.
-pub(crate) fn open_islands(ctx: &Ctx) -> Vec<Open> {
+/// The pads of each net, one list (by item index) for each island that copper joins.
+pub(crate) fn islands(ctx: &Ctx) -> BTreeMap<NetId, Vec<Vec<usize>>> {
     let root = connect(ctx);
     // net -> component root -> pad item indices
     let mut nets: BTreeMap<NetId, BTreeMap<u32, Vec<usize>>> = BTreeMap::new();
@@ -97,12 +97,18 @@ pub(crate) fn open_islands(ctx: &Ctx) -> Vec<Open> {
                 .push(i);
         }
     }
+    nets.into_iter()
+        .map(|(net, comps)| (net, comps.into_values().collect()))
+        .collect()
+}
+
+/// Every island of pads that is not joined to its net's main one, in a stable order.
+pub(crate) fn open_islands(ctx: &Ctx) -> Vec<Open> {
     let mut found = Vec::new();
-    for (net, comps) in nets {
-        if comps.len() < 2 {
+    for (net, mut list) in islands(ctx) {
+        if list.len() < 2 {
             continue;
         }
-        let mut list: Vec<Vec<usize>> = comps.into_values().collect();
         // largest island first, then the one containing the lowest pad id
         list.sort_by(|a, b| {
             b.len()

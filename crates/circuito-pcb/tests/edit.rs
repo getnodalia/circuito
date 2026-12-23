@@ -368,3 +368,49 @@ fn air_wires_are_the_open_connections_and_vanish_when_the_copper_is_there() {
     assert_eq!(wires.len(), 1);
     assert_eq!(Some(wires[0].net), GND);
 }
+
+/// The corners of the box the footprint's texts are printed in.
+fn printed(b: &Board, id: Id) -> (Point, Point) {
+    let mut alone = b.clone();
+    alone.footprints.retain(|f| f.id == id);
+    alone.footprints[0].graphics.clear();
+    let art = circuito_pcb::artwork::collect_artwork(&alone).unwrap();
+    let ends: Vec<Point> = art
+        .prims
+        .iter()
+        .flat_map(|p| match p.geom {
+            circuito_pcb::artwork::ArtGeom::Line { a, b } => [a, b],
+            _ => panic!("a text is lines"),
+        })
+        .collect();
+    let of = |f: fn(&Point) -> i64| {
+        let v = ends.iter().map(f);
+        (v.clone().min().unwrap(), v.max().unwrap())
+    };
+    let (x, y) = (of(|p| p.x), of(|p| p.y));
+    (Point::new(x.0, y.0), Point::new(x.1, y.1))
+}
+
+#[test]
+fn the_name_of_a_turned_part_is_never_upside_down() {
+    let mut b = Board::new("test", 2).unwrap();
+    let id = edit::place_footprint(&mut b, "R_0805", Point::new(10 * MM, 10 * MM)).unwrap();
+    // Letters that fill their room, so that the box says where they are.
+    b.footprints[0].reference = "HH".to_owned();
+    let before = b.footprint(id).unwrap().texts.clone();
+    for (turned, reads) in [(90, 90), (180, 0), (270, 90), (0, 0)] {
+        edit::rotate_footprint(&mut b, id, 90_000).unwrap();
+        let fp = b.footprint(id).unwrap();
+        assert_eq!(fp.rotation, turned * 1000);
+        let seen = (fp.rotation + fp.texts[0].rotation) % 360_000;
+        assert_eq!(seen, reads * 1000, "part at {turned}");
+        // Turned over in its place: the letters keep the room they had.
+        let mut plain = b.clone();
+        plain.footprints[0].texts.clone_from(&before);
+        let (now, was) = (printed(&b, id), printed(&plain, id));
+        // A nanometre is the rounding of the letters.
+        let near = |p: Point, q: Point| p.dist2(q) <= 2;
+        assert!(near(now.0, was.0) && near(now.1, was.1), "{now:?} {was:?}");
+    }
+    assert_eq!(b.footprint(id).unwrap().texts, before);
+}

@@ -122,15 +122,58 @@ pub fn walkaround(
         )));
     };
     let free = free_space(board, rules, req, layer_index, opts)?;
-    let mut finder = Finder::new(&free)?;
-    for (p, what) in [(req.from, "start"), (req.to, "end")] {
+    find(&free, req.from, req.to, opts)
+}
+
+/// The free space of one net on one layer, to look for several ways in it.
+pub(crate) struct Space {
+    free: Vec<Region>,
+    opts: WalkOptions,
+}
+
+impl Space {
+    /// As [`walkaround`] sees it for `req`. Without a board outline, only near the ends of `req`.
+    pub(crate) fn new(
+        board: &Board,
+        rules: &Rules,
+        req: &WalkRequest,
+        opts: WalkOptions,
+    ) -> Result<Space> {
+        Ok(Space {
+            free: free_regions(board, rules, req, &opts)?,
+            opts,
+        })
+    }
+
+    pub(crate) fn walk(&self, from: Point, to: Point) -> Result<Vec<Point>> {
+        let holds = |r: &Region, p| r.locate(p) != Loc::Outside;
+        // Said at once: a search has to try every corner to find that there is no way.
+        if !self.free.iter().any(|r| holds(r, from) && holds(r, to)) {
+            return Err(PcbError::Invalid(
+                "no track fits between the other copper from the start to the end".into(),
+            ));
+        }
+        find(&self.free, from, to, &self.opts)
+    }
+
+    pub(crate) fn holds(&self, p: Point) -> bool {
+        self.free.iter().any(|r| r.locate(p) == Loc::Inside)
+    }
+}
+
+fn find(free: &[Region], from: Point, to: Point, opts: &WalkOptions) -> Result<Vec<Point>> {
+    if from == to {
+        return Err(PcbError::Invalid("a track needs two different ends".into()));
+    }
+    let mut finder = Finder::new(free)?;
+    for (p, what) in [(from, "start"), (to, "end")] {
         if !finder.inside(p) {
             return Err(PcbError::Invalid(format!(
                 "the {what} of the track is closer than the clearance to other copper or to the board edge"
             )));
         }
     }
-    let path = straighten(finder.shortest(req.from, req.to)?);
+    let path = straighten(finder.shortest(from, to)?);
     Ok(match opts.angles {
         Angles::Any => path,
         Angles::Octilinear => straighten(finder.octilinear(&path)),

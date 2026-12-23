@@ -44,8 +44,8 @@ You draw and edit a circuit with the mouse, or write it as code. The two stay in
 drawing and the code changes, edit the code and the drawing changes.
 
 > [!IMPORTANT]
-> **Circuito is at an early stage.** The board editor is basic (routing can go round obstacles or move a few tracks aside, but it is not interactive push-and-shove, and there is no
-> autorouter, and a pour takes about a second to refill after an edit), and nothing here is certified or fit for safety-critical use. Keep a copy of
+> **Circuito is at an early stage.** The board editor is basic (routing can go round obstacles or move a few tracks aside, but it is not interactive push-and-shove, the
+> autorouter is for small boards and works through the assistant, and a pour takes about a second to refill after an edit), and nothing here is certified or fit for safety-critical use. Keep a copy of
 > circuits that matter.
 
 ## Screenshots
@@ -139,6 +139,10 @@ drawing and the code changes, edit the code and the drawing changes.
   Routing does not push or walk around other copper (the rules check tells you when you hit it), footprints
   cannot be flipped to the bottom side yet, and boards saved as `.kicad_pcb` lose what that file
   cannot hold (the app says how many items).
+- **An AI assistant**, if you want one: with your own provider and key it draws a circuit, simulates
+  and measures it, corrects it, places and routes its board and tests a controller program. Each
+  step can be undone, and it cannot open, save or export files. The same tools are there for your
+  own agents over MCP (`circuito-app --mcp`), off until you allow it in Preferences.
 - **Engineering values** such as `4.7k` and `100n`, source waveforms and a 19-part library
   (`circuito-core`).
 
@@ -146,7 +150,7 @@ What the engines were checked against is written in each crate's README. Simulat
 compared with analytic solutions and the published model equations, not with another simulator, and
 the Gerber and Excellon files were read back by our own readers, not opened in an external viewer.
 What does not exist yet is in [`ROADMAP.md`](ROADMAP.md): interactive push-and-shove routing (tracks can already go round obstacles or move a few others aside), hierarchical sheets in
-the editor, editing the symbols an import brings, a library of your own parts, KiCad schematic export, autorouting, a
+the editor, editing the symbols an import brings, a library of your own parts, KiCad schematic export, a
 3D board, a graphical ladder editor, FBD and SFC, and FPGA tools.
 
 ## Download
@@ -218,7 +222,7 @@ $ circuito gerber examples/sample-board.circuito-pcb --out out/
 
 ## App icon
 
-Nodalia app icons are black-and-white portraits of historical figures over the app colour.
+Nodalia app icons are drawings of historical figures, each suite with its own treatment.
 Circuito's is Gustav Kirchhoff, whose circuit laws underlie every simulator here. Provenance and
 licence are in [`ATTRIBUTION.md`](ATTRIBUTION.md).
 

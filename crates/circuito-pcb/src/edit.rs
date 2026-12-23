@@ -7,14 +7,14 @@
 //! nothing runs the design rules: a front end calls [`crate::drc::run_drc`] after an edit.
 
 use crate::board::{
-    Board, Footprint, Id, Net, NetId, Track, TrackGeom, Via, ViaKind, DEFAULT_CLASS,
+    Board, Footprint, Id, Justify, Net, NetId, Track, TrackGeom, Via, ViaKind, DEFAULT_CLASS,
 };
 use crate::error::{PcbError, Result};
 use crate::geom::point::Point;
 use crate::geom::shape::Shape;
 use crate::layer::Layer;
 use crate::library;
-use crate::transform::{pad_center, pad_copper_layers, pad_shape};
+use crate::transform::{pad_center, pad_copper_layers, pad_shape, rotate_point, Placement};
 use crate::units::{check_coord, check_positive, Nm, MM};
 
 /// Track width used when neither the net's class nor the board says otherwise: 0.25 mm.
@@ -49,12 +49,49 @@ pub fn move_footprint(board: &mut Board, id: Id, to: Point) -> Result<()> {
 }
 
 /// Turn footprint `id` about its origin by `delta` millidegrees (counter-clockwise, Y up). The
-/// angle stays in `0..360_000`.
+/// angle stays in `0..360_000`, and its texts stay readable ([`keep_texts_readable`]).
 pub fn rotate_footprint(board: &mut Board, id: Id, delta: i32) -> Result<()> {
     let fp = footprint_mut(board, id)?;
     let turned = i64::from(fp.rotation) + i64::from(delta);
     fp.rotation = i32::try_from(turned.rem_euclid(360_000))
         .map_err(|_| PcbError::Overflow("footprint rotation"))?;
+    keep_texts_readable(fp)
+}
+
+/// Turn over, in the place it takes, each text of the footprint that would be read upside down:
+/// what is printed on a board is read from below or from the right.
+///
+/// # Errors
+/// A text is out of the range of coordinates.
+pub fn keep_texts_readable(fp: &mut Footprint) -> Result<()> {
+    let place = Placement {
+        position: Point::ORIGIN,
+        ..Placement::of(fp)
+    };
+    let turned = || PcbError::Overflow("text rotation");
+    for t in &mut fp.texts {
+        // Where the top of the letters points on the board, seen from the side it is printed on.
+        let top = rotate_point(Point::new(0, MM), t.rotation).ok_or_else(turned)?;
+        let seen = place.apply(top)?;
+        let x = if place.mirror { -seen.x } else { seen.x };
+        // The thousandth of a degree that an angle can be off by is not upside down.
+        let level = MM / 10_000;
+        if seen.y > level || (seen.y >= -level && x < 0) {
+            continue;
+        }
+        // The anchor is on the base line: the letters turn about the middle of their height.
+        let up = rotate_point(Point::new(0, t.height), t.rotation).ok_or_else(turned)?;
+        t.position = t
+            .position
+            .checked_add(up.x, up.y)
+            .ok_or(PcbError::Overflow("text position"))?;
+        t.rotation = (t.rotation.rem_euclid(360_000) + 180_000) % 360_000;
+        t.justify = match t.justify {
+            Justify::Left => Justify::Right,
+            Justify::Center => Justify::Center,
+            Justify::Right => Justify::Left,
+        };
+    }
     Ok(())
 }
 

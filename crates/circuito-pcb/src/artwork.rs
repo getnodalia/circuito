@@ -51,7 +51,7 @@ pub struct Artwork {
     pub unsupported_chars: usize,
 }
 
-fn expand_text(t: &TextItem, fp: Option<&Footprint>) -> String {
+pub(crate) fn expand_text(t: &TextItem, fp: Option<&Footprint>) -> String {
     match fp {
         Some(f) => t
             .text

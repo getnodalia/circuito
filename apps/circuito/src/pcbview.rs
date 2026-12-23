@@ -947,7 +947,7 @@ pub fn rule_title(code: ViolationCode) -> &'static str {
 /// What a suggested fix does, in the interface's language.
 pub fn fix_label(fix: &circuito_pcb::drc::fix::Fix) -> String {
     use circuito_pcb::drc::fix::Fix;
-    let mm = |nm: i64| format!("{:.3}", nm as f64 / 1e6);
+    let mm = |nm: i64| crate::region::shown(&format!("{:.3}", nm as f64 / 1e6));
     match fix {
         Fix::WidenTrack { to, .. } => trf("Widen the track to {} mm", &[&mm(*to)]),
         Fix::GrowVia { to, .. } => trf("Enlarge the via to {} mm", &[&mm(*to)]),
