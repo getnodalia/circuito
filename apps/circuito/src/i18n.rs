@@ -56,6 +56,14 @@ fn is_spanish(tag: &str) -> bool {
 
 static CURRENT: AtomicU8 = AtomicU8::new(1);
 
+/// The code of the current language, for the shared pieces that carry their own texts.
+pub fn code() -> &'static str {
+    match current() {
+        Lang::Es => "es",
+        Lang::En => "en",
+    }
+}
+
 /// Choose the language of every later [`tr`].
 pub fn set(lang: Lang) {
     CURRENT.store(
