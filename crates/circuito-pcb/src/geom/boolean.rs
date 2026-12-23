@@ -12,8 +12,11 @@
 //!    both segments are split there, every endpoint lying inside another segment splits it, and
 //!    collinear overlaps are split into identical pieces whose weights add. This repeats until no
 //!    two segments cross, so the result is an exact planar subdivision of the (very slightly
-//!    perturbed, at most 0.71 nm per crossing) input. Hitting the pass limit is an error, never a
-//!    wrong answer.
+//!    perturbed, at most 0.71 nm per crossing) input. When rounding keeps making new crossings (two
+//!    edges at a shallow angle, whose crossing creeps along one of them a nanometre a pass), the
+//!    next passes snap: a segment that runs through the grid cell of any vertex or crossing is
+//!    bent to it (Hobby's snap rounding), after which segments meet only at their ends. Hitting
+//!    the pass limit is an error, never a wrong answer.
 //! 3. A sweep over `x` computes, for each segment, the winding number of each operand on both of
 //!    its sides: the winding number just above a segment is the sum of the weights of the segments
 //!    below it at the same `x`, plus its own weight. Vertical segments use the segments below them
@@ -39,6 +42,8 @@ pub const MAX_BOOL_COORD: i64 = 1 << 32;
 pub const MAX_BOOL_EDGES: usize = 1_500_000;
 /// Most noding passes before giving up.
 const MAX_PASSES: usize = 48;
+/// Passes that only split at crossings, before the passes also snap to the vertices near by.
+const PLAIN_PASSES: usize = 4;
 
 /// The operation to perform.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -119,6 +124,9 @@ struct Seg {
     p: Point,
     q: Point,
     w: [i32; 2],
+    /// Made by the last noding pass: two segments that both were there before it are known not to
+    /// cross.
+    fresh: bool,
 }
 
 fn push_ring(ring: &[Point], operand: usize, out: &mut Vec<Seg>) -> Result<()> {
@@ -141,10 +149,20 @@ fn push_ring(ring: &[Point], operand: usize, out: &mut Vec<Seg>) -> Result<()> {
         let mut w = [0, 0];
         if a < b {
             w[operand] = 1;
-            out.push(Seg { p: a, q: b, w });
+            out.push(Seg {
+                p: a,
+                q: b,
+                w,
+                fresh: true,
+            });
         } else {
             w[operand] = -1;
-            out.push(Seg { p: b, q: a, w });
+            out.push(Seg {
+                p: b,
+                q: a,
+                w,
+                fresh: true,
+            });
         }
     }
     Ok(())
@@ -159,6 +177,7 @@ fn merge(mut segs: Vec<Seg>) -> Vec<Seg> {
             Some(last) if last.p == s.p && last.q == s.q => {
                 last.w[0] += s.w[0];
                 last.w[1] += s.w[1];
+                last.fresh &= s.fresh;
             }
             _ => out.push(s),
         }
@@ -170,15 +189,18 @@ fn merge(mut segs: Vec<Seg>) -> Vec<Seg> {
 /// Splits segments until none cross or touch except at shared endpoints.
 fn node(segs: Vec<Seg>) -> Result<Vec<Seg>> {
     let mut segs = merge(segs);
-    for _ in 0..MAX_PASSES {
-        let splits = find_splits(&segs);
+    for pass in 0..MAX_PASSES {
+        let mut splits = find_splits(&segs);
         if splits.is_empty() {
             return Ok(segs);
+        }
+        if pass >= PLAIN_PASSES {
+            snap_splits(&segs, &mut splits);
         }
         let mut next = Vec::with_capacity(segs.len() + splits.len() * 2);
         for (i, s) in segs.iter().enumerate() {
             match splits.get(&i) {
-                None => next.push(*s),
+                None => next.push(Seg { fresh: false, ..*s }),
                 Some(pts) => {
                     // Order the cut points along the segment (rounded points can sit a hair off
                     // it, so lexicographic order is not enough), then rebuild it as a chain.
@@ -202,12 +224,14 @@ fn node(segs: Vec<Seg>) -> Result<Vec<Seg>> {
                                 p: prev,
                                 q: r,
                                 w: s.w,
+                                fresh: true,
                             });
                         } else {
                             next.push(Seg {
                                 p: r,
                                 q: prev,
                                 w: [-s.w[0], -s.w[1]],
+                                fresh: true,
                             });
                         }
                         prev = r;
@@ -229,25 +253,102 @@ fn node(segs: Vec<Seg>) -> Result<Vec<Seg>> {
     ))
 }
 
+/// Horizontal bands over the segments' height, so that a sweep over `x` looks only at the segments
+/// near one instead of at all those the sweep line crosses.
+struct Bands {
+    y0: i64,
+    height: i64,
+    count: usize,
+}
+
+impl Bands {
+    fn over(segs: &[Seg]) -> Bands {
+        let ys = || segs.iter().flat_map(|s| [s.p.y, s.q.y]);
+        let (y0, y1) = (ys().min().unwrap_or(0), ys().max().unwrap_or(0));
+        // Enough bands to part the segments, few enough that a tall one does not sit in too many.
+        let wanted = (segs.len().isqrt() * 4).clamp(1, 4096) as i64;
+        let height = (y1 - y0) / wanted + 1;
+        Bands {
+            y0,
+            height,
+            count: ((y1 - y0) / height) as usize + 1,
+        }
+    }
+
+    fn at(&self, y: i64) -> usize {
+        (((y - self.y0) / self.height).max(0) as usize).min(self.count - 1)
+    }
+
+    /// The bands a segment touches, first and last.
+    fn of(&self, s: &Seg) -> (usize, usize) {
+        (self.at(s.p.y.min(s.q.y)), self.at(s.p.y.max(s.q.y)))
+    }
+}
+
 fn find_splits(segs: &[Seg]) -> HashMap<usize, Vec<Point>> {
     let mut splits: HashMap<usize, Vec<Point>> = HashMap::new();
     let mut order: Vec<usize> = (0..segs.len()).collect();
     order.sort_unstable_by_key(|&i| segs.get(i).map_or(0, |s| s.p.x));
-    let mut active: Vec<usize> = Vec::new();
+    let bands = Bands::over(segs);
+    let mut active: Vec<Vec<usize>> = vec![Vec::new(); bands.count];
     for &i in &order {
         let Some(s) = segs.get(i) else { continue };
-        active.retain(|&j| segs.get(j).is_some_and(|t| t.q.x >= s.p.x));
         let (sy0, sy1) = (s.p.y.min(s.q.y), s.p.y.max(s.q.y));
-        for &j in &active {
-            let Some(t) = segs.get(j) else { continue };
-            if sy0 > t.p.y.max(t.q.y) || sy1 < t.p.y.min(t.q.y) {
-                continue;
+        let (first, last) = bands.of(s);
+        for (b, list) in active.iter_mut().enumerate().take(last + 1).skip(first) {
+            list.retain(|&j| segs.get(j).is_some_and(|t| t.q.x >= s.p.x));
+            for &j in list.iter() {
+                let Some(t) = segs.get(j).filter(|t| s.fresh || t.fresh) else {
+                    continue;
+                };
+                let ty0 = t.p.y.min(t.q.y);
+                // Two segments may share several bands: they are compared in the first.
+                if bands.at(sy0.max(ty0)) != b || sy0 > t.p.y.max(t.q.y) || sy1 < ty0 {
+                    continue;
+                }
+                intersect(i, s, j, t, &mut splits);
             }
-            intersect(i, s, j, t, &mut splits);
+            list.push(i);
         }
-        active.push(i);
     }
     splits
+}
+
+/// Adds to `splits` every vertex and crossing whose grid cell a segment runs through: Hobby's snap
+/// rounding ("Practical segment intersection with finite precision output", 1999).
+fn snap_splits(segs: &[Seg], splits: &mut HashMap<usize, Vec<Point>>) {
+    let mut hot: Vec<Point> = segs.iter().flat_map(|s| [s.p, s.q]).collect();
+    hot.extend(splits.values().flatten());
+    hot.sort_unstable();
+    hot.dedup();
+    for (i, s) in segs.iter().enumerate() {
+        let (y0, y1) = (s.p.y.min(s.q.y) - 1, s.p.y.max(s.q.y) + 1);
+        let from = hot.partition_point(|h| h.x < s.p.x - 1);
+        let near = hot.iter().skip(from).take_while(|h| h.x <= s.q.x + 1);
+        for &h in near.filter(|h| (y0..=y1).contains(&h.y)) {
+            if through_cell(s, h) {
+                add_split(splits, i, s, h);
+            }
+        }
+    }
+}
+
+/// True when the segment meets the unit square centred on `c`.
+fn through_cell(s: &Seg, c: Point) -> bool {
+    // At twice the scale, relative to the centre: the square is [-1, 1] by [-1, 1].
+    let at = |p: Point| {
+        (
+            2 * (p.x as i128 - c.x as i128),
+            2 * (p.y as i128 - c.y as i128),
+        )
+    };
+    let (p, q) = (at(s.p), at(s.q));
+    if p.0.min(q.0) > 1 || p.0.max(q.0) < -1 || p.1.min(q.1) > 1 || p.1.max(q.1) < -1 {
+        return false;
+    }
+    // The boxes meet; the line must have a corner of the square on each side, or touch one.
+    let (dx, dy) = (q.0 - p.0, q.1 - p.1);
+    (dx * p.1 - dy * p.0).abs() <= dx.abs() + dy.abs()
 }
 
 fn add_split(splits: &mut HashMap<usize, Vec<Point>>, i: usize, s: &Seg, r: Point) {
@@ -347,38 +448,60 @@ fn classify(segs: &[Seg], op: Op) -> Vec<(Point, Point)> {
         }
     }
     events.sort_unstable();
-    let mut active: Vec<usize> = Vec::new();
-    let mut pos = vec![usize::MAX; n];
+    // The segments under the sweep line: by band, and the weights of those that end (upwards) in
+    // each band as a Fenwick tree, for the sum over every band below one.
+    let bands = Bands::over(segs);
+    let mut active: Vec<Vec<usize>> = vec![Vec::new(); bands.count];
+    let mut tops = vec![[0i32; 2]; bands.count + 1];
+    let mut weigh = |band: usize, w: [i32; 2], sign: i32| {
+        let mut k = band + 1;
+        while let Some(t) = tops.get_mut(k) {
+            t[0] += sign * w[0];
+            t[1] += sign * w[1];
+            k += k & k.wrapping_neg();
+        }
+        // The sum over the bands under `band`.
+        let mut k = band;
+        let mut sum = [0i32; 2];
+        while let Some(t) = tops.get(k).filter(|_| k > 0) {
+            sum[0] += t[0];
+            sum[1] += t[1];
+            k &= k - 1;
+        }
+        sum
+    };
     let mut under = vec![[0i32; 2]; n];
-    for &(_, kind, i) in &events {
+    for &(x2, kind, i) in &events {
         let Some(s) = segs.get(i) else { continue };
+        let (first, last) = bands.of(s);
         match kind {
             ADD => {
-                if let Some(p) = pos.get_mut(i) {
-                    *p = active.len();
+                weigh(last, s.w, 1);
+                for list in active.iter_mut().take(last + 1).skip(first) {
+                    list.push(i);
                 }
-                active.push(i);
             }
             REMOVE => {
-                let at = pos.get(i).copied().unwrap_or(usize::MAX);
-                if at < active.len() {
-                    active.swap_remove(at);
-                    if let Some(&moved) = active.get(at) {
-                        if let Some(p) = pos.get_mut(moved) {
-                            *p = at;
-                        }
-                    }
-                    if let Some(p) = pos.get_mut(i) {
-                        *p = usize::MAX;
-                    }
-                }
+                weigh(last, s.w, -1);
             }
             _ => {
                 // Winding just below a rising segment, or just east of a vertical one: the sum of
-                // the weights of the segments underneath at the segment's first `x`.
+                // the weights of the segments underneath at the segment's first `x`. Those whose
+                // band ends lower are underneath, those that start higher are not, and only those
+                // in the band itself are compared.
                 let vertical = s.p.x == s.q.x;
-                let mut sum = [0i32; 2];
-                for &j in &active {
+                let y = if vertical {
+                    (s.p.y + s.q.y).div_euclid(2)
+                } else {
+                    s.p.y
+                };
+                let band = bands.at(y);
+                let mut sum = weigh(band, [0, 0], 0);
+                let Some(list) = active.get_mut(band) else {
+                    continue;
+                };
+                list.retain(|&j| segs.get(j).is_some_and(|t| 2 * t.q.x > x2));
+                for &j in list.iter() {
                     if j == i {
                         continue;
                     }
@@ -791,6 +914,25 @@ mod tests {
         assert_eq!(area(&u), 200);
         let x = combine(&a, &b, Op::Xor).unwrap();
         assert_eq!(area(&x), 50 + 100);
+    }
+
+    /// Two nearly equal edges and a third across them, cut down from a real board's copper pour:
+    /// each rounded crossing bends an edge a hair, so that the next piece crosses its neighbour a
+    /// little further on. The crossing crept along until the passes ran out.
+    #[test]
+    fn a_crossing_that_creeps_along_an_edge_settles() {
+        let tri = |p: [(i64, i64); 3]| p.map(|(x, y)| Point::new(x, y)).to_vec();
+        let rings = [
+            tri([(0, 0), (56_040, -12_425), (47_567, 138_393)]),
+            tri([(1, -1), (56_042, -12_425), (86_035, 122_871)]),
+            tri([(-33_653, 27_299), (14_760, -3_542), (44_211, 143_577)]),
+        ];
+        let all = combine_rings(&rings, &[], Op::Union).unwrap();
+        // |A| + |B| = |A or B| + |A and B|, to a few nanometres along the edges.
+        let both = combine_rings(&rings[..2], &rings[2..], Op::Intersection).unwrap();
+        let two = combine_rings(&rings[..2], &[], Op::Union).unwrap();
+        let gap = area(&two) + ring_area2(&rings[2]).abs() / 2 - area(&all) - area(&both);
+        assert!(gap.abs() < 4_000_000, "{gap}");
     }
 
     #[test]

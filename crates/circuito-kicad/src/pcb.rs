@@ -1294,9 +1294,9 @@ fn zone(cx: &mut Ctx, item: &Node, board: &mut Board) -> Result<()> {
             match polygon_points(f, "filled polygon")
                 .ok()
                 .flatten()
-                .map(Region::polygon)
+                .map(stored_fill)
             {
-                Some(Ok(r)) => filled.push(r),
+                Some(Ok(r)) => filled.extend(r),
                 _ => skipped_fills += 1,
             }
         }
@@ -1319,6 +1319,15 @@ fn zone(cx: &mut Ctx, item: &Node, board: &mut Board) -> Result<()> {
         ));
     }
     Ok(())
+}
+
+/// The regions of a stored fill. KiCad writes a piece with holes as one outline that runs into each
+/// hole and back along the same line; the two runs cancel and the holes come out as holes.
+fn stored_fill(ring: Vec<Point>) -> circuito_pcb::Result<Vec<Region>> {
+    match Region::polygon(ring.clone()) {
+        Ok(r) => Ok(vec![r]),
+        Err(_) => combine_rings(&[ring], &[], Op::Union),
+    }
 }
 
 fn dist(a: Point, b: Point) -> f64 {
