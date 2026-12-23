@@ -18,6 +18,7 @@
 )]
 
 mod app;
+mod assistant;
 mod boardcanvas;
 mod boardpaint;
 mod boardpanels;
@@ -49,6 +50,16 @@ use std::process::ExitCode;
 use circuito_app::settings::Settings;
 
 fn main() -> ExitCode {
+    // `circuito-app --mcp`: the pipe an agent starts to work in the window that is already open.
+    if nodalia_assistant::live::wanted() {
+        return match nodalia_assistant::live::stdio("circuito", circuito_app::NAME) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("circuito-app: {e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
             "--version" | "-V" => {
@@ -57,7 +68,7 @@ fn main() -> ExitCode {
             }
             "--help" | "-h" => {
                 println!(
-                    "Usage: circuito-app [FILE.circuito | FILE.circ | FILE.kicad_sch | FILE.cir]...\n\nCIRCUITO_CONFIG_DIR=<folder> keeps the preferences in <folder>."
+                    "Usage: circuito-app [FILE.circuito | FILE.circ | FILE.kicad_sch | FILE.cir]...\n\nCIRCUITO_CONFIG_DIR=<folder> keeps the preferences in <folder>.\n--mcp connects an AI agent to the open window; allow it in Preferences, AI assistant."
                 );
                 return ExitCode::SUCCESS;
             }

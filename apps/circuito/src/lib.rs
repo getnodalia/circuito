@@ -19,8 +19,10 @@
 //! * [`sim`]: analyses on a worker thread, with progress and cancellation;
 //! * [`plot`]: results turned into the traces a plot draws;
 //! * [`workspace`]: the open circuits and what the person selected, with its reducer;
+//! * [`agent`]: what the AI assistant can do with the open documents;
 //! * [`findings`], [`format`], [`commands`], [`settings`], [`i18n`], [`icon`].
 
+pub mod agent;
 pub mod boardedit;
 pub mod boardlook;
 pub mod commands;

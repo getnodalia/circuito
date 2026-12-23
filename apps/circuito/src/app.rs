@@ -150,6 +150,8 @@ pub struct App {
     /// Pictures of the recent files on Home.
     pub thumbs: nodalia_theme::thumbs::Thumbs,
     updates: crate::updates::Runtime,
+    /// The AI assistant.
+    pub ai: crate::assistant::Runtime,
     /// Circuits that reach Circuito from the file manager after it started (Finder, Open With, a
     /// second launch with a file).
     opener: nodalia_open::Opener,
@@ -189,7 +191,7 @@ impl App {
         eng::install_fonts(&ctx);
         let (tx, rx) = channel();
         let wake = ctx.clone();
-        let runner = Runner::spawn(move || wake.request_repaint()).ok();
+        let runner = Runner::spawn(move || crate::assistant::paint_soon(&wake)).ok();
         let mut app = App {
             ws: Workspace::new(runner),
             settings,
@@ -214,6 +216,7 @@ impl App {
                 &ctx,
                 std::env::var_os("WAYLAND_DISPLAY").is_some_and(|d| !d.is_empty()),
             ),
+            ai: crate::assistant::Runtime::new(&ctx),
             ctx,
             icon: None,
             thumbs: crate::recent_thumbs::new(),
@@ -242,6 +245,10 @@ impl App {
         } else {
             self.run(Cmd::New);
         }
+    }
+
+    pub fn context(&self) -> &egui::Context {
+        &self.ctx
     }
 
     pub fn ndl_controls(&self) -> bool {
@@ -423,26 +430,7 @@ impl App {
     /// What follows a circuit coming up as the shown one.
     fn opened(&mut self) {
         self.home = false;
-        self.ws.task = Task::default();
-        let has_drawing = self
-            .ws
-            .active()
-            .is_some_and(|d| d.circuit.schematic.is_some());
-        let board = self.ws.active().is_some_and(|d| d.circuit.board.is_some());
-        self.ws.tab = if board {
-            Tab::Board
-        } else if has_drawing {
-            Tab::Schematic
-        } else {
-            Tab::Netlist
-        };
-        // A circuit the rules check refuses opens on what it found, not on a plot it cannot make.
-        let failed = board || self.ws.active().is_some_and(|d| d.counts().0 > 0);
-        self.ws.bottom = if failed {
-            Bottom::Rules
-        } else {
-            Bottom::Simulation
-        };
+        self.ws.show_opened();
         if self.settings.auto_run {
             // A circuit that cannot run says why in the simulation panel; nothing to announce.
             let _ = self.ws.run(Which::All);
@@ -1232,6 +1220,7 @@ impl App {
             }
             Cmd::ToggleNavigator => self.toggle(|s| &mut s.show_navigator),
             Cmd::ToggleProperties => self.toggle(|s| &mut s.show_properties),
+            Cmd::ToggleAssistant => self.toggle_assistant(),
             Cmd::ToggleBottomPanel => self.toggle(|s| &mut s.show_results),
             Cmd::ShowProblems => self.show_results(Bottom::Rules),
             Cmd::ShowSimulation => self.show_results(Bottom::Simulation),
@@ -1469,6 +1458,7 @@ impl eframe::App for App {
         self.open_from_file_manager(&ctx);
         self.shortcuts(&ctx);
         self.sync(&ctx);
+        self.assistant_tick(&ctx);
         ui::show(ui, self);
         let idle = !self.ws.docs().iter().any(|d| d.dirty());
         self.updates.show(&ctx, idle);

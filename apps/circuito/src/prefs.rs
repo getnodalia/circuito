@@ -26,8 +26,27 @@ use crate::{canvas, drawing};
 const ACCENT: Accent = Accent::Circuito;
 const SCALES: [u16; 6] = [80, 90, 100, 110, 125, 150];
 
+fn state_id() -> Id {
+    Id::unique("circuito-preferences-state")
+}
+
+/// Open Preferences on `page` the next time they are drawn.
+pub fn go_to(ctx: &egui::Context, page: &str) {
+    let state = prefs::State {
+        page: page.to_owned(),
+        ..prefs::State::default()
+    };
+    ctx.data_mut(|d| d.insert_temp(state_id(), state));
+}
+
 /// Draw Preferences in the room `ui` has. True when a setting changed.
-pub fn show(ui: &mut Ui, look: &Look, s: &mut Settings, thumbs: &mut Thumbs) -> bool {
+pub fn show(
+    ui: &mut Ui,
+    look: &Look,
+    s: &mut Settings,
+    thumbs: &mut Thumbs,
+    assistant: &mut Option<nodalia_assistant::Assistant>,
+) -> bool {
     let interface = tr("Interface");
     let design = tr("Design");
     let program = tr("Program");
@@ -90,6 +109,13 @@ pub fn show(ui: &mut Ui, look: &Look, s: &mut Settings, thumbs: &mut Thumbs) -> 
             tr("When the analyses run and how their plots are drawn."),
         ),
         page(
+            "assistant",
+            "sparkle",
+            tr("AI assistant"),
+            program,
+            tr("The assistant that draws, simulates and lays out circuits with you."),
+        ),
+        page(
             "files",
             "folder",
             tr("Files"),
@@ -104,7 +130,7 @@ pub fn show(ui: &mut Ui, look: &Look, s: &mut Settings, thumbs: &mut Thumbs) -> 
             tr("New versions of Circuito."),
         ),
     ];
-    let id = Id::unique("circuito-preferences-state");
+    let id = state_id();
     let mut state: prefs::State = ui.data(|d| d.get_temp(id)).unwrap_or_default();
     let labels = prefs::Labels {
         search: tr("Search settings"),
@@ -122,6 +148,10 @@ pub fn show(ui: &mut Ui, look: &Look, s: &mut Settings, thumbs: &mut Thumbs) -> 
             "board" => board(ui, cx, s),
             "simulation" => simulation(ui, cx, s),
             "files" => files(ui, cx, s, thumbs),
+            "assistant" => {
+                crate::assistant::preferences(ui, cx, look, assistant);
+                false
+            }
             _ => cx.switch(
                 ui,
                 tr("Check for updates when Circuito starts"),
@@ -1035,6 +1065,10 @@ mod tests {
         let look = look();
         let dir = tempfile::tempdir().unwrap();
         let mut thumbs = Thumbs::in_dir(Some(dir.path().to_path_buf()), Arc::new(|_: &Path| None));
+        let mut assistant = Some(nodalia_assistant::Assistant::with_settings(
+            nodalia_assistant::Settings::default(),
+            Arc::new(|| {}),
+        ));
         for id in [
             "appearance",
             "panels",
@@ -1045,16 +1079,14 @@ mod tests {
             "simulation",
             "files",
             "updates",
+            "assistant",
         ] {
             let mut s = Settings::default();
             for _ in 0..2 {
                 let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
-                    let state = prefs::State {
-                        page: id.to_owned(),
-                        ..prefs::State::default()
-                    };
-                    ui.data_mut(|d| d.insert_temp(Id::unique("circuito-preferences-state"), state));
-                    assert!(!show(ui, &look, &mut s, &mut thumbs), "{id}");
+                    go_to(ui.ctx(), id);
+                    let changed = show(ui, &look, &mut s, &mut thumbs, &mut assistant);
+                    assert!(!changed, "{id}");
                 });
                 assert!(out.shapes.len() > 20, "{id}");
                 out.textures_delta.clear();

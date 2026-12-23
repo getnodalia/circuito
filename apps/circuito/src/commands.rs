@@ -87,6 +87,7 @@ pub enum Cmd {
     ToggleNavigator,
     ToggleProperties,
     ToggleBottomPanel,
+    ToggleAssistant,
     ShowProblems,
     ShowSimulation,
     Run,
@@ -124,7 +125,7 @@ const CMD_SHIFT: Modifiers = Modifiers {
 };
 
 impl Cmd {
-    pub const ALL: [Cmd; 62] = [
+    pub const ALL: [Cmd; 63] = [
         Cmd::New,
         Cmd::Open,
         Cmd::Save,
@@ -168,6 +169,7 @@ impl Cmd {
         Cmd::ToggleNavigator,
         Cmd::ToggleProperties,
         Cmd::ToggleBottomPanel,
+        Cmd::ToggleAssistant,
         Cmd::ShowProblems,
         Cmd::ShowSimulation,
         Cmd::Run,
@@ -235,6 +237,7 @@ impl Cmd {
             Cmd::ToggleNavigator => "view.navigator",
             Cmd::ToggleProperties => "view.properties",
             Cmd::ToggleBottomPanel => "view.bottom_panel",
+            Cmd::ToggleAssistant => "view.assistant",
             Cmd::ShowProblems => "view.problems",
             Cmd::ShowSimulation => "view.simulation",
             Cmd::Run => "sim.run",
@@ -307,6 +310,7 @@ impl Cmd {
             Cmd::ToggleNavigator => "Show the navigator",
             Cmd::ToggleProperties => "Show the properties",
             Cmd::ToggleBottomPanel => "Show the results panel",
+            Cmd::ToggleAssistant => "Show the AI assistant",
             Cmd::ShowProblems => "Show the rules check",
             Cmd::ShowSimulation => "Show the simulation",
             Cmd::Run => "Run the analysis",
@@ -373,6 +377,7 @@ impl Cmd {
             | Cmd::ToggleNavigator
             | Cmd::ToggleProperties
             | Cmd::ToggleBottomPanel
+            | Cmd::ToggleAssistant
             | Cmd::ShowProblems
             | Cmd::ShowSimulation => Category::View,
             Cmd::Run
@@ -454,7 +459,7 @@ impl Cmd {
             Cmd::CommandSearch => s(CMD, Key::K),
             Cmd::Preferences => s(CMD, Key::Comma),
             Cmd::KeyboardShortcuts => s(CMD, Key::Slash),
-            Cmd::CheckForUpdates => None,
+            Cmd::CheckForUpdates | Cmd::ToggleAssistant => None,
             Cmd::About => None,
             Cmd::Quit => s(CMD, Key::Q),
         }
@@ -511,6 +516,7 @@ impl Cmd {
             Cmd::ToggleNavigator => "navigator",
             Cmd::ToggleProperties => "properties",
             Cmd::ToggleBottomPanel => "panel-bottom",
+            Cmd::ToggleAssistant => "sparkle",
             Cmd::ShowProblems => "shield-check",
             Cmd::ShowSimulation => "sine-wave",
             Cmd::Run => "run",
@@ -673,6 +679,6 @@ mod tests {
     #[test]
     fn the_command_list_is_complete() {
         // Adding a command without listing it in ALL would leave it with no menu entry.
-        assert_eq!(Cmd::ALL.len(), 62);
+        assert_eq!(Cmd::ALL.len(), 63);
     }
 }

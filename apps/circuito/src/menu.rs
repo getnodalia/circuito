@@ -105,6 +105,8 @@ pub fn tree() -> Vec<(&'static str, Vec<Entry>)> {
                 some(ToggleBottomPanel),
                 some(ShowProblems),
                 some(ShowSimulation),
+                None,
+                some(ToggleAssistant),
             ]),
         ),
         (
