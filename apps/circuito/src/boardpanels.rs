@@ -499,6 +499,11 @@ pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open, asked: &mut Asked) {
                     eng_ui::property(ui, look, tr("Pads"), |ui| {
                         read_only(ui, look, &f.pads.len().to_string());
                     });
+                    if f.dnp {
+                        eng_ui::property(ui, look, tr("Fitted"), |ui| {
+                            read_only(ui, look, tr("No"));
+                        });
+                    }
                 });
                 ui.add_space(6.0);
                 ui.label(caption(look, tr("Pad nets")));

@@ -171,6 +171,7 @@ fn rich_board() -> Board {
         }],
         exclude_from_bom: true,
         exclude_from_pos: false,
+        dnp: false,
         joined: Vec::new(),
     };
     r1.pads[1].rotation = 45_000;
@@ -212,6 +213,7 @@ fn rich_board() -> Board {
         texts: vec![],
         exclude_from_bom: false,
         exclude_from_pos: true,
+        dnp: true,
         joined: vec![vec!["1".into(), "2".into()]],
         ..r1.clone()
     };
@@ -472,4 +474,24 @@ fn a_board_with_rules_of_its_own_says_kicad_does_not_get_them() {
     board.rules = Some(board.design_rules());
     let w = export(&board).unwrap().warnings;
     assert!(w.iter().any(|m| m.contains("design rules")), "{w:?}");
+}
+
+#[test]
+fn the_do_not_populate_mark_is_read_and_written_back() {
+    let text = r#"(kicad_pcb (version 20240108) (generator "pcbnew")
+  (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+  (footprint "R" (layer "F.Cu") (at 10 10)
+    (property "Reference" "R8" (at 0 0) (layer "F.SilkS"))
+    (attr smd dnp)
+    (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu" "F.Paste" "F.Mask")))
+  (footprint "R" (layer "F.Cu") (at 20 10)
+    (property "Reference" "R9" (at 0 0) (layer "F.SilkS"))
+    (attr smd)
+    (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu" "F.Paste" "F.Mask"))))"#;
+    let board = import(text, "b").unwrap().board;
+    let marks: Vec<bool> = board.footprints.iter().map(|f| f.dnp).collect();
+    assert_eq!(marks, [true, false]);
+    let written = export(&board).unwrap().text;
+    assert!(written.contains("(attr smd dnp)"), "{written}");
+    assert_eq!(written.matches("dnp").count(), 1);
 }

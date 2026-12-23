@@ -490,7 +490,8 @@ impl Cx<'_> {
     }
 
     fn paste(&mut self, side: Side) -> Result<()> {
-        for fp in self.board.footprints.iter().filter(|f| f.side == side) {
+        let fps = self.board.footprints.iter();
+        for fp in fps.filter(|f| f.side == side && !f.dnp) {
             for pad in &fp.pads {
                 if pad.kind != PadKind::Smd || !pad.paste {
                     continue;

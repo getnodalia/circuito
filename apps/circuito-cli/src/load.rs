@@ -233,6 +233,9 @@ pub fn fitting_from_schematic(
         let original = schematic_from_text(path, &text)?;
         if let Some(v) = original.variant(name) {
             for (refdes, change) in &v.changes {
+                if change.fitted == Some(true) {
+                    fitting.fitted.insert(refdes.clone());
+                }
                 if let Some(value) = &change.value {
                     fitting.values.insert(refdes.clone(), value.clone());
                 }
