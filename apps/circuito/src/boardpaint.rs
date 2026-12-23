@@ -11,8 +11,7 @@
 use std::collections::HashMap;
 
 use circuito_app::boardlook::{self, Body, Kind, Rgb};
-use circuito_app::pcbview::{Item, Prim, Pt, Role, Scene};
-use circuito_app::workspace::Open;
+use circuito_app::pcbview::{Item, Prim, Pt, Role, Scene, State};
 use circuito_pcb::board::Board;
 use circuito_pcb::layer::Layer;
 use egui::epaint::{Mesh, Vertex};
@@ -118,10 +117,9 @@ pub fn draw(
     frame: &Frame,
     rect: Rect,
     scene: &Scene,
-    doc: &Open,
+    state: &State,
     board: &Board,
 ) {
-    let state = &doc.pcb;
     let kind = state.mask;
     let (mask, track, pour) = (kind.mask(), kind.track(), kind.pour());
     let zoom = frame.view.zoom;

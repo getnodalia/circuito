@@ -12,6 +12,7 @@ use circuito_app::settings::Settings;
 use egui::Ui;
 use nodalia_theme::engineering::{self as eng, Look, RecentDocument, StartCard};
 use nodalia_theme::office::{self, Entry, Nav};
+use nodalia_theme::thumbs::Thumbs;
 
 use crate::app::folder_of;
 
@@ -61,11 +62,7 @@ fn cards(page: Option<Module>) -> (Vec<StartCard<'static>>, Vec<HomeAction>) {
             }
         }
         Some(Module::Schematic) => {
-            cards.push(card(
-                "new",
-                "New circuit",
-                "An empty sheet to draw or write",
-            ));
+            cards.push(card("new", "New circuit", "An empty sheet"));
             actions.push(HomeAction::New);
             for s in Sample::ALL {
                 cards.push(card("sketch", s.label(), s.detail()));
@@ -101,6 +98,7 @@ pub fn show(
     look: &Look,
     icon: egui::TextureId,
     settings: &Settings,
+    thumbs: &mut Thumbs,
     page: Option<Module>,
     has_doc: bool,
 ) -> Option<HomeAction> {
@@ -136,7 +134,10 @@ pub fn show(
             folder,
             when: "",
             icon: Module::of_path(path).icon(),
-            thumbnail: None,
+            thumbnail: path
+                .to_str()
+                .and_then(|p| thumbs.get(ui.ctx(), p))
+                .map(|(texture, _)| texture),
         })
         .collect();
     let (heading, caption) = match page {
@@ -178,5 +179,29 @@ pub fn show(
             .find(|m| module_id(**m) == id)
             .map(|m| HomeAction::Page(Some(*m))),
         None => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use circuito_app::i18n::SPANISH;
+
+    /// What fits on the one line a start card gives its detail, in the widest text drawn today.
+    const FITS: usize = 27;
+
+    #[test]
+    fn every_card_detail_fits_on_its_line_in_both_languages() {
+        for page in [None].into_iter().chain(Module::ALL.map(Some)) {
+            for card in cards(page).0 {
+                let (en, es) = SPANISH
+                    .iter()
+                    .find(|(en, es)| *en == card.detail || *es == card.detail)
+                    .unwrap();
+                for text in [en, es] {
+                    assert!(text.chars().count() <= FITS, "cut short: {text}");
+                }
+            }
+        }
     }
 }

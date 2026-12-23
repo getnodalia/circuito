@@ -35,6 +35,7 @@ mod palette;
 mod panels;
 mod plotview;
 mod prefs;
+mod recent_thumbs;
 mod ribbon;
 mod splash;
 mod tree;

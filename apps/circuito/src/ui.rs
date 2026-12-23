@@ -188,12 +188,21 @@ fn home_screen(
     title: Rect,
     cmds: &mut Vec<Cmd>,
 ) {
-    let area = Rect::from_min_max(pos2(full.left(), title.bottom() + layout::GAP), full.max);
+    let area = Rect::from_min_max(pos2(full.left(), title.bottom()), full.max);
     let icon = app.icon(ui.ctx());
     let has_doc = app.ws.active().is_some();
     let asked = ui
         .scope_builder(UiBuilder::new().max_rect(area).id_salt("home"), |ui| {
-            home::show(ui, look, icon, &app.settings, app.home_page, has_doc)
+            app.thumbs.set_enabled(app.settings.recent_thumbnails);
+            home::show(
+                ui,
+                look,
+                icon,
+                &app.settings,
+                &mut app.thumbs,
+                app.home_page,
+                has_doc,
+            )
         })
         .inner;
     match asked {
