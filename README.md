@@ -222,7 +222,7 @@ $ circuito gerber examples/sample-board.circuito-pcb --out out/
 
 ## App icon
 
-Nodalia app icons are black-and-white portraits of historical figures over the app colour.
+Nodalia app icons are drawings of historical figures, each suite with its own treatment.
 Circuito's is Gustav Kirchhoff, whose circuit laws underlie every simulator here. Provenance and
 licence are in [`ATTRIBUTION.md`](ATTRIBUTION.md).
 

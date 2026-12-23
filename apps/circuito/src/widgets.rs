@@ -61,7 +61,13 @@ pub fn icon_button(
     };
     if let Some(i) = icons::get(name) {
         let inset = (rect.width() * 0.24).round();
-        icons::paint(ui.painter(), rect.shrink(inset), i, icons::Style::bold(ink));
+        // A disabled button is all in its faint ink.
+        let accent = if enabled {
+            color(p.accent_default)
+        } else {
+            ink
+        };
+        icons::suite::paint_color_tool(ui.painter(), rect.shrink(inset), i, ink, accent);
     }
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
     response.on_hover_text(label)
@@ -79,7 +85,8 @@ pub fn panel_switch(ui: &mut Ui, look: &Look, name: &str, label: &str, on: bool)
     let ink = color(if on { p.text_primary } else { p.text_disabled });
     if let Some(i) = icons::get(name) {
         let at = egui::Rect::from_center_size(rect.center(), vec2(16.0, 16.0));
-        icons::paint(ui.painter(), at, i, icons::Style::regular(ink));
+        let accent = if on { color(p.accent_default) } else { ink };
+        icons::suite::paint_color_tool(ui.painter(), at, i, ink, accent);
     }
     response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, label));
     response.on_hover_text(label)
@@ -121,7 +128,7 @@ pub fn action_button(ui: &mut Ui, look: &Look, name: &str, label: &str) -> Respo
     if let Some(i) = icons::get(name) {
         let at =
             egui::Rect::from_center_size(rect.left_center() + vec2(18.0, 0.0), vec2(14.0, 14.0));
-        icons::paint(ui.painter(), at, i, icons::Style::bold(ink));
+        icons::suite::paint_color_tool(ui.painter(), at, i, ink, ink);
     }
     let at = rect.left_center() + vec2(30.0, -galley.size().y / 2.0);
     ui.painter().galley(at, galley, ink);
