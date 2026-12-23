@@ -13,6 +13,7 @@ use circuito_core::schematic::{
     Junction, Label, LabelScope, Part, Point, PowerPort, PowerStyle, Rotation, Sheet, Wire,
 };
 use egui::{pos2, vec2, Color32, DragValue, Id, Painter, Rect, Stroke, Ui};
+use nodalia_splash::preference::STAYS;
 use nodalia_theme::engineering::chart;
 use nodalia_theme::engineering::preferences::pictures::{self as pics, Sheet as Paint, Side};
 use nodalia_theme::engineering::preferences::{self as prefs, Card, Cx, Page};
@@ -267,6 +268,14 @@ fn startup(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
             tr("Circuito's banner while the window gets ready"),
             &mut s.loading_banner,
         );
+        if s.loading_banner {
+            // The banner's crate carries its own texts in every Nodalia language.
+            let texts = nodalia_splash::texts(i18n::code());
+            let names = STAYS.map(|seconds| texts.stay_option(seconds));
+            let names = names.each_ref().map(String::as_str);
+            let picked = cx.choice(ui, texts.stay, "", &names, position(&STAYS, &s.banner_stay));
+            changed |= choose(picked, &STAYS, &mut s.banner_stay);
+        }
     });
     changed
 }
