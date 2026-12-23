@@ -143,15 +143,18 @@ fn layers(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
                     vec2(16.0, 16.0),
                 );
                 if let Some(glyph) = nodalia_theme::icons::get(if hidden { "eye-off" } else { "view" }) {
-                    nodalia_theme::icons::paint(
+                    // A hidden layer's eye is faint all over.
+                    let (ink, accent) = if hidden {
+                        (color(p.text_tertiary), color(p.text_tertiary))
+                    } else {
+                        (color(p.text_secondary), color(p.accent_default))
+                    };
+                    nodalia_theme::icons::suite::paint_color_tool(
                         ui.painter(),
                         eye,
                         glyph,
-                        nodalia_theme::icons::Style::bold(if hidden {
-                            color(p.text_tertiary)
-                        } else {
-                            color(p.text_secondary)
-                        }),
+                        ink,
+                        accent,
                     );
                 }
                 response.widget_info(|| {

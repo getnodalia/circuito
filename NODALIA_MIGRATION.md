@@ -36,7 +36,7 @@ None.
 ## NDL work pending
 
 - The accent lands in nodalia-design first; until then the app runs on the default accent.
-- The app icon is a portrait of Gustav Kirchhoff (`assets/icons/`, made with `tools/app-portrait` in
+- The app icon is a portrait of Gustav Kirchhoff (`assets/icons/`, made with `tools/app-icon` in
   nodalia-design).
 - Not verified yet: the Linux global menu on a real shell, NDL window controls on macOS and
   Windows, Wayland.
