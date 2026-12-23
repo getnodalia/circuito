@@ -28,7 +28,7 @@ what does not exist yet; planned features are never described as existing.
 | `crates/circuito-pcb` | Board model, design rules check, Gerber RS-274X/X2 and Excellon output |
 | `crates/circuito-kicad` | KiCad files: the S-expression reader and the `.kicad_pcb` importer (experimental) |
 | `apps/circuito-cli` | Headless `circuito` command: `sim`, `erc`, `netlist`, `drc`, `gerber`, `import-kicad` |
-| `apps/circuito` | The egui app (`circuito-app`): a library of testable logic (documents, findings, plots, settings, i18n) and the windows in the binary |
+| `apps/circuito` | The egui app (`circuito-app`): a library of testable logic (documents, findings, plots, settings, i18n, and `agent/`: the tools of the assistant and MCP) and the windows in the binary (`assistant.rs` is the chat, its picture of the window and Preferences page) |
 
 Dependencies point down: engines never use egui, eframe or winit, and no engine blocks on I/O it
 was not asked to do. Anything a headless client (the CLI, a script, another Nodalia app) also needs

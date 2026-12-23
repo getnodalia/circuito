@@ -190,7 +190,13 @@ fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
         closed = heading(ui, look, tr("Preferences"), "prefs");
         ui.add_space(6.0);
         ui.allocate_ui(vec2(width, height), |ui| {
-            changed = crate::prefs::show(ui, look, &mut app.settings, &mut app.thumbs);
+            changed = crate::prefs::show(
+                ui,
+                look,
+                &mut app.settings,
+                &mut app.thumbs,
+                &mut app.ai.assistant,
+            );
         });
     });
     if changed {

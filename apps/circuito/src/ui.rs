@@ -54,12 +54,15 @@ pub fn show(ui: &mut Ui, app: &mut App) {
     let title = Rect::from_min_size(full.min, vec2(full.width(), layout::TITLE_BAR));
     title_bar(ui, title, app, &look, mode, ndl, &mut cmds);
 
+    let window = full;
+    let full = app.assistant_panel(ui, &look, window, title.bottom());
+
     if app.home || app.ws.active().is_none() {
         home_screen(ui, &look, app, full, title, &mut cmds);
         overlays::show(&ctx, app, &look);
         toasts(ui, app, &look);
         if ndl {
-            chrome::resize_edges(ui, full);
+            chrome::resize_edges(ui, window);
         }
         for cmd in cmds {
             app.run(cmd);
@@ -171,7 +174,7 @@ pub fn show(ui: &mut Ui, app: &mut App) {
     overlays::show(&ctx, app, &look);
     toasts(ui, app, &look);
     if ndl {
-        chrome::resize_edges(ui, full);
+        chrome::resize_edges(ui, window);
     }
     for cmd in cmds {
         app.run(cmd);
@@ -496,13 +499,19 @@ fn title_bar(
     };
     let out = ui
         .scope_builder(UiBuilder::new().max_rect(bar), |ui| {
-            eng::title_bar_with(ui, look, &title, |ui, rect| {
-                if chrome::drags_window(ndl) {
-                    chrome::drag_area(ui, rect.with_max_x(rect.right() - controls_width))
-                } else {
-                    ui.interact(rect, ui.scope_id().with("circuito_title"), Sense::hover())
-                }
-            })
+            eng::title_bar_trailing(
+                ui,
+                look,
+                &title,
+                |ui, rect| {
+                    if chrome::drags_window(ndl) {
+                        chrome::drag_area(ui, rect.with_max_x(rect.right() - controls_width))
+                    } else {
+                        ui.interact(rect, ui.scope_id().with("circuito_title"), Sense::hover())
+                    }
+                },
+                |ui| app.assistant_button(ui, look),
+            )
         })
         .inner;
     if ndl {

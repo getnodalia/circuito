@@ -5,12 +5,15 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::artwork::expand_text;
 use crate::board::{Board, Footprint, Id, NetId};
+use crate::edit::keep_texts_readable;
 use crate::error::{PcbError, Result};
+use crate::font::render_text;
 use crate::geom::point::Point;
-use crate::geom::{Rect, Region};
+use crate::geom::Rect;
 use crate::layer::Layer;
-use crate::transform::{pad_center, pad_shape, place_region};
+use crate::transform::{pad_center, pad_shape, place_region, Placement};
 use crate::units::{Nm, MM};
 
 /// The most places tried along one side of the board.
@@ -36,22 +39,19 @@ pub fn footprint_box(fp: &Footprint) -> Result<Rect> {
         }
     }
     for t in fp.texts.iter().filter(|t| t.layer == Layer::FSilk) {
-        // A letter is about as wide as it is high.
-        let letters = if t.text == "${REF}" {
-            fp.reference.chars().count()
-        } else {
-            t.text.chars().count()
-        };
-        let half = t.height / 2 * i64::try_from(letters.clamp(1, 40)).unwrap_or(1);
-        let (c, h) = (t.position, t.height / 2);
-        let room = Region::polygon(vec![
-            Point::new(c.x - half, c.y - h),
-            Point::new(c.x + half, c.y - h),
-            Point::new(c.x + half, c.y + h),
-            Point::new(c.x - half, c.y + h),
-        ])?;
-        let b = place_region(fp, &room)?.bbox();
-        all = Some(all.map_or(b, |r| r.union(b)));
+        let place = Placement::of(fp);
+        let printed = render_text(
+            &expand_text(t, Some(fp)),
+            t.position,
+            t.height,
+            t.rotation,
+            t.mirrored,
+            t.justify,
+        )?;
+        for p in printed.strokes.into_iter().flat_map(|(a, b)| [a, b]) {
+            let b = Rect::from_point(place.apply(p)?);
+            all = Some(all.map_or(b, |r| r.union(b)));
+        }
     }
     Ok(all.unwrap_or(Rect::from_point(fp.position)))
 }
@@ -121,6 +121,7 @@ pub fn place(board: &mut Board, parts: &[Id], gap: Nm) -> Result<()> {
             .ok_or_else(|| PcbError::Invalid(format!("there is no room for {}", fp.reference)))?;
         fp.position = at;
         fp.rotation = rotation;
+        keep_texts_readable(fp)?;
         done.push((footprint_box(fp)?, net_pads(fp)?));
     }
     *board = next;
@@ -143,12 +144,14 @@ fn best_place(
     done: &[(Rect, Vec<(NetId, Point)>)],
     pads_of: &BTreeMap<NetId, usize>,
 ) -> Result<Option<(Point, i32)>> {
-    let connector = fp.reference.starts_with(['J', 'P', 'X']);
+    let connector =
+        fp.reference.starts_with(['J', 'P', 'X']) || fp.package.starts_with("PinHeader");
     let mut best: Option<(f64, Point, i32)> = None;
     for turn in 0..4 {
         let mut trial = fp.clone();
         trial.position = Point::ORIGIN;
         trial.rotation = turn * 90_000;
+        keep_texts_readable(&mut trial)?;
         let body = footprint_box(&trial)?;
         let pads = net_pads(&trial)?;
         let (x0, x1) = (

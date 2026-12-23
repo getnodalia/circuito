@@ -75,6 +75,8 @@ pub enum Which {
     /// The chosen one.
     Chosen,
     All,
+    /// Those with no result yet: never run, or stopped.
+    Unrun,
 }
 
 /// Why nothing ran.
@@ -496,6 +498,32 @@ impl Workspace {
         }
     }
 
+    /// Bring up what suits the shown document: its drawing, and the panel that has something to
+    /// say about it.
+    pub fn show_opened(&mut self) {
+        self.task = Task::default();
+        let (drawing, board, errors) = self.active().map_or((true, false, false), |d| {
+            (
+                d.circuit.schematic.is_some(),
+                d.circuit.board.is_some(),
+                d.counts().0 > 0,
+            )
+        });
+        self.tab = if board {
+            Tab::Board
+        } else if drawing {
+            Tab::Schematic
+        } else {
+            Tab::Netlist
+        };
+        // A circuit the rules check refuses opens on what it found, not on a plot it cannot make.
+        self.bottom = if board || errors {
+            Bottom::Rules
+        } else {
+            Bottom::Simulation
+        };
+    }
+
     /// The next (or previous) circuit, wrapping round.
     pub fn step(&mut self, forward: bool) {
         let n = self.docs.len();
@@ -642,6 +670,9 @@ impl Workspace {
         let indexes: Vec<usize> = match which {
             Which::All => (0..netlist.analyses.len()).collect(),
             Which::Chosen => vec![doc.analysis],
+            Which::Unrun => (0..netlist.analyses.len())
+                .filter(|i| matches!(doc.runs.get(*i), Some(RunState::Idle | RunState::Cancelled)))
+                .collect(),
         };
         let mut queued = 0;
         for index in indexes {

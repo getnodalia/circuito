@@ -180,14 +180,14 @@ pub struct Circuit {
 }
 
 impl Circuit {
-    /// The name on the tab: the file's name, or the sample's.
+    /// The name on the tab: the file's name, the sample's, or the title of one not saved yet.
     pub fn name(&self) -> String {
         if let Some(path) = &self.path {
             return file_name(path);
         }
         match self.sample {
             Some(s) => tr(s.label()).to_owned(),
-            None if self.board.is_some() && !self.title.is_empty() => self.title.clone(),
+            None if !self.title.trim().is_empty() => self.title.clone(),
             None => tr("Untitled").to_owned(),
         }
     }
