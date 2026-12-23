@@ -11,6 +11,7 @@ use circuito_app::format::eng;
 use circuito_app::geometry::{Selection, View};
 use circuito_app::i18n::{tr, trf};
 use circuito_app::plot;
+use circuito_app::region::{pair, shown};
 use circuito_app::settings::Settings;
 use circuito_app::workspace::{describe, short_names, Open, RunState, Workspace};
 use circuito_erc::Severity;
@@ -674,9 +675,9 @@ pub fn duration_text(d: Duration) -> String {
     if micros < 1000 {
         format!("{micros} µs")
     } else if micros < 1_000_000 {
-        format!("{:.1} ms", micros as f64 / 1000.0)
+        shown(&format!("{:.1} ms", micros as f64 / 1000.0))
     } else {
-        format!("{:.2} s", d.as_secs_f64())
+        shown(&format!("{:.2} s", d.as_secs_f64()))
     }
 }
 
@@ -840,7 +841,17 @@ pub fn status(
                 } else {
                     1.27
                 };
-                eng_ui::status_value(ui, look, &format!("{:.2}, {:.2} mm", x * k, y * k));
+                eng_ui::status_value(
+                    ui,
+                    look,
+                    &format!(
+                        "{} mm",
+                        pair(
+                            &shown(&format!("{:.2}", x * k)),
+                            &shown(&format!("{:.2}", y * k))
+                        )
+                    ),
+                );
             }
         },
     );

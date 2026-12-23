@@ -35,6 +35,7 @@ pub mod icon;
 pub mod parts;
 pub mod pcbview;
 pub mod plot;
+pub mod region;
 pub mod script;
 pub mod settings;
 pub mod sim;

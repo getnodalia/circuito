@@ -2,6 +2,8 @@
 //! Numbers as an engineer reads them: SI prefixes, three significant digits, and the tick values
 //! of a plot's axes.
 
+use crate::region::shown;
+
 /// The SI prefix for a power of ten that is a multiple of three.
 fn prefix(exp3: i32) -> &'static str {
     match exp3 {
@@ -57,7 +59,7 @@ fn split(value: f64) -> Option<(String, &'static str)> {
 /// `value` with an SI prefix and `unit`: `1.59 kHz`, `100 µs`, `-6.88 V`. Not finite: `—`.
 pub fn eng(value: f64, unit: &str) -> String {
     match split(value) {
-        Some((m, p)) => format!("{m} {p}{unit}").trim_end().to_string(),
+        Some((m, p)) => format!("{} {p}{unit}", shown(&m)).trim_end().to_string(),
         None => "—".to_string(),
     }
 }
@@ -65,7 +67,7 @@ pub fn eng(value: f64, unit: &str) -> String {
 /// An axis label: the number and its prefix without a unit (`1k`, `100µ`, `0`).
 pub fn axis_label(value: f64) -> String {
     match split(value) {
-        Some((m, p)) => format!("{m}{p}"),
+        Some((m, p)) => format!("{}{p}", shown(&m)),
         None => "—".to_string(),
     }
 }

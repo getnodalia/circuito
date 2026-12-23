@@ -182,6 +182,8 @@ impl App {
     ) -> App {
         i18n::set(Lang::from_setting(&settings.language));
         let ctx = ctx.clone();
+        let decimal = circuito_app::region::follow_system();
+        ctx.options_mut(|o| o.decimal_separator = decimal);
         let wake = ctx.clone();
         opener.set_wake(move || wake.request_repaint());
         eng::install_fonts(&ctx);
