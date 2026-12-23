@@ -198,6 +198,8 @@ pub struct Settings {
     pub open_results_on_run: bool,
     /// How many recent files are remembered (3 to 20).
     pub recent_limit: usize,
+    /// Home shows a picture of each recent file.
+    pub recent_thumbnails: bool,
     pub show_navigator: bool,
     pub show_properties: bool,
     pub show_results: bool,
@@ -245,6 +247,7 @@ impl Default for Settings {
             board: BoardDefaults::default(),
             open_results_on_run: true,
             recent_limit: MAX_RECENT,
+            recent_thumbnails: true,
             show_navigator: true,
             show_properties: true,
             show_results: true,
@@ -425,6 +428,7 @@ mod tests {
         let s = Settings::read(&path).unwrap();
         assert_eq!(s.ui_scale, MAX_SCALE);
         assert_eq!(s.recent_limit, MIN_RECENT_LIMIT);
+        assert!(s.recent_thumbnails, "on unless the person turned it off");
         assert_eq!(s.grid_spacing, GridSpacing::Coarse);
         assert!(s.open_results_on_run);
         std::fs::write(&path, r#"{"ui_scale":1}"#).unwrap();

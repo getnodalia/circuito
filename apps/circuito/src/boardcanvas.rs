@@ -11,7 +11,7 @@ use circuito_app::boardlook;
 use circuito_app::commands::Cmd;
 use circuito_app::geometry::View;
 use circuito_app::i18n::{tr, trf};
-use circuito_app::pcbview::{self, BoardTool, Item, Prim, Role, Scene};
+use circuito_app::pcbview::{self, BoardTool, Item, Prim, Role, Scene, State};
 use circuito_app::settings::Settings;
 use circuito_app::workspace::Open;
 use circuito_pcb::board::{Board, TrackGeom};
@@ -193,7 +193,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings) -> Ou
     if settings.show_grid {
         draw_grid(&painter, rect, &frame, drawing::grid_ink(look), settings);
     }
-    draw_board(&painter, look, &frame, rect, &scene, doc, &board);
+    draw_board(&painter, look, &frame, rect, &scene, &doc.pcb, &board);
     draw_airwires(&painter, look, &frame, rect, doc);
     draw_picked(&painter, look, &frame, doc, &board);
     draw_route(&painter, look, &frame, doc, hover_world, slack_nm);
@@ -336,19 +336,39 @@ fn fill(mesh: &mut Mesh, frame: &Frame, tris: &[[(f32, f32); 3]], c: Color32) {
     }
 }
 
+/// `board` drawn to fill `rect`, with nothing picked: a picture of the file.
+pub fn preview(painter: &egui::Painter, look: &Look, rect: Rect, board: &Board) {
+    let scene = Scene::build(board);
+    let Some(bounds) = scene.bounds else { return };
+    let size = (rect.width().max(1.0), rect.height().max(1.0));
+    let frame = Frame {
+        origin: rect.min,
+        size,
+        view: View::fit(bounds, size, 6.0),
+    };
+    draw_board(
+        painter,
+        look,
+        &frame,
+        rect,
+        &scene,
+        &State::default(),
+        board,
+    );
+}
+
 fn draw_board(
     painter: &egui::Painter,
     look: &Look,
     frame: &Frame,
     rect: Rect,
     scene: &Scene,
-    doc: &Open,
+    state: &State,
     board: &Board,
 ) {
     let p = &look.palette;
-    let state = &doc.pcb;
     if state.look == boardlook::Look::Realistic {
-        crate::boardpaint::draw(painter, look, frame, rect, scene, doc, board);
+        crate::boardpaint::draw(painter, look, frame, rect, scene, state, board);
         // What the real board does not show, when asked: fabrication and courtyards.
         for layer in [
             Layer::BFab,
@@ -360,7 +380,7 @@ fn draw_board(
                 paint_layer(painter, look, frame, rect, scene, layer, state.net);
             }
         }
-        picked_footprint(painter, look, frame, scene, doc);
+        picked_footprint(painter, look, frame, scene, state);
         return;
     }
     // The board's own surface, a step above the canvas.
@@ -394,7 +414,7 @@ fn draw_board(
             Prim::Tris(_) => {}
         }
     }
-    picked_footprint(painter, look, frame, scene, doc);
+    picked_footprint(painter, look, frame, scene, state);
 }
 
 /// One layer painted in its own colour: areas under, then the lines and discs over them.
@@ -459,10 +479,10 @@ fn picked_footprint(
     look: &Look,
     frame: &Frame,
     scene: &Scene,
-    doc: &Open,
+    state: &State,
 ) {
     let p = &look.palette;
-    if let Some(place) = doc.pcb.footprint.and_then(|i| scene.place_of(i)) {
+    if let Some(place) = state.footprint.and_then(|i| scene.place_of(i)) {
         let r = Rect::from_two_pos(frame.at(place.min), frame.at(place.max)).expand(4.0);
         painter.rect_stroke(
             r,

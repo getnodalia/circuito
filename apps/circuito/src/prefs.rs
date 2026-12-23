@@ -18,6 +18,7 @@ use nodalia_theme::engineering::chart;
 use nodalia_theme::engineering::preferences::pictures::{self as pics, Sheet as Paint, Side};
 use nodalia_theme::engineering::preferences::{self as prefs, Card, Cx, Page};
 use nodalia_theme::engineering::Look;
+use nodalia_theme::thumbs::{size_text, Thumbs};
 use nodalia_theme::{Accent, Mode};
 
 use crate::{canvas, drawing};
@@ -26,7 +27,7 @@ const ACCENT: Accent = Accent::Circuito;
 const SCALES: [u16; 6] = [80, 90, 100, 110, 125, 150];
 
 /// Draw Preferences in the room `ui` has. True when a setting changed.
-pub fn show(ui: &mut Ui, look: &Look, s: &mut Settings) -> bool {
+pub fn show(ui: &mut Ui, look: &Look, s: &mut Settings, thumbs: &mut Thumbs) -> bool {
     let interface = tr("Interface");
     let design = tr("Design");
     let program = tr("Program");
@@ -120,7 +121,7 @@ pub fn show(ui: &mut Ui, look: &Look, s: &mut Settings) -> bool {
             "canvas" => sheet_canvas(ui, cx, s),
             "board" => board(ui, cx, s),
             "simulation" => simulation(ui, cx, s),
-            "files" => files(ui, cx, s),
+            "files" => files(ui, cx, s, thumbs),
             _ => cx.switch(
                 ui,
                 tr("Check for updates when Circuito starts"),
@@ -631,7 +632,7 @@ fn simulation(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
     changed
 }
 
-fn files(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
+fn files(ui: &mut Ui, cx: &Cx, s: &mut Settings, thumbs: &mut Thumbs) -> bool {
     let mut changed = false;
     cx.section(ui, tr("Recent files"), |ui| {
         let mut limit = s.recent_limit;
@@ -661,6 +662,22 @@ fn files(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
         if cleared == Some(true) {
             s.recent.clear();
             changed = true;
+        }
+        changed |= cx.switch(
+            ui,
+            tr("Pictures of the recent files"),
+            tr("Home shows each schematic or board; made in the background and kept on disk"),
+            &mut s.recent_thumbnails,
+        );
+        let on_disk = trf(
+            "{} on disk; they are made again when needed",
+            &[&size_text(thumbs.cache_bytes())],
+        );
+        let deleted = cx.row(ui, tr("Delete the saved pictures"), &on_disk, |ui| {
+            ui.button(tr("Delete")).clicked()
+        });
+        if deleted == Some(true) {
+            thumbs.clear();
         }
     });
     changed
@@ -1001,6 +1018,9 @@ fn plot_preview(painter: &Painter, rect: Rect, look: &Look, s: &Settings) {
 
 #[cfg(test)]
 mod tests {
+    use std::path::Path;
+    use std::sync::Arc;
+
     use super::*;
 
     fn look() -> Look {
@@ -1013,6 +1033,8 @@ mod tests {
         let ctx = egui::Context::default();
         nodalia_theme::engineering::install_fonts(&ctx);
         let look = look();
+        let dir = tempfile::tempdir().unwrap();
+        let mut thumbs = Thumbs::in_dir(Some(dir.path().to_path_buf()), Arc::new(|_: &Path| None));
         for id in [
             "appearance",
             "panels",
@@ -1032,7 +1054,7 @@ mod tests {
                         ..prefs::State::default()
                     };
                     ui.data_mut(|d| d.insert_temp(Id::unique("circuito-preferences-state"), state));
-                    assert!(!show(ui, &look, &mut s), "{id}");
+                    assert!(!show(ui, &look, &mut s, &mut thumbs), "{id}");
                 });
                 assert!(out.shapes.len() > 20, "{id}");
                 out.textures_delta.clear();
