@@ -1522,6 +1522,39 @@ fn an_unknown_variant_lists_the_ones_there_are_and_a_deck_has_none() {
 }
 
 #[test]
+fn a_board_marked_do_not_populate_leaves_the_part_out_unless_the_variant_fits_it() {
+    let text = std::fs::read_to_string(example("demo-board.circuito-pcb")).unwrap();
+    let mut board = circuito_pcb::board::Board::from_json(&text).unwrap();
+    let r2 = board.footprints.iter_mut().find(|f| f.reference == "R2");
+    r2.expect("the demo board has an R2").dnp = true;
+    let dir = scratch("do-not-populate");
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("dnp.circuito-pcb");
+    std::fs::write(&file, board.to_json().unwrap()).unwrap();
+    let file = file.to_str().unwrap();
+    let listed = |csv: &str| csv.split([',', ' ', '\n']).any(|w| w == "R2");
+
+    let o = run(&["bom", file]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(!listed(&out(&o)), "{}", out(&o));
+    assert!(errtext(&o).contains("(R2)"), "{}", errtext(&o));
+
+    // The schematic does not overrule the board by staying silent; a variant that fits R2 does.
+    let text = std::fs::read_to_string(example("divider.circuito")).unwrap();
+    let mut v: serde_json::Value = serde_json::from_str(&text).unwrap();
+    v["variants"] = serde_json::json!([{"name": "Full", "changes": {"R2": {"fitted": true}}}]);
+    let sch = dir.join("full.circuito");
+    std::fs::write(&sch, v.to_string()).unwrap();
+    let sch = sch.to_str().unwrap();
+    let o = run(&["bom", file, "--schematic", sch]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(!listed(&out(&o)), "{}", out(&o));
+    let o = run(&["bom", file, "--schematic", sch, "--variant", "Full"]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(listed(&out(&o)), "{}", out(&o));
+}
+
+#[test]
 fn a_repeated_reference_is_a_warning_of_the_bom_not_a_refusal() {
     let text = std::fs::read_to_string(example("demo-board.circuito-pcb")).unwrap();
     let mut board = circuito_pcb::board::Board::from_json(&text).unwrap();

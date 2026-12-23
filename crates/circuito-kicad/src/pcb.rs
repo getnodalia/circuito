@@ -558,6 +558,7 @@ fn footprint(cx: &mut Ctx, item: &Node, in_library: bool) -> Result<Option<Footp
         texts: Vec::new(),
         exclude_from_bom: attr.contains(&"exclude_from_bom"),
         exclude_from_pos: attr.contains(&"exclude_from_pos_files"),
+        dnp: attr.contains(&"dnp"),
         joined: net_tie_groups(item),
     };
     for c in item.items().iter().skip(1) {

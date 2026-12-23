@@ -18,11 +18,11 @@
 //! with three decimals, for both sides: no mirroring correction is applied for bottom-side parts,
 //! so a fabricator whose machine expects another convention must convert. `Side` is `top` or
 //! `bottom`. By default only surface-mount footprints (at least one SMD pad and no through-hole
-//! pad) are listed, and footprints marked `exclude_from_pos` never are.
+//! pad) are listed, and footprints marked `exclude_from_pos` or `dnp` never are.
 //!
 //! # Bill of materials
 //!
-//! Footprints marked `exclude_from_bom` are left out. The rest are grouped by (value, package);
+//! Footprints marked `exclude_from_bom` or `dnp` are left out. The rest are grouped by (value, package);
 //! columns `Qty,Value,Package,References`, references in natural order separated by spaces, groups
 //! ordered by their first reference.
 
@@ -119,6 +119,8 @@ fn csv_field(s: &str) -> String {
 /// Footprints named in one note, and notes about repeated references, before the rest is counted.
 const MAX_NAMED: usize = 8;
 const MAX_REPEATED: usize = 20;
+/// Parts named in the note about what is not populated.
+const MAX_NOT_POPULATED: usize = 40;
 
 fn has_no_reference(fp: &Footprint) -> bool {
     fp.reference.trim().is_empty()
@@ -144,18 +146,25 @@ fn named(ids: &[u64]) -> String {
 }
 
 /// What the assembly files cannot say clearly about `board`: parts with a repeated or a missing
-/// reference designator, and artwork left out. Empty when every listed part has its own.
+/// reference designator, parts the board marks "do not populate", and artwork left out. Empty when
+/// every part is listed and has a reference of its own.
 /// Footprints excluded from both files are not looked at.
 #[must_use]
 pub fn reference_notes(board: &Board) -> Vec<String> {
     let mut by_ref: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
-    let (mut blank, mut artwork) = (Vec::new(), Vec::new());
+    let (mut blank, mut artwork, mut dnp) = (Vec::new(), Vec::new(), Vec::new());
     for f in &board.footprints {
         if f.exclude_from_bom && f.exclude_from_pos {
             continue;
         }
         if is_artwork(f) {
             artwork.push(f.id.0);
+        } else if f.dnp {
+            dnp.push(if has_no_reference(f) {
+                f.id.0.to_string()
+            } else {
+                f.reference.clone()
+            });
         } else if has_no_reference(f) {
             blank.push(f.id.0);
         } else {
@@ -181,6 +190,25 @@ pub fn reference_notes(board: &Board) -> Vec<String> {
             "{} more references are used by several footprints",
             repeated.len() - MAX_REPEATED
         ));
+    }
+    dnp.sort_by(|a, b| natural_cmp(a, b));
+    let mut names = dnp
+        .iter()
+        .take(MAX_NOT_POPULATED)
+        .map(String::as_str)
+        .collect::<Vec<_>>()
+        .join(", ");
+    if dnp.len() > MAX_NOT_POPULATED {
+        let _ = write!(names, " and {} more", dnp.len() - MAX_NOT_POPULATED);
+    }
+    match dnp.len() {
+        0 => {}
+        1 => notes.push(format!(
+            "1 part is marked \"do not populate\" ({names}); it is left out of the bill of materials, the positions and the solder paste"
+        )),
+        n => notes.push(format!(
+            "{n} parts are marked \"do not populate\" ({names}); they are left out of the bill of materials, the positions and the solder paste"
+        )),
     }
     match blank.len() {
         0 => {}
@@ -218,7 +246,9 @@ pub fn pick_and_place_csv(board: &Board, opts: &AssemblyOptions) -> Result<Strin
     let mut list: Vec<&Footprint> = board
         .footprints
         .iter()
-        .filter(|f| !f.exclude_from_pos && !is_artwork(f) && (!opts.smd_only || is_smd(f)))
+        .filter(|f| {
+            !f.exclude_from_pos && !f.dnp && !is_artwork(f) && (!opts.smd_only || is_smd(f))
+        })
         .collect();
     list.sort_by(|a, b| natural_cmp(&a.reference, &b.reference));
     let mut out = String::from("Ref,Value,Package,PosX,PosY,Rot,Side\n");
@@ -259,7 +289,7 @@ pub fn bom_lines(board: &Board) -> Result<Vec<BomLine>> {
     let fps: Vec<&Footprint> = board
         .footprints
         .iter()
-        .filter(|f| !f.exclude_from_bom && !is_artwork(f))
+        .filter(|f| !f.exclude_from_bom && !f.dnp && !is_artwork(f))
         .collect();
     let mut groups: BTreeMap<(&str, &str), (usize, Vec<String>)> = BTreeMap::new();
     for f in fps {
