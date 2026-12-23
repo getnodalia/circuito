@@ -9,7 +9,7 @@
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use super::point::Point;
-use super::region::Region;
+use super::region::{ring_area2, Region};
 use super::shape::{Core, Shape};
 use crate::units::Nm;
 
@@ -106,14 +106,87 @@ pub fn grown_rings(core: &Core, r: Nm, tol: Nm, outer: bool) -> Vec<Vec<Point>> 
     }
 }
 
-/// The region's own rings plus, when `r > 0`, a stadium along every edge: the region grown by `r`.
-pub fn region_rings(reg: &Region, r: Nm, tol: Nm, outer: bool) -> Vec<Vec<Point>> {
-    let mut rings = super::boolean::oriented_rings(std::slice::from_ref(reg));
-    if r > 0 {
-        for (a, b) in reg.edges() {
-            rings.push(stadium_ring(a, b, r, tol, outer));
+/// The side of a region's boundary a band runs along.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Side {
+    /// Outside the region: what growing it adds.
+    Outside,
+    /// Inside the region: what shrinking it takes away.
+    Inside,
+}
+
+/// Rings whose nonzero union is the band of width `r` along the region's boundary, on one side.
+///
+/// A point within `r` of the boundary has its nearest point either inside an edge, and so lies in
+/// that edge's strip, or at a corner that turns away from it, and so lies in that corner's sector.
+/// A strip an edge and a sector a corner are the whole band; a stadium along every edge is
+/// the same area, with some forty more edges for each that all cross their neighbours'.
+pub fn band_rings(reg: &Region, r: Nm, tol: Nm, side: Side, outer: bool) -> Vec<Vec<Point>> {
+    let mut out = Vec::new();
+    if r <= 0 {
+        return out;
+    }
+    let rf = r as f64;
+    // One more nanometre than the rounding of a strip's corners takes, or one less.
+    let reach = if outer { rf + 1.0 } else { (rf - 1.0).max(0.0) };
+    let step = TAU / sides(rf, tol as f64, outer) as f64;
+    // The region is on the left of its oriented rings.
+    let normal = match side {
+        Side::Outside => -FRAC_PI_2,
+        Side::Inside => FRAC_PI_2,
+    };
+    for ring in super::boolean::oriented_rings(std::slice::from_ref(reg)) {
+        let edges: Vec<(Point, Point, f64)> = ring
+            .iter()
+            .zip(ring.iter().cycle().skip(1))
+            .filter(|(a, b)| a != b)
+            .map(|(a, b)| {
+                let angle = ((b.y - a.y) as f64).atan2((b.x - a.x) as f64);
+                (*a, *b, angle + normal)
+            })
+            .collect();
+        for (&(a, b, n), &(_, _, next)) in edges.iter().zip(edges.iter().cycle().skip(1)) {
+            let (a1, b1) = (at(a, reach, n), at(b, reach, n));
+            out.push(match side {
+                Side::Outside => vec![a, a1, b1, b],
+                Side::Inside => vec![a, b, b1, a1],
+            });
+            // How far the boundary turns at `b`, in (-π, π]; a sector opens where it turns away.
+            let turn = -(-(next - n) + PI).rem_euclid(TAU) + PI;
+            let (start, open) = match side {
+                Side::Outside => (n, turn),
+                // Turning straight back opens both sides.
+                Side::Inside if turn >= PI => (n - turn, turn),
+                Side::Inside => (next, -turn),
+            };
+            if open <= 0.0 {
+                continue;
+            }
+            let k = (open / step).ceil().max(1.0);
+            let part = open / k;
+            let mut sector = vec![b, at(b, reach, start)];
+            for i in 0..k as usize {
+                if outer {
+                    let rv = reach / (part / 2.0).cos();
+                    sector.push(at(b, rv, start + (i as f64 + 0.5) * part));
+                } else if i > 0 {
+                    sector.push(at(b, reach, start + i as f64 * part));
+                }
+            }
+            // The corner of the next strip, or of this one: the same point it was given there.
+            sector.push(at(b, reach, if start == n { next } else { n }));
+            if ring_area2(&sector) > 0 {
+                out.push(sector);
+            }
         }
     }
+    out
+}
+
+/// The region's own rings plus, when `r > 0`, the band around it: the region grown by `r`.
+pub fn region_rings(reg: &Region, r: Nm, tol: Nm, outer: bool) -> Vec<Vec<Point>> {
+    let mut rings = super::boolean::oriented_rings(std::slice::from_ref(reg));
+    rings.extend(band_rings(reg, r, tol, Side::Outside, outer));
     rings
 }
 
@@ -130,7 +203,6 @@ pub fn shape_rings(shape: &Shape, extra: Nm, tol: Nm, outer: bool) -> Vec<Vec<Po
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::geom::region::ring_area2;
 
     #[test]
     fn polygons_bracket_the_circle() {
@@ -168,5 +240,59 @@ mod tests {
         );
         let inn = ring_area2(&stadium_ring(a, b, r, 2_000, false)) as f64 / 2.0;
         assert!(inn < exact && (exact - inn) / exact < 0.01);
+    }
+
+    /// The band of strips and sectors is the band of stadiums, on the side asked for, to within the
+    /// tolerance; and it takes a fraction of the edges.
+    #[test]
+    fn a_band_covers_what_stadiums_along_the_edges_cover() {
+        use crate::geom::boolean::{combine, combine_rings, oriented_rings, Op};
+        let mm = 1_000_000;
+        // A notch, a needle that turns nearly straight back, a rounded corner of short edges
+        // and a square hole.
+        let mut outer: Vec<Point> = [(0, 0), (9, 0), (9, 3), (6, 3), (6, 4), (9, 4)]
+            .map(|(x, y)| Point::new(x * mm, y * mm))
+            .to_vec();
+        outer.extend((0..=60).map(|k| {
+            let t = FRAC_PI_2 * k as f64 / 60.0;
+            Point::new(
+                7 * mm + (2e6 * t.cos()) as i64,
+                6 * mm + (2e6 * t.sin()) as i64,
+            )
+        }));
+        outer.extend([
+            Point::new(5 * mm, 8 * mm),
+            Point::new(5 * mm + 20_000, 12 * mm),
+            Point::new(5 * mm - 20_000, 8 * mm),
+            Point::new(0, 8 * mm),
+        ]);
+        let hole = [(2, 2), (4, 2), (4, 5), (2, 5)].map(|(x, y)| Point::new(x * mm, y * mm));
+        let reg = Region::new(outer, vec![hole.to_vec()]).unwrap();
+        let area = |rs: &[Region]| {
+            oriented_rings(rs)
+                .iter()
+                .map(|r| ring_area2(r) as f64 / 2e12)
+                .sum::<f64>()
+        };
+        let own = std::slice::from_ref(&reg);
+        let (r, tol) = (300_000, 2_000);
+        for (side, op, outer) in [
+            (Side::Outside, Op::Difference, true),
+            (Side::Outside, Op::Difference, false),
+            (Side::Inside, Op::Intersection, true),
+        ] {
+            let all: Vec<_> = reg
+                .edges()
+                .map(|(a, b)| stadium_ring(a, b, r, tol, outer))
+                .collect();
+            let strips = band_rings(&reg, r, tol, side, outer);
+            let count = |v: &[Vec<Point>]| v.iter().map(Vec::len).sum::<usize>();
+            assert!(count(&strips) * 3 < count(&all), "{}", count(&strips));
+            let want = combine(&combine_rings(&all, &[], Op::Union).unwrap(), own, op).unwrap();
+            let got = combine(&combine_rings(&strips, &[], Op::Union).unwrap(), own, op).unwrap();
+            let apart = area(&combine(&want, &got, Op::Xor).unwrap());
+            // Some 60 mm of boundary, at most the tolerance apart.
+            assert!(area(&want) > 10.0 && apart < 0.02, "{side:?}: {apart} mm2");
+        }
     }
 }

@@ -27,7 +27,7 @@ use crate::drc::items::{build_items, CopperKind, Item};
 use crate::drc::Rules;
 use crate::error::Result;
 use crate::geom::boolean::{combine, combine_rings, oriented_rings, Op};
-use crate::geom::offset::{region_rings, shape_rings, stadium_ring};
+use crate::geom::offset::{band_rings, region_rings, shape_rings, stadium_ring, Side};
 use crate::geom::point::{Point, Rect};
 use crate::geom::region::Region;
 use crate::geom::shape::Shape;
@@ -302,14 +302,12 @@ fn open(fill: &[Region], width: Nm, tol: Nm) -> Result<Vec<Region>> {
     let r = width.saturating_add(1) / 2;
     let erode: Vec<Vec<Point>> = fill
         .iter()
-        .flat_map(|reg| reg.edges())
-        .map(|(a, b)| stadium_ring(a, b, r, tol, true))
+        .flat_map(|reg| band_rings(reg, r, tol, Side::Inside, true))
         .collect();
     let eroded = combine_rings(&oriented_rings(fill), &erode, Op::Difference)?;
     let grow: Vec<Vec<Point>> = eroded
         .iter()
-        .flat_map(|reg| reg.edges())
-        .map(|(a, b)| stadium_ring(a, b, r, tol, false))
+        .flat_map(|reg| band_rings(reg, r, tol, Side::Outside, false))
         .collect();
     let opened = combine_rings(&oriented_rings(&eroded), &grow, Op::Union)?;
     combine(&opened, fill, Op::Intersection)

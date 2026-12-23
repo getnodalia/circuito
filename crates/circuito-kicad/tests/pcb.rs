@@ -403,3 +403,25 @@ fn real_world_shapes_are_kept_not_dropped() {
         PadShape::Custom { .. }
     ));
 }
+
+/// KiCad stores a pour with holes as one outline that runs into each hole and back along the same
+/// line. It was refused as an outline that touches itself, and the zone came in empty.
+#[test]
+fn a_stored_fill_that_runs_into_its_hole_and_back_keeps_the_hole() {
+    let plain = "(filled_polygon (layer \"B.Cu\") (pts (xy 1 1) (xy 49 1) (xy 49 29) (xy 1 29)))";
+    let slit = "(filled_polygon (layer \"B.Cu\") (pts (xy 1 1) (xy 49 1) (xy 49 29) (xy 1 29) \
+                (xy 1 15) (xy 20 15) (xy 20 20) (xy 30 20) (xy 30 10) (xy 20 10) (xy 20 15) (xy 1 15)))";
+    assert!(BOARD.contains(plain));
+    let got = import(&BOARD.replace(plain, slit), "slit.kicad_pcb").unwrap();
+    assert!(
+        !got.warnings.iter().any(|w| w.contains("stored zone fill")),
+        "{:?}",
+        got.warnings
+    );
+    let [fill] = got.board.zones[0].filled.as_slice() else {
+        panic!("{:?}", got.board.zones[0].filled);
+    };
+    assert_eq!(fill.holes.len(), 1);
+    // 48 by 28 mm less 10 by 10 mm, twice, in square nanometres.
+    assert_eq!(fill.area2(), 2 * (48 * 28 - 100) * 1_000_000_000_000);
+}
