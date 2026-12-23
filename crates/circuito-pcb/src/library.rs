@@ -280,6 +280,7 @@ pub fn build(
         // A bridged jumper and a net tie carry no part: no bill-of-materials line, no placement.
         exclude_from_bom: joined,
         exclude_from_pos: joined,
+        dnp: false,
         joined: if joined {
             vec![vec!["1".into(), "2".into()]]
         } else {

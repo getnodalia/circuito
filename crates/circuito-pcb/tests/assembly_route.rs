@@ -15,6 +15,7 @@ use circuito_pcb::assembly::{
 use circuito_pcb::board::*;
 use circuito_pcb::drc::{ClearanceTable, Rules, ViolationCode as C};
 use circuito_pcb::geom::Point;
+use circuito_pcb::gerber::{self, GerberOptions};
 use circuito_pcb::layer::{Layer, Side};
 use circuito_pcb::route::{connect, connector_points, ConnectorShape, ConnectorSpec};
 use circuito_pcb::units::MM;
@@ -122,6 +123,62 @@ fn pick_and_place_lists_smd_parts_exactly() {
     );
     assert!(all.contains("R1,4.7k,0603,9.000000,12.000000,0.000,top\n"));
     assert!(!all.contains("TP1"));
+}
+
+#[test]
+fn a_part_marked_do_not_populate_is_not_bought_placed_or_pasted_and_is_named() {
+    let mut b = assembly_board();
+    let paste = |b: &Board| {
+        let set = gerber::write_all(b, &GerberOptions::default()).unwrap();
+        let f = set
+            .files
+            .iter()
+            .find(|f| f.file_name.ends_with("F_Paste.gbr"));
+        f.map_or(0, |f| f.content.matches("D03*").count())
+    };
+    let before = paste(&b);
+    b.footprints
+        .iter_mut()
+        .find(|f| f.reference == "R2")
+        .unwrap()
+        .dnp = true;
+    let bom = bom_csv(&b).unwrap();
+    assert!(!bom.contains("R2"), "{bom}");
+    assert!(bom.contains("1,10k,0603,R10\n"), "{bom}");
+    let pos = pick_and_place_csv(&b, &AssemblyOptions::default()).unwrap();
+    assert!(!pos.contains("R2,"), "{pos}");
+    assert!(pos.contains("R10,"), "{pos}");
+    assert_eq!(paste(&b) + 1, before);
+    assert_eq!(
+        reference_notes(&b),
+        ["1 part is marked \"do not populate\" (R2); it is left out of the bill of materials, the positions and the solder paste"]
+    );
+    // The mark is kept in the board's own file, and a board without it reads and writes as before.
+    let text = b.to_json().unwrap();
+    assert_eq!(Board::from_json(&text).unwrap(), b);
+    assert_eq!(text.matches("\"dnp\"").count(), 1);
+}
+
+#[test]
+fn many_parts_not_populated_are_named_in_order_and_do_not_repeat_a_reference() {
+    let mut b = assembly_board();
+    for f in &mut b.footprints {
+        f.dnp = f.reference.starts_with('R');
+    }
+    // A second R1, fitted: only one of the two is bought, so there is nothing to tell apart.
+    part(
+        &mut b,
+        "R1",
+        "1k",
+        "0603",
+        p(9 * MM, 30 * MM),
+        Side::Front,
+        0,
+    );
+    assert_eq!(
+        reference_notes(&b),
+        ["3 parts are marked \"do not populate\" (R1, R2, R10); they are left out of the bill of materials, the positions and the solder paste"]
+    );
 }
 
 #[test]
