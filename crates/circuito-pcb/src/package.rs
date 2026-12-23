@@ -84,6 +84,7 @@ pub fn manufacturing(board: &Board) -> Result<ManufacturingSet> {
         .iter()
         .chain(&drills.warnings)
         .cloned()
+        .chain(assembly::reference_notes(board))
         .collect();
     Ok(ManufacturingSet { files, warnings })
 }
@@ -121,15 +122,20 @@ mod tests {
     }
 
     #[test]
-    fn a_board_with_a_repeated_reference_makes_nothing() {
+    fn a_board_with_a_repeated_reference_is_made_and_says_so() {
         let mut b = Board::from_json(include_str!("../../../examples/demo-board.circuito-pcb"))
             .expect("the demo board loads");
+        let plain = manufacturing(&b).expect("the demo board can be made");
         let first = b.footprints[0].reference.clone();
-        b.footprints[1].reference = first;
-        let e = manufacturing(&b).expect_err("two parts cannot share a reference");
+        b.footprints[1].reference = first.clone();
+        let set = manufacturing(&b).expect("a repeated reference does not stop the files");
+        assert_eq!(set.files.len(), plain.files.len());
         assert!(
-            e.to_string().contains("pick and place") || e.to_string().contains("bill"),
-            "{e}"
+            set.warnings
+                .iter()
+                .any(|w| w.contains(&format!("reference {first} is used by 2 footprints"))),
+            "{:?}",
+            set.warnings
         );
     }
 }

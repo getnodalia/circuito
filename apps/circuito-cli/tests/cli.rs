@@ -1522,6 +1522,23 @@ fn an_unknown_variant_lists_the_ones_there_are_and_a_deck_has_none() {
 }
 
 #[test]
+fn a_repeated_reference_is_a_warning_of_the_bom_not_a_refusal() {
+    let text = std::fs::read_to_string(example("demo-board.circuito-pcb")).unwrap();
+    let mut board = circuito_pcb::board::Board::from_json(&text).unwrap();
+    let first = board.footprints[0].reference.clone();
+    board.footprints[1].reference = first.clone();
+    let dir = scratch("repeated-reference");
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("twice.circuito-pcb");
+    std::fs::write(&file, board.to_json().unwrap()).unwrap();
+    let o = run(&["bom", file.to_str().unwrap()]);
+    assert_eq!(code(&o), 0, "{}", errtext(&o));
+    assert!(out(&o).starts_with("Qty,Value,Package,References\n"));
+    let said = format!("reference {first} is used by 2 footprints");
+    assert_eq!(errtext(&o).matches(&said).count(), 1, "{}", errtext(&o));
+}
+
+#[test]
 fn the_bom_follows_the_variant_and_the_gerbers_lose_the_paste() {
     let file = variant_schematic();
     let board = example("demo-board.circuito-pcb");

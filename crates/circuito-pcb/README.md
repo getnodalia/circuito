@@ -32,7 +32,7 @@ The entry points are `Board::new`, `Board::validate`, `Board::to_json` / `Board:
 `drc::run_drc(&board, &rules)` (with `Rules`, `CapabilityProfile::generic_2layer()` /
 `generic_4layer()`, `drc::check_profile`), `gerber::write_all` / `gerber::write_layer` /
 `gerber::read_gerber`, `excellon::write_drills` / `excellon::read_excellon`,
-`assembly::pick_and_place_csv` / `assembly::bom_csv` / `assembly::bom_lines`, and
+`assembly::pick_and_place_csv` / `assembly::bom_csv` / `assembly::bom_lines` / `assembly::reference_notes`, and
 `route::connector_points` / `route::connect`, and for editing `edit::*` (including `edit::place_footprint`,
 `add_net`, `set_pad_net`, `set_footprint_fields`) with the footprint library in `library` (`PACKAGES`,
 `package`, `build`: twelve nominal packages, not checked against datasheets). Errors are `PcbError`, which says what was wrong and

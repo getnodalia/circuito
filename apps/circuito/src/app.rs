@@ -89,7 +89,10 @@ enum Msg {
         folder: Option<PathBuf>,
     },
     /// The manufacturing files were written (the folder and how many), or could not be.
-    Exported(Result<(PathBuf, usize), String>),
+    Exported {
+        id: u64,
+        result: Result<ExportedFiles, String>,
+    },
     /// The pours of board `id` were filled for revision `rev` (the board with the fills), or could not be.
     ZonesFilled {
         id: u64,
@@ -109,6 +112,9 @@ enum Msg {
         report: Option<circuito_pcb::drc::DrcReport>,
     },
 }
+
+/// The folder of the manufacturing files, how many there are and what they had to say.
+type ExportedFiles = (PathBuf, usize, Vec<String>);
 
 pub struct App {
     pub settings: Settings,
@@ -601,9 +607,9 @@ impl App {
                         for f in &set.files {
                             document::write_atomically(&folder.join(&f.name), &f.content)?;
                         }
-                        Ok((folder, set.files.len()))
+                        Ok((folder, set.files.len(), set.warnings))
                     });
-                let _ = tx.send(Msg::Exported(result));
+                let _ = tx.send(Msg::Exported { id, result });
                 ctx.request_repaint();
             });
         if spawned.is_err() {
@@ -784,11 +790,21 @@ impl App {
                         self.export_manufacturing(id, folder);
                     }
                 }
-                Msg::Exported(result) => match result {
-                    Ok((folder, count)) => self.toast(trf(
-                        "{} files written to {}",
-                        &[&count.to_string(), &document::file_name(&folder)],
-                    )),
+                Msg::Exported { id, result } => match result {
+                    Ok((folder, count, notes)) => {
+                        let (count, folder) = (count.to_string(), document::file_name(&folder));
+                        self.toast(if notes.is_empty() {
+                            trf("{} files written to {}", &[&count, &folder])
+                        } else {
+                            trf(
+                                "{} files written to {}; {} notices to read in the board panel",
+                                &[&count, &folder, &notes.len().to_string()],
+                            )
+                        });
+                        if let Some(doc) = self.ws.docs_mut().iter_mut().find(|d| d.id == id) {
+                            doc.export_notes = notes;
+                        }
+                    }
                     Err(e) => self.toast(trf("Could not export: {}", &[&e])),
                 },
                 Msg::ZonesFilled { id, rev, result } => {

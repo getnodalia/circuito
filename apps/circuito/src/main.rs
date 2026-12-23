@@ -39,6 +39,7 @@ mod prefs;
 mod recent_thumbs;
 mod ribbon;
 mod splash;
+mod tree;
 mod ui;
 mod updates;
 mod widgets;

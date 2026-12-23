@@ -27,7 +27,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/circuito-editor-dark.png" width="100%" alt="Circuito in the dark theme with a common-emitter amplifier open: the parts list on the left, the schematic beside its circuit code, the properties of the selected transistor on the right and the operating point at the bottom">
+  <img src="docs/images/circuito-editor-dark.png" width="100%" alt="Circuito in the dark theme with a common-emitter amplifier open: the navigator with its parts and analyses on the left, the schematic beside its circuit code, the properties of the selected transistor on the right and the operating point at the bottom">
 </p>
 
 ---
