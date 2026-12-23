@@ -345,26 +345,10 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings, pen: 
     let painter = ui.painter_at(rect);
     painter.rect_filled(rect, layout::ISLAND_RADIUS, drawing::sheet(look));
     let size = (rect.width().max(1.0), rect.height().max(1.0));
-    let Some(sheet_name) = doc.current_sheet().map(|s| s.name.clone()) else {
+    if doc.current_sheet().is_none() {
         return out;
-    };
-    painter.text(
-        rect.right_top() + vec2(-14.0, 12.0),
-        egui::Align2::RIGHT_TOP,
-        sheet_name,
-        eng::caption(),
-        color(p.text_secondary),
-    );
-
-    if doc.fit_pending {
-        if let Some(bounds) = doc
-            .current_sheet()
-            .and_then(|s| geometry::sheet_bounds(&lib, s))
-        {
-            doc.view = View::fit(bounds, size, 56.0);
-        }
-        doc.fit_pending = false;
     }
+    doc.fit_view(size, |d| geometry::sheet_bounds(&lib, d.current_sheet()?));
 
     let (shift, space) = ui.input(|i| (i.modifiers.shift, i.key_down(Key::Space)));
     // Pan and zoom first, so what is drawn is where the pointer now is.
@@ -858,11 +842,23 @@ pub fn file_picture(painter: &egui::Painter, look: &Look, rect: Rect, schematic:
 
 /// A part's symbol drawn to fill `rect`, for the palette.
 pub fn thumbnail(painter: &egui::Painter, rect: Rect, lib_id: &str, ink: Color32, zigzag: bool) {
-    let Some(def) = Library::builtin().get(lib_id) else {
+    symbol(painter, rect, Library::builtin(), lib_id, ink, zigzag);
+}
+
+/// The symbol `lib_id` has in `lib`, drawn to fill `rect`.
+pub fn symbol(
+    painter: &egui::Painter,
+    rect: Rect,
+    lib: &Library,
+    lib_id: &str,
+    ink: Color32,
+    zigzag: bool,
+) {
+    let Some(def) = lib.get(lib_id) else {
         return;
     };
     let part = edit::new_part(def, &def.prefix, Point::new(0, 0));
-    let Some(bounds) = geometry::part_bounds(Library::builtin(), &part) else {
+    let Some(bounds) = geometry::part_bounds(lib, &part) else {
         return;
     };
     let size = (rect.width().max(1.0), rect.height().max(1.0));

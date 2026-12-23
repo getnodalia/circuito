@@ -77,12 +77,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings) -> Ou
         return out;
     };
 
-    if doc.fit_pending {
-        if let Some(bounds) = scene.bounds {
-            doc.view = View::fit(bounds, size, 48.0);
-        }
-        doc.fit_pending = false;
-    }
+    doc.fit_view(size, |_| scene.bounds);
     let tool = doc.pcb.tool;
     // Where a press began, read against the view as it was before this frame moved it.
     let before = Frame {
@@ -200,9 +195,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings) -> Ou
     draw_place(&painter, look, &frame, doc, hover_world);
     draw_findings(&painter, look, &frame, rect, doc);
 
-    painter.text(
-        rect.right_top() + vec2(-14.0, 12.0),
-        Align2::RIGHT_TOP,
+    let said = painter.layout_no_wrap(
         trf(
             "{} copper layers · {} footprints",
             &[
@@ -213,6 +206,13 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings) -> Ou
         eng::caption(),
         color(p.text_secondary),
     );
+    // On a plate of its own, so it reads over the board too.
+    let plate = Rect::from_min_size(
+        rect.right_top() + vec2(-said.size().x - 32.0, 12.0),
+        said.size() + vec2(20.0, 10.0),
+    );
+    painter.rect_filled(plate, plate.height() / 2.0, color(p.surface_panel));
+    painter.galley(plate.min + vec2(10.0, 5.0), said, color(p.text_secondary));
     crate::canvas::view_bar(ui, look, rect, &mut out.commands);
 
     if let Some(world) = hover_world {
