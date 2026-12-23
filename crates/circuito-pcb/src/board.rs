@@ -253,6 +253,10 @@ pub struct Footprint {
     pub exclude_from_bom: bool,
     #[serde(default)]
     pub exclude_from_pos: bool,
+    /// "Do not populate": the board has its place, but nobody buys it, puts it down or gives it
+    /// solder paste.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dnp: bool,
     /// Groups of pad numbers the part joins inside itself (a jumper, a net tie): the pads of one
     /// group are one terminal for connectivity and for the clearance between them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

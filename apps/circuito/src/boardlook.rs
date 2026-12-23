@@ -358,9 +358,9 @@ fn pad_block(fp: &Footprint) -> Option<Block> {
 }
 
 /// The body of footprint `index`, when it is a part on the top side (a part underneath is not
-/// seen from above).
+/// seen from above) and the board is made with it.
 fn body(index: usize, fp: &Footprint) -> Option<Body> {
-    if fp.side != Side::Front || fp.pads.is_empty() {
+    if fp.side != Side::Front || fp.pads.is_empty() || fp.dnp {
         return None;
     }
     let kind = Kind::of_reference(&fp.reference, &fp.value);
@@ -541,6 +541,13 @@ mod tests {
         // The body lies between the rows of pins: wide along them, short across.
         assert!(w > 2.4 && w < 3.2, "{w}");
         assert!(h > 1.0 && h < 1.8, "{h}");
+    }
+
+    #[test]
+    fn a_part_that_is_not_populated_shows_its_bare_pads() {
+        let mut fp = library::build("R_0603", 1, "R1", "x", Point::new(0, 0)).unwrap();
+        fp.dnp = true;
+        assert!(body(0, &fp).is_none());
     }
 
     #[test]

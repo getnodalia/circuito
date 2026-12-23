@@ -329,6 +329,9 @@ fn footprint_lines(out: &mut Out, board: &Board, fp: &Footprint) {
     if fp.exclude_from_pos {
         attr.push("exclude_from_pos_files");
     }
+    if fp.dnp {
+        attr.push("dnp");
+    }
     if !attr.is_empty() {
         out.line(2, &format!("(attr {})", attr.join(" ")));
     }

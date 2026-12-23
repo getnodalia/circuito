@@ -80,6 +80,8 @@ COMMANDS
            layer, Excellon drills, pick-and-place and bill of materials CSV. With --schematic
            the parts that file marks as not populated (by `dnp` or by --variant) are left out
            of the bill, the positions and the solder paste; copper and drills do not change.
+           Parts the board itself marks as not populated are left out too, unless the
+           variant fits them.
   bom      Print the bill of materials of a board (the same CSV), for a build when --schematic
            and --variant are given.
 
