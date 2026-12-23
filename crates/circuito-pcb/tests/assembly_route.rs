@@ -10,7 +10,7 @@
 
 mod common;
 use circuito_pcb::assembly::{
-    bom_csv, bom_lines, natural_cmp, pick_and_place_csv, AssemblyOptions,
+    bom_csv, bom_lines, natural_cmp, pick_and_place_csv, reference_notes, AssemblyOptions,
 };
 use circuito_pcb::board::*;
 use circuito_pcb::drc::{ClearanceTable, Rules, ViolationCode as C};
@@ -188,43 +188,121 @@ fn csv_is_safe_to_open_in_a_spreadsheet() {
 }
 
 #[test]
-fn missing_or_repeated_references_are_refused() {
+fn parts_with_a_repeated_reference_are_all_listed_and_named_in_a_note() {
     let mut b = base_board();
-    part(
+    let first = part(
         &mut b,
-        "",
+        "POLY",
         "1k",
-        "0603",
+        "P",
         p(10 * MM, 10 * MM),
         Side::Front,
         0,
     );
-    let e = pick_and_place_csv(&b, &AssemblyOptions::default())
-        .unwrap_err()
-        .to_string();
-    assert!(e.contains("no reference designator"), "{e}");
-    assert!(bom_csv(&b).is_err());
-    let mut b = base_board();
-    part(
+    let second = part(
         &mut b,
-        "R1",
+        "POLY",
         "1k",
-        "0603",
-        p(10 * MM, 10 * MM),
-        Side::Front,
-        0,
-    );
-    part(
-        &mut b,
-        "R1",
-        "1k",
-        "0603",
+        "P",
         p(20 * MM, 10 * MM),
         Side::Front,
         0,
     );
-    let e = bom_csv(&b).unwrap_err().to_string();
-    assert!(e.contains("reference R1 is used by footprints"), "{e}");
+    assert_eq!(
+        bom_csv(&b).unwrap(),
+        "Qty,Value,Package,References\n2,1k,P,POLY POLY\n"
+    );
+    let pos = pick_and_place_csv(&b, &AssemblyOptions::default()).unwrap();
+    assert_eq!(pos.matches("POLY,1k,P,").count(), 2, "{pos}");
+    assert_eq!(
+        reference_notes(&b),
+        [format!(
+            "reference POLY is used by 2 footprints ({}, {})",
+            first.0, second.0
+        )]
+    );
+}
+
+#[test]
+fn a_part_with_no_reference_is_listed_blank_and_named_in_a_note() {
+    let mut b = base_board();
+    part(
+        &mut b,
+        "R1",
+        "1k",
+        "0603",
+        p(5 * MM, 5 * MM),
+        Side::Front,
+        0,
+    );
+    let id = part(
+        &mut b,
+        " ",
+        "1k",
+        "0603",
+        p(10 * MM, 10 * MM),
+        Side::Front,
+        0,
+    );
+    assert!(bom_csv(&b).unwrap().ends_with("\n2,1k,0603,R1\n"));
+    let pos = pick_and_place_csv(&b, &AssemblyOptions::default()).unwrap();
+    assert!(pos.contains("\n,1k,0603,10.000000,"), "{pos}");
+    assert_eq!(
+        reference_notes(&b),
+        [format!(
+            "1 footprint has no reference designator ({}); it is listed without one",
+            id.0
+        )]
+    );
+}
+
+#[test]
+fn artwork_with_no_reference_and_no_pads_is_not_a_part() {
+    let mut b = base_board();
+    part(
+        &mut b,
+        "R1",
+        "1k",
+        "0603",
+        p(5 * MM, 5 * MM),
+        Side::Front,
+        0,
+    );
+    let id = footprint(&mut b, "", p(9 * MM, 9 * MM), Side::Front, Vec::new());
+    assert_eq!(
+        bom_csv(&b).unwrap(),
+        "Qty,Value,Package,References\n1,1k,0603,R1\n"
+    );
+    let every = AssemblyOptions {
+        smd_only: false,
+        ..AssemblyOptions::default()
+    };
+    assert_eq!(pick_and_place_csv(&b, &every).unwrap().lines().count(), 2);
+    assert_eq!(
+        reference_notes(&b),
+        [format!(
+            "1 footprint has no reference designator and no pads ({}); it is left out as artwork",
+            id.0
+        )]
+    );
+}
+
+#[test]
+fn footprints_left_out_of_both_files_need_no_note_and_long_lists_are_cut() {
+    let mut b = base_board();
+    for i in 0..30 {
+        part(&mut b, "X", "v", "P", p(i * MM, MM), Side::Front, 0);
+    }
+    let note = reference_notes(&b).join("\n");
+    assert!(
+        note.contains("30 footprints (") && note.contains(" and 22 more)"),
+        "{note}"
+    );
+    for f in &mut b.footprints {
+        f.exclude_from_bom = true;
+        f.exclude_from_pos = true;
+    }
+    assert!(reference_notes(&b).is_empty());
 }
 
 #[test]

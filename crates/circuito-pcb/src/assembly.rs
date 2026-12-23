@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Assembly outputs: the pick-and-place file and the bill of materials, as CSV.
 //!
-//! Both need every footprint they list to have a unique reference designator; a board where one
-//! is missing or repeated is refused with the offending footprint named. Fields are written as RFC
+//! Both list every part, whatever its reference designator: real boards repeat one (a row of
+//! identical test structures) or leave it out. [`reference_notes`] names those footprints, and a
+//! caller shows them, because the person who assembles the board cannot tell such parts apart. A
+//! footprint with no reference and no pads is artwork (a logo), not a part, and is left out. Fields are written as RFC
 //! 4180 CSV (quoted when they contain a comma, a quote or a line break, `\n` line ends). Text that
 //! a spreadsheet would run as a formula (a leading `=`, `+`, `-`, `@`, tab or carriage return) is
 //! written with a leading apostrophe, so opening the file never executes anything from a part
@@ -58,7 +60,8 @@ pub struct BomLine {
     pub quantity: usize,
     pub value: String,
     pub package: String,
-    /// In natural order (`R2` before `R10`).
+    /// In natural order (`R2` before `R10`). Parts without a reference are counted in `quantity`
+    /// and have no entry here.
     pub references: Vec<String>,
 }
 
@@ -113,23 +116,95 @@ fn csv_field(s: &str) -> String {
     }
 }
 
-fn check_refs<'a>(fps: impl Iterator<Item = &'a Footprint>) -> Result<()> {
-    let mut seen: BTreeMap<&str, u64> = BTreeMap::new();
-    for fp in fps {
-        if fp.reference.trim().is_empty() {
-            return Err(PcbError::Invalid(format!(
-                "footprint {} has no reference designator; assembly files need one on every part",
-                fp.id.0
-            )));
+/// Footprints named in one note, and notes about repeated references, before the rest is counted.
+const MAX_NAMED: usize = 8;
+const MAX_REPEATED: usize = 20;
+
+fn has_no_reference(fp: &Footprint) -> bool {
+    fp.reference.trim().is_empty()
+}
+
+/// Artwork: nothing to solder and nothing to call it by.
+fn is_artwork(fp: &Footprint) -> bool {
+    has_no_reference(fp) && fp.pads.is_empty()
+}
+
+/// `12, 15, 19 and 4 more`.
+fn named(ids: &[u64]) -> String {
+    let mut out = ids
+        .iter()
+        .take(MAX_NAMED)
+        .map(u64::to_string)
+        .collect::<Vec<_>>()
+        .join(", ");
+    if ids.len() > MAX_NAMED {
+        let _ = write!(out, " and {} more", ids.len() - MAX_NAMED);
+    }
+    out
+}
+
+/// What the assembly files cannot say clearly about `board`: parts with a repeated or a missing
+/// reference designator, and artwork left out. Empty when every listed part has its own.
+/// Footprints excluded from both files are not looked at.
+#[must_use]
+pub fn reference_notes(board: &Board) -> Vec<String> {
+    let mut by_ref: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
+    let (mut blank, mut artwork) = (Vec::new(), Vec::new());
+    for f in &board.footprints {
+        if f.exclude_from_bom && f.exclude_from_pos {
+            continue;
         }
-        if let Some(prev) = seen.insert(fp.reference.as_str(), fp.id.0) {
-            return Err(PcbError::Invalid(format!(
-                "reference {} is used by footprints {prev} and {}",
-                fp.reference, fp.id.0
-            )));
+        if is_artwork(f) {
+            artwork.push(f.id.0);
+        } else if has_no_reference(f) {
+            blank.push(f.id.0);
+        } else {
+            by_ref.entry(&f.reference).or_default().push(f.id.0);
         }
     }
-    Ok(())
+    let mut repeated: Vec<(&str, Vec<u64>)> =
+        by_ref.into_iter().filter(|(_, v)| v.len() > 1).collect();
+    repeated.sort_by(|a, b| natural_cmp(a.0, b.0));
+    let mut notes: Vec<String> = repeated
+        .iter()
+        .take(MAX_REPEATED)
+        .map(|(r, ids)| {
+            format!(
+                "reference {r} is used by {} footprints ({})",
+                ids.len(),
+                named(ids)
+            )
+        })
+        .collect();
+    if repeated.len() > MAX_REPEATED {
+        notes.push(format!(
+            "{} more references are used by several footprints",
+            repeated.len() - MAX_REPEATED
+        ));
+    }
+    match blank.len() {
+        0 => {}
+        1 => notes.push(format!(
+            "1 footprint has no reference designator ({}); it is listed without one",
+            named(&blank)
+        )),
+        n => notes.push(format!(
+            "{n} footprints have no reference designator ({}); they are listed without one",
+            named(&blank)
+        )),
+    }
+    match artwork.len() {
+        0 => {}
+        1 => notes.push(format!(
+            "1 footprint has no reference designator and no pads ({}); it is left out as artwork",
+            named(&artwork)
+        )),
+        n => notes.push(format!(
+            "{n} footprints have no reference designator and no pads ({}); they are left out as artwork",
+            named(&artwork)
+        )),
+    }
+    notes
 }
 
 fn is_smd(fp: &Footprint) -> bool {
@@ -143,9 +218,8 @@ pub fn pick_and_place_csv(board: &Board, opts: &AssemblyOptions) -> Result<Strin
     let mut list: Vec<&Footprint> = board
         .footprints
         .iter()
-        .filter(|f| !f.exclude_from_pos && (!opts.smd_only || is_smd(f)))
+        .filter(|f| !f.exclude_from_pos && !is_artwork(f) && (!opts.smd_only || is_smd(f)))
         .collect();
-    check_refs(list.iter().copied())?;
     list.sort_by(|a, b| natural_cmp(&a.reference, &b.reference));
     let mut out = String::from("Ref,Value,Package,PosX,PosY,Rot,Side\n");
     for f in list {
@@ -163,7 +237,7 @@ pub fn pick_and_place_csv(board: &Board, opts: &AssemblyOptions) -> Result<Strin
         let _ = writeln!(
             out,
             "{},{},{},{},{},{},{}",
-            csv_field(&f.reference),
+            csv_field(f.reference.trim()),
             csv_field(&f.value),
             csv_field(&f.package),
             format_mm(x),
@@ -185,22 +259,24 @@ pub fn bom_lines(board: &Board) -> Result<Vec<BomLine>> {
     let fps: Vec<&Footprint> = board
         .footprints
         .iter()
-        .filter(|f| !f.exclude_from_bom)
+        .filter(|f| !f.exclude_from_bom && !is_artwork(f))
         .collect();
-    check_refs(fps.iter().copied())?;
-    let mut groups: BTreeMap<(&str, &str), Vec<String>> = BTreeMap::new();
+    let mut groups: BTreeMap<(&str, &str), (usize, Vec<String>)> = BTreeMap::new();
     for f in fps {
-        groups
+        let (quantity, refs) = groups
             .entry((f.value.as_str(), f.package.as_str()))
-            .or_default()
-            .push(f.reference.clone());
+            .or_default();
+        *quantity += 1;
+        if !has_no_reference(f) {
+            refs.push(f.reference.clone());
+        }
     }
     let mut lines: Vec<BomLine> = groups
         .into_iter()
-        .map(|((value, package), mut refs)| {
+        .map(|((value, package), (quantity, mut refs))| {
             refs.sort_by(|a, b| natural_cmp(a, b));
             BomLine {
-                quantity: refs.len(),
+                quantity,
                 value: value.to_string(),
                 package: package.to_string(),
                 references: refs,

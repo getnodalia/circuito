@@ -6,8 +6,10 @@ use circuito_app::commands::Cmd;
 use circuito_app::document::Kind;
 use circuito_app::editing::Action;
 use circuito_app::i18n::{tr, trf};
+use circuito_app::parts;
 use circuito_app::workspace::Open;
 use circuito_core::edit::Item;
+use circuito_core::library::Library;
 use circuito_core::schematic::LabelScope;
 use egui::{Id, Key, RichText, Ui};
 use nodalia_theme::engineering::{self as eng_ui, Look};
@@ -228,7 +230,16 @@ fn part(
     };
     let lib = doc.library();
     let def = lib.get(&p.lib_id);
-    let name = def.map_or_else(|| p.lib_id.clone(), |d| d.name.to_string());
+    // A symbol of the document's own may use the id of one of ours, with a name of its own.
+    let ours = def
+        .zip(Library::builtin().get(&p.lib_id))
+        .filter(|(d, own)| d.name == own.name)
+        .and_then(|_| parts::name_of(&p.lib_id));
+    let name = match (ours, def) {
+        (Some(name), _) => name.to_owned(),
+        (None, Some(d)) => d.name.to_string(),
+        (None, None) => p.lib_id.clone(),
+    };
     eng_ui::panel_header(ui, look, &p.refdes, |ui| {
         ui.label(caption(look, name));
     });
