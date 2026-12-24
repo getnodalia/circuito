@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! The app icon: Gustav Kirchhoff, whose circuit laws every simulator here rests on, from a
-//! 19th-century photograph (Smithsonian Libraries, public domain), in black and white on
-//! Circuito's rose copper, `#C06A4F`. The PNGs are `assets/icons/hicolor/*/apps/`; the same pixels are
-//! the window icon, the logo in the title bar and the mark on the About page.
+//! The official app icon: the face of Gustav Kirchhoff, drawn
+//! by Nodalia in nodalia-design (`packages/app-icon`). The PNGs are
+//! `assets/icons/hicolor/*/apps/`; the same pixels are the logo in the title bar and the mark on the
+//! About page. The window shows the drawing the person picked in Preferences (`nodalia-app-icon`).
 
 /// The logo's size in pixels.
 pub const SMALL: usize = 128;

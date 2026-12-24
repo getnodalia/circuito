@@ -233,6 +233,18 @@ fn appearance(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
         );
         changed |= choose(picked, &[false, true], &mut s.high_contrast);
     });
+    if nodalia_app_icon::installed(ui.ctx()) {
+        let code = i18n::code();
+        let title = nodalia_app_icon::texts(code).title;
+        cx.block(ui, title, |ui| {
+            let ink = nodalia_theme::for_egui::color(cx.look().palette.text_primary);
+            let font = nodalia_theme::engineering::panel_title();
+            ui.add_space(18.0);
+            ui.label(egui::RichText::new(title).font(font).color(ink));
+            ui.add_space(6.0);
+            nodalia_app_icon::preferences(ui, code);
+        });
+    }
     cx.section(ui, tr("Window"), |ui| {
         let drawn = SCALES.map(|p| pics::interface_size(f32::from(p) / 100.0));
         let names = SCALES.map(|p| format!("{p} %"));

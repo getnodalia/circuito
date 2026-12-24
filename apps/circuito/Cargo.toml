@@ -33,6 +33,7 @@ nodalia-assistant.workspace = true
 nodalia-caption.workspace = true
 nodalia-open.workspace = true
 nodalia-region.workspace = true
+nodalia-app-icon.workspace = true
 nodalia-splash.workspace = true
 nodalia-theme.workspace = true
 nodalia-update.workspace = true

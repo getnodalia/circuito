@@ -103,13 +103,12 @@ fn main() -> ExitCode {
             .with_min_inner_size([860.0, 560.0]),
         ndl_controls,
     );
-    if let Some((width, height, rgba)) = circuito_app::icon::rgba(circuito_app::icon::LARGE) {
-        viewport = viewport.with_icon(egui::IconData {
-            rgba,
-            width: u32::try_from(width).unwrap_or(0),
-            height: u32::try_from(height).unwrap_or(0),
-        });
-    }
+    // The drawing the person chose in Preferences; the official one until they do.
+    let icon = nodalia_app_icon::Chooser::load(
+        &nodalia_app_icon::apps::CIRCUITO,
+        Settings::file().and_then(|f| f.parent().map(PathBuf::from)),
+    );
+    viewport = viewport.with_icon(icon.window_icon());
     let options = eframe::NativeOptions {
         viewport,
         ..Default::default()
@@ -118,6 +117,9 @@ fn main() -> ExitCode {
         circuito_app::NAME,
         options,
         Box::new(move |cc| {
+            if let Err(e) = icon.install(&cc.egui_ctx) {
+                tracing::warn!("the app icon was not shown in the system: {e}");
+            }
             // The window appears with this first frame, so the app itself is built behind the banner.
             let banner = splash::banner(&cc.egui_ctx, &settings);
             let boot = nodalia_splash::Boot::start(
