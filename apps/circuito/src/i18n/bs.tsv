@@ -1,0 +1,726 @@
+(no net)	(bez mreže)
+A DC sweep needs a voltage source.	Analiza jednosmjerne struje zahtijeva izvor napona.
+A SPICE deck has no drawing to edit.	SPICE datoteka nema crtež za uređivanje.
+A coarser grid	Grublja mreža
+A colour for each	Boja za svaki
+A finer grid	Finija mreža
+A grid behind the schematic and the board	Mreža iza šeme i ploče
+A name cannot be empty	Ime ne smije biti prazno
+A parenthesis or quote is not closed	Zagrada ili navodnik nisu zatvoreni
+A resonance at 5 kHz	Rezonanca na 5 kHz
+A rule that is switched off reports nothing.	Pravilo koje je isključeno ne prijavljuje ništa.
+A variant called {} already exists	Varijanta pod nazivom {} već postoji
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	Varijanta je druga verzija ovog kola: izostavlja neke dijelove ili im daje druge vrijednosti. Simulacija, provjera pravila i lista mreža prate izabranu. Izaberite dio da kažete šta varijanta radi s njim.
+A wire is one conductor. Its ends join what they touch.	Žica je jedan provodnik. Krajevi se spajaju s onim što dodirnu.
+AC sweep	Analiza naizmjenične struje
+AI assistant	AI asistent
+AI provider, model and API key	AI pružatelj, model i API ključ
+About Circuito	O programu Circuito
+Acute angle	Oštar ugao
+Add a DC sweep	Dodaj analizu jednosmjerne struje
+Add a footprint	Dodaj footprint
+Add a frequency sweep	Dodaj analizu frekvencije
+Add a transient	Dodaj prijelazni proces
+Add a variant	Dodaj varijantu
+Add an analysis	Dodaj analizu
+Add an operating point	Dodaj radnu tačku
+An empty sheet	Prazan list
+Analog and switching	Analogno i prekidačko
+Analyses	Analize
+Analyses run on a worker thread, so the window stays responsive.	Analize se izvršavaju u posebnoj niti, pa prozor ostaje osjetljiv.
+Animated	Animirano
+Another part is already called {}	Drugi dio već se zove {}
+Any angle	Bilo koji ugao
+Appearance	Izgled
+Application	Aplikacija
+Apply	Primijeni
+Around	Oko
+Arrange	Poredaj
+As drawn	Kako je nacrtano
+As it is made	Kako je izrađeno
+At 45 degrees	Pod 45 stepeni
+Back to circuit	Nazad na kolo
+Beside each part	Pored svakog dijela
+Black	Crna
+Blue	Plava
+Board	Tabla
+Board colour	Boja ploče
+Board edge	Ivica ploče
+Boards open as	Ploče se otvaraju kao
+Bottom	Dolje
+Bottom adhesive	Donje ljepilo
+Bottom copper	Donji bakar
+Bottom courtyards	Donja dvorišta
+Bottom fabrication	Donja fabrikacija
+Bottom paste	Donja pasta
+Bottom silkscreen	Donja sitotiska
+Bottom solder mask	Donja maska za lemljenje
+Cancel	Otkaži
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	Ne može se utvrditi vrsta dijela `{}`; napišite ga kao `{}:KIND`, na primjer `{}:R`
+Capacitor	Kondenzator
+Capacitor 0402	Kondenzator 0402
+Capacitor 0603	Kondenzator 0603
+Capacitor 0805	Kondenzator 0805
+Change a variant	Promijeni varijantu
+Change layer with a via	Promijeni sloj preko prolaza
+Change the board	Promijeni ploču
+Change the circuit	Promijeni kolo
+Check for updates when Circuito starts	Provjeri ažuriranja kada se Circuito pokrene
+Check for updates…	Provjeri ažuriranja…
+Check the rules	Provjeri pravila
+Checking…	Provjera…
+Checks	Provjere
+Circuit	Kolo
+Circuit as code	Kolo kao kod
+Circuito's banner while the window gets ready	Baner Circuita dok se prozor priprema
+Circuits you open appear here.	Kola koja otvorite pojavljuju se ovdje.
+Circuits, boards, KiCad files and SPICE decks	Kola, ploče, KiCad datoteke i SPICE opisi
+Class	Klasa
+Clear	Obriši
+Clearance	Razmak
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Kliknite sloj da ga prikažete ili sakrijete. Desni klik na bakarni sloj prikazuje samo taj.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Kliknite podlošku, prolaz ili stazu da počnete; kliknite ponovo da položite svaki krak, a na bakar iste mreže da završite. / okreće koljeno, Shift+V mijenja sloj, Esc pušta.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Kliknite dio na crtežu da ga uredite, ili izaberite jedan s liste lijevo i kliknite da ga postavite.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Kliknite bakar da upalite njegovu mrežu, ili footprint da ga izaberete. Prevucite footprint da ga pomjerite, R ga okreće, Delete uklanja. Prevucite praznu ploču da je pomjerate, točkić za zumiranje.
+Click one to show it or hide it	Kliknite na jedan da ga prikažete ili sakrijete
+Click to place.	Kliknite za postavljanje.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Kliknite da spustite footprint; prilijepi se za mrežu i sljedeći klik postavlja još jedan. Izaberite kućište u listi Footprints, spojite njegove podloške u panelu desno, Esc prekida.
+Close	Zatvori
+Close circuit	Zatvori kolo
+Close, minimise and maximise	Zatvori, minimiziraj i maksimiziraj
+Coarse	Grubo
+Code	Kod
+Comments	Komentari
+Contrast	Kontrast
+Copper layers	Bakarni slojevi
+Copper pours	Bakarne površine
+Copper to board edge	Bakar do ivice ploče
+Copper too close to a pour	Bakar previše blizu punjenja
+Copper too close to the edge	Bakar previše blizu ivice
+Copy	Kopiraj
+Could not export: {}	Nije moguće izvesti: {}
+Could not open the file dialog.	Nije moguće otvoriti dijalog za datoteke.
+Could not open {}: {}	Nije moguće otvoriti {}: {}
+Could not save {}: {}	Nije moguće sačuvati {}: {}
+Could not start filling the pours.	Nije moguće započeti popunjavanje bakarnih površina.
+Could not start saving.	Nije moguće započeti čuvanje.
+Could not start the export.	Nije moguće započeti izvoz.
+Could not start the search.	Nije moguće započeti pretragu.
+Courtyards must not overlap	Dvorišta ne smiju da se preklapaju
+Courtyards overlap	Dvorišta se preklapaju
+Crosses	Ukrštanja
+Crossings	Križanja
+Current	Struja
+Current gain	Strujno pojačanje
+Current source	Strujni izvor
+Current source with no return path	Strujni izvor bez povratne putanje
+Currents	Struje
+Cut	Izreži
+DC point	Tačka jednosmjerne struje
+DC sweep	Analiza jednosmjerne struje
+Dangling track	Viseća staza
+Dark	Tamna
+Delete	Obriši
+Delete the saved pictures	Izbriši sačuvane slike
+Delete the track	Obriši stazu
+Design	Dizajn
+Design a 5 V supply from a 12 V input with a Zener and a transistor	Projektuj napajanje od 5 V iz ulaza od 12 V sa zener diodom i tranzistorom
+Design rules	Pravila dizajna
+Design rules check	Provjera pravila dizajna
+Design rules…	Pravila dizajna…
+Diode	Dioda
+Discard	Odbaci
+Dots	Tačke
+Drag a part from the list on the left, or write the circuit in the code pane.	Prevucite dio s liste lijevo ili napišite kolo u panelu s kodom.
+Draw	Crtaj
+Draw a 1 kHz low-pass filter with an op-amp and check its response	Nacrtaj niskopropusni filter od 1 kHz s operacionim pojačalom i provjeri njegov odziv
+Draw a circuit	Nacrtaj kolo
+Draw the circuit {}	Nacrtaj kolo {}
+Draw wires	Crtaj žice
+Draw, check and simulate	Crtaj, provjeri i simuliraj
+Drawings	Crteži
+Drill	Bušenje
+Drill drawing	Crtež bušenja
+Drill too small	Rupa je premala
+Duplicate	Dupliciraj
+Edit	Uredi
+Elbow	Koljeno
+Empties the list; the files stay where they are	Prazni listu; datoteke ostaju tamo gdje jesu
+Empty two-layer board	Prazna ploča s dva sloja
+Engineering notes 1	Inženjerske bilješke 1
+Engineering notes 2	Inženjerske bilješke 2
+Enlarge the via to {} mm	Uvećaj prolaz na {} mm
+Error	Greška
+Every sheet	Svaki list
+Export	Izvoz
+Export manufacturing files…	Izvezi fajlove za proizvodnju…
+File	Datoteka
+Files	Datoteke
+Fill the pours	Popuni bakarne površine
+Fill the pours again when the board is edited	Ponovo popuni bakarne površine kada se ploča uređuje
+Filter commands…	Filtriraj komande…
+Filter footprints	Filtriraj footprinte
+Filter nets	Filtriraj mreže
+Finding	Nalaz
+Findings	Nalazi
+Fine	Fina
+Fit to window	Uklopi u prozor
+Fitted	Uklopljeno
+Fix the problems in the code first.	Prvo ispravite probleme u kodu.
+Footprint	Footprint
+Footprints	Footprinti
+Forget the recent files	Zaboravi nedavne datoteke
+Frequency and step	Frekvencija i korak
+Frequency sweep	Analiza frekvencije
+Fuse	Osigurač
+Gain	Pojačanje
+Go	Idi
+Going on on {}	Nastavlja se na {}
+Green	Zelena
+Grid	Mreža
+Grid and zoom	Mreža i zumiranje
+Grid behind the plots	Mreža iza grafikona
+Grid spacing	Razmak mreže
+Grid style	Stil mreže
+Ground	Uzemljenje
+Heavy	Teško
+Hide the results panel	Sakrij panel s rezultatima
+High contrast	Visok kontrast
+Hole to hole	Rupa do rupe
+Holes too close	Rupe su previše blizu
+Home	Početna
+Home shows each schematic or board; made in the background and kept on disk	Početna prikazuje svaku shemu ili ploču; pravi se u pozadini i čuva na disku
+How a board looks and how its tracks are laid. Applies to open boards too.	Kako ploča izgleda i kako su njene staze položene. Vrijedi i za otvorene ploče.
+How a circuit is drawn. The sample above the settings follows them.	Kako se kolo crta. Primjer iznad postavki prati ih.
+How close together its marks are drawn	Koliko su njene oznake međusobno blizu
+How far one step of the wheel goes	Koliko ide jedan korak točkića
+How many circuits Home and File > Open recent list	Koliko kola ima lista Početna i Datoteka > Nedavno otvoreno
+IC DIP-8 (7.62 mm)	IC DIP-8 (7.62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1.27 mm)
+Icon: original work.	Ikona: originalan rad.
+In step with the drawing	U skladu s crtežom
+In this variant	U ovoj varijanti
+Inductor	Induktor
+Inner copper {}	Unutrašnji bakar {}
+Input nothing drives	Ulaz koji ništa ne pokreće
+Interface	Interfejs
+Interface size	Veličina sučelja
+Invalid value	Nevažeća vrijednost
+It can still be changed for each board in its Layers panel	Može se mijenjati za svaku ploču u njenom panelu Slojevi
+It was changed after the assistant worked on it, so it stays as it is.	Promijenjeno je nakon što je asistent radio na njemu, pa ostaje kako jeste.
+Jumper	Džampér
+Junction joins nothing	Čvor ne povezuje ništa
+Junctions	Spojevi
+Keyboard shortcuts	Prečice na tastaturi
+KiCad board	KiCad ploča
+Kind	Vrsta
+LED	LED
+Label	Oznaka
+Label on several wires	Oznaka na više žica
+Label touches nothing	Oznaka ne dodiruje ništa
+Labels with the same name on a sheet are one net.	Oznake istog imena na listu čine jednu mrežu.
+Language	Jezik
+Large	Veliko
+Lay the track again round what is in the way	Ponovo provedi stazu oko prepreke
+Layer	Sloj
+Layers	Slojevi
+Layers, nets and findings	Slojevi, mreže i nalazi
+Length	Dužina
+Light	Svijetla
+Light paper in a dark window, or the other way round	Svijetao papir u tamnom prozoru ili obrnuto
+Light weight	Tanka linija
+Light, dark or the desktop's own	Svijetlo, tamno ili kako je na radnoj površini
+Like the window	Kao prozor
+Limits	Granice
+Line weight	Debljina linije
+Line {}: {}	Red {}: {}
+Lines	Linije
+Lines at the marks of both axes	Linije na oznakama obje ose
+Look	Izgled
+Look at the screen	Pogledajte ekran
+Look through the parts and footprints	Pregledaj dijelove i otiske
+Looks for a new release in the background	Traži novo izdanje u pozadini
+Lower the rule to {} mm	Spusti pravilo na {} mm
+Main menu	Glavni meni
+Make the board	Izradi ploču
+Make the board of this circuit with a ground pour and route it	Napravi ploču ovog kola s uzemljenom bakarnom površinom i postavi staze
+Manufacturing	Proizvodnja
+Margin	Margina
+Mask bridge too thin	Most maske je pretanak
+Mask sliver	Sitna traka maske
+Maximize	Maksimiziraj
+Measured	Izmjereno
+Medium	Srednje
+Minimize	Minimiziraj
+Minimum annular ring	Najmanji anularni prsten
+Minimum drill	Najmanja bušotina
+Minimum mask web	Najmanji most maske
+Minimum silkscreen width	Najmanja širina sitotiske
+Minimum track width	Najmanja širina staze
+Minimum via diameter	Najmanji prečnik prolaza
+Minimum via drill	Najmanja bušotina prolaza
+Mirror	Ogledalo
+Mirror left to right	Ogledalo lijevo-desno
+Mirror top to bottom	Ogledalo gore-dolje
+Model	Model
+Modules	Moduli
+Mouse wheel	Točkić miša
+Move tracks in the way aside	Pomjeri staze koje smetaju u stranu
+Movement	Kretanje
+Moves other tracks	Pomjera ostale staze
+N-channel MOSFET	N-kanalni MOSFET
+NPN transistor	NPN tranzistor
+Name	Ime
+Navigator	Navigator
+Net	Mreža
+Net label	Oznaka mreže
+Net tie	Spoj mreže
+Net tie, two pads	Spoj mreže, dvije podloške
+Net with a single pin	Mreža s jednim pinom
+Net with two names	Mreža s dva imena
+Net {}	Mreža {}
+Netlist	Lista mreža
+Nets	Mreže
+New board	Nova ploča
+New circuit	Novo kolo
+New net	Nova mreža
+New variant name	Novo ime varijante
+New versions of Circuito.	Nove verzije Circuita.
+Next	Sljedeće
+Next circuit	Sljedeće kolo
+Next finding	Sljedeći nalaz
+No	Ne
+No DC path to ground	Nema DC putanje do uzemljenja
+No board outline	Nema obrisa ploče
+No circuit	Nema kola
+No circuit is open.	Nijedno kolo nije otvoreno.
+No command matches.	Nijedna komanda ne odgovara.
+No findings. The design rules check passed.	Nema nalaza. Provjera pravila dizajna je prošla.
+No findings. The rules check passed.	Nema nalaza. Provjera pravila je prošla.
+No footprint matches.	Nijedan footprint ne odgovara.
+No ground reference	Nema referentnog uzemljenja
+No net matches.	Nijedna mreža ne odgovara.
+No part matches.	Nijedan dio ne odgovara.
+No poles or zeros.	Nema polova ni nula.
+No setting matches	Nijedna postavka ne odgovara
+No-connect	Bez veze
+No-connect flag not on a pin	Oznaka bez veze nije na pinu
+Noise	Šum
+Noise current	Struja šuma
+Noise voltage	Napon šuma
+Normal	Normalno
+Not run yet. Press Run (F5).	Još nije pokrenuto. Pritisnite Pokreni (F5).
+Note	Bilješka
+Nothing to plot: every signal is hidden.	Nema šta iscrtati: svi signali su skriveni.
+Nothing to redo.	Nema šta ponoviti.
+Nothing to undo.	Nema šta poništiti.
+Notices	Obavještenja
+Of references, values and net names	Referenci, vrijednosti i naziva mreža
+Of the curves of voltages and currents	Krivih napona i struja
+Of the wires and of the symbols	Žica i simbola
+Off, Circuito starts with a new circuit	Ako je isključeno, Circuito počinje s novim kolom
+Only drawn circuits can be saved here.	Ovdje se mogu čuvati samo nacrtana kola.
+Op-amp	Operacioni pojačavač
+Op-amp with supply pins	Operacioni pojačavač s naponskim pinovima
+Open	Otvori
+Open a SPICE deck	Otvori SPICE datoteku
+Open a board to export its manufacturing files.	Otvorite ploču da izvezete njene fajlove za proizvodnju.
+Open a circuit	Otvori kolo
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Otvorite i provjerite šeme, pa ih simulirajte: radna tačka, naizmjenična struja, prelazni režim i DC sweep.
+Open on Home	Otvori na početnoj
+Open the results when an analysis runs	Otvori rezultate kada se pokrene analiza
+Open…	Otvori…
+Operating point	Radna tačka
+Operating point and sweep	Radna tačka i sweep
+Outside the board	Van ploče
+P-channel MOSFET	P-kanalni MOSFET
+PCB layout	Raspored štampane ploče
+PNP transistor	PNP tranzistor
+Package	Paket
+Pad	Podloška
+Pad in a keep-out	Podloška u zabranjenoj zoni
+Pad nets	Mreže podloški
+Pad ring too thin	Prsten podloške je pretanak
+Pad to pad	Podloška do podloške
+Pad to via	Podloška do prolaza
+Pad too close to a via	Podloška previše blizu prolaza
+Pad {}	Podloška {}
+Pads	Podloške
+Pads too close	Podloške previše blizu
+Panels	Paneli
+Paper	Papir
+Part left out of the netlist	Dio ispao iz liste mreža
+Part of Nodalia · Engineering	Dio Nodalia · Inženjering
+Part without a value	Dio bez vrijednosti
+Parts	Dijelovi
+Parts and sheets	Dijelovi i listovi
+Parts and tracks	Dijelovi i staze
+Passive	Pasivni
+Paste	Zalijepi
+Phase	Faza
+Pick a footprint to turn first.	Prvo izaberite footprint za okretanje.
+Pick something to delete first.	Prvo izaberite nešto za brisanje.
+Pictures of the recent files	Slike nedavnih datoteka
+Pin `{}` of {} is given twice	Pin `{}` od {} zadan je dvaput
+Pin connected to nothing	Pin povezan s ničim
+Pin header 1x2 (2.54 mm)	Konektor 1x2 (2.54 mm)
+Pin header 1x4 (2.54 mm)	Konektor 1x4 (2.54 mm)
+Pin marked no-connect is connected	Pin označen kao bez veze je povezan
+Pin types that conflict	Vrste pinova koje se sukobljavaju
+Pins	Pinovi
+Place	Ubaci
+Place a footprint	Postavi footprint
+Place a ground or supply	Postavi uzemljenje ili napajanje
+Place a net label	Postavi oznaku mreže
+Place a no-connect flag	Postavi oznaku bez veze
+Plots	Grafikoni
+Plots and checks	Grafikoni i provjere
+Polarised capacitor	Polarizirani kondenzator
+Pole {}	Pol {}
+Poles and zeros	Polovi i nule
+Position	Pozicija
+Potentiometer	Potenciometar
+Pour in a keep-out	Punjenje u zabranjenoj zoni
+Pour not filled	Punjenje nije popunjeno
+Pour to copper	Punjenje do bakra
+Pours	Punjenja
+Pours are refilled once the board has been edited, never when it opens	Punjenja se ponovo popunjavaju nakon što je ploča uređena, nikad pri otvaranju
+Pours filled.	Punjenja popunjena.
+Power and ground	Napajanje i uzemljenje
+Power input nothing drives	Ulaz napajanja koji ništa ne pokreće
+Power port	Port napajanja
+Power port touches nothing	Port napajanja ne dodiruje ništa
+Preferences	Postavke
+Previous	Prethodno
+Previous circuit	Prethodno kolo
+Previous finding	Prethodni nalaz
+Program	Program
+Properties	Svojstva
+Purple	Ljubičasta
+Push aside	Gurni u stranu
+Quit	Izlaz
+Quit with unsaved changes?	Izaći s nesačuvanim promjenama?
+Quit without saving	Izađi bez čuvanja
+RC filter, AC and transient	RC filter, naizmjenična struja i prelazni režim
+RC low-pass filter	RC niskopropusni filter
+Reaches	Dostiže
+Read and run a netlist	Pročitaj i pokreni listu mreža
+Read what is open	Pročitaj šta je otvoreno
+Reading…	Čitanje…
+Ready	Spremno
+Realistic	Realistično
+Recent	Nedavno
+Recent files	Nedavne datoteke
+Recent files kept	Broj zadržanih nedavnih datoteka
+Rectangle	Pravougaonik
+Red	Crvena
+Redo	Ponovi
+Reference	Referenca
+Reference used twice	Referenca korištena dvaput
+References	Reference
+Reload	Ponovo učitaj
+Reload from disk	Ponovo učitaj s diska
+Reloaded {}	Ponovo učitano: {}
+Remove	Ukloni
+Remove a variant	Ukloni varijantu
+Remove this variant	Ukloni ovu varijantu
+Report a problem	Prijavi problem
+Report acute angles	Prijavi oštre uglove
+Report dangling tracks	Prijavi viseće staze
+Required	Obavezno
+Resistor	Otpornik
+Resistor 0402	Otpornik 0402
+Resistor 0603	Otpornik 0603
+Resistor 0805	Otpornik 0805
+Resistor 1206	Otpornik 1206
+Resistor divider	Razdjelnik otpornika
+Resistors	Otpornici
+Restore	Vrati
+Result ready	Rezultat je spreman
+Results	Rezultati
+Rotate	Rotiraj
+Rotate the other way	Okreni u suprotnom smjeru
+Rotation	Rotacija
+Route	Provedi
+Route on	Provedi na
+Route round obstacles	Provedi oko prepreka
+Route the board	Trasiraj ploču
+Route tracks	Provedi staze
+Routing	Provođenje
+Rule	Linija
+Rules	Pravila
+Rules check	Provjera pravila
+Rules check passed	Provjera pravila je prošla
+Rules switched off	Pravila isključena
+Run	Pokreni
+Run all	Pokreni sve
+Run every analysis	Pokreni sve analize
+Run the analyses when a circuit opens or changes	Pokreni analize kada se kolo otvori ili promijeni
+Run the analysis	Pokreni analizu
+SPICE deck	SPICE datoteka
+Sample board	Primjer ploče
+Sample deck	Primjer datoteke
+Save	Sačuvaj
+Save as…	Sačuvaj kao…
+Save the board	Sačuvaj ploču
+Save the changes to {}?	Sačuvati promjene u {}?
+Save the circuit	Sačuvaj kolo
+Saved {}	Sačuvano {}
+Saved {}; {} things KiCad's format cannot hold were left out	Sačuvano: {}; {} stvari koje KiCad format ne može da sadrži su izostavljene
+Scales text and controls of the whole window	Skalira tekst i kontrole cijelog prozora
+Schematic	Šema
+Search commands	Pretraži naredbe
+Search commands…	Pretraži naredbe…
+Search parts	Pretraži dijelove
+Search settings	Pretraži postavke
+Select	Odaberi
+Select all	Izaberi sve
+Select and move	Izaberi i pomjeri
+Select one thing on the drawing first	Prvo izaberite jednu stvar na crtežu
+Selection	Odabir
+Semiconductors	Poluprovodnici
+Sensitivity	Osjetljivost
+Series RLC resonator	Serijski RLC rezonator
+Several sheets cannot be written as code; save as .circuito.	Više listova ne može se zapisati kao kod; sačuvajte kao .circuito.
+Severity	Ozbiljnost
+Sheet	List
+Sheets	Listovi
+Short circuit	Kratak spoj
+Shove	Guranje
+Show a document	Prikaži dokument
+Show every layer	Prikaži sve slojeve
+Show the AI assistant	Prikaži AI asistenta
+Show the code	Prikaži kod
+Show the grid	Prikaži mrežu
+Show the loading banner	Prikaži baner pri učitavanju
+Show the navigator	Prikaži navigator
+Show the netlist	Prikaži listu mreža
+Show the properties	Prikaži svojstva
+Show the results panel	Prikaži panel s rezultatima
+Show the rules check	Prikaži provjeru pravila
+Show the schematic	Prikaži šemu
+Show the simulation	Prikaži simulaciju
+Shows the Results panel as soon as you start an analysis	Prikazuje panel s rezultatima čim pokrenete analizu
+Side	Bočna
+Signals	Signali
+Silkscreen and mask	Sitotisak i maska
+Silkscreen over a pad	Sitotisak preko podloške
+Silkscreen to pad	Sitotisak do podloške
+Silkscreen too thin	Sitotisak je pretanak
+Simulate the circuit and measure it	Simuliraj kolo i izmjeri ga
+Simulate the controller program	Simuliraj program kontrolera
+Simulating…	Simulacija…
+Simulation	Simulacija
+Simulation failed	Simulacija nije uspjela
+Size	Veličina
+Small	Malo
+Snap grid	Mreža za poravnanje
+Solder jumper, bridged	Lemni mostić, premošćen
+Solder mask	Maska za lemljenje
+Solved in {} · {} · Newton iterations: {}	Riješeno u {} · {} · Njutnove iteracije: {}
+Source code	Izvorni kod
+Sources	Izvori
+Standard	Standardno
+Start	Početak
+Start a track first; a via joins its two layers.	Prvo započnite stazu; prolaz spaja njena dva sloja.
+Start a track on a pad, a via or a track.	Započnite stazu na podloški, prolazu ili stazi.
+Starting…	Pokretanje…
+Startup	Pokretanje
+Still	Mirno
+Still finding the way; click again in a moment.	Još traži put; kliknite ponovo za trenutak.
+Still turns off animations and the scroll bounce	Mirno isključuje animacije i odskakanje pri pomicanju
+Stop	Zaustavi
+Stop the simulation	Zaustavi simulaciju
+Stopped before it finished.	Zaustavljeno prije završetka.
+Straight	Pravo
+Straight there	Ravno tamo
+Stronger borders and text for low vision	Jači okviri i tekst za slabovidne
+Suggested fixes	Predložene ispravke
+Switch	Prekidač
+Symbol not in the library	Simbol nije u biblioteci
+Symbols	Simboli
+System	Sistem
+Text	Tekst
+Text beside the sheet	Tekst pored lista
+Text size	Veličina teksta
+That copper belongs to another net.	Ta bakarna površina pripada drugoj mreži.
+That is not a valid name	To nije ispravno ime
+That point is off the board.	Ta tačka je van ploče.
+The assistant is not available here.	Asistent ovdje nije dostupan.
+The assistant that draws, simulates and lays out circuits with you.	Asistent koji crta, simulira i trasira kola s vama.
+The board changed while its pours were being filled; fill them again.	Ploča se promijenila dok su se punjenja popunjavala; popunite ih ponovo.
+The board has no pours to fill.	Ploča nema punjenja za popunjavanje.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	Ploča se provjerava prema ovim brojevima. Čuvaju se u njenoj datoteci; KiCad datoteke ih ne sadrže.
+The circuit asks for no analysis.	Kolo ne traži nijednu analizu.
+The circuit could not be drawn	Kolo nije moglo biti nacrtano
+The circuit has too many parts	Kolo ima previše dijelova
+The circuits Circuito remembers.	Kola koja Circuito pamti.
+The colour of a board in the realistic look	Boja ploče u realističnom prikazu
+The colours, the size and the movement of the whole window.	Boje, veličina i kretanje cijelog prozora.
+The design rules belong to a board.	Pravila dizajna pripadaju ploči.
+The design rules check could not run on this board.	Provjera pravila dizajna nije mogla da se pokrene na ovoj ploči.
+The desktop's	Radne površine
+The dot where wires are joined	Tačka na kojoj se spajaju žice
+The grid behind the drawing and what the wheel does. For schematics and boards.	Mreža iza crteža i šta radi točkić. Za sheme i ploče.
+The language of menus, messages and findings.	Jezik menija, poruka i nalaza.
+The language of the interface	Jezik sučelja
+The netlist is longer; only the start is shown.	Lista mreža je duža; prikazan je samo početak.
+The pours were already filled.	Punjenja su već popunjena.
+The rules check reads schematics. A SPICE deck has no drawing to check.	Provjera pravila čita šeme. SPICE datoteka nema crtež za provjeru.
+The shortest way	Najkraći put
+The simulation engine stopped	Simulacioni motor je stao
+The simulation engine stopped. Restart Circuito.	Simulacioni motor je stao. Ponovo pokrenite Circuito.
+The simulation failed: {}	Simulacija nije uspjela: {}
+The standard their symbol follows. The file does not change	Standard čijem simbolu slijedi. Datoteka se ne mijenja
+The text is too long	Tekst je predug
+Theme	Tema
+There are more findings than are listed here.	Ima više nalaza nego što je ovdje navedeno.
+There are too many variants	Ima previše varijanti
+There is already a part called `{}`	Dio pod imenom `{}` već postoji
+There is no circuit to simulate.	Nema kola za simulaciju.
+There is no drawing to save.	Nema crteža za čuvanje.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Nema vrste modela `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Nema liste mreža za ovo kolo.
+There is no part kind `{}`	Nema vrste dijela `{}`
+These circuits have changes that are not saved: {}	Ova kola imaju nesačuvane promjene: {}
+This board has nothing to draw yet.	Ova ploča još nema šta da se nacrta.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Ovo kolo ne traži nijednu analizu (.op, .dc, .ac ili .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Ovo kolo ne traži nijednu analizu. Dodajte red .op, .dc, .ac ili .tran.
+This circuit cannot be simulated: {}	Ovo kolo ne može da se simulira: {}
+This circuit is not a file, so there is nothing to reload.	Ovo kolo nije datoteka, pa nema šta da se ponovo učita.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Ovaj crtež ima simbole iz drugog programa, koje kod još ne može da opiše. Uredite ga na platnu.
+This is not a board.	Ovo nije ploča.
+This loosens the check on this board; the rules are in Edit, Design rules.	Ovo slabi provjeru na ovoj ploči; pravila su u Uređivanje, Pravila dizajna.
+This sheet	Ovaj list
+Title	Naslov
+Too many layers for the process	Previše slojeva za proces
+Top	Gore
+Top adhesive	Gornje ljepilo
+Top copper	Gornji bakar
+Top courtyards	Gornja dvorišta
+Top fabrication	Gornja fabrikacija
+Top paste	Gornja pasta
+Top silkscreen	Gornji sitotisak
+Top solder mask	Gornja maska za lemljenje
+Trace weight	Debljina staze
+Track	Prati
+Track in a keep-out	Staza u zabranjenoj zoni
+Track length	Dužina staze
+Track to pad	Staza do podloške
+Track to track	Staza do staze
+Track to via	Staza do prolaza
+Track too close to a pad	Staza previše blizu podloške
+Track too close to a via	Staza previše blizu prolaza
+Track too narrow	Staza preuska
+Tracks	Staze
+Tracks go with the elbow again.	Staze opet prate koljeno.
+Tracks now go round the copper in the way.	Staze sada idu oko bakra koji smeta.
+Tracks of other nets in the way are moved aside when there is no other way.	Staze drugih mreža koje smetaju pomjeraju se u stranu kada nema drugog puta.
+Tracks of other nets stay where they are.	Staze drugih mreža ostaju tamo gdje jesu.
+Tracks too close	Staze su preblizu
+Transfer function	Prenosna funkcija
+Transformer	Transformator
+Transient	Prijelazni proces
+Transistor SOT-23	Tranzistor SOT-23
+Turn the track's elbow	Okreni koljeno staze
+Two outputs drive one net	Dva izlaza pokreću jednu mrežu
+Two power outputs on one net	Dva izlaza napajanja na jednoj mreži
+Type a command	Upišite komandu
+Unconnected	Nepovezano
+Undo	Poništi
+Unknown model	Nepoznat model
+Untitled	Bez naziva
+Updates	Ažuriranja
+Use the profile's rules	Koristite pravila profila
+User layer {}	Korisnički sloj {}
+Value	Vrijednost
+Values	Vrijednosti
+Variants	Varijante
+Version {}	Verzija {}
+Via	Prolaz
+Via in a keep-out	Prolaz u zabranjenoj zoni
+Via ring too thin	Prsten prolaza je pretanak
+Via to via	Prolaz do prolaza
+Via too small	Prolaz je premali
+Via type the process cannot make	Vrsta prolaza koju proces ne može napraviti
+Vias	Prolazi
+Vias and holes	Prolazi i rupe
+Vias too close	Prolazi su previše blizu
+View	Prikaz
+Voltage	Napon
+Voltage source	Naponski izvor
+Voltage sources in a loop	Naponski izvori u petlji
+Voltages	Naponi
+Walkaround	Zaobilaženje
+Walkaround at 45 degrees or any angle	Zaobilaženje pod 45 stepeni ili pod bilo kojim uglom
+Walkaround goes at 0, 45 and 90 degrees.	Zaobilaženje ide pod 0, 45 i 90 stepeni.
+Walkaround now goes at any angle.	Zaobilaženje sada ide pod bilo kojim uglom.
+Warning	Upozorenje
+Website	Web stranica
+What Circuito does while it opens.	Šta Circuito radi dok se otvara.
+What a new track does with the copper in its way	Šta nova staza radi s bakrom na svom putu
+What is around the drawing when a circuit is open.	Šta je oko crteža kada je kolo otvoreno.
+What is selected	Šta je odabrano
+What marks each step	Šta obilježava svaki korak
+What turning the wheel away from you does	Šta radi okretanje točkića od sebe
+When the analyses run and how their plots are drawn.	Kada se analize pokreću i kako se crtaju njihovi grafikoni.
+Where to put the manufacturing files	Gdje staviti fajlove za proizvodnju
+Where tracks, vias and footprints land	Gdje padaju staze, prolazi i otisci
+Where two wires cross and are not joined	Gdje se dvije žice ukrštaju a nisu spojene
+White	Bijela
+Widen the track to {} mm	Proširi stazu na {} mm
+Width	Širina
+Window	Prozor
+Window buttons	Dugmad prozora
+Wire	Žica
+Wire touches without a junction	Žica dodiruje bez čvora
+Wires	Žice
+With a hop	Sa preskokom
+Write a model as `model NAME KIND param=value ...`	Napišite model kao `model NAME KIND param=value ...`
+Write it as `{}`	Napišite to kao `{}`
+Write the code again from the drawing	Ponovo napišite kod iz crteža
+Write the start and stop program of a motor and test it	Napiši program za start i stop motora i testiraj ga
+Yes	Da
+Your changes are lost if you do not save them.	Vaše promjene će se izgubiti ako ih ne sačuvate.
+Your own agents over MCP	Vaši vlastiti agenti preko MCP-a
+Zener diode	Zenerova dioda
+Zero {}	Nula {}
+Zigzag	Cik-cak
+Zoom direction	Smjer zumiranja
+Zoom in	Uvećaj
+Zoom out	Umanji
+Zoom speed	Brzina zumiranja
+Zooms in	Zumira unutra
+Zooms out	Zumira van
+`{}` is not a number	`{}` nije broj
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` nije ime dijela: počnite slovom, pa slova, cifre ili _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` nije pozicija: napišite `@x,y` cijelim brojevima, pa po želji r90, r180, r270 ili mirror
+and {} more	i još {}
+and {} more parts	i još {} dijelova
+errors	grešaka
+no thread to read it	nema niti za čitanje
+notes	bilješke
+warnings	upozorenja
+{} changes	{} promjena
+{} copper layers · {} footprints	{} bakarnih slojeva · {} footprinta
+{} does not give one net per pin	{} ne daje jednu mrežu po pinu
+{} errors	{} grešaka
+{} files written to {}	{} fajlova zapisano u {}
+{} files written to {}; {} notices to read in the board panel	Zapisano je {} datoteka u {}; {} obavještenja za čitanje u panelu ploče
+{} footprints	{} footprinta
+{} has no pin or field `{}` (pins: {})	{} nema pin ili polje `{}` (pinovi: {})
+{} has no value	{} nema vrijednost
+{} in the list	{} na listi
+{} is not an analysis	{} nije analiza
+{} lines	{} redova
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} treba {} mreža (pinovi {}) nakon opcione vrijednosti, ali red ima {}
+{} on disk; they are made again when needed	{} na disku; ponovo se prave kada zatrebaju
+{} part	{} dio
+{} parts	{} dijela
+{} problems	{} problema
+{} steps	{} koraka
+{} things are selected.	{} stvari je izabrano.
+{} to route	{} za provođenje
+{} warnings	{} upozorenja
+{} · {} · net {}	{} · {} · mreža {}
+{}: `{}` is not a valid value ({})	{}: `{}` nije važeća vrijednost ({})

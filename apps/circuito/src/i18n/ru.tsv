@@ -1,0 +1,726 @@
+(no net)	(нет цепи)
+A DC sweep needs a voltage source.	Для развёртки по постоянному току нужен источник напряжения.
+A SPICE deck has no drawing to edit.	Файл SPICE не содержит чертежа для редактирования.
+A coarser grid	Более крупная сетка
+A colour for each	Один цвет для каждого
+A finer grid	Более мелкая сетка
+A grid behind the schematic and the board	Сетка за схемой и платой
+A name cannot be empty	Имя не может быть пустым
+A parenthesis or quote is not closed	Не закрыта скобка или кавычка
+A resonance at 5 kHz	Резонанс на 5 кГц
+A rule that is switched off reports nothing.	Выключенное правило ничего не сообщает.
+A variant called {} already exists	Вариант с именем {} уже существует
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	Вариант — это другая сборка этой схемы: в нём некоторые детали не установлены или имеют другие значения. Моделирование, проверка правил и список цепей следуют за выбранным вариантом. Выберите деталь, чтобы указать, что вариант делает с ней.
+A wire is one conductor. Its ends join what they touch.	Провод — это один проводник. Его концы соединяются с тем, чего касаются.
+AC sweep	Развёртка по переменному току
+AI assistant	ИИ-помощник
+AI provider, model and API key	Провайдер ИИ, модель и ключ API
+About Circuito	О программе Circuito
+Acute angle	Острый угол
+Add a DC sweep	Добавить развёртку по постоянному току
+Add a footprint	Добавить посадочное место
+Add a frequency sweep	Добавить частотную развёртку
+Add a transient	Добавить переходный процесс
+Add a variant	Добавить вариант
+Add an analysis	Добавить анализ
+Add an operating point	Добавить рабочую точку
+An empty sheet	Пустой лист
+Analog and switching	Аналоговые и коммутационные
+Analyses	Анализы
+Analyses run on a worker thread, so the window stays responsive.	Анализы выполняются в отдельном потоке, поэтому окно остаётся отзывчивым.
+Animated	Анимированные
+Another part is already called {}	Деталь с именем {} уже есть
+Any angle	Любой угол
+Appearance	Оформление
+Application	Приложение
+Apply	Применить
+Around	Вокруг
+Arrange	Упорядочить
+As drawn	Как нарисовано
+As it is made	По мере создания
+At 45 degrees	Под углом 45 градусов
+Back to circuit	Вернуться к схеме
+Beside each part	Рядом с каждой деталью
+Black	Черный
+Blue	Синий
+Board	Доска
+Board colour	Цвет платы
+Board edge	Контур платы
+Boards open as	Платы открываются как
+Bottom	Снизу
+Bottom adhesive	Нижний клей
+Bottom copper	Нижняя медь
+Bottom courtyards	Нижние зоны корпусов
+Bottom fabrication	Нижнее производство
+Bottom paste	Нижняя паста
+Bottom silkscreen	Нижняя шелкография
+Bottom solder mask	Нижняя маска
+Cancel	Отмена
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	Не удаётся определить тип детали `{}`; запишите его как `{}:KIND`, например `{}:R`
+Capacitor	Конденсатор
+Capacitor 0402	Конденсатор 0402
+Capacitor 0603	Конденсатор 0603
+Capacitor 0805	Конденсатор 0805
+Change a variant	Изменить вариант
+Change layer with a via	Сменить слой через переходное отверстие
+Change the board	Изменить плату
+Change the circuit	Изменить схему
+Check for updates when Circuito starts	Проверять обновления при запуске Circuito
+Check for updates…	Проверить обновления…
+Check the rules	Проверить правила
+Checking…	Проверка…
+Checks	Проверки
+Circuit	Схема
+Circuit as code	Схема как код
+Circuito's banner while the window gets ready	Баннер Circuito, пока окно готовится
+Circuits you open appear here.	Открытые схемы появляются здесь.
+Circuits, boards, KiCad files and SPICE decks	Схемы, платы, файлы KiCad и файлы SPICE
+Class	Класс
+Clear	Очистить
+Clearance	Зазор
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Щёлкните слой, чтобы показать или скрыть его. Щёлкните правой кнопкой медный слой, чтобы видеть только его.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Щёлкните контактную площадку, переходное отверстие или дорожку, чтобы начать; щёлкните снова, чтобы проложить каждый участок, и на меди той же цепи, чтобы завершить. / поворачивает угол, Shift+V меняет слой, Esc отпускает.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Щёлкните деталь на чертеже, чтобы изменить её, или выберите одну из списка слева и щёлкните, чтобы разместить.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Щёлкните медь, чтобы подсветить цепь, или посадочное место, чтобы выбрать его. Перетащите посадочное место, чтобы переместить, R поворачивает, Delete удаляет. Перетащите пустую плату, чтобы сдвинуть вид, прокрутите колесом для масштаба.
+Click one to show it or hide it	Нажмите на один, чтобы показать или скрыть его
+Click to place.	Щёлкните, чтобы разместить.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Щёлкните, чтобы поставить посадочное место; оно привязывается к сетке, и следующий щелчок ставит ещё одно. Выберите корпус в списке посадочных мест, подключите его площадки на панели справа, Esc остановит.
+Close	Закрыть
+Close circuit	Закрыть схему
+Close, minimise and maximise	Закрыть, свернуть и развернуть
+Coarse	Грубая
+Code	Код
+Comments	Комментарии
+Contrast	Контраст
+Copper layers	Медные слои
+Copper pours	Заливки меди
+Copper to board edge	Медь до края платы
+Copper too close to a pour	Медь слишком близко к заливке
+Copper too close to the edge	Медь слишком близко к краю
+Copy	Копировать
+Could not export: {}	Не удалось экспортировать: {}
+Could not open the file dialog.	Не удалось открыть диалог выбора файла.
+Could not open {}: {}	Не удалось открыть {}: {}
+Could not save {}: {}	Не удалось сохранить {}: {}
+Could not start filling the pours.	Не удалось начать заливку зон.
+Could not start saving.	Не удалось начать сохранение.
+Could not start the export.	Не удалось начать экспорт.
+Could not start the search.	Не удалось начать поиск.
+Courtyards must not overlap	Зоны запрета не должны перекрываться
+Courtyards overlap	Зоны корпусов перекрываются
+Crosses	Пересечения
+Crossings	Перекрёстки
+Current	Ток
+Current gain	Коэффициент усиления по току
+Current source	Источник тока
+Current source with no return path	Источник тока без обратного пути
+Currents	Токи
+Cut	Вырезать
+DC point	Рабочая точка по постоянному току
+DC sweep	Развёртка по постоянному току
+Dangling track	Висящая дорожка
+Dark	Темная
+Delete	Удалить
+Delete the saved pictures	Удалить сохранённые изображения
+Delete the track	Удалить дорожку
+Design	Дизайн
+Design a 5 V supply from a 12 V input with a Zener and a transistor	Спроектировать источник 5 В из входа 12 В со стабилитроном и транзистором
+Design rules	Правила проектирования
+Design rules check	Проверка правил проектирования
+Design rules…	Правила проектирования…
+Diode	Диод
+Discard	Отбросить
+Dots	Точки
+Drag a part from the list on the left, or write the circuit in the code pane.	Перетащите деталь из списка слева или напишите схему в панели кода.
+Draw	Рисование
+Draw a 1 kHz low-pass filter with an op-amp and check its response	Нарисовать ФНЧ на 1 кГц с операционным усилителем и проверить его отклик
+Draw a circuit	Нарисовать схему
+Draw the circuit {}	Нарисовать схему {}
+Draw wires	Рисовать провода
+Draw, check and simulate	Рисуйте, проверяйте и моделируйте
+Drawings	Чертежи
+Drill	Сверло
+Drill drawing	Чертёж сверловки
+Drill too small	Отверстие слишком маленькое
+Duplicate	Дублировать
+Edit	Изменить
+Elbow	Угол
+Empties the list; the files stay where they are	Очищает список; файлы остаются на месте
+Empty two-layer board	Пустая двухслойная плата
+Engineering notes 1	Заметки по инженерии 1
+Engineering notes 2	Заметки по инженерии 2
+Enlarge the via to {} mm	Увеличить переходное отверстие до {} мм
+Error	Ошибка
+Every sheet	Все листы
+Export	Экспорт
+Export manufacturing files…	Экспорт производственных файлов…
+File	Файл
+Files	Файлы
+Fill the pours	Залить зоны
+Fill the pours again when the board is edited	Заливать зоны снова при изменении платы
+Filter commands…	Фильтр команд…
+Filter footprints	Фильтр посадочных мест
+Filter nets	Фильтр цепей
+Finding	Поиск
+Findings	Результаты
+Fine	Мелкая
+Fit to window	По размеру окна
+Fitted	Вписано
+Fix the problems in the code first.	Сначала исправьте ошибки в коде.
+Footprint	Посадочное место
+Footprints	Посадочные места
+Forget the recent files	Очистить список недавних файлов
+Frequency and step	Частота и шаг
+Frequency sweep	Частотная развёртка
+Fuse	Предохранитель
+Gain	Усиление
+Go	Пуск
+Going on on {}	Продолжается на {}
+Green	Зеленый
+Grid	Сетка
+Grid and zoom	Сетка и масштаб
+Grid behind the plots	Сетка за графиками
+Grid spacing	Шаг сетки
+Grid style	Стиль сетки
+Ground	Земля
+Heavy	Жирный
+Hide the results panel	Скрыть панель результатов
+High contrast	Высокая контрастность
+Hole to hole	Отверстие в отверстие
+Holes too close	Отверстия слишком близко
+Home	Главная
+Home shows each schematic or board; made in the background and kept on disk	На начальном экране — каждая схема или плата; создаются в фоне и хранятся на диске
+How a board looks and how its tracks are laid. Applies to open boards too.	Как выглядит плата и как прокладываются дорожки. Относится и к открытым платам.
+How a circuit is drawn. The sample above the settings follows them.	Как рисуется схема. Пример над настройками следует им.
+How close together its marks are drawn	Насколько близко друг к другу рисуются отметки
+How far one step of the wheel goes	Насколько смещается при одном шаге колёсика
+How many circuits Home and File > Open recent list	Сколько схем показывает список «Главная» и «Файл > Недавно открытые»
+IC DIP-8 (7.62 mm)	IC DIP-8 (7,62 мм)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1,27 мм)
+Icon: original work.	Значок: оригинальная работа.
+In step with the drawing	Синхронно с чертежом
+In this variant	В этом варианте
+Inductor	Катушка индуктивности
+Inner copper {}	Внутренняя медь {}
+Input nothing drives	Вход, который ничем не управляется
+Interface	Интерфейс
+Interface size	Размер интерфейса
+Invalid value	Недопустимое значение
+It can still be changed for each board in its Layers panel	Это всё ещё можно изменить для каждой платы на панели «Слои»
+It was changed after the assistant worked on it, so it stays as it is.	Его изменили после того, как помощник с ним работал, поэтому он остаётся как есть.
+Jumper	Перемычка
+Junction joins nothing	Узел не соединён ни с чем
+Junctions	Узлы
+Keyboard shortcuts	Сочетания клавиш
+KiCad board	Плата KiCad
+Kind	Вид
+LED	Светодиод
+Label	Метка
+Label on several wires	Метка на нескольких проводах
+Label touches nothing	Метка ни к чему не прикреплена
+Labels with the same name on a sheet are one net.	Метки с одинаковым именем на листе образуют одну цепь.
+Language	Язык
+Large	Крупный
+Lay the track again round what is in the way	Проложить трассу заново в обход препятствия
+Layer	Слой
+Layers	Слои
+Layers, nets and findings	Слои, цепи и замечания
+Length	Длина
+Light	Светлая
+Light paper in a dark window, or the other way round	Светлая бумага в тёмном окне или наоборот
+Light weight	Тонкая линия
+Light, dark or the desktop's own	Светлая, тёмная или как в системе
+Like the window	Как окно
+Limits	Пределы
+Line weight	Толщина линии
+Line {}: {}	Строка {}: {}
+Lines	Линии
+Lines at the marks of both axes	Линии у отметок обеих осей
+Look	Вид
+Look at the screen	Взгляните на экран
+Look through the parts and footprints	Просмотр деталей и посадочных мест
+Looks for a new release in the background	Проверяет в фоне наличие новой версии
+Lower the rule to {} mm	Понизить правило до {} мм
+Main menu	Главное меню
+Make the board	Создать плату
+Make the board of this circuit with a ground pour and route it	Создать плату этой схемы с заливкой земли и проложить трассы
+Manufacturing	Производство
+Margin	Поле
+Mask bridge too thin	Перемычка маски слишком тонкая
+Mask sliver	Осколок маски
+Maximize	Развернуть
+Measured	Измерено
+Medium	Средний
+Minimize	Свернуть
+Minimum annular ring	Минимальное кольцо вокруг отверстия
+Minimum drill	Минимальное сверло
+Minimum mask web	Минимальная перемычка маски
+Minimum silkscreen width	Минимальная ширина шелкографии
+Minimum track width	Минимальная ширина дорожки
+Minimum via diameter	Минимальный диаметр переходного отверстия
+Minimum via drill	Минимальное сверло переходного отверстия
+Mirror	Зеркало
+Mirror left to right	Отразить слева направо
+Mirror top to bottom	Отразить сверху вниз
+Model	Модель
+Modules	Модули
+Mouse wheel	Колёсико мыши
+Move tracks in the way aside	Сдвинуть мешающие дорожки в сторону
+Movement	Движение
+Moves other tracks	Сдвигает другие дорожки
+N-channel MOSFET	N-канальный MOSFET
+NPN transistor	NPN-транзистор
+Name	Имя
+Navigator	Навигатор
+Net	Цепь
+Net label	Метка цепи
+Net tie	Перемычка цепи
+Net tie, two pads	Перемычка цепи, две площадки
+Net with a single pin	Цепь с одним выводом
+Net with two names	Цепь с двумя именами
+Net {}	Цепь {}
+Netlist	Список цепей
+Nets	Цепи
+New board	Новая плата
+New circuit	Новая схема
+New net	Новая цепь
+New variant name	Имя нового варианта
+New versions of Circuito.	Новые версии Circuito.
+Next	Далее
+Next circuit	Следующая схема
+Next finding	Следующее замечание
+No	Нет
+No DC path to ground	Нет цепи постоянного тока на землю
+No board outline	Нет контура платы
+No circuit	Нет схемы
+No circuit is open.	Ни одна схема не открыта.
+No command matches.	Ни одна команда не подходит.
+No findings. The design rules check passed.	Замечаний нет. Проверка правил проектирования пройдена.
+No findings. The rules check passed.	Замечаний нет. Проверка правил пройдена.
+No footprint matches.	Ни одно посадочное место не подходит.
+No ground reference	Нет опорного потенциала земли
+No net matches.	Ни одна цепь не подходит.
+No part matches.	Ни одна деталь не подходит.
+No poles or zeros.	Нет полюсов и нулей.
+No setting matches	Ни одна настройка не подходит
+No-connect	Метка «не подключено»
+No-connect flag not on a pin	Флаг «не подключено» не стоит на выводе
+Noise	Шум
+Noise current	Шумовой ток
+Noise voltage	Шумовое напряжение
+Normal	Обычный
+Not run yet. Press Run (F5).	Ещё не запускалось. Нажмите «Запуск» (F5).
+Note	Заметка
+Nothing to plot: every signal is hidden.	Нечего построить: все сигналы скрыты.
+Nothing to redo.	Нечего повторять.
+Nothing to undo.	Нечего отменять.
+Notices	Уведомления
+Of references, values and net names	Обозначений, значений и имён цепей
+Of the curves of voltages and currents	Кривых напряжений и токов
+Of the wires and of the symbols	Проводов и символов
+Off, Circuito starts with a new circuit	Если выключено, Circuito запускается с новой схемой
+Only drawn circuits can be saved here.	Здесь можно сохранить только нарисованные схемы.
+Op-amp	Операционный усилитель
+Op-amp with supply pins	Операционный усилитель с выводами питания
+Open	Открыть
+Open a SPICE deck	Открыть файл SPICE
+Open a board to export its manufacturing files.	Откройте плату, чтобы экспортировать её производственные файлы.
+Open a circuit	Открыть схему
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Откройте и проверьте схемы, затем смоделируйте их: рабочая точка, переменный ток, переходный процесс и развёртки по постоянному току.
+Open on Home	Открывать на начальном экране
+Open the results when an analysis runs	Показывать результаты при запуске анализа
+Open…	Открыть…
+Operating point	Рабочая точка
+Operating point and sweep	Рабочая точка и развёртка
+Outside the board	За пределами платы
+P-channel MOSFET	P-канальный MOSFET
+PCB layout	Компоновка платы
+PNP transistor	PNP-транзистор
+Package	Корпус
+Pad	Площадка
+Pad in a keep-out	Площадка в зоне запрета
+Pad nets	Цепи площадок
+Pad ring too thin	Кольцо площадки слишком тонкое
+Pad to pad	Площадка — площадка
+Pad to via	Площадка — переходное отверстие
+Pad too close to a via	Площадка слишком близко к переходному отверстию
+Pad {}	Площадка {}
+Pads	Площадки
+Pads too close	Площадки слишком близко
+Panels	Панели
+Paper	Бумага
+Part left out of the netlist	Деталь не попала в список цепей
+Part of Nodalia · Engineering	Часть Nodalia · Инженерия
+Part without a value	Деталь без значения
+Parts	Детали
+Parts and sheets	Детали и листы
+Parts and tracks	Детали и дорожки
+Passive	Пассивный
+Paste	Вставить
+Phase	Фаза
+Pick a footprint to turn first.	Сначала выберите посадочное место для поворота.
+Pick something to delete first.	Сначала выберите, что удалить.
+Pictures of the recent files	Изображения недавних файлов
+Pin `{}` of {} is given twice	Вывод `{}` у {} задан дважды
+Pin connected to nothing	Вывод ни к чему не подключён
+Pin header 1x2 (2.54 mm)	Штыревой разъём 1x2 (2,54 мм)
+Pin header 1x4 (2.54 mm)	Штыревой разъём 1x4 (2,54 мм)
+Pin marked no-connect is connected	Вывод с флагом «не подключено» подключён
+Pin types that conflict	Конфликтующие типы выводов
+Pins	Выводы
+Place	Разместить
+Place a footprint	Разместить посадочное место
+Place a ground or supply	Разместить землю или питание
+Place a net label	Разместить метку цепи
+Place a no-connect flag	Разместить флаг «не подключено»
+Plots	Графики
+Plots and checks	Графики и проверки
+Polarised capacitor	Полярный конденсатор
+Pole {}	Полюс {}
+Poles and zeros	Полюсы и нули
+Position	Позиция
+Potentiometer	Потенциометр
+Pour in a keep-out	Заливка в зоне запрета
+Pour not filled	Заливка не выполнена
+Pour to copper	Заливка до меди
+Pours	Заливки
+Pours are refilled once the board has been edited, never when it opens	Заливки обновляются после изменения платы, но никогда при её открытии
+Pours filled.	Заливки выполнены.
+Power and ground	Питание и земля
+Power input nothing drives	Вход питания, который ничем не управляется
+Power port	Порт питания
+Power port touches nothing	Порт питания ни к чему не подключён
+Preferences	Настройки
+Previous	Предыдущий
+Previous circuit	Предыдущая схема
+Previous finding	Предыдущее замечание
+Program	Программа
+Properties	Свойства
+Purple	Фиолетовый
+Push aside	Отодвинуть в сторону
+Quit	Выход
+Quit with unsaved changes?	Выйти с несохранёнными изменениями?
+Quit without saving	Выйти без сохранения
+RC filter, AC and transient	RC-фильтр, переменный ток и переходный процесс
+RC low-pass filter	RC-фильтр нижних частот
+Reaches	Достигает
+Read and run a netlist	Прочитать и запустить список цепей
+Read what is open	Прочитать, что открыто
+Reading…	Чтение…
+Ready	Готово
+Realistic	Реалистичный
+Recent	Недавние
+Recent files	Недавние файлы
+Recent files kept	Сохранено недавних файлов
+Rectangle	Прямоугольник
+Red	Красный
+Redo	Повторить
+Reference	Эталон
+Reference used twice	Эталон использован дважды
+References	Обозначения
+Reload	Перезагрузить
+Reload from disk	Перезагрузить с диска
+Reloaded {}	Перезагружено: {}
+Remove	Удалить
+Remove a variant	Удалить вариант
+Remove this variant	Удалить этот вариант
+Report a problem	Сообщить о проблеме
+Report acute angles	Сообщать об острых углах
+Report dangling tracks	Сообщать о висящих дорожках
+Required	Обязательный
+Resistor	Резистор
+Resistor 0402	Резистор 0402
+Resistor 0603	Резистор 0603
+Resistor 0805	Резистор 0805
+Resistor 1206	Резистор 1206
+Resistor divider	Делитель напряжения
+Resistors	Резисторы
+Restore	Восстановить
+Result ready	Результат готов
+Results	Результаты
+Rotate	Повернуть
+Rotate the other way	Повернуть в другую сторону
+Rotation	Поворот
+Route	Трассировать
+Route on	Трассировка включена
+Route round obstacles	Трассировать в обход препятствий
+Route the board	Проложить трассы на плате
+Route tracks	Проложить дорожки
+Routing	Трассировка
+Rule	Правило
+Rules	Правила
+Rules check	Проверка правил
+Rules check passed	Проверка правил пройдена
+Rules switched off	Правила отключены
+Run	Запустить
+Run all	Запустить всё
+Run every analysis	Запустить все анализы
+Run the analyses when a circuit opens or changes	Запускать анализы при открытии или изменении схемы
+Run the analysis	Запустить анализ
+SPICE deck	Файл SPICE
+Sample board	Пример платы
+Sample deck	Пример файла SPICE
+Save	Сохранить
+Save as…	Сохранить как…
+Save the board	Сохранить плату
+Save the changes to {}?	Сохранить изменения в {}?
+Save the circuit	Сохранить схему
+Saved {}	Сохранено: {}
+Saved {}; {} things KiCad's format cannot hold were left out	Сохранено: {}; {} элементов, которые формат KiCad не может хранить, не записаны
+Scales text and controls of the whole window	Масштабирует текст и элементы всего окна
+Schematic	Схема
+Search commands	Поиск команд
+Search commands…	Поиск команд…
+Search parts	Поиск деталей
+Search settings	Поиск настроек
+Select	Выбрать
+Select all	Выбрать всё
+Select and move	Выбрать и переместить
+Select one thing on the drawing first	Сначала выберите один объект на чертеже
+Selection	Выделение
+Semiconductors	Полупроводники
+Sensitivity	Чувствительность
+Series RLC resonator	Последовательный RLC-резонатор
+Several sheets cannot be written as code; save as .circuito.	Несколько листов нельзя записать как код; сохраните как .circuito.
+Severity	Серьёзность
+Sheet	Лист
+Sheets	Листы
+Short circuit	Короткое замыкание
+Shove	Сдвиг
+Show a document	Показать документ
+Show every layer	Показать все слои
+Show the AI assistant	Показать ИИ-помощника
+Show the code	Показать код
+Show the grid	Показать сетку
+Show the loading banner	Показать баннер загрузки
+Show the navigator	Показать навигатор
+Show the netlist	Показать список цепей
+Show the properties	Показать свойства
+Show the results panel	Показать панель результатов
+Show the rules check	Показать проверку правил
+Show the schematic	Показать схему
+Show the simulation	Показать моделирование
+Shows the Results panel as soon as you start an analysis	Показывать панель результатов сразу при запуске анализа
+Side	Сторона
+Signals	Сигналы
+Silkscreen and mask	Шелкография и маска
+Silkscreen over a pad	Шелкография поверх площадки
+Silkscreen to pad	Шелкография до площадки
+Silkscreen too thin	Шелкография слишком тонкая
+Simulate the circuit and measure it	Смоделировать схему и измерить её
+Simulate the controller program	Смоделировать программу регулятора
+Simulating…	Моделирование…
+Simulation	Моделирование
+Simulation failed	Ошибка моделирования
+Size	Размер
+Small	Маленький
+Snap grid	Привязка к сетке
+Solder jumper, bridged	Перемычка пайки, замкнута
+Solder mask	Маска пайки
+Solved in {} · {} · Newton iterations: {}	Решено за {} · {} · итераций Ньютона: {}
+Source code	Исходный код
+Sources	Источники
+Standard	Стандартные
+Start	Начало
+Start a track first; a via joins its two layers.	Сначала начните дорожку; переходное отверстие соединяет её два слоя.
+Start a track on a pad, a via or a track.	Начните дорожку на площадке, переходном отверстии или дорожке.
+Starting…	Запуск…
+Startup	Запуск
+Still	Спокойный
+Still finding the way; click again in a moment.	Ещё ищется путь; щёлкните снова через мгновение.
+Still turns off animations and the scroll bounce	«Спокойный» отключает анимации и отскок прокрутки
+Stop	Остановить
+Stop the simulation	Остановить моделирование
+Stopped before it finished.	Остановлено до завершения.
+Straight	Прямые
+Straight there	Прямо туда
+Stronger borders and text for low vision	Более сильные границы и текст для слабовидящих
+Suggested fixes	Предлагаемые исправления
+Switch	Переключатель
+Symbol not in the library	Символа нет в библиотеке
+Symbols	Символы
+System	Система
+Text	Текст
+Text beside the sheet	Текст рядом с листом
+Text size	Размер текста
+That copper belongs to another net.	Эта медь принадлежит другой цепи.
+That is not a valid name	Недопустимое имя
+That point is off the board.	Эта точка за пределами платы.
+The assistant is not available here.	Помощник здесь недоступен.
+The assistant that draws, simulates and lays out circuits with you.	Помощник, который рисует, моделирует и размещает схемы вместе с вами.
+The board changed while its pours were being filled; fill them again.	Плата изменилась, пока шла заливка её зон; залейте их снова.
+The board has no pours to fill.	На плате нет зон для заливки.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	Плата проверяется по этим значениям. Они хранятся в её файле; файлы KiCad их не содержат.
+The circuit asks for no analysis.	Схема не требует анализа.
+The circuit could not be drawn	Схему не удалось нарисовать
+The circuit has too many parts	В схеме слишком много деталей
+The circuits Circuito remembers.	Схемы, которые помнит Circuito.
+The colour of a board in the realistic look	Цвет платы в реалистичном виде
+The colours, the size and the movement of the whole window.	Цвета, размер и анимация всего окна.
+The design rules belong to a board.	Правила проектирования относятся к плате.
+The design rules check could not run on this board.	Проверку правил проектирования не удалось выполнить для этой платы.
+The desktop's	Рабочего стола
+The dot where wires are joined	Точка, в которой соединяются провода
+The grid behind the drawing and what the wheel does. For schematics and boards.	Сетка за чертежом и действие колёсика. Для схем и плат.
+The language of menus, messages and findings.	Язык меню, сообщений и результатов.
+The language of the interface	Язык интерфейса
+The netlist is longer; only the start is shown.	Список цепей длиннее; показано только начало.
+The pours were already filled.	Заливки уже выполнены.
+The rules check reads schematics. A SPICE deck has no drawing to check.	Проверка правил работает со схемами. Файл SPICE не содержит чертежа для проверки.
+The shortest way	Кратчайший путь
+The simulation engine stopped	Движок моделирования остановился
+The simulation engine stopped. Restart Circuito.	Движок моделирования остановился. Перезапустите Circuito.
+The simulation failed: {}	Моделирование не удалось: {}
+The standard their symbol follows. The file does not change	Стандарт, которому следует их символ. Файл не меняется.
+The text is too long	Текст слишком длинный
+Theme	Тема
+There are more findings than are listed here.	Замечаний больше, чем показано здесь.
+There are too many variants	Слишком много вариантов
+There is already a part called `{}`	Деталь с именем `{}` уже есть
+There is no circuit to simulate.	Нет схемы для моделирования.
+There is no drawing to save.	Нечего сохранять.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Нет типа модели `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Для этой схемы нет списка цепей.
+There is no part kind `{}`	Нет типа детали `{}`
+These circuits have changes that are not saved: {}	В этих схемах есть несохранённые изменения: {}
+This board has nothing to draw yet.	На этой плате пока нечего нарисовать.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Эта схема не требует анализа (.op, .dc, .ac или .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Эта схема не требует анализа. Добавьте строку .op, .dc, .ac или .tran.
+This circuit cannot be simulated: {}	Эту схему нельзя смоделировать: {}
+This circuit is not a file, so there is nothing to reload.	Это не файл, поэтому перезагружать нечего.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Эта диаграмма содержит символы из другой программы, которые код пока не может описать. Редактируйте её на холсте.
+This is not a board.	Это не плата.
+This loosens the check on this board; the rules are in Edit, Design rules.	Это ослабляет проверку для этой платы; правила находятся в меню «Правка» → «Правила проектирования».
+This sheet	Этот лист
+Title	Заголовок
+Too many layers for the process	Слишком много слоёв для техпроцесса
+Top	Сверху
+Top adhesive	Верхний клей
+Top copper	Верхняя медь
+Top courtyards	Верхние зоны корпусов
+Top fabrication	Верхнее производство
+Top paste	Верхняя паста
+Top silkscreen	Верхняя шелкография
+Top solder mask	Верхняя маска
+Trace weight	Ширина дорожки
+Track	Дорожка
+Track in a keep-out	Дорожка в зоне запрета
+Track length	Длина дорожки
+Track to pad	Дорожка — площадка
+Track to track	Дорожка — дорожка
+Track to via	Дорожка — переходное отверстие
+Track too close to a pad	Дорожка слишком близко к площадке
+Track too close to a via	Дорожка слишком близко к переходному отверстию
+Track too narrow	Дорожка слишком узкая
+Tracks	Дорожки
+Tracks go with the elbow again.	Дорожки снова идут с углом.
+Tracks now go round the copper in the way.	Дорожки теперь огибают мешающую медь.
+Tracks of other nets in the way are moved aside when there is no other way.	Дорожки других цепей в пути сдвигаются в сторону, когда других вариантов нет.
+Tracks of other nets stay where they are.	Дорожки других цепей остаются на месте.
+Tracks too close	Дорожки слишком близко
+Transfer function	Передаточная функция
+Transformer	Трансформатор
+Transient	Переходный процесс
+Transistor SOT-23	Транзистор SOT-23
+Turn the track's elbow	Повернуть угол дорожки
+Two outputs drive one net	Два выхода управляют одной цепью
+Two power outputs on one net	Два выхода питания на одной цепи
+Type a command	Введите команду
+Unconnected	Не подключено
+Undo	Отменить
+Unknown model	Неизвестная модель
+Untitled	Без названия
+Updates	Обновления
+Use the profile's rules	Использовать правила профиля
+User layer {}	Пользовательский слой {}
+Value	Значение
+Values	Значения
+Variants	Варианты
+Version {}	Версия {}
+Via	Переходное отверстие
+Via in a keep-out	Переходное отверстие в зоне запрета
+Via ring too thin	Кольцо переходного отверстия слишком тонкое
+Via to via	Переходное отверстие — переходное отверстие
+Via too small	Переходное отверстие слишком мало
+Via type the process cannot make	Тип переходного отверстия, который техпроцесс не может изготовить
+Vias	Переходные отверстия
+Vias and holes	Переходные отверстия и отверстия
+Vias too close	Переходные отверстия слишком близко
+View	Вид
+Voltage	Напряжение
+Voltage source	Источник напряжения
+Voltage sources in a loop	Источники напряжения в контуре
+Voltages	Напряжения
+Walkaround	Обход
+Walkaround at 45 degrees or any angle	Обход под 45 градусов или под любым углом
+Walkaround goes at 0, 45 and 90 degrees.	Обход идёт под 0, 45 и 90 градусов.
+Walkaround now goes at any angle.	Обход теперь идёт под любым углом.
+Warning	Предупреждение
+Website	Сайт
+What Circuito does while it opens.	Что делает Circuito при открытии.
+What a new track does with the copper in its way	Что делает новая дорожка с медью на своём пути
+What is around the drawing when a circuit is open.	Что окружает чертёж, когда схема открыта.
+What is selected	Что выбрано
+What marks each step	Что отмечает каждый шаг
+What turning the wheel away from you does	Что делает вращение колёсика от себя
+When the analyses run and how their plots are drawn.	Когда запускаются анализы и как рисуются их графики.
+Where to put the manufacturing files	Куда поместить производственные файлы
+Where tracks, vias and footprints land	Куда попадают дорожки, переходные отверстия и посадочные места
+Where two wires cross and are not joined	Где два провода пересекаются и не соединены
+White	Белый
+Widen the track to {} mm	Расширить дорожку до {} мм
+Width	Ширина
+Window	Окно
+Window buttons	Кнопки окна
+Wire	Провод
+Wire touches without a junction	Провод касается без узла
+Wires	Провода
+With a hop	С перескоком
+Write a model as `model NAME KIND param=value ...`	Запишите модель как `model NAME KIND param=value ...`
+Write it as `{}`	Запишите как `{}`
+Write the code again from the drawing	Напишите код заново по чертежу
+Write the start and stop program of a motor and test it	Написать программу пуска и останова двигателя и проверить её
+Yes	Да
+Your changes are lost if you do not save them.	Ваши изменения будут потеряны, если не сохранить их.
+Your own agents over MCP	Собственные агенты через MCP
+Zener diode	Стабилитрон
+Zero {}	Ноль {}
+Zigzag	Зигзаг
+Zoom direction	Направление масштабирования
+Zoom in	Увеличить
+Zoom out	Уменьшить
+Zoom speed	Скорость масштабирования
+Zooms in	Приближает
+Zooms out	Отдаляет
+`{}` is not a number	`{}` не является числом
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` — недопустимое имя детали: начните с буквы, затем буквы, цифры или _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` — недопустимая позиция: запишите `@x,y` целыми числами, затем при необходимости r90, r180, r270 или mirror
+and {} more	и ещё {}
+and {} more parts	и ещё {} деталей
+errors	ошибки
+no thread to read it	нечем прочитать
+notes	заметки
+warnings	предупреждения
+{} changes	изменений: {}
+{} copper layers · {} footprints	{} слоёв меди · {} посадочных мест
+{} does not give one net per pin	{} не даёт по одной цепи на каждый вывод
+{} errors	ошибок: {}
+{} files written to {}	записано файлов: {} в {}
+{} files written to {}; {} notices to read in the board panel	Записано файлов: {} в {}; уведомлений для просмотра на панели платы: {}
+{} footprints	посадочных мест: {}
+{} has no pin or field `{}` (pins: {})	у {} нет вывода или поля `{}` (выводы: {})
+{} has no value	у {} нет значения
+{} in the list	{} в списке
+{} is not an analysis	{} не является анализом
+{} lines	строк: {}
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} требует {} цепей (выводы {}) после необязательного значения, но в строке {}
+{} on disk; they are made again when needed	{} на диске; при необходимости создаются заново
+{} part	{} деталь
+{} parts	{} детали
+{} problems	{} проблем
+{} steps	{} шагов
+{} things are selected.	Выделено объектов: {}.
+{} to route	{} для трассировки
+{} warnings	{} предупреждений
+{} · {} · net {}	{} · {} · цепь {}
+{}: `{}` is not a valid value ({})	{}: `{}` — недопустимое значение ({})

@@ -1,0 +1,726 @@
+(no net)	(ნეტის გარეშე)
+A DC sweep needs a voltage source.	DC-ს სკანირებას ძაბვის წყარო სჭირდება.
+A SPICE deck has no drawing to edit.	SPICE ფაილს რედაქტირებადი ნახაზი არ აქვს.
+A coarser grid	უფრო უხშირი ბადე
+A colour for each	ფერი თითოეულისთვის
+A finer grid	უფრო მკვრივი ბადე
+A grid behind the schematic and the board	ბადე სქემისა და დაფის უკან
+A name cannot be empty	სახელი არ შეიძლება იყოს ცარიელი
+A parenthesis or quote is not closed	ფრჩხილი ან ბრჭყალი დახურული არ არის
+A resonance at 5 kHz	რეზონანსი 5 კჰც-ზე
+A rule that is switched off reports nothing.	გამორთულმა წესმა არაფერი არ უნდა აჩვენოს.
+A variant called {} already exists	ვარიანტი სახელად {} უკვე არსებობს
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	ვარიანტი ამ წრედის სხვა ვერსიაა: ის ზოგ კომპონენტს ტოვებს გარეთ ან აძლევს სხვა მნიშვნელობას. სიმულაცია, წესების შემოწმება და ნეტლისტი მიჰყვება არჩეულს. აირჩიეთ კომპონენტი, რომ ნახოთ, რას შვება ვარიანტი.
+A wire is one conductor. Its ends join what they touch.	სადენი ერთი გამტარია. მისი ბოლოები უერთდება იმას, რასაც ეხება.
+AC sweep	AC სკანირება
+AI assistant	AI ასისტენტი
+AI provider, model and API key	AI პროვაიდერი, მოდელი და API გასაღები
+About Circuito	Circuito-ს შესახებ
+Acute angle	მახვილი კუთხე
+Add a DC sweep	DC სკანირების დამატება
+Add a footprint	ფუტპრინტის დამატება
+Add a frequency sweep	სიხშირის სკანირების დამატება
+Add a transient	გარდამავალი პროცესის დამატება
+Add a variant	ვარიანტის დამატება
+Add an analysis	ანალიზის დამატება
+Add an operating point	სამუშაო წერტილის დამატება
+An empty sheet	ცარიელი ფურცელი
+Analog and switching	ანალოგური და კომუტაციური
+Analyses	ანალიზები
+Analyses run on a worker thread, so the window stays responsive.	ანალიზები სამუშაო ძაფზე სრულდება, ამიტომ ფანჯარა რეაგირებას არ წყვეტს.
+Animated	ანიმირებული
+Another part is already called {}	სხვა კომპონენტს უკვე ჰქვია {}
+Any angle	ნებისმიერი კუთხე
+Appearance	გარეგნობა
+Application	აპლიკაცია
+Apply	გამოყენება
+Around	გარშემო
+Arrange	დალაგება
+As drawn	როგორც იხაზება
+As it is made	როგორც იწარმოება
+At 45 degrees	45 გრადუსით
+Back to circuit	უკან წრედზე
+Beside each part	ყოველი ნაწილის გვერდით
+Black	შავი
+Blue	ლურჯი
+Board	დაფა
+Board colour	დაფის ფერი
+Board edge	დაფის კიდე
+Boards open as	დაფები იხსნება როგორც
+Bottom	ქვემოთ
+Bottom adhesive	ქვედა წებო
+Bottom copper	ქვედა სპილენძი
+Bottom courtyards	ქვედა კორტიარდი
+Bottom fabrication	ქვედა ფაბრიკაცია
+Bottom paste	ქვედა პასტა
+Bottom silkscreen	ქვედა სილკსკრინი
+Bottom solder mask	ქვედა შემდუღებელი ნიღაბი
+Cancel	გაუქმება
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	`{}` ტიპის დადგენა შეუძლებელია; ჩაწერეთ `{}:KIND` ფორმით, მაგალითად `{}:R`
+Capacitor	კონდენსატორი
+Capacitor 0402	კონდენსატორი 0402
+Capacitor 0603	კონდენსატორი 0603
+Capacitor 0805	კონდენსატორი 0805
+Change a variant	ვარიანტის შეცვლა
+Change layer with a via	ფენის შეცვლა გადასასვლელით
+Change the board	დაფის შეცვლა
+Change the circuit	წრედის შეცვლა
+Check for updates when Circuito starts	შემოწმება განახლებებზე Circuito-ს გაშვებისას
+Check for updates…	განახლებების შემოწმება…
+Check the rules	წესების შემოწმება
+Checking…	მოწმდება…
+Checks	შემოწმებები
+Circuit	წრედი
+Circuit as code	წრედი როგორც კოდი
+Circuito's banner while the window gets ready	Circuito-ს ბანერი, სანამ ფანჯარა მზადდება
+Circuits you open appear here.	აქ ჩანს თქვენს მიერ გახსნილი წრედები.
+Circuits, boards, KiCad files and SPICE decks	წრედები, დაფები, KiCad ფაილები და SPICE ფაილები
+Class	კლასი
+Clear	გასუფთავება
+Clearance	დაშორება
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	დააწკაპუნეთ ფენაზე მის გამოსაჩენად ან დასამალად. მარჯვენა ღილაკით დააწკაპუნეთ სპილენძის ფენაზე, რომ მხოლოდ ის დარჩეს ჩანს.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	დასაწყებად დააწკაპუნეთ პადზე, გადასასვლელზე ან ბილიკზე; ხელახლა დაწკაპუნებით დახაზეთ თითოეული მონაკვეთი და იმავე ნეტის სპილენძზე დასრულდება. / ამრუდებს კუთხეს, Shift+V ცვლის ფენას, Esc ათავისუფლებს.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	დააწკაპუნეთ ნახაზზე კომპონენტზე მის რედაქტირებისთვის, ან აირჩიეთ მარცხენა სიიდან და დააწკაპუნეთ განსათავსებლად.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	დააწკაპუნეთ სპილენძზე მისი ნეტის გასანათებლად, ან ფუტპრინტზე მის ასარჩევად. ფუტპრინტის გადასატანად გადაიტანეთ, R აბრუნებს, Delete შლის. ცარიელი დაფის გადასატანად გადაიტანეთ, გადიდებისთვის გადაახვიეთ.
+Click one to show it or hide it	დააწკაპუნეთ ერთ-ერთზე მის გამოსაჩენად ან დასამალად
+Click to place.	დააწკაპუნეთ განსათავსებლად.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	დააწკაპუნეთ, რომ ფუტპრინტი დადოთ; ის ბადეზე მიიმაგრება და შემდეგი დაწკაპუნება სხვას დადებს. აირჩიეთ პაკეტი ფუტპრინტების სიიდან, მარჯვენა პანელში შეაერთეთ მისი პადები, Esc ჩერდება.
+Close	დახურვა
+Close circuit	წრედის დახურვა
+Close, minimise and maximise	დახურვა, მინიმიზაცია და მაქსიმიზაცია
+Coarse	უხეში
+Code	კოდი
+Comments	კომენტარები
+Contrast	კონტრასტი
+Copper layers	სპილენძის ფენები
+Copper pours	სპილენძის სივრცეები
+Copper to board edge	სპილენძი დაფის კიდემდე
+Copper too close to a pour	სპილენძი ძალიან ახლოსაა შევსებასთან
+Copper too close to the edge	სპილენძი ძალიან ახლოსაა კიდესთან
+Copy	კოპირება
+Could not export: {}	ექსპორტი ვერ მოხერხდა: {}
+Could not open the file dialog.	ფაილის დიალოგის გახსნა ვერ მოხერხდა.
+Could not open {}: {}	{}-ის გახსნა ვერ მოხერხდა: {}
+Could not save {}: {}	{}-ის შენახვა ვერ მოხერხდა: {}
+Could not start filling the pours.	შევსების დაწყება ვერ მოხერხდა.
+Could not start saving.	შენახვის დაწყება ვერ მოხერხდა.
+Could not start the export.	ექსპორტის დაწყება ვერ მოხერხდა.
+Could not start the search.	ძიების დაწყება ვერ მოხერხდა.
+Courtyards must not overlap	კორტიარდები არ უნდა გადაფარავდნენ ერთმანეთს
+Courtyards overlap	კორტიარდები ერთმანეთს ფარავს
+Crosses	ჯვრები
+Crossings	გადაკვეთები
+Current	დენი
+Current gain	დენის მომატება
+Current source	დენის წყარო
+Current source with no return path	დენის წყარო უკანა გზის გარეშე
+Currents	დენები
+Cut	ამოჭრა
+DC point	DC სამუშაო წერტილი
+DC sweep	DC სკანირება
+Dangling track	ჩამოკიდებული ბილიკი
+Dark	მუქი
+Delete	წაშლა
+Delete the saved pictures	შენახული სურათების წაშლა
+Delete the track	ბილიკის წაშლა
+Design	დიზაინი
+Design a 5 V supply from a 12 V input with a Zener and a transistor	ჩაიყვანეთ 5 V წყარო 12 V შემავალიდან ზენერის დიოდით და ტრანზისტორით
+Design rules	დიზაინის წესები
+Design rules check	დიზაინის წესების შემოწმება
+Design rules…	დიზაინის წესები…
+Diode	დიოდი
+Discard	უარყოფა
+Dots	წერტილები
+Drag a part from the list on the left, or write the circuit in the code pane.	გადაიტანეთ კომპონენტი მარცხენა სიიდან ან დაწერეთ წრედი კოდის პანელში.
+Draw	ხატვა
+Draw a 1 kHz low-pass filter with an op-amp and check its response	დახაზეთ 1 kHz-იანი დაბალსიხშირული ფილტრი ოპერაციული გამაძლიერებლით და შეამოწმეთ მისი რეაქცია
+Draw a circuit	წრედის დახატვა
+Draw the circuit {}	წრედის {} დახატვა
+Draw wires	სადენების დახაზვა
+Draw, check and simulate	დახაზვა, შემოწმება და სიმულაცია
+Drawings	ნახაზები
+Drill	ბურღი
+Drill drawing	ბურღვის ნახაზი
+Drill too small	ბურღი ძალიან პატარაა
+Duplicate	დუბლირება
+Edit	რედაქტირება
+Elbow	მუხლი
+Empties the list; the files stay where they are	სიის გასუფთავება; ფაილები თავის ადგილას დარჩება
+Empty two-layer board	ცარიელი ორფენიანი დაფა
+Engineering notes 1	საინჟინრო შენიშვნები 1
+Engineering notes 2	საინჟინრო შენიშვნები 2
+Enlarge the via to {} mm	გადასასვლელის გადიდება {} მმ-მდე
+Error	შეცდომა
+Every sheet	ყველა ფურცელი
+Export	ექსპორტი
+Export manufacturing files…	წარმოების ფაილების ექსპორტი…
+File	ფაილი
+Files	ფაილები
+Fill the pours	შევსებების შევსება
+Fill the pours again when the board is edited	შევსებების თავიდან შევსება დაფის რედაქტირებისას
+Filter commands…	ბრძანებების გაფილტვრა…
+Filter footprints	ფუტპრინტების გაფილტვრა
+Filter nets	ნეტების გაფილტვრა
+Finding	აღმოჩენა
+Findings	შედეგები
+Fine	წვრილი
+Fit to window	ფანჯარაში მორგება
+Fitted	მორგებული
+Fix the problems in the code first.	ჯერ გაასწორეთ პრობლემები კოდში.
+Footprint	ფუტპრინტი
+Footprints	ფუტპრინტები
+Forget the recent files	ბოლო ფაილების დავიწყება
+Frequency and step	სიხშირე და ნაბიჯი
+Frequency sweep	სიხშირის სკანირება
+Fuse	დამცავი
+Gain	Gain
+Go	წინ
+Going on on {}	{}-ზე გრძელდება
+Green	მწვანე
+Grid	ბადე
+Grid and zoom	ბადე და მასშტაბი
+Grid behind the plots	ბადე გრაფიკების უკან
+Grid spacing	ბადის ბიჯი
+Grid style	ბადის სტილი
+Ground	მიწა
+Heavy	მძიმე
+Hide the results panel	შედეგების პანელის დამალვა
+High contrast	მაღალი კონტრასტი
+Hole to hole	ხვრელიდან ხვრელამდე
+Holes too close	ხვრელები ძალიან ახლოსაა
+Home	მთავარი
+Home shows each schematic or board; made in the background and kept on disk	მთავარი აჩვენებს თითოეულ სქემას ან დაფას; იქმნება ფონურ რეჟიმში და ინახება დისკზე
+How a board looks and how its tracks are laid. Applies to open boards too.	როგორ გამოიყურება დაფა და როგორ არის გაყვანილი მისი ბილიკები. ვრცელდება ღია დაფებზეც.
+How a circuit is drawn. The sample above the settings follows them.	როგორ იხატება წრედი. მის ზემოთ მოცემული ნიმუში მათ მიჰყვება.
+How close together its marks are drawn	რამდენად ახლოს არის დახატული მისი ნიშნები
+How far one step of the wheel goes	რამდენად შორს მიდის ბორბლის ერთი ნაბიჯი
+How many circuits Home and File > Open recent list	რამდენი წრედია მთავარი და ფაილი > ბოლო გახსნილების სიაში
+IC DIP-8 (7.62 mm)	IC DIP-8 (7.62 მმ)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1.27 მმ)
+Icon: original work.	ხატულა: ორიგინალური ნამუშევარი.
+In step with the drawing	ნახაზთან სინქრონულად
+In this variant	ამ ვარიანტში
+Inductor	ინდუქტორი
+Inner copper {}	შიდა სპილენძი {}
+Input nothing drives	შესასვლელი, რომელსაც არაფერი მართავს
+Interface	ინტერფეისი
+Interface size	ინტერფეისის ზომა
+Invalid value	არასწორი მნიშვნელობა
+It can still be changed for each board in its Layers panel	ის მაინც შეიძლება შეიცვალოს თითოეული დაფისთვის მის ფენების პანელში
+It was changed after the assistant worked on it, so it stays as it is.	ის შეიცვალა ასისტენტის მუშაობის შემდეგ, ამიტომ რჩება ისე, როგორიცაა.
+Jumper	ჯამპერი
+Junction joins nothing	კვანძი არაფერს არ აერთებს
+Junctions	კვანძები
+Keyboard shortcuts	კლავიატურის მალსახმობები
+KiCad board	KiCad დაფა
+Kind	ტიპი
+LED	LED
+Label	ეტიკეტი
+Label on several wires	ეტიკეტი რამდენიმე სადენზე
+Label touches nothing	ეტიკეტი არაფერს არ ეხება
+Labels with the same name on a sheet are one net.	ერთი ფურცლის ერთნაირი სახელის მქონე ეტიკეტები ერთი ნეტია.
+Language	ენა
+Large	დიდი
+Lay the track again round what is in the way	ხელახლა გაავლეთ ბილიკი დაბრკოლების გარშემო
+Layer	ფენა
+Layers	ფენები
+Layers, nets and findings	ფენები, ნეტები და აღმოჩენები
+Length	სიგრძე
+Light	ნათელი
+Light paper in a dark window, or the other way round	ღია ქაღალდი მუქ ფანჯარაში, ან პირიქით
+Light weight	თხელი ხაზი
+Light, dark or the desktop's own	ნათელი, მუქი ან სისტემის საკუთარი
+Like the window	როგორც ფანჯარა
+Limits	ლიმიტები
+Line weight	ხაზის სისქე
+Line {}: {}	სტრიქონი {}: {}
+Lines	ხაზები
+Lines at the marks of both axes	ხაზები ორივე ღერძის ნიშნებზე
+Look	იერსახე
+Look at the screen	შეხედეთ ეკრანს
+Look through the parts and footprints	ნაწილებისა და კვალების დათვალიერება
+Looks for a new release in the background	ფონურ რეჟიმში ახალი ვერსიის ძიება
+Lower the rule to {} mm	წესი დაწიეთ {} მმ-მდე
+Main menu	მთავარი მენიუ
+Make the board	დაფის შექმნა
+Make the board of this circuit with a ground pour and route it	შექმენით ამ წრედის დაფა მიწის სივრცით და გაიყვანეთ ბილიკები
+Manufacturing	წარმოება
+Margin	ზღვარი
+Mask bridge too thin	ნიღბის ხიდი ძალიან თხელია
+Mask sliver	ნიღბის ნამსხვრევი
+Maximize	გაფართოება
+Measured	გაზომილი
+Medium	საშუალო
+Minimize	ჩაკეცვა
+Minimum annular ring	მინიმალური რგოლი
+Minimum drill	მინიმალური ბურღი
+Minimum mask web	მინიმალური ნიღბის ვები
+Minimum silkscreen width	სილკსკრინის მინიმალური სიგანე
+Minimum track width	ბილიკის მინიმალური სიგანე
+Minimum via diameter	გადასასვლელის მინიმალური დიამეტრი
+Minimum via drill	გადასასვლელის მინიმალური ბურღი
+Mirror	სარკისებური ასახვა
+Mirror left to right	მარცხნიდან მარჯვნივ არეკვლა
+Mirror top to bottom	ზემოდან ქვემოთ არეკვლა
+Model	მოდელი
+Modules	მოდულები
+Mouse wheel	მაუსის ბორბალი
+Move tracks in the way aside	დაბრკოლებად მდგარი ბილიკების გვერდზე გადატანა
+Movement	მოძრაობა
+Moves other tracks	სხვა ბილიკებს გადააადგილებს
+N-channel MOSFET	N-არხიანი MOSFET
+NPN transistor	NPN ტრანზისტორი
+Name	სახელი
+Navigator	ნავიგატორი
+Net	ნეტი
+Net label	ნეტის ეტიკეტი
+Net tie	ნეტის შემაკავშირებელი
+Net tie, two pads	ნეტის შემაკავშირებელი, ორი პადი
+Net with a single pin	ნეტი ერთი ქინძისთავით
+Net with two names	ნეტი ორი სახელით
+Net {}	ნეტი {}
+Netlist	ნეტლისტი
+Nets	ნეტები
+New board	ახალი დაფა
+New circuit	ახალი წრედი
+New net	ახალი ნეტი
+New variant name	ახალი ვარიანტის სახელი
+New versions of Circuito.	Circuito-ს ახალი ვერსიები.
+Next	შემდეგი
+Next circuit	შემდეგი წრედი
+Next finding	შემდეგი აღმოჩენა
+No	არა
+No DC path to ground	DC გზა მიწამდე არ არსებობს
+No board outline	დაფის კონტური არ არის
+No circuit	წრედი არ არის
+No circuit is open.	ღია წრედი არ არის.
+No command matches.	შესაბამისი ბრძანება არ არის.
+No findings. The design rules check passed.	აღმოჩენები არ არის. დიზაინის წესების შემოწმება გავიდა.
+No findings. The rules check passed.	აღმოჩენები არ არის. წესების შემოწმება გავიდა.
+No footprint matches.	ფუტპრინტი არ ემთხვევა.
+No ground reference	მიწის მითითება არ არის
+No net matches.	ნეტი არ ემთხვევა.
+No part matches.	კომპონენტი არ ემთხვევა.
+No poles or zeros.	პოლუსები ან ნულები არ არის.
+No setting matches	პარამეტრი არ ემთხვევა
+No-connect	არაშეერთებული
+No-connect flag not on a pin	არაშეერთების ნიშანი ქინძისთავზე არ არის
+Noise	ხმაური
+Noise current	ხმაურის დენი
+Noise voltage	ხმაურის ძაბვა
+Normal	ჩვეულებრივი
+Not run yet. Press Run (F5).	ჯერ არ გაშვებულა. დააჭირეთ გაშვებას (F5).
+Note	შენიშვნა
+Nothing to plot: every signal is hidden.	გრაფიკისთვის არაფერია: ყველა სიგნალი დამალულია.
+Nothing to redo.	გასამეორებელი არაფერია.
+Nothing to undo.	გასაუქმებელი არაფერია.
+Notices	შეტყობინებები
+Of references, values and net names	მითითებების, მნიშვნელობებისა და ქსელის სახელების
+Of the curves of voltages and currents	ძაბვებისა და დენების მრუდების
+Of the wires and of the symbols	მავთულების და სიმბოლოების
+Off, Circuito starts with a new circuit	გამორთულის შემთხვევაში Circuito ახალი წრედით იწყება
+Only drawn circuits can be saved here.	აქ შენახვა მხოლოდ დახაზულ წრედებს შეუძლია.
+Op-amp	Op-amp
+Op-amp with supply pins	Op-amp კვების ქინძისთავებით
+Open	ღია
+Open a SPICE deck	SPICE ფაილის გახსნა
+Open a board to export its manufacturing files.	ფაბრიკაციის ფაილების ექსპორტისთვის გახსენით დაფა.
+Open a circuit	წრედის გახსნა
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	გახსენით და შეამოწმეთ სქემები, შემდეგ გაუშვით სიმულაცია: სამუშაო წერტილი, AC, გარდამავალი და DC სკანირება.
+Open on Home	მთავარზე გახსნა
+Open the results when an analysis runs	ანალიზის გაშვებისას შედეგების გახსნა
+Open…	გახსნა…
+Operating point	სამუშაო წერტილი
+Operating point and sweep	სამუშაო წერტილი და სკანირება
+Outside the board	დაფის გარეთ
+P-channel MOSFET	P-არხიანი MOSFET
+PCB layout	PCB განლაგება
+PNP transistor	PNP ტრანზისტორი
+Package	პაკეტი
+Pad	პადი
+Pad in a keep-out	პადი აკრძალულ ზონაში
+Pad nets	პადის ნეტები
+Pad ring too thin	პადის რგოლი ძალიან თხელია
+Pad to pad	პადი პადთან
+Pad to via	პადი გადასასვლელთან
+Pad too close to a via	პადი გადასასვლელთან ძალიან ახლოსაა
+Pad {}	პადი {}
+Pads	პადები
+Pads too close	პადები ძალიან ახლოსაა
+Panels	პანელები
+Paper	ქაღალდი
+Part left out of the netlist	ნეტლისტიდან ამოღებული კომპონენტი
+Part of Nodalia · Engineering	Nodalia · Engineering-ის ნაწილი
+Part without a value	მნიშვნელობის გარეშე კომპონენტი
+Parts	კომპონენტები
+Parts and sheets	ნაწილები და ფურცლები
+Parts and tracks	ნაწილები და ბილიკები
+Passive	პასიური
+Paste	ჩასმა
+Phase	ფაზა
+Pick a footprint to turn first.	ჯერ ამოირჩიეთ ფუტპრინტი მოსაბრუნებლად.
+Pick something to delete first.	ჯერ ამოირჩიეთ რამე წასაშლელად.
+Pictures of the recent files	ბოლო ფაილების სურათები
+Pin `{}` of {} is given twice	`{}` ქინძისთავი {}-ისთვის ორჯერ არის მითითებული
+Pin connected to nothing	ქინძისთავი არაფერს არ უერთდება
+Pin header 1x2 (2.54 mm)	ქინძისთავების სათაური 1x2 (2.54 მმ)
+Pin header 1x4 (2.54 mm)	ქინძისთავების სათაური 1x4 (2.54 მმ)
+Pin marked no-connect is connected	ქინძისთავი, რომელიც აღნიშნულია როგორც არაშეერთებული, შეერთებულია
+Pin types that conflict	ქინძისთავების კონფლიქტური ტიპები
+Pins	ქინძისთავები
+Place	განთავსება
+Place a footprint	ფუტპრინტის განთავსება
+Place a ground or supply	მიწის ან კვების განთავსება
+Place a net label	ნეტის ეტიკეტის განთავსება
+Place a no-connect flag	არაშეერთების ნიშნის განთავსება
+Plots	გრაფიკები
+Plots and checks	გრაფიკები და შემოწმებები
+Polarised capacitor	პოლარიზებული კონდენსატორი
+Pole {}	პოლუსი {}
+Poles and zeros	პოლუსები და ნულები
+Position	პოზიცია
+Potentiometer	პოტენციომეტრი
+Pour in a keep-out	შევსება აკრძალულ ზონაში
+Pour not filled	შევსება შეუვსებელია
+Pour to copper	შევსება სპილენძამდე
+Pours	შევსებები
+Pours are refilled once the board has been edited, never when it opens	შევსებები ხელახლა ივსება დაფის რედაქტირების შემდეგ და არასდროს გახსნისას
+Pours filled.	შევსებები შევსებულია.
+Power and ground	კვება და მიწა
+Power input nothing drives	კვების შესასვლელი, რომელსაც არაფერი მართავს
+Power port	კვების პორტი
+Power port touches nothing	კვების პორტი არაფერს არ ეხება
+Preferences	პარამეტრები
+Previous	წინა
+Previous circuit	წინა წრედი
+Previous finding	წინა აღმოჩენა
+Program	პროგრამა
+Properties	თვისებები
+Purple	იისფერი
+Push aside	გვერდზე გადაწევა
+Quit	გასვლა
+Quit with unsaved changes?	გავიდეთ შეუნახავი ცვლილებებით?
+Quit without saving	გასვლა შენახვის გარეშე
+RC filter, AC and transient	RC ფილტრი, AC და გარდამავალი
+RC low-pass filter	RC დაბალი სიხშირის ფილტრი
+Reaches	აღწევს
+Read and run a netlist	წაიკითხეთ და გაუშვით ნეტლისტი
+Read what is open	ღიის წაკითხვა
+Reading…	იკითხება…
+Ready	მზადაა
+Realistic	რეალისტური
+Recent	ბოლოდროინდელი
+Recent files	ბოლო ფაილები
+Recent files kept	შენახული ბოლო ფაილები
+Rectangle	მართკუთხედი
+Red	წითელი
+Redo	ხელახლა შესრულება
+Reference	მითითება
+Reference used twice	მითითება ორჯერ გამოიყენება
+References	მითითებები
+Reload	ხელახლა ჩატვირთვა
+Reload from disk	დისკიდან ხელახლა ჩატვირთვა
+Reloaded {}	{} ხელახლა ჩაიტვირთა
+Remove	წაშლა
+Remove a variant	ვარიანტის წაშლა
+Remove this variant	ამ ვარიანტის წაშლა
+Report a problem	პრობლემის შეტყობინება
+Report acute angles	მახვილი კუთხეების შეტყობინება
+Report dangling tracks	ჩამოკიდებული ბილიკების შეტყობინება
+Required	სავალდებულო
+Resistor	რეზისტორი
+Resistor 0402	რეზისტორი 0402
+Resistor 0603	რეზისტორი 0603
+Resistor 0805	რეზისტორი 0805
+Resistor 1206	რეზისტორი 1206
+Resistor divider	ძაბვის გამყოფი
+Resistors	რეზისტორები
+Restore	აღდგენა
+Result ready	შედეგი მზადაა
+Results	შედეგები
+Rotate	შემობრუნება
+Rotate the other way	მეორე მიმართულებით მობრუნება
+Rotation	შემობრუნება
+Route	მარშრუტი
+Route on	მარშრუტი ჩართულია
+Route round obstacles	მარშრუტი დაბრკოლებების გარშემო
+Route the board	დაფის გაყვანა
+Route tracks	ბილიკების გავლება
+Routing	მარშრუტიზაცია
+Rule	წესი
+Rules	წესები
+Rules check	წესების შემოწმება
+Rules check passed	წესების შემოწმება გავიდა
+Rules switched off	წესები გამორთულია
+Run	გაშვება
+Run all	ყველას გაშვება
+Run every analysis	ყველა ანალიზის გაშვება
+Run the analyses when a circuit opens or changes	ანალიზების გაშვება წრედის გახსნისას ან ცვლილებისას
+Run the analysis	ანალიზის გაშვება
+SPICE deck	SPICE ფაილი
+Sample board	ნიმუში დაფა
+Sample deck	ნიმუში ფაილი
+Save	შენახვა
+Save as…	შენახვა როგორც…
+Save the board	დაფის შენახვა
+Save the changes to {}?	შევინახოთ ცვლილებები {}-ში?
+Save the circuit	წრედის შენახვა
+Saved {}	{} შენახულია
+Saved {}; {} things KiCad's format cannot hold were left out	{} შენახულია; KiCad-ის ფორმატში ვერ შენახული {} ობიექტი გამოტოვებულია
+Scales text and controls of the whole window	მთელი ფანჯრის ტექსტისა და კონტროლების მასშტაბირება
+Schematic	სქემა
+Search commands	ბრძანებების ძიება
+Search commands…	ბრძანებების ძიება…
+Search parts	კომპონენტების ძიება
+Search settings	პარამეტრების ძიება
+Select	მონიშვნა
+Select all	ყველას არჩევა
+Select and move	არჩევა და გადატანა
+Select one thing on the drawing first	ჯერ აირჩიეთ ერთი რამ ნახაზზე
+Selection	მონიშნული
+Semiconductors	ნახევარგამტარები
+Sensitivity	მგრძნობელობა
+Series RLC resonator	მწკრივული RLC რეზონატორი
+Several sheets cannot be written as code; save as .circuito.	რამდენიმე ფურცლის კოდად ჩაწერა შეუძლებელია; შეინახეთ როგორც .circuito.
+Severity	სიმძიმე
+Sheet	ფურცელი
+Sheets	ფურცლები
+Short circuit	მოკლე ჩართვა
+Shove	გასწორება
+Show a document	დოკუმენტის ჩვენება
+Show every layer	ყველა ფენის ჩვენება
+Show the AI assistant	AI ასისტენტის ჩვენება
+Show the code	კოდის ჩვენება
+Show the grid	ბადის ჩვენება
+Show the loading banner	ჩატვირთვის ბანერის ჩვენება
+Show the navigator	ნავიგატორის ჩვენება
+Show the netlist	ნეტლისტის ჩვენება
+Show the properties	თვისებების ჩვენება
+Show the results panel	შედეგების პანელის ჩვენება
+Show the rules check	წესების შემოწმების ჩვენება
+Show the schematic	სქემის ჩვენება
+Show the simulation	სიმულაციის ჩვენება
+Shows the Results panel as soon as you start an analysis	შედეგების პანელი იხსნება ანალიზის დაწყებისთანავე
+Side	მხარე
+Signals	სიგნალები
+Silkscreen and mask	სილკსკრინი და ნიღაბი
+Silkscreen over a pad	სილკსკრინი პადზე
+Silkscreen to pad	სილკსკრინი პადამდე
+Silkscreen too thin	სილკსკრინი ძალიან თხელია
+Simulate the circuit and measure it	წრედის სიმულაცია და გაზომვა
+Simulate the controller program	კონტროლერის პროგრამის სიმულაცია
+Simulating…	მიმდინარეობს სიმულაცია…
+Simulation	სიმულაცია
+Simulation failed	სიმულაცია ჩავარდა
+Size	ზომა
+Small	პატარა
+Snap grid	ბადეზე მიმაგრება
+Solder jumper, bridged	შედუღების ჯამპერი, შეერთებული
+Solder mask	შედუღების ნიღაბი
+Solved in {} · {} · Newton iterations: {}	ამოხსნილია {} · {} · ნიუტონის იტერაციები: {}
+Source code	საწყისი კოდი
+Sources	წყაროები
+Standard	სტანდარტული
+Start	დასაწყისი
+Start a track first; a via joins its two layers.	ჯერ დაიწყეთ ბილიკი; გადასასვლელი აერთებს მის ორ ფენას.
+Start a track on a pad, a via or a track.	დაიწყეთ ბილიკი პადზე, გადასასვლელზე ან ბილიკზე.
+Starting…	იწყება…
+Startup	დაწყება
+Still	უძრავი
+Still finding the way; click again in a moment.	ჯერ გზას ვეძებ; დააწკაპუნეთ ცოტა ხანში.
+Still turns off animations and the scroll bounce	უძრავი თიშავს ანიმაციებსა და გადახვევის ამოგდებას
+Stop	შეწყვეტა
+Stop the simulation	სიმულაციის შეწყვეტა
+Stopped before it finished.	დასრულებამდე შეჩერდა.
+Straight	სწორი
+Straight there	პირდაპირ იქ
+Stronger borders and text for low vision	უფრო ძლიერი საზღვრები და ტექსტი დაბალი ხედვისთვის
+Suggested fixes	შემოთავაზებული შესწორებები
+Switch	გადამრთველი
+Symbol not in the library	სიმბოლო ბიბლიოთეკაში არ არის
+Symbols	სიმბოლოები
+System	სისტემა
+Text	ტექსტი
+Text beside the sheet	ტექსტი ფურცლის გვერდით
+Text size	ტექსტის ზომა
+That copper belongs to another net.	ეს სპილენძი სხვა ნეტს ეკუთვნის.
+That is not a valid name	ეს არასწორი სახელია
+That point is off the board.	ეს წერტილი დაფის გარეთაა.
+The assistant is not available here.	ასისტენტი აქ მიუწვდომელია.
+The assistant that draws, simulates and lays out circuits with you.	ასისტენტი, რომელიც თქვენთან ერთად ხატავს, სიმულირებს და განალაგებს წრედებს.
+The board changed while its pours were being filled; fill them again.	დაფა შეიცვალა შევსებების შევსებისას; ხელახლა შეავსეთ.
+The board has no pours to fill.	დაფას შესავსები შევსებები არ აქვს.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	დაფა ამ რიცხვებით მოწმდება. ისინი მის ფაილში ინახება; KiCad-ის ფაილები მათ არ ინახავენ.
+The circuit asks for no analysis.	წრედს ანალიზი არ სჭირდება.
+The circuit could not be drawn	წრედის დახაზვა ვერ მოხერხდა
+The circuit has too many parts	წრედს ძალიან ბევრი კომპონენტი აქვს
+The circuits Circuito remembers.	წრედები, რომლებსაც Circuito იმახსოვრებს.
+The colour of a board in the realistic look	დაფის ფერი რეალისტურ იერსახეში
+The colours, the size and the movement of the whole window.	მთელი ფანჯრის ფერები, ზომა და მოძრაობა.
+The design rules belong to a board.	დიზაინის წესები დაფას ეკუთვნის.
+The design rules check could not run on this board.	დიზაინის წესების შემოწმება ამ დაფაზე ვერ გაეშვა.
+The desktop's	სამუშაო მაგიდისა
+The dot where wires are joined	წერტილი, სადაც მავთულები ერთდება
+The grid behind the drawing and what the wheel does. For schematics and boards.	ბადე ნახატის უკან და რას აკეთებს ბორბალი. სქემებისა და დაფებისთვის.
+The language of menus, messages and findings.	მენიუების, შეტყობინებებისა და შედეგების ენა.
+The language of the interface	ინტერფეისის ენა
+The netlist is longer; only the start is shown.	ნეტლისტი გრძელია; ნაჩვენებია მხოლოდ დასაწყისი.
+The pours were already filled.	შევსებები უკვე შევსებულია.
+The rules check reads schematics. A SPICE deck has no drawing to check.	წესების შემოწმება სქემებს კითხულობს. SPICE ფაილს შესამოწმებელი ნახაზი არ აქვს.
+The shortest way	უმოკლესი გზა
+The simulation engine stopped	სიმულაციის ძრავა შეჩერდა
+The simulation engine stopped. Restart Circuito.	სიმულაციის ძრავა შეჩერდა. გადატვირთეთ Circuito.
+The simulation failed: {}	სიმულაცია ჩავარდა: {}
+The standard their symbol follows. The file does not change	სტანდარტი, რომელსაც მათი სიმბოლო მიჰყვება. ფაილი არ იცვლება
+The text is too long	ტექსტი ძალიან გრძელია
+Theme	თემა
+There are more findings than are listed here.	აქ ჩამოთვლილზე მეტი აღმოჩენაა.
+There are too many variants	ვარიანტები ძალიან ბევრია
+There is already a part called `{}`	`{}` სახელის კომპონენტი უკვე არსებობს
+There is no circuit to simulate.	სიმულაციისთვის წრედი არ არის.
+There is no drawing to save.	შესანახი ნახაზი არ არის.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	მოდელის ტიპი `{}` არ არსებობს (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	ამ წრედისთვის ნეტლისტი არ არის.
+There is no part kind `{}`	კომპონენტის ტიპი `{}` არ არსებობს
+These circuits have changes that are not saved: {}	ამ წრედებს შეუნახავი ცვლილებები აქვთ: {}
+This board has nothing to draw yet.	ამ დაფას ჯერ ასახაზი არაფერი აქვს.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	ეს წრედი ანალიზს არ ითხოვს (.op, .dc, .ac ან .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	ეს წრედი ანალიზს არ ითხოვს. დაამატეთ .op, .dc, .ac ან .tran სტრიქონი.
+This circuit cannot be simulated: {}	ამ წრედის სიმულაცია შეუძლებელია: {}
+This circuit is not a file, so there is nothing to reload.	ეს წრედი ფაილი არ არის, ამიტომ ხელახლა ჩასატვირთი არაფერია.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	ამ ნახაზს სხვა პროგრამის სიმბოლოები აქვს, რომელთა აღწერა კოდით ჯერ არ შეიძლება. შეცვალეთ ტილოზე.
+This is not a board.	ეს დაფა არ არის.
+This loosens the check on this board; the rules are in Edit, Design rules.	ეს ამ დაფაზე შემოწმებას ასუსტებს; წესები Edit, Design rules-ში.
+This sheet	ეს ფურცელი
+Title	სათაური
+Too many layers for the process	პროცესისთვის ძალიან ბევრი ფენა
+Top	ზემოთ
+Top adhesive	ზედა წებო
+Top copper	ზედა სპილენძი
+Top courtyards	ზედა კორტიარდი
+Top fabrication	ზედა ფაბრიკაცია
+Top paste	ზედა პასტა
+Top silkscreen	ზედა სილკსკრინი
+Top solder mask	ზედა შემდუღებელი ნიღაბი
+Trace weight	ბილიკის სისქე
+Track	ბილიკი
+Track in a keep-out	ბილიკი აკრძალულ ზონაში
+Track length	ბილიკის სიგრძე
+Track to pad	ბილიკი პადამდე
+Track to track	ბილიკი ბილიკამდე
+Track to via	ბილიკი გადასასვლელამდე
+Track too close to a pad	ბილიკი პადთან ძალიან ახლოსაა
+Track too close to a via	ბილიკი გადასასვლელთან ძალიან ახლოსაა
+Track too narrow	ბილიკი ძალიან ვიწროა
+Tracks	ბილიკები
+Tracks go with the elbow again.	ბილიკები კვლავ მუხლთან ერთად მიდიან.
+Tracks now go round the copper in the way.	ბილიკები ახლა დაბრკოლებად მდგარი სპილენძის გარშემო მიდიან.
+Tracks of other nets in the way are moved aside when there is no other way.	სხვა ნეტების დამაბრკოლებელი ბილიკები გვერდზე გადაინაცვლებენ, როცა სხვა გზა არ არის.
+Tracks of other nets stay where they are.	სხვა ნეტების ბილიკები თავის ადგილას რჩება.
+Tracks too close	ბილიკები ძალიან ახლოსაა
+Transfer function	გადაცემის ფუნქცია
+Transformer	ტრანსფორმატორი
+Transient	გარდამავალი
+Transistor SOT-23	SOT-23 ტრანზისტორი
+Turn the track's elbow	ბილიკის მუხლის მობრუნება
+Two outputs drive one net	ორი გამოსავალი ერთ ნეტს მართავს
+Two power outputs on one net	ორი კვების გამოსავალი ერთ ნეტზე
+Type a command	ბრძანების აკრეფა
+Unconnected	არაშეერთებული
+Undo	დაბრუნება
+Unknown model	უცნობი მოდელი
+Untitled	უსათაურო
+Updates	განახლებები
+Use the profile's rules	გამოიყენეთ პროფილის წესები
+User layer {}	მომხმარებლის ფენა {}
+Value	მნიშვნელობა
+Values	მნიშვნელობები
+Variants	ვარიანტები
+Version {}	ვერსია {}
+Via	გადასასვლელი
+Via in a keep-out	გადასასვლელი აკრძალულ ზონაში
+Via ring too thin	გადასასვლელის რგოლი ძალიან თხელია
+Via to via	გადასასვლელი გადასასვლელთან
+Via too small	გადასასვლელი ძალიან პატარაა
+Via type the process cannot make	გადასასვლელის ტიპი, რომელსაც პროცესი ვერ ქმნის
+Vias	გადასასვლელები
+Vias and holes	გადასასვლელები და ხვრელები
+Vias too close	გადასასვლელები ძალიან ახლოსაა
+View	ხედი
+Voltage	ძაბვა
+Voltage source	ძაბვის წყარო
+Voltage sources in a loop	ძაბვის წყაროები კონტურში
+Voltages	ძაბვები
+Walkaround	გვერდის ავლა
+Walkaround at 45 degrees or any angle	გვერდის ავლა 45 გრადუსით ან ნებისმიერი კუთხით
+Walkaround goes at 0, 45 and 90 degrees.	გვერდის ავლა მიდის 0, 45 და 90 გრადუსით.
+Walkaround now goes at any angle.	გვერდის ავლა ახლა ნებისმიერი კუთხით მიდის.
+Warning	გაფრთხილება
+Website	ვებსაიტი
+What Circuito does while it opens.	რას აკეთებს Circuito გახსნისას.
+What a new track does with the copper in its way	რას აკეთებს ახალი ბილიკი მისი გზაზე არსებულ სპილენძთან
+What is around the drawing when a circuit is open.	რა არის ხატვის გარშემო, როცა წრედი ღიაა.
+What is selected	რა არის მონიშნული
+What marks each step	რა ნიშნავს ყოველ ნაბიჯს
+What turning the wheel away from you does	რას აკეთებს ბორბლის თქვენგან მოშორებით ტრიალი
+When the analyses run and how their plots are drawn.	როდის სრულდება ანალიზები და როგორ იხატება მათი გრაფიკები.
+Where to put the manufacturing files	სად განთავსდეს წარმოების ფაილები
+Where tracks, vias and footprints land	სად ეშვება ბილიკები, გადასასვლელები და კვალები
+Where two wires cross and are not joined	სად კვეთს ორი მავთული ერთმანეთს და არ არის შეერთებული
+White	თეთრი
+Widen the track to {} mm	ბილიკის {} მმ-მდე გაფართოება
+Width	სიგანე
+Window	ფანჯარა
+Window buttons	ფანჯრის ღილაკები
+Wire	სადენი
+Wire touches without a junction	სადენი შეეხება კვანძის გარეშე
+Wires	სადენები
+With a hop	ხტომით
+Write a model as `model NAME KIND param=value ...`	ჩაწერეთ მოდელი როგორც `model NAME KIND param=value ...`
+Write it as `{}`	ჩაწერეთ როგორც `{}`
+Write the code again from the drawing	კოდი ხელახლა ჩაწერეთ ნახაზიდან
+Write the start and stop program of a motor and test it	დაწერეთ ძრავის ჩართვისა და გამორთვის პროგრამა და გამოსცადეთ
+Yes	დიახ
+Your changes are lost if you do not save them.	თუ არ შეინახავთ, ცვლილებები დაიკარგება.
+Your own agents over MCP	თქვენი საკუთარი აგენტები MCP-ით
+Zener diode	ზენერის დიოდი
+Zero {}	ნული {}
+Zigzag	ზიგზაგი
+Zoom direction	მასშტაბირების მიმართულება
+Zoom in	გადიდება
+Zoom out	დაპატარავება
+Zoom speed	მასშტაბირების სიჩქარე
+Zooms in	ადიდებს
+Zooms out	ამცირებს
+`{}` is not a number	`{}` რიცხვი არ არის
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` კომპონენტის სახელი არ არის: დაიწყეთ ასოთი, შემდეგ ასოები, ციფრები ან _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` პოზიცია არ არის: ჩაწერეთ `@x,y` მთელი რიცხვებით, შემდეგ არასავალდებულოდ r90, r180, r270 ან mirror
+and {} more	და კიდევ {}
+and {} more parts	და კიდევ {} კომპონენტი
+errors	შეცდომები
+no thread to read it	წაკითხვის თემა არ არის
+notes	შენიშვნები
+warnings	გაფრთხილებები
+{} changes	{} ცვლილება
+{} copper layers · {} footprints	{} სპილენძის ფენა · {} ფუტპრინტი
+{} does not give one net per pin	{} არ იძლევა ერთ ნეტს თითო ქინძისთავზე
+{} errors	{} შეცდომა
+{} files written to {}	{} ფაილი ჩაიწერა {}-ში
+{} files written to {}; {} notices to read in the board panel	{} ფაილი ჩაიწერა {}-ში; {} შეტყობინება წასაკითხად დაფის პანელში
+{} footprints	{} ფუტპრინტი
+{} has no pin or field `{}` (pins: {})	{} არ აქვს ქინძისთავი ან ველი `{}` (ქინძისთავები: {})
+{} has no value	{} არ აქვს მნიშვნელობა
+{} in the list	{} სიაში
+{} is not an analysis	{} არ არის ანალიზი
+{} lines	{} ხაზი
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} ოპციური მნიშვნელობის შემდეგ {} ნეტს (ქინძისთავები {}) მოითხოვს, მაგრამ ხაზში {} აქვს
+{} on disk; they are made again when needed	{} დისკზე; საჭიროებისას ხელახლა იქმნება
+{} part	{} კომპონენტი
+{} parts	{} კომპონენტი
+{} problems	{} პრობლემა
+{} steps	{} ნაბიჯი
+{} things are selected.	{} ობიექტი მონიშნულია.
+{} to route	{} გასავლებად
+{} warnings	{} გაფრთხილება
+{} · {} · net {}	{} · {} · ნეტი {}
+{}: `{}` is not a valid value ({})	{}: `{}` არ არის სწორი მნიშვნელობა ({})

@@ -1,0 +1,726 @@
+(no net)	(ağ yok)
+A DC sweep needs a voltage source.	DC taraması bir gerilim kaynağı gerektirir.
+A SPICE deck has no drawing to edit.	Bir SPICE dosyasında düzenlenecek bir çizim yoktur.
+A coarser grid	Daha seyrek bir ızgara
+A colour for each	Her biri için bir renk
+A finer grid	Daha sık bir ızgara
+A grid behind the schematic and the board	Şemanın ve kartın arkasındaki ızgara
+A name cannot be empty	Bir ad boş olamaz
+A parenthesis or quote is not closed	Bir parantez ya da tırnak kapatılmamış
+A resonance at 5 kHz	5 kHz'de bir rezonans
+A rule that is switched off reports nothing.	Kapalı bir kural hiçbir şey bildirmez.
+A variant called {} already exists	{} adlı bir varyant zaten var
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	Varyant, bu devrenin başka bir yapılandırmasıdır: bazı parçaları dışarıda bırakır ya da onlara başka değerler verir. Benzetim, kural denetimi ve ağ listesi seçilen varyantı izler. Varyantın bir parçaya ne yaptığını belirtmek için bir parça seçin.
+A wire is one conductor. Its ends join what they touch.	Bir tel tek bir iletkendir. Uçları dokunduklarına bağlanır.
+AC sweep	AC taraması
+AI assistant	Yapay zekâ asistanı
+AI provider, model and API key	Yapay zekâ sağlayıcısı, model ve API anahtarı
+About Circuito	Circuito hakkında
+Acute angle	Dar açı
+Add a DC sweep	DC taraması ekle
+Add a footprint	Yerleşim ekle
+Add a frequency sweep	Frekans taraması ekle
+Add a transient	Geçici analiz ekle
+Add a variant	Varyant ekle
+Add an analysis	Bir analiz ekle
+Add an operating point	Çalışma noktası ekle
+An empty sheet	Boş bir sayfa
+Analog and switching	Analog ve anahtarlama
+Analyses	Analizler
+Analyses run on a worker thread, so the window stays responsive.	Analizler ayrı bir iş parçacığında çalışır, bu yüzden pencere yanıt vermeye devam eder.
+Animated	Canlandırmalı
+Another part is already called {}	Başka bir parça zaten {} adını taşıyor
+Any angle	Herhangi bir açı
+Appearance	Görünüm
+Application	Uygulama
+Apply	Uygula
+Around	Etrafında
+Arrange	Düzenle
+As drawn	Çizildiği gibi
+As it is made	Yapıldıkça
+At 45 degrees	45 derece
+Back to circuit	Devreye dön
+Beside each part	Her parçanın yanında
+Black	Siyah
+Blue	Mavi
+Board	Pano
+Board colour	Kart rengi
+Board edge	Kart kenarı
+Boards open as	Kartlar şu biçimde açılır
+Bottom	Alt
+Bottom adhesive	Alt yapıştırıcı
+Bottom copper	Alt bakır
+Bottom courtyards	Alt avlular
+Bottom fabrication	Alt üretim
+Bottom paste	Alt macun
+Bottom silkscreen	Alt serigrafi
+Bottom solder mask	Alt lehim maskesi
+Cancel	İptal
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	`{}` ne tür bir parça olduğu anlaşılamıyor; `{}:KIND` biçiminde yazın, örneğin `{}:R`
+Capacitor	Kondansatör
+Capacitor 0402	Kondansatör 0402
+Capacitor 0603	Kondansatör 0603
+Capacitor 0805	Kondansatör 0805
+Change a variant	Bir varyantı değiştir
+Change layer with a via	Bir via ile katman değiştir
+Change the board	Kartı değiştir
+Change the circuit	Devreyi değiştir
+Check for updates when Circuito starts	Circuito başlarken güncellemeleri denetle
+Check for updates…	Güncellemeleri denetle…
+Check the rules	Kuralları denetle
+Checking…	Denetleniyor…
+Checks	Denetimler
+Circuit	Devre
+Circuit as code	Kod olarak devre
+Circuito's banner while the window gets ready	Pencere hazırlanırken Circuito'nun afişi
+Circuits you open appear here.	Açtığınız devreler burada görünür.
+Circuits, boards, KiCad files and SPICE decks	Devreler, kartlar, KiCad dosyaları ve SPICE dosyaları
+Class	Sınıf
+Clear	Temizle
+Clearance	Açıklık
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Bir katmanı göstermek ya da gizlemek için tıklayın. Yalnızca o bakır katmanı görmek için sağ tıklayın.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Başlamak için bir ped, bir via ya da bir iz tıklayın; her bacağı yerleştirmek için yeniden tıklayın ve bitirmek için aynı ağın bakırına tıklayın. / dirseği çevirir, Shift+V katman değiştirir, Esc bırakır.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Düzenlemek için çizimdeki bir parçaya tıklayın ya da soldaki listeden birini seçip yerleştirmek için tıklayın.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Ağını vurgulamak için bir bakıra, seçmek için bir yerleşime tıklayın. Taşımak için yerleşimi sürükleyin, R çevirir, Delete siler. Görünümü kaydırmak için boş karta sürükleyin, yakınlaştırmak için kaydırın.
+Click one to show it or hide it	Göstermek ya da gizlemek için birine tıklayın
+Click to place.	Yerleştirmek için tıklayın.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Yerleşimi bırakmak için tıklayın; ızgaraya oturur ve bir sonraki tıklama yenisini koyar. Yerleşimler listesinden kılıfı seçin, sağdaki panelde pedlerini bağlayın, Esc durdurur.
+Close	Kapat
+Close circuit	Devreyi kapat
+Close, minimise and maximise	Kapat, küçült ve büyüt
+Coarse	Kaba
+Code	Kod
+Comments	Yorumlar
+Contrast	Kontrast
+Copper layers	Bakır katmanlar
+Copper pours	Bakır dolguları
+Copper to board edge	Bakırdan kart kenarına
+Copper too close to a pour	Bakır bir dolguya çok yakın
+Copper too close to the edge	Bakır kenara çok yakın
+Copy	Kopyala
+Could not export: {}	Dışa aktarılamadı: {}
+Could not open the file dialog.	Dosya penceresi açılamadı.
+Could not open {}: {}	{} açılamadı: {}
+Could not save {}: {}	{} kaydedilemedi: {}
+Could not start filling the pours.	Dolgular doldurulmaya başlanamadı.
+Could not start saving.	Kaydetme başlatılamadı.
+Could not start the export.	Dışa aktarma başlatılamadı.
+Could not start the search.	Arama başlatılamadı.
+Courtyards must not overlap	Yasak bölgeler birbiriyle çakışmamalı
+Courtyards overlap	Avlular çakışıyor
+Crosses	Çaprazlar
+Crossings	Kavşaklar
+Current	Akım
+Current gain	Akım kazancı
+Current source	Akım kaynağı
+Current source with no return path	Dönüş yolu olmayan akım kaynağı
+Currents	Akımlar
+Cut	Kes
+DC point	DC çalışma noktası
+DC sweep	DC taraması
+Dangling track	Asılı iz
+Dark	Koyu
+Delete	Sil
+Delete the saved pictures	Kayıtlı resimleri sil
+Delete the track	İzi sil
+Design	Tasarım
+Design a 5 V supply from a 12 V input with a Zener and a transistor	12 V girişten bir zener diyot ve transistörle 5 V besleme tasarla
+Design rules	Tasarım kuralları
+Design rules check	Tasarım kuralları denetimi
+Design rules…	Tasarım kuralları…
+Diode	Diyot
+Discard	Vazgeç
+Dots	Noktalar
+Drag a part from the list on the left, or write the circuit in the code pane.	Soldaki listeden bir parça sürükleyin ya da devreyi kod bölmesine yazın.
+Draw	Çiz
+Draw a 1 kHz low-pass filter with an op-amp and check its response	İşlemsel yükselteçle 1 kHz alçak geçiren filtre çiz ve yanıtını denetle
+Draw a circuit	Bir devre çiz
+Draw the circuit {}	{} devresini çiz
+Draw wires	Tel çiz
+Draw, check and simulate	Çizin, denetleyin ve benzetin
+Drawings	Çizimler
+Drill	Matkap
+Drill drawing	Delik çizimi
+Drill too small	Delik çok küçük
+Duplicate	Çoğalt
+Edit	Düzenle
+Elbow	Dirsek
+Empties the list; the files stay where they are	Listeyi boşaltır; dosyalar olduğu yerde kalır
+Empty two-layer board	Boş iki katmanlı kart
+Engineering notes 1	Mühendislik notları 1
+Engineering notes 2	Mühendislik notları 2
+Enlarge the via to {} mm	Via'yı {} mm'ye büyüt
+Error	Hata
+Every sheet	Her sayfa
+Export	Dışa aktar
+Export manufacturing files…	Üretim dosyalarını dışa aktar…
+File	Dosya
+Files	Dosyalar
+Fill the pours	Dolguları doldur
+Fill the pours again when the board is edited	Kart düzenlendiğinde dolguları yeniden doldur
+Filter commands…	Komutları filtrele…
+Filter footprints	Yerleşimleri filtrele
+Filter nets	Ağları filtrele
+Finding	Bulunan
+Findings	Bulgular
+Fine	İnce
+Fit to window	Pencereye sığdır
+Fitted	Sığdırıldı
+Fix the problems in the code first.	Önce koddaki sorunları düzeltin.
+Footprint	Yerleşim
+Footprints	Yerleşimler
+Forget the recent files	Son dosyaları unut
+Frequency and step	Frekans ve adım
+Frequency sweep	Frekans taraması
+Fuse	Sigorta
+Gain	Kazanç
+Go	Git
+Going on on {}	{} üzerinde devam ediyor
+Green	Yeşil
+Grid	Izgara
+Grid and zoom	Izgara ve yakınlaştırma
+Grid behind the plots	Grafiklerin arkasındaki ızgara
+Grid spacing	Izgara aralığı
+Grid style	Izgara stili
+Ground	Toprak
+Heavy	Kalın
+Hide the results panel	Sonuçlar panelini gizle
+High contrast	Yüksek kontrast
+Hole to hole	Delikten deliğe
+Holes too close	Delikler çok yakın
+Home	Ana sayfa
+Home shows each schematic or board; made in the background and kept on disk	Başlangıç, her şemayı ya da kartı gösterir; arka planda oluşturulur ve diskte tutulur
+How a board looks and how its tracks are laid. Applies to open boards too.	Bir kartın nasıl göründüğü ve izlerinin nasıl çekildiği. Açık kartlara da uygulanır.
+How a circuit is drawn. The sample above the settings follows them.	Bir devrenin nasıl çizildiği. Ayarların üstündeki örnek bunları izler.
+How close together its marks are drawn	İşaretlerin ne kadar sık çizileceği
+How far one step of the wheel goes	Tekerleğin bir adımının ne kadar ilerleteceği
+How many circuits Home and File > Open recent list	Ana sayfa ve Dosya > Son açılanlar listesinde kaç devre var
+IC DIP-8 (7.62 mm)	IC DIP-8 (7,62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1,27 mm)
+Icon: original work.	Simge: özgün eser.
+In step with the drawing	Çizimle uyumlu
+In this variant	Bu varyantta
+Inductor	Bobin
+Inner copper {}	İç bakır {}
+Input nothing drives	Hiçbir şeyin sürmediği giriş
+Interface	Arayüz
+Interface size	Arayüz boyutu
+Invalid value	Geçersiz değer
+It can still be changed for each board in its Layers panel	Katmanlar panelinden her kart için yine de değiştirilebilir
+It was changed after the assistant worked on it, so it stays as it is.	Asistan üzerinde çalıştıktan sonra değiştirildi, bu yüzden olduğu gibi kalır.
+Jumper	Atlatıcı
+Junction joins nothing	Hiçbir şeye bağlanmayan birleşim noktası
+Junctions	Birleşim noktaları
+Keyboard shortcuts	Klavye kısayolları
+KiCad board	KiCad kartı
+Kind	Tür
+LED	LED
+Label	Etiket
+Label on several wires	Birden çok telde etiket
+Label touches nothing	Hiçbir şeye dokunmayan etiket
+Labels with the same name on a sheet are one net.	Bir sayfadaki aynı adlı etiketler tek bir ağdır.
+Language	Dil
+Large	Büyük
+Lay the track again round what is in the way	Engelin etrafından izi yeniden çiz
+Layer	Katman
+Layers	Katmanlar
+Layers, nets and findings	Katmanlar, ağlar ve bulgular
+Length	Uzunluk
+Light	Açık
+Light paper in a dark window, or the other way round	Koyu bir pencerede açık kâğıt ya da tersi
+Light weight	İnce çizgi
+Light, dark or the desktop's own	Açık, koyu ya da masaüstünün kendi teması
+Like the window	Pencere gibi
+Limits	Sınırlar
+Line weight	Çizgi kalınlığı
+Line {}: {}	Satır {}: {}
+Lines	Çizgiler
+Lines at the marks of both axes	Her iki eksenin işaretlerindeki çizgiler
+Look	Görünüm
+Look at the screen	Ekrana bak
+Look through the parts and footprints	Parçalara ve ayak izlerine göz at
+Looks for a new release in the background	Arka planda yeni bir sürüm arar
+Lower the rule to {} mm	Kuralı {} mm'ye düşür
+Main menu	Ana menü
+Make the board	Kartı oluştur
+Make the board of this circuit with a ground pour and route it	Bu devrenin kartını toprak dolgusuyla oluştur ve izleri çiz
+Manufacturing	Üretim
+Margin	Kenar boşluğu
+Mask bridge too thin	Maske köprüsü çok ince
+Mask sliver	Maske kıymığı
+Maximize	Büyüt
+Measured	Ölçülen
+Medium	Orta
+Minimize	Küçült
+Minimum annular ring	En küçük halka
+Minimum drill	En küçük matkap
+Minimum mask web	En küçük maske köprüsü
+Minimum silkscreen width	En küçük serigrafi genişliği
+Minimum track width	En küçük iz genişliği
+Minimum via diameter	En küçük via çapı
+Minimum via drill	En küçük via matkabı
+Mirror	Ayna
+Mirror left to right	Soldan sağa yansıt
+Mirror top to bottom	Yukarıdan aşağıya yansıt
+Model	Model
+Modules	Modüller
+Mouse wheel	Fare tekerleği
+Move tracks in the way aside	Yoldaki izleri bir kenara taşı
+Movement	Hareket
+Moves other tracks	Diğer izleri taşır
+N-channel MOSFET	N kanallı MOSFET
+NPN transistor	NPN transistör
+Name	Ad
+Navigator	Gezgin
+Net	Ağ
+Net label	Ağ etiketi
+Net tie	Ağ bağlantısı
+Net tie, two pads	Ağ bağlantısı, iki ped
+Net with a single pin	Tek pinli ağ
+Net with two names	İki adlı ağ
+Net {}	Ağ {}
+Netlist	Ağ listesi
+Nets	Ağlar
+New board	Yeni kart
+New circuit	Yeni devre
+New net	Yeni ağ
+New variant name	Yeni varyant adı
+New versions of Circuito.	Circuito'nun yeni sürümleri.
+Next	Sonraki
+Next circuit	Sonraki devre
+Next finding	Sonraki bulgu
+No	Hayır
+No DC path to ground	Toprağa giden DC yolu yok
+No board outline	Kart çerçevesi yok
+No circuit	Devre yok
+No circuit is open.	Açık bir devre yok.
+No command matches.	Eşleşen komut yok.
+No findings. The design rules check passed.	Bulgu yok. Tasarım kuralları denetimi geçti.
+No findings. The rules check passed.	Bulgu yok. Kural denetimi geçti.
+No footprint matches.	Eşleşen yerleşim yok.
+No ground reference	Toprak referansı yok
+No net matches.	Eşleşen ağ yok.
+No part matches.	Eşleşen parça yok.
+No poles or zeros.	Kutup ya da sıfır yok.
+No setting matches	Eşleşen ayar yok
+No-connect	Bağlantısız
+No-connect flag not on a pin	Bağlantısız bayrağı bir pinde değil
+Noise	Gürültü
+Noise current	Gürültü akımı
+Noise voltage	Gürültü gerilimi
+Normal	Normal
+Not run yet. Press Run (F5).	Henüz çalıştırılmadı. Çalıştır (F5) düğmesine basın.
+Note	Not
+Nothing to plot: every signal is hidden.	Çizilecek bir şey yok: tüm sinyaller gizli.
+Nothing to redo.	Yinelenecek bir şey yok.
+Nothing to undo.	Geri alınacak bir şey yok.
+Notices	Bildirimler
+Of references, values and net names	Referansların, değerlerin ve ağ adlarının
+Of the curves of voltages and currents	Gerilim ve akımların eğrilerinin
+Of the wires and of the symbols	Tellerin ve sembollerin
+Off, Circuito starts with a new circuit	Kapalıyken Circuito yeni bir devreyle başlar
+Only drawn circuits can be saved here.	Buraya yalnızca çizilmiş devreler kaydedilebilir.
+Op-amp	İşlemsel yükselteç
+Op-amp with supply pins	Besleme uçlu işlemsel yükselteç
+Open	Aç
+Open a SPICE deck	Bir SPICE dosyası aç
+Open a board to export its manufacturing files.	Üretim dosyalarını dışa aktarmak için bir kart açın.
+Open a circuit	Bir devre açın
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Şemaları açın ve denetleyin, sonra benzetin: çalışma noktası, AC, geçici rejim ve DC taramaları.
+Open on Home	Başlangıçta aç
+Open the results when an analysis runs	Bir analiz çalıştığında sonuçları göster
+Open…	Aç…
+Operating point	Çalışma noktası
+Operating point and sweep	Çalışma noktası ve tarama
+Outside the board	Kartın dışında
+P-channel MOSFET	P kanallı MOSFET
+PCB layout	Kart yerleşimi
+PNP transistor	PNP transistör
+Package	Paket
+Pad	Ped
+Pad in a keep-out	Yasak bölgede ped
+Pad nets	Ped ağları
+Pad ring too thin	Ped halkası çok ince
+Pad to pad	Ped'den ped'e
+Pad to via	Ped'den via'ya
+Pad too close to a via	Ped bir via'ya çok yakın
+Pad {}	Ped {}
+Pads	Pedler
+Pads too close	Pedler çok yakın
+Panels	Paneller
+Paper	Kağıt
+Part left out of the netlist	Parça ağ listesinden çıkarıldı
+Part of Nodalia · Engineering	Nodalia parçası · Mühendislik
+Part without a value	Değeri olmayan parça
+Parts	Parçalar
+Parts and sheets	Parçalar ve sayfalar
+Parts and tracks	Parçalar ve izler
+Passive	Pasif
+Paste	Yapıştır
+Phase	Faz
+Pick a footprint to turn first.	Önce döndürmek için bir yerleşim seçin.
+Pick something to delete first.	Önce silinecek bir şey seçin.
+Pictures of the recent files	Son dosyaların resimleri
+Pin `{}` of {} is given twice	{} üzerindeki `{}` pini iki kez verilmiş
+Pin connected to nothing	Hiçbir şeye bağlı olmayan pin
+Pin header 1x2 (2.54 mm)	Pin başlığı 1x2 (2,54 mm)
+Pin header 1x4 (2.54 mm)	Pin başlığı 1x4 (2,54 mm)
+Pin marked no-connect is connected	Bağlantısız olarak işaretlenmiş pin bağlı
+Pin types that conflict	Çakışan pin türleri
+Pins	Pinler
+Place	Yerleştir
+Place a footprint	Bir yerleşim yerleştir
+Place a ground or supply	Toprak ya da besleme yerleştir
+Place a net label	Bir ağ etiketi yerleştir
+Place a no-connect flag	Bağlantısız bayrağı yerleştir
+Plots	Grafikler
+Plots and checks	Grafikler ve denetimler
+Polarised capacitor	Kutuplu kondansatör
+Pole {}	Kutup {}
+Poles and zeros	Kutuplar ve sıfırlar
+Position	Konum
+Potentiometer	Potansiyometre
+Pour in a keep-out	Yasak bölgede dolgu
+Pour not filled	Dolgu doldurulmadı
+Pour to copper	Bakıra dolgu
+Pours	Dolgular
+Pours are refilled once the board has been edited, never when it opens	Dolgular kart düzenlendikten sonra yeniden doldurulur, açıldığında asla
+Pours filled.	Dolgular dolduruldu.
+Power and ground	Güç ve toprak
+Power input nothing drives	Hiçbir şeyin sürmediği güç girişi
+Power port	Güç portu
+Power port touches nothing	Güç portu hiçbir şeye dokunmuyor
+Preferences	Tercihler
+Previous	Önceki
+Previous circuit	Önceki devre
+Previous finding	Önceki bulgu
+Program	Program
+Properties	Özellikler
+Purple	Mor
+Push aside	Bir yana it
+Quit	Çık
+Quit with unsaved changes?	Kaydedilmemiş değişikliklerle çıkılsın mı?
+Quit without saving	Kaydetmeden çık
+RC filter, AC and transient	RC filtresi, AC ve geçici rejim
+RC low-pass filter	RC alçak geçiren filtre
+Reaches	Ulaşır
+Read and run a netlist	Bir ağ listesini oku ve çalıştır
+Read what is open	Açık olanı oku
+Reading…	Okunuyor…
+Ready	Hazır
+Realistic	Gerçekçi
+Recent	Son kullanılan
+Recent files	Son dosyalar
+Recent files kept	Tutulan son dosya sayısı
+Rectangle	Dikdörtgen
+Red	Kırmızı
+Redo	Yinele
+Reference	Başvuru
+Reference used twice	Başvuru iki kez kullanıldı
+References	Referanslar
+Reload	Yeniden yükle
+Reload from disk	Diskten yeniden yükle
+Reloaded {}	{} yeniden yüklendi
+Remove	Kaldır
+Remove a variant	Bir varyantı kaldır
+Remove this variant	Bu varyantı kaldır
+Report a problem	Sorun bildir
+Report acute angles	Dar açıları bildir
+Report dangling tracks	Asılı izleri bildir
+Required	Gerekli
+Resistor	Direnç
+Resistor 0402	Direnç 0402
+Resistor 0603	Direnç 0603
+Resistor 0805	Direnç 0805
+Resistor 1206	Direnç 1206
+Resistor divider	Gerilim bölücü
+Resistors	Dirençler
+Restore	Geri yükle
+Result ready	Sonuç hazır
+Results	Sonuçlar
+Rotate	Döndür
+Rotate the other way	Diğer yöne döndür
+Rotation	Döndürme
+Route	Yönlendir
+Route on	Yönlendirme açık
+Route round obstacles	Engellerin çevresinden yönlendir
+Route the board	Kartın izlerini çiz
+Route tracks	İzleri yönlendir
+Routing	Yönlendirme
+Rule	Çizgi
+Rules	Kurallar
+Rules check	Kural denetimi
+Rules check passed	Kural denetimi geçti
+Rules switched off	Kurallar kapalı
+Run	Çalıştır
+Run all	Tümünü çalıştır
+Run every analysis	Her analizi çalıştır
+Run the analyses when a circuit opens or changes	Bir devre açıldığında ya da değiştiğinde analizleri çalıştır
+Run the analysis	Analizi çalıştır
+SPICE deck	SPICE dosyası
+Sample board	Örnek kart
+Sample deck	Örnek SPICE dosyası
+Save	Kaydet
+Save as…	Farklı kaydet…
+Save the board	Kartı kaydet
+Save the changes to {}?	{} için değişiklikler kaydedilsin mi?
+Save the circuit	Devreyi kaydet
+Saved {}	Kaydedildi {}
+Saved {}; {} things KiCad's format cannot hold were left out	{} kaydedildi; KiCad biçiminin tutamadığı {} öğe dışarıda bırakıldı
+Scales text and controls of the whole window	Tüm pencerenin metnini ve denetimlerini ölçekle
+Schematic	Şema
+Search commands	Komutları Ara
+Search commands…	Komutları Ara…
+Search parts	Parça ara
+Search settings	Ayar ara
+Select	Seç
+Select all	Tümünü seç
+Select and move	Seç ve taşı
+Select one thing on the drawing first	Önce çizimde bir öğe seçin
+Selection	Seçim
+Semiconductors	Yarı iletkenler
+Sensitivity	Hassasiyet
+Series RLC resonator	Seri RLC rezonatörü
+Several sheets cannot be written as code; save as .circuito.	Birden çok sayfa koda yazılamaz; .circuito olarak kaydedin.
+Severity	Önem derecesi
+Sheet	Sayfa
+Sheets	Sayfalar
+Short circuit	Kısa devre
+Shove	İtme
+Show a document	Bir belge göster
+Show every layer	Tüm katmanları göster
+Show the AI assistant	Yapay zekâ asistanını göster
+Show the code	Kodu göster
+Show the grid	Izgarayı göster
+Show the loading banner	Yükleme afişini göster
+Show the navigator	Gezgini göster
+Show the netlist	Ağ listesini göster
+Show the properties	Özellikleri göster
+Show the results panel	Sonuçlar panelini göster
+Show the rules check	Kural denetimini göster
+Show the schematic	Şemayı göster
+Show the simulation	Benzetimi göster
+Shows the Results panel as soon as you start an analysis	Bir analiz başlar başlamaz Sonuçlar panelini göster
+Side	Yan
+Signals	Sinyaller
+Silkscreen and mask	Serigrafi ve maske
+Silkscreen over a pad	Bir ped üzerinde serigrafi
+Silkscreen to pad	Serigrafiden ped'e
+Silkscreen too thin	Serigrafi çok ince
+Simulate the circuit and measure it	Devreyi benzetimle ve ölç
+Simulate the controller program	Denetleyici programını benzetimle
+Simulating…	Benzetiliyor…
+Simulation	Simülasyon
+Simulation failed	Benzetim başarısız oldu
+Size	Boyut
+Small	Küçük
+Snap grid	Izgaraya yasla
+Solder jumper, bridged	Lehim köprüsü, köprülendi
+Solder mask	Lehim maskesi
+Solved in {} · {} · Newton iterations: {}	{} · {} · Newton yinelemeleri: {} içinde çözüldü
+Source code	Kaynak kodu
+Sources	Kaynaklar
+Standard	Standart
+Start	Başlangıç
+Start a track first; a via joins its two layers.	Önce bir iz başlatın; bir via iki katmanını birleştirir.
+Start a track on a pad, a via or a track.	Bir ped, bir via ya da bir iz üzerinde bir iz başlatın.
+Starting…	Başlatılıyor…
+Startup	Başlangıç
+Still	Sakin
+Still finding the way; click again in a moment.	Hâlâ yol aranıyor; birkaç saniye sonra yeniden tıklayın.
+Still turns off animations and the scroll bounce	Sakin, animasyonları ve kaydırma sıçramasını kapatır
+Stop	Durdur
+Stop the simulation	Benzetimi durdur
+Stopped before it finished.	Bitmeden durduruldu.
+Straight	Düz
+Straight there	Doğrudan oraya
+Stronger borders and text for low vision	Az görenler için daha güçlü kenarlar ve metin
+Suggested fixes	Önerilen düzeltmeler
+Switch	Değiştir
+Symbol not in the library	Simge kitaplıkta yok
+Symbols	Simgeler
+System	Sistem
+Text	Metin
+Text beside the sheet	Sayfanın yanındaki metin
+Text size	Metin boyutu
+That copper belongs to another net.	Bu bakır başka bir ağa ait.
+That is not a valid name	Bu geçerli bir ad değil
+That point is off the board.	Bu nokta kartın dışında.
+The assistant is not available here.	Yapay zekâ asistanı burada kullanılamıyor.
+The assistant that draws, simulates and lays out circuits with you.	Sizinle birlikte devre çizen, benzetim yapan ve yerleştiren asistan.
+The board changed while its pours were being filled; fill them again.	Dolgular doldurulurken kart değişti; yeniden doldurun.
+The board has no pours to fill.	Kartta doldurulacak dolgu yok.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	Kart bu değerlere göre denetlenir. Dosyasında saklanırlar; KiCad dosyaları bunları tutmaz.
+The circuit asks for no analysis.	Devre bir analiz istemiyor.
+The circuit could not be drawn	Devre çizilemedi
+The circuit has too many parts	Devrede çok fazla parça var
+The circuits Circuito remembers.	Circuito'nun hatırladığı devreler.
+The colour of a board in the realistic look	Gerçekçi görünümde bir kartın rengi
+The colours, the size and the movement of the whole window.	Tüm pencerenin renkleri, boyutu ve hareketi.
+The design rules belong to a board.	Tasarım kuralları bir karta aittir.
+The design rules check could not run on this board.	Tasarım kuralları denetimi bu kartta çalıştırılamadı.
+The desktop's	Masaüstünün
+The dot where wires are joined	Tellerin birleştiği nokta
+The grid behind the drawing and what the wheel does. For schematics and boards.	Çizimin arkasındaki ızgara ve tekerleğin ne yaptığı. Şemalar ve kartlar için.
+The language of menus, messages and findings.	Menülerin, iletilerin ve bulguların dili.
+The language of the interface	Arayüzün dili
+The netlist is longer; only the start is shown.	Ağ listesi daha uzun; yalnızca başı gösteriliyor.
+The pours were already filled.	Dolgular zaten doldurulmuştu.
+The rules check reads schematics. A SPICE deck has no drawing to check.	Kural denetimi şemaları okur. Bir SPICE dosyasında denetlenecek bir çizim yoktur.
+The shortest way	En kısa yol
+The simulation engine stopped	Benzetim motoru durdu
+The simulation engine stopped. Restart Circuito.	Benzetim motoru durdu. Circuito'yu yeniden başlatın.
+The simulation failed: {}	Benzetim başarısız oldu: {}
+The standard their symbol follows. The file does not change	Sembollerinin uyduğu standart. Dosya değişmez.
+The text is too long	Metin çok uzun
+Theme	Tema
+There are more findings than are listed here.	Burada listelenenden daha fazla bulgu var.
+There are too many variants	Çok fazla varyant var
+There is already a part called `{}`	`{}` adlı bir parça zaten var
+There is no circuit to simulate.	Benzetilecek devre yok.
+There is no drawing to save.	Kaydedilecek çizim yok.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	`{}` model türü yok (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Bu devre için ağ listesi yok.
+There is no part kind `{}`	`{}` parça türü yok
+These circuits have changes that are not saved: {}	Bu devrelerin kaydedilmemiş değişiklikleri var: {}
+This board has nothing to draw yet.	Bu kartın henüz çizilecek bir şeyi yok.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Bu devre bir analiz istemiyor (.op, .dc, .ac ya da .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Bu devre bir analiz istemiyor. Bir .op, .dc, .ac ya da .tran satırı ekleyin.
+This circuit cannot be simulated: {}	Bu devre benzetilemiyor: {}
+This circuit is not a file, so there is nothing to reload.	Bu bir dosya değil, bu yüzden yeniden yüklenecek bir şey yok.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Bu çizimde, kodun henüz tanımlayamadığı başka bir programın simgeleri var. Tuvalde düzenleyin.
+This is not a board.	Bu bir kart değil.
+This loosens the check on this board; the rules are in Edit, Design rules.	Bu, bu kartta denetimi gevşetir; kurallar Düzenle, Tasarım kuralları içinde.
+This sheet	Bu sayfa
+Title	Başlık
+Too many layers for the process	Süreç için çok fazla katman
+Top	Üst
+Top adhesive	Üst yapıştırıcı
+Top copper	Üst bakır
+Top courtyards	Üst avlular
+Top fabrication	Üst üretim
+Top paste	Üst macun
+Top silkscreen	Üst serigrafi
+Top solder mask	Üst lehim maskesi
+Trace weight	İz kalınlığı
+Track	İzle
+Track in a keep-out	Yasak bölgede iz
+Track length	İz uzunluğu
+Track to pad	İz'den ped'e
+Track to track	İz'den iz'e
+Track to via	İz'den via'ya
+Track too close to a pad	İz bir ped'e çok yakın
+Track too close to a via	İz bir via'ya çok yakın
+Track too narrow	İz çok dar
+Tracks	İzler
+Tracks go with the elbow again.	İzler yeniden dirsekle gidiyor.
+Tracks now go round the copper in the way.	İzler artık yoldaki bakırın çevresinden geçiyor.
+Tracks of other nets in the way are moved aside when there is no other way.	Yoldaki diğer ağların izleri başka yol yoksa bir kenara taşınır.
+Tracks of other nets stay where they are.	Diğer ağların izleri olduğu yerde kalır.
+Tracks too close	İzler çok yakın
+Transfer function	Transfer fonksiyonu
+Transformer	Transformatör
+Transient	Geçici analiz
+Transistor SOT-23	SOT-23 transistör
+Turn the track's elbow	İzin dirseğini çevir
+Two outputs drive one net	İki çıkış tek bir ağı sürüyor
+Two power outputs on one net	Tek bir ağda iki besleme çıkışı
+Type a command	Bir komut yazın
+Unconnected	Bağlantısız
+Undo	Geri al
+Unknown model	Bilinmeyen model
+Untitled	Adsız
+Updates	Güncellemeler
+Use the profile's rules	Profilin kurallarını kullan
+User layer {}	Kullanıcı katmanı {}
+Value	Değer
+Values	Değerler
+Variants	Varyantlar
+Version {}	Sürüm {}
+Via	Via
+Via in a keep-out	Yasak bölgede via
+Via ring too thin	Via halkası çok ince
+Via to via	Via'dan via'ya
+Via too small	Via çok küçük
+Via type the process cannot make	Sürecin üretemeyeceği via türü
+Vias	Via'lar
+Vias and holes	Via'lar ve delikler
+Vias too close	Via'lar çok yakın
+View	Görüntüle
+Voltage	Gerilim
+Voltage source	Gerilim kaynağı
+Voltage sources in a loop	Bir çevrimdeki gerilim kaynakları
+Voltages	Gerilimler
+Walkaround	Dolaşma
+Walkaround at 45 degrees or any angle	45 derece ya da herhangi bir açıyla dolaşma
+Walkaround goes at 0, 45 and 90 degrees.	Dolaşma 0, 45 ve 90 derece ile gider.
+Walkaround now goes at any angle.	Dolaşma artık herhangi bir açıyla gider.
+Warning	Uyarı
+Website	Web sitesi
+What Circuito does while it opens.	Circuito açılırken ne yaptığı.
+What a new track does with the copper in its way	Yeni bir izin yolundaki bakırla ne yaptığı
+What is around the drawing when a circuit is open.	Bir devre açıkken çizimin çevresinde ne olduğu.
+What is selected	Seçili olan şey
+What marks each step	Her adımı neyin işaretlediği
+What turning the wheel away from you does	Tekerleği sizden uzağa çevirmenin ne yaptığı
+When the analyses run and how their plots are drawn.	Analizlerin ne zaman çalıştığı ve grafiklerinin nasıl çizildiği.
+Where to put the manufacturing files	Üretim dosyaları nereye konulsun
+Where tracks, vias and footprints land	İzlerin, geçişlerin ve ayak izlerinin nereye yerleştiği
+Where two wires cross and are not joined	İki telin çaprazlandığı ama bağlı olmadığı yer
+White	Beyaz
+Widen the track to {} mm	İzi {} mm'ye genişlet
+Width	Genişlik
+Window	Pencere
+Window buttons	Pencere düğmeleri
+Wire	Tel
+Wire touches without a junction	Tel bir birleşim olmadan değiyor
+Wires	Teller
+With a hop	Atlamalı
+Write a model as `model NAME KIND param=value ...`	Bir modeli `model NAME KIND param=value ...` biçiminde yazın
+Write it as `{}`	`{}` olarak yazın
+Write the code again from the drawing	Kodu çizimden yeniden yazın
+Write the start and stop program of a motor and test it	Bir motorun başlatma ve durdurma programını yaz ve sına
+Yes	Evet
+Your changes are lost if you do not save them.	Kaydetmezseniz değişiklikleriniz kaybolur.
+Your own agents over MCP	MCP üzerinden kendi ajanların
+Zener diode	Zener diyot
+Zero {}	Sıfır {}
+Zigzag	Zikzak
+Zoom direction	Yakınlaştırma yönü
+Zoom in	Yakınlaştır
+Zoom out	Uzaklaştır
+Zoom speed	Yakınlaştırma hızı
+Zooms in	Yakınlaştırır
+Zooms out	Uzaklaştırır
+`{}` is not a number	`{}` bir sayı değil
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` geçerli bir parça adı değil: bir harfle başlayın, ardından harf, rakam ya da _ kullanın
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` geçerli bir konum değil: `@x,y` biçiminde tam sayılarla yazın, isteğe bağlı olarak r90, r180, r270 ya da mirror ekleyin
+and {} more	ve {} tane daha
+and {} more parts	ve {} parça daha
+errors	hata
+no thread to read it	okuyacak bir iplik yok
+notes	notlar
+warnings	uyarı
+{} changes	{} değişiklik
+{} copper layers · {} footprints	{} bakır katman · {} yerleşim
+{} does not give one net per pin	{} her pin için bir ağ vermiyor
+{} errors	{} hata
+{} files written to {}	{} dosya {} konumuna yazıldı
+{} files written to {}; {} notices to read in the board panel	{} dosya {} konumuna yazıldı; kart panelinde okunacak {} bildirim var
+{} footprints	{} yerleşim
+{} has no pin or field `{}` (pins: {})	{} için `{}` pini ya da alanı yok (pinler: {})
+{} has no value	{} değeri yok
+{} in the list	Listede {}
+{} is not an analysis	{} bir analiz değil
+{} lines	{} satır
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} için, isteğe bağlı bir değerden sonra {} ağ ({} pin) gerekiyor, ancak satırda {} var
+{} on disk; they are made again when needed	Diskte {}; gerektiğinde yeniden oluşturulur
+{} part	{} parça
+{} parts	{} parça
+{} problems	{} sorun
+{} steps	{} adım
+{} things are selected.	{} öğe seçili.
+{} to route	Yönlendirilecek {}
+{} warnings	{} uyarı
+{} · {} · net {}	{} · {} · ağ {}
+{}: `{}` is not a valid value ({})	{}: `{}` geçerli bir değer değil ({})

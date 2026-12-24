@@ -1,0 +1,726 @@
+(no net)	(inget nät)
+A DC sweep needs a voltage source.	En DC-svep behöver en spänningskälla.
+A SPICE deck has no drawing to edit.	En SPICE-fil har ingen ritning att redigera.
+A coarser grid	Ett grövre rutnät
+A colour for each	En färg för varje
+A finer grid	Ett finare rutnät
+A grid behind the schematic and the board	Ett rutnät bakom schemat och kortet
+A name cannot be empty	Ett namn får inte vara tomt
+A parenthesis or quote is not closed	En parentes eller ett citattecken är inte stängd
+A resonance at 5 kHz	En resonans vid 5 kHz
+A rule that is switched off reports nothing.	En regel som är avstängd rapporterar ingenting.
+A variant called {} already exists	En variant med namnet {} finns redan
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	En variant är en annan version av den här kretsen: den utelämnar vissa delar eller ger dem andra värden. Simuleringen, regelkontrollen och nätlistan följer den valda. Välj en del för att säga vad varianten gör med den.
+A wire is one conductor. Its ends join what they touch.	En tråd är en ledare. Dess ändar ansluter till det de rör.
+AC sweep	AC-svep
+AI assistant	AI-assistent
+AI provider, model and API key	AI-leverantör, modell och API-nyckel
+About Circuito	Om Circuito
+Acute angle	Spetsig vinkel
+Add a DC sweep	Lägg till ett DC-svep
+Add a footprint	Lägg till ett fotavtryck
+Add a frequency sweep	Lägg till ett frekvenssvep
+Add a transient	Lägg till en transient
+Add a variant	Lägg till en variant
+Add an analysis	Lägg till en analys
+Add an operating point	Lägg till en arbetspunkt
+An empty sheet	Ett tomt blad
+Analog and switching	Analog och kopplande
+Analyses	Analyser
+Analyses run on a worker thread, so the window stays responsive.	Analyserna körs i en separat tråd, så fönstret svarar hela tiden.
+Animated	Animerad
+Another part is already called {}	En annan del heter redan {}
+Any angle	Valfri vinkel
+Appearance	Utseende
+Application	Program
+Apply	Använd
+Around	Runt
+Arrange	Ordna
+As drawn	Som ritat
+As it is made	Allt eftersom den görs
+At 45 degrees	I 45 grader
+Back to circuit	Tillbaka till kretsen
+Beside each part	Bredvid varje del
+Black	Svart
+Blue	Blå
+Board	Tavla
+Board colour	Kortets färg
+Board edge	Kortkant
+Boards open as	Kort öppnas som
+Bottom	Nederkant
+Bottom adhesive	Undre lim
+Bottom copper	Undre koppar
+Bottom courtyards	Undre bakgårdar
+Bottom fabrication	Undre tillverkning
+Bottom paste	Undre pasta
+Bottom silkscreen	Undre serigraf
+Bottom solder mask	Undre lödmask
+Cancel	Avbryt
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	Det går inte att avgöra vilken typ av del `{}` är; skriv den som `{}:KIND`, till exempel `{}:R`
+Capacitor	Kondensator
+Capacitor 0402	Kondensator 0402
+Capacitor 0603	Kondensator 0603
+Capacitor 0805	Kondensator 0805
+Change a variant	Ändra en variant
+Change layer with a via	Byt lager med en via
+Change the board	Ändra kortet
+Change the circuit	Ändra kretsen
+Check for updates when Circuito starts	Sök efter uppdateringar när Circuito startar
+Check for updates…	Sök efter uppdateringar…
+Check the rules	Kontrollera reglerna
+Checking…	Kontrollerar…
+Checks	Kontroller
+Circuit	Krets
+Circuit as code	Krets som kod
+Circuito's banner while the window gets ready	Circuitos banner medan fönstret förbereds
+Circuits you open appear here.	Öppnade kretsar visas här.
+Circuits, boards, KiCad files and SPICE decks	Kretsar, kort, KiCad-filer och SPICE-filer
+Class	Klass
+Clear	Rensa
+Clearance	Avstånd
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Klicka på ett lager för att visa eller dölja det. Högerklicka på ett kopparlager för att bara se det.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Klicka på en kontaktyta, en via eller en bana för att börja; klicka igen för att lägga varje ben och på koppar i samma nät för att avsluta. / vänder knäet, Shift+V byter lager, Esc släpper.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Klicka på en del i ritningen för att redigera den, eller välj en i listan till vänster och klicka för att placera den.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Klicka på koppar för att lysa upp dess nät, eller på ett fotavtryck för att välja det. Dra ett fotavtryck för att flytta det, R vrider det, Delete tar bort det. Dra den tomma kortytan för att panorera, rulla för att zooma.
+Click one to show it or hide it	Klicka på en för att visa eller dölja den
+Click to place.	Klicka för att placera.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Klicka för att sätta ner fotavtrycket; det fäster mot rutnätet och nästa klick sätter ner ett till. Välj kapslet i listan Fotavtryck, anslut dess kontaktytor i panelen till höger, Esc stoppar.
+Close	Stäng
+Close circuit	Stäng krets
+Close, minimise and maximise	Stäng, minimera och maximera
+Coarse	Grov
+Code	Kod
+Comments	Kommentarer
+Contrast	Kontrast
+Copper layers	Kopparlager
+Copper pours	Kopparfyllnader
+Copper to board edge	Koppar till kortkant
+Copper too close to a pour	Koppar för nära en fyllning
+Copper too close to the edge	Koppar för nära kanten
+Copy	Kopiera
+Could not export: {}	Det gick inte att exportera: {}
+Could not open the file dialog.	Det gick inte att öppna fildialogen.
+Could not open {}: {}	Det gick inte att öppna {}: {}
+Could not save {}: {}	Det gick inte att spara {}: {}
+Could not start filling the pours.	Det gick inte att börja fylla fyllningarna.
+Could not start saving.	Det gick inte att börja spara.
+Could not start the export.	Det gick inte att börja exporten.
+Could not start the search.	Det gick inte att börja sökningen.
+Courtyards must not overlap	Förbjudna zoner får inte överlappa varandra
+Courtyards overlap	Bakgårdar överlappar
+Crosses	Korsningar
+Crossings	Korsningspunkter
+Current	Ström
+Current gain	Strömförstärkning
+Current source	Strömkälla
+Current source with no return path	Strömkälla utan returväg
+Currents	Strömmar
+Cut	Klipp ut
+DC point	DC-arbetspunkt
+DC sweep	DC-svep
+Dangling track	Hängande bana
+Dark	Mörk
+Delete	Ta bort
+Delete the saved pictures	Ta bort de sparade bilderna
+Delete the track	Ta bort banan
+Design	Design
+Design a 5 V supply from a 12 V input with a Zener and a transistor	Konstruera en 5 V-försörjning från en 12 V-ingång med en zenerdiod och en transistor
+Design rules	Konstruktionsregler
+Design rules check	Kontroll av konstruktionsregler
+Design rules…	Konstruktionsregler…
+Diode	Diod
+Discard	Släng
+Dots	Punkter
+Drag a part from the list on the left, or write the circuit in the code pane.	Dra en del från listan till vänster, eller skriv kretsen i kodpanelen.
+Draw	Rita
+Draw a 1 kHz low-pass filter with an op-amp and check its response	Rita ett 1 kHz lågpassfilter med en operationsförstärkare och kontrollera dess svar
+Draw a circuit	Rita en krets
+Draw the circuit {}	Rita kretsen {}
+Draw wires	Rita trådar
+Draw, check and simulate	Rita, kontrollera och simulera
+Drawings	Ritningar
+Drill	Borr
+Drill drawing	Borrritning
+Drill too small	Hål för litet
+Duplicate	Duplicera
+Edit	Redigera
+Elbow	Knä
+Empties the list; the files stay where they are	Tömmer listan; filerna finns kvar där de är
+Empty two-layer board	Tomt tvålagerskort
+Engineering notes 1	Konstruktionsanteckningar 1
+Engineering notes 2	Konstruktionsanteckningar 2
+Enlarge the via to {} mm	Förstora via till {} mm
+Error	Fel
+Every sheet	Varje blad
+Export	Exportera
+Export manufacturing files…	Exportera tillverkningsfiler…
+File	Arkiv
+Files	Filer
+Fill the pours	Fyll fyllningarna
+Fill the pours again when the board is edited	Fyll om fyllningarna när kortet redigeras
+Filter commands…	Filtrera kommandon…
+Filter footprints	Filtrera fotavtryck
+Filter nets	Filtrera nät
+Finding	Sökning
+Findings	Fynd
+Fine	Fin
+Fit to window	Anpassa till fönster
+Fitted	Anpassad
+Fix the problems in the code first.	Rätta först problemen i koden.
+Footprint	Fotavtryck
+Footprints	Fotavtryck
+Forget the recent files	Glöm de senaste filerna
+Frequency and step	Frekvens och steg
+Frequency sweep	Frekvenssvep
+Fuse	Säkring
+Gain	Förstärkning
+Go	Kör
+Going on on {}	Fortsätter på {}
+Green	Grön
+Grid	Rutnät
+Grid and zoom	Rutnät och zoom
+Grid behind the plots	Rutnät bakom graferna
+Grid spacing	Rutnätsavstånd
+Grid style	Rutnätsstil
+Ground	Jord
+Heavy	Tung
+Hide the results panel	Dölj resultatpanelen
+High contrast	Hög kontrast
+Hole to hole	Hål till hål
+Holes too close	Hål för nära varandra
+Home	Start
+Home shows each schematic or board; made in the background and kept on disk	Start visar varje schema eller kort; skapas i bakgrunden och sparas på disk
+How a board looks and how its tracks are laid. Applies to open boards too.	Hur ett kort ser ut och hur dess spår dras. Gäller även öppna kort.
+How a circuit is drawn. The sample above the settings follows them.	Hur en krets ritas. Exemplet ovanför inställningarna följer dem.
+How close together its marks are drawn	Hur tätt markeringarna ritas
+How far one step of the wheel goes	Hur långt ett steg på hjulet går
+How many circuits Home and File > Open recent list	Hur många kretsar listan Start och Arkiv > Senast öppnade visar
+IC DIP-8 (7.62 mm)	IC DIP-8 (7,62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1,27 mm)
+Icon: original work.	Ikon: originalverk.
+In step with the drawing	I takt med ritningen
+In this variant	I den här varianten
+Inductor	Induktor
+Inner copper {}	Inre koppar {}
+Input nothing drives	Ingång som ingenting driver
+Interface	Gränssnitt
+Interface size	Gränssnittsstorlek
+Invalid value	Ogiltigt värde
+It can still be changed for each board in its Layers panel	Det kan ändå ändras för varje kort i panelen Lager
+It was changed after the assistant worked on it, so it stays as it is.	Det ändrades efter att assistenten arbetat med det, så det ligger kvar som det är.
+Jumper	Hoppare
+Junction joins nothing	Korsning som inte förbinder något
+Junctions	Korsningar
+Keyboard shortcuts	Kortkommandon
+KiCad board	KiCad-kort
+Kind	Sort
+LED	LED
+Label	Etikett
+Label on several wires	Etikett på flera trådar
+Label touches nothing	Etikett som inte rör något
+Labels with the same name on a sheet are one net.	Etiketter med samma namn på ett blad är ett nät.
+Language	Språk
+Large	Stor
+Lay the track again round what is in the way	Dra banan igen runt det som står i vägen
+Layer	Lager
+Layers	Lager
+Layers, nets and findings	Lager, nät och fynd
+Length	Längd
+Light	Ljus
+Light paper in a dark window, or the other way round	Ljust papper i ett mörkt fönster, eller tvärtom
+Light weight	Tunn linje
+Light, dark or the desktop's own	Ljust, mörkt eller skrivbordets eget
+Like the window	Som fönstret
+Limits	Ritningsgränser
+Line weight	Linjetjocklek
+Line {}: {}	Rad {}: {}
+Lines	Linjer
+Lines at the marks of both axes	Linjer vid markeringarna på båda axlarna
+Look	Utseende
+Look at the screen	Titta på skärmen
+Look through the parts and footprints	Titta igenom delarna och fotavtrycken
+Looks for a new release in the background	Letar efter en ny version i bakgrunden
+Lower the rule to {} mm	Sänk regeln till {} mm
+Main menu	Huvudmeny
+Make the board	Skapa kortet
+Make the board of this circuit with a ground pour and route it	Skapa kortet för den här kretsen med jordfyllnad och dra spåren
+Manufacturing	Tillverkning
+Margin	Marginal
+Mask bridge too thin	Maskbrygga för tunn
+Mask sliver	Maskfragment
+Maximize	Maximera
+Measured	Uppmätt
+Medium	Medel
+Minimize	Minimera
+Minimum annular ring	Minsta ringbredd
+Minimum drill	Minsta borr
+Minimum mask web	Minsta maskbrygga
+Minimum silkscreen width	Minsta linjebredd för serigraf
+Minimum track width	Minsta banbredd
+Minimum via diameter	Minsta diameter för via
+Minimum via drill	Minsta borr för via
+Mirror	Spegel
+Mirror left to right	Spegla vänster till höger
+Mirror top to bottom	Spegla upp och ned
+Model	Modell
+Modules	Moduler
+Mouse wheel	Musens hjul
+Move tracks in the way aside	Flytta banor som är i vägen åt sidan
+Movement	Rörelse
+Moves other tracks	Flyttar andra spår
+N-channel MOSFET	N-kanals MOSFET
+NPN transistor	NPN-transistor
+Name	Namn
+Navigator	Navigator
+Net	Nät
+Net label	Nätetikett
+Net tie	Nätförbindning
+Net tie, two pads	Nätförbindning, två kontaktytor
+Net with a single pin	Nät med en enda pinne
+Net with two names	Nät med två namn
+Net {}	Nät {}
+Netlist	Nätlista
+Nets	Nät
+New board	Nytt kort
+New circuit	Ny krets
+New net	Nytt nät
+New variant name	Nytt variantnamn
+New versions of Circuito.	Nya versioner av Circuito.
+Next	Nästa
+Next circuit	Nästa krets
+Next finding	Nästa fynd
+No	Nej
+No DC path to ground	Ingen likströmsväg till jord
+No board outline	Ingen kortkontur
+No circuit	Ingen krets
+No circuit is open.	Ingen krets är öppen.
+No command matches.	Inget kommando matchar.
+No findings. The design rules check passed.	Inga fynd. Kontrollen av konstruktionsregler godkändes.
+No findings. The rules check passed.	Inga fynd. Regelkontrollen godkändes.
+No footprint matches.	Inget fotavtryck matchar.
+No ground reference	Ingen jordreferens
+No net matches.	Inget nät matchar.
+No part matches.	Ingen del matchar.
+No poles or zeros.	Inga poler eller nollställen.
+No setting matches	Ingen inställning matchar
+No-connect	Ingen anslutning
+No-connect flag not on a pin	Flagga för ingen anslutning sitter inte på en pinne
+Noise	Brus
+Noise current	Brusström
+Noise voltage	Brusspänning
+Normal	Normal
+Not run yet. Press Run (F5).	Inte körd ännu. Tryck på Kör (F5).
+Note	Anteckning
+Nothing to plot: every signal is hidden.	Inget att rita: alla signaler är dolda.
+Nothing to redo.	Inget att göra om.
+Nothing to undo.	Inget att ångra.
+Notices	Meddelanden
+Of references, values and net names	Av referenser, värden och nätnamn
+Of the curves of voltages and currents	Av kurvorna för spänningar och strömmar
+Of the wires and of the symbols	Av trådarna och symbolerna
+Off, Circuito starts with a new circuit	Av: Circuito startar med en ny krets
+Only drawn circuits can be saved here.	Endast ritade kretsar kan sparas här.
+Op-amp	Operationsförstärkare
+Op-amp with supply pins	Operationsförstärkare med matningspinnar
+Open	Öppna
+Open a SPICE deck	Öppna ett SPICE-skript
+Open a board to export its manufacturing files.	Öppna ett kort för att exportera dess tillverkningsfiler.
+Open a circuit	Öppna en krets
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Öppna och kontrollera scheman och simulera dem: arbetspunkt, växelström, transient och likströmssvep.
+Open on Home	Öppna på Start
+Open the results when an analysis runs	Visa resultaten när en analys körs
+Open…	Öppna…
+Operating point	Arbetspunkt
+Operating point and sweep	Arbetspunkt och svep
+Outside the board	Utanför kortet
+P-channel MOSFET	P-kanals MOSFET
+PCB layout	Kortlayout
+PNP transistor	PNP-transistor
+Package	Kapsling
+Pad	Kontaktyta
+Pad in a keep-out	Kontaktyta i ett förbjudet område
+Pad nets	Kontaktytenät
+Pad ring too thin	Kontaktytans ring för tunn
+Pad to pad	Kontaktyta till kontaktyta
+Pad to via	Kontaktyta till via
+Pad too close to a via	Kontaktyta för nära en via
+Pad {}	Kontaktyta {}
+Pads	Kontaktytor
+Pads too close	Kontaktytor för nära varandra
+Panels	Paneler
+Paper	Papper
+Part left out of the netlist	Del utelämnad från nätlistan
+Part of Nodalia · Engineering	Del av Nodalia · Ingenjörsarbete
+Part without a value	Del utan värde
+Parts	Delar
+Parts and sheets	Delar och ark
+Parts and tracks	Delar och spår
+Passive	Passiv
+Paste	Klistra in
+Phase	Fas
+Pick a footprint to turn first.	Välj först ett fotavtryck att vrida.
+Pick something to delete first.	Välj först något att ta bort.
+Pictures of the recent files	Bilder av de senaste filerna
+Pin `{}` of {} is given twice	Pinne `{}` på {} anges två gånger
+Pin connected to nothing	Pinne som inte är ansluten till något
+Pin header 1x2 (2.54 mm)	Stiftlist 1x2 (2,54 mm)
+Pin header 1x4 (2.54 mm)	Stiftlist 1x4 (2,54 mm)
+Pin marked no-connect is connected	Pinne markerad som ingen anslutning är ansluten
+Pin types that conflict	Pinntyper som står i konflikt
+Pins	Pinnar
+Place	Placera
+Place a footprint	Placera ett fotavtryck
+Place a ground or supply	Placera jord eller matning
+Place a net label	Placera en nätetikett
+Place a no-connect flag	Placera en flagga för ingen anslutning
+Plots	Diagram
+Plots and checks	Grafer och kontroller
+Polarised capacitor	Polariserad kondensator
+Pole {}	Pol {}
+Poles and zeros	Poler och nollställen
+Position	Position
+Potentiometer	Potentiometer
+Pour in a keep-out	Fyllning i ett förbjudet område
+Pour not filled	Fyllning inte ifylld
+Pour to copper	Fyllning till koppar
+Pours	Fyllningar
+Pours are refilled once the board has been edited, never when it opens	Fyllningar fylls om när kortet har redigerats, aldrig när det öppnas
+Pours filled.	Fyllningar ifyllda.
+Power and ground	Effekt och jord
+Power input nothing drives	Matningsingång som ingenting driver
+Power port	Matningsport
+Power port touches nothing	Matningsport rör inget
+Preferences	Inställningar
+Previous	Föregående
+Previous circuit	Föregående krets
+Previous finding	Föregående fynd
+Program	Program
+Properties	Egenskaper
+Purple	Lila
+Push aside	Skjut åt sidan
+Quit	Avsluta
+Quit with unsaved changes?	Avsluta med osparade ändringar?
+Quit without saving	Avsluta utan att spara
+RC filter, AC and transient	RC-filter, växelström och transient
+RC low-pass filter	RC-lågpassfilter
+Reaches	Når
+Read and run a netlist	Läs och kör en nätlista
+Read what is open	Läs vad som är öppet
+Reading…	Läser…
+Ready	Klar
+Realistic	Realistisk
+Recent	Senaste
+Recent files	Senaste filer
+Recent files kept	Antal sparade senaste filer
+Rectangle	Rektangel
+Red	Röd
+Redo	Gör om
+Reference	Referens
+Reference used twice	Referens använd två gånger
+References	Referenser
+Reload	Ladda om
+Reload from disk	Ladda om från disk
+Reloaded {}	Laddade om {}
+Remove	Ta bort
+Remove a variant	Ta bort en variant
+Remove this variant	Ta bort den här varianten
+Report a problem	Rapportera ett problem
+Report acute angles	Rapportera spetsiga vinklar
+Report dangling tracks	Rapportera hängande banor
+Required	Obligatorisk
+Resistor	Motstånd
+Resistor 0402	Motstånd 0402
+Resistor 0603	Motstånd 0603
+Resistor 0805	Motstånd 0805
+Resistor 1206	Motstånd 1206
+Resistor divider	Spänningsdelare
+Resistors	Motstånd
+Restore	Återställ
+Result ready	Resultatet är klart
+Results	Resultat
+Rotate	Rotera
+Rotate the other way	Vrid åt andra hållet
+Rotation	Rotation
+Route	Dra
+Route on	Dragning på
+Route round obstacles	Dra runt hinder
+Route the board	Dra spåren på kortet
+Route tracks	Dra banor
+Routing	Dragning
+Rule	Regel
+Rules	Regler
+Rules check	Regelkontroll
+Rules check passed	Regelkontrollen godkändes
+Rules switched off	Regler avstängda
+Run	Kör
+Run all	Kör alla
+Run every analysis	Kör varje analys
+Run the analyses when a circuit opens or changes	Kör analyserna när en krets öppnas eller ändras
+Run the analysis	Kör analysen
+SPICE deck	SPICE-fil
+Sample board	Exempelkort
+Sample deck	Exempel-SPICE-fil
+Save	Spara
+Save as…	Spara som…
+Save the board	Spara kortet
+Save the changes to {}?	Spara ändringarna i {}?
+Save the circuit	Spara kretsen
+Saved {}	Sparade {}
+Saved {}; {} things KiCad's format cannot hold were left out	Sparade {}; {} saker som KiCad-formatet inte kan innehålla lämnades utanför
+Scales text and controls of the whole window	Skalar text och kontroller i hela fönstret
+Schematic	Schema
+Search commands	Sök kommandon
+Search commands…	Sök kommandon…
+Search parts	Sök delar
+Search settings	Sök inställningar
+Select	Markera
+Select all	Markera allt
+Select and move	Markera och flytta
+Select one thing on the drawing first	Markera först ett objekt i ritningen
+Selection	Markering
+Semiconductors	Halvledare
+Sensitivity	Känslighet
+Series RLC resonator	Seriell RLC-resonator
+Several sheets cannot be written as code; save as .circuito.	Flera blad kan inte skrivas som kod; spara som .circuito.
+Severity	Allvarlighetsgrad
+Sheet	Blad
+Sheets	Blad
+Short circuit	Kortslutning
+Shove	Skjut undan
+Show a document	Visa ett dokument
+Show every layer	Visa alla lager
+Show the AI assistant	Visa AI-assistenten
+Show the code	Visa koden
+Show the grid	Visa rutnätet
+Show the loading banner	Visa laddningsbannern
+Show the navigator	Visa navigatorn
+Show the netlist	Visa nätlistan
+Show the properties	Visa egenskaperna
+Show the results panel	Visa resultatpanelen
+Show the rules check	Visa regelkontrollen
+Show the schematic	Visa schemat
+Show the simulation	Visa simuleringen
+Shows the Results panel as soon as you start an analysis	Visa resultatpanelen så fort du startar en analys
+Side	Sida
+Signals	Signaler
+Silkscreen and mask	Serigraf och mask
+Silkscreen over a pad	Serigraf över en kontaktyta
+Silkscreen to pad	Serigraf till kontaktyta
+Silkscreen too thin	Serigraf för tunn
+Simulate the circuit and measure it	Simulera kretsen och mät den
+Simulate the controller program	Simulera regulatorprogrammet
+Simulating…	Simulerar…
+Simulation	Simulering
+Simulation failed	Simuleringen misslyckades
+Size	Storlek
+Small	Liten
+Snap grid	Fäst mot rutnätet
+Solder jumper, bridged	Lödbrygga, överbryggad
+Solder mask	Lödmask
+Solved in {} · {} · Newton iterations: {}	Löst på {} · {} · Newton-iterationer: {}
+Source code	Källkod
+Sources	Källor
+Standard	Standard
+Start	Start
+Start a track first; a via joins its two layers.	Starta först en bana; en via förbinder dess två lager.
+Start a track on a pad, a via or a track.	Starta en bana på en kontaktyta, en via eller en bana.
+Starting…	Startar…
+Startup	Start
+Still	Stilla
+Still finding the way; click again in a moment.	Letar fortfarande efter vägen; klicka igen om en stund.
+Still turns off animations and the scroll bounce	Stilla stänger av animeringar och studsen vid rullning
+Stop	Stoppa
+Stop the simulation	Stoppa simuleringen
+Stopped before it finished.	Stoppades innan den var klar.
+Straight	Rakt
+Straight there	Rakt dit
+Stronger borders and text for low vision	Starkare kanter och text för synsvaga
+Suggested fixes	Föreslagna åtgärder
+Switch	Växla
+Symbol not in the library	Symbolen finns inte i biblioteket
+Symbols	Symboler
+System	System
+Text	Text
+Text beside the sheet	Text bredvid arket
+Text size	Textstorlek
+That copper belongs to another net.	Den kopparn tillhör ett annat nät.
+That is not a valid name	Det är inte ett giltigt namn
+That point is off the board.	Den punkten ligger utanför kortet.
+The assistant is not available here.	Assistenten är inte tillgänglig här.
+The assistant that draws, simulates and lays out circuits with you.	Assistenten som ritar, simulerar och placerar kretsar tillsammans med dig.
+The board changed while its pours were being filled; fill them again.	Kortet ändrades medan dess fyllningar fylldes; fyll dem igen.
+The board has no pours to fill.	Kortet har inga fyllningar att fylla.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	Kortet kontrolleras mot dessa värden. De sparas i dess fil; KiCad-filer innehåller dem inte.
+The circuit asks for no analysis.	Kretsen begär ingen analys.
+The circuit could not be drawn	Kretsen kunde inte ritas
+The circuit has too many parts	Kretsen har för många delar
+The circuits Circuito remembers.	De kretsar som Circuito minns.
+The colour of a board in the realistic look	Färgen på ett kort i den realistiska vyn
+The colours, the size and the movement of the whole window.	Färgerna, storleken och rörelsen i hela fönstret.
+The design rules belong to a board.	Konstruktionsreglerna hör till ett kort.
+The design rules check could not run on this board.	Kontrollen av konstruktionsregler kunde inte köras på det här kortet.
+The desktop's	Skrivbordets
+The dot where wires are joined	Punkten där trådar kopplas samman
+The grid behind the drawing and what the wheel does. For schematics and boards.	Rutnätet bakom ritningen och vad hjulet gör. För scheman och kort.
+The language of menus, messages and findings.	Språket i menyer, meddelanden och fynd.
+The language of the interface	Gränssnittets språk
+The netlist is longer; only the start is shown.	Nätlistan är längre; bara början visas.
+The pours were already filled.	Fyllningarna var redan ifyllda.
+The rules check reads schematics. A SPICE deck has no drawing to check.	Regelkontrollen läser scheman. En SPICE-fil har ingen ritning att kontrollera.
+The shortest way	Den kortaste vägen
+The simulation engine stopped	Simuleringsmotorn stannade
+The simulation engine stopped. Restart Circuito.	Simuleringsmotorn stannade. Starta om Circuito.
+The simulation failed: {}	Simuleringen misslyckades: {}
+The standard their symbol follows. The file does not change	Standarden deras symbol följer. Filen ändras inte.
+The text is too long	Texten är för lång
+Theme	Tema
+There are more findings than are listed here.	Det finns fler fynd än vad som visas här.
+There are too many variants	Det finns för många varianter
+There is already a part called `{}`	En del med namnet `{}` finns redan
+There is no circuit to simulate.	Det finns ingen krets att simulera.
+There is no drawing to save.	Det finns ingen ritning att spara.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Det finns ingen modelltyp `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Det finns ingen nätlista för den här kretsen.
+There is no part kind `{}`	Det finns ingen deltyp `{}`
+These circuits have changes that are not saved: {}	De här kretsarna har osparade ändringar: {}
+This board has nothing to draw yet.	Det här kortet har inget att rita än.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Den här kretsen begär ingen analys (.op, .dc, .ac eller .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Den här kretsen begär ingen analys. Lägg till en rad med .op, .dc, .ac eller .tran.
+This circuit cannot be simulated: {}	Kretsen kan inte simuleras: {}
+This circuit is not a file, so there is nothing to reload.	Det här är inte en fil, så det finns inget att ladda om.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Den här ritningen har symboler från ett annat program, som koden ännu inte kan beskriva. Redigera den på duken.
+This is not a board.	Det här är inte ett kort.
+This loosens the check on this board; the rules are in Edit, Design rules.	Det här mjukar upp kontrollen för det här kortet; reglerna finns under Redigera, Konstruktionsregler.
+This sheet	Det här bladet
+Title	Titel
+Too many layers for the process	För många lager för processen
+Top	Överkant
+Top adhesive	Övre lim
+Top copper	Övre koppar
+Top courtyards	Övre bakgårdar
+Top fabrication	Övre tillverkning
+Top paste	Övre pasta
+Top silkscreen	Övre serigraf
+Top solder mask	Övre lödmask
+Trace weight	Spårbredd
+Track	Bana
+Track in a keep-out	Bana i ett förbjudet område
+Track length	Banlängd
+Track to pad	Bana till kontaktyta
+Track to track	Bana till bana
+Track to via	Bana till via
+Track too close to a pad	Bana för nära en kontaktyta
+Track too close to a via	Bana för nära en via
+Track too narrow	Bana för smal
+Tracks	Banor
+Tracks go with the elbow again.	Banor går med knät igen.
+Tracks now go round the copper in the way.	Banor går nu runt kopparn som står i vägen.
+Tracks of other nets in the way are moved aside when there is no other way.	Banor för andra nät som står i vägen flyttas åt sidan när det inte finns någon annan väg.
+Tracks of other nets stay where they are.	Banor för andra nät ligger kvar där de är.
+Tracks too close	Banor för nära varandra
+Transfer function	Överföringsfunktion
+Transformer	Transformator
+Transient	Transient
+Transistor SOT-23	Transistor SOT-23
+Turn the track's elbow	Vrid banans knä
+Two outputs drive one net	Två utgångar driver ett nät
+Two power outputs on one net	Två matningsutgångar på ett nät
+Type a command	Skriv ett kommando
+Unconnected	Oansluten
+Undo	Ångra
+Unknown model	Okänd modell
+Untitled	Namnlös
+Updates	Uppdateringar
+Use the profile's rules	Använd profilens regler
+User layer {}	Användarlager {}
+Value	Värde
+Values	Värden
+Variants	Varianter
+Version {}	Version {}
+Via	Via
+Via in a keep-out	Via i ett förbjudet område
+Via ring too thin	Viaring för tunn
+Via to via	Via till via
+Via too small	Via för liten
+Via type the process cannot make	Viatyp som processen inte kan tillverka
+Vias	Vior
+Vias and holes	Vior och hål
+Vias too close	Vior för nära varandra
+View	Vy
+Voltage	Spänning
+Voltage source	Spänningskälla
+Voltage sources in a loop	Spänningskällor i en slinga
+Voltages	Spänningar
+Walkaround	Omväg
+Walkaround at 45 degrees or any angle	Omväg i 45 grader eller valfri vinkel
+Walkaround goes at 0, 45 and 90 degrees.	Omvägen går i 0, 45 och 90 grader.
+Walkaround now goes at any angle.	Omvägen går nu i valfri vinkel.
+Warning	Varning
+Website	Webbplats
+What Circuito does while it opens.	Vad Circuito gör medan det öppnas.
+What a new track does with the copper in its way	Vad ett nytt spår gör med kopparn i vägen
+What is around the drawing when a circuit is open.	Vad som finns runt ritningen när en krets är öppen.
+What is selected	Vad som är markerat
+What marks each step	Vad som markerar varje steg
+What turning the wheel away from you does	Vad det innebär att vrida hjulet bort från dig
+When the analyses run and how their plots are drawn.	När analyserna körs och hur deras grafer ritas.
+Where to put the manufacturing files	Var tillverkningsfilerna ska hamna
+Where tracks, vias and footprints land	Var spår, genomföringar och fotavtryck placeras
+Where two wires cross and are not joined	Där två trådar korsar varandra och inte är anslutna
+White	Vit
+Widen the track to {} mm	Bredda banan till {} mm
+Width	Bredd
+Window	Fönster
+Window buttons	Fönsterknappar
+Wire	Tråd
+Wire touches without a junction	Tråd rör utan korsning
+Wires	Trådar
+With a hop	Med ett hopp
+Write a model as `model NAME KIND param=value ...`	Skriv en modell som `model NAME KIND param=value ...`
+Write it as `{}`	Skriv det som `{}`
+Write the code again from the drawing	Skriv koden igen utifrån ritningen
+Write the start and stop program of a motor and test it	Skriv start- och stoppprogrammet för en motor och testa det
+Yes	Ja
+Your changes are lost if you do not save them.	Dina ändringar går förlorade om du inte sparar dem.
+Your own agents over MCP	Egna agenter via MCP
+Zener diode	Zenerdiod
+Zero {}	Noll {}
+Zigzag	Sicksack
+Zoom direction	Zoomriktning
+Zoom in	Zooma in
+Zoom out	Zooma ut
+Zoom speed	Zoomhastighet
+Zooms in	Zoomar in
+Zooms out	Zoomar ut
+`{}` is not a number	`{}` är inte ett tal
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` är inte ett delnamn: börja med en bokstav, följ med bokstäver, siffror eller _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` är inte en position: skriv `@x,y` med heltal, eventuellt följt av r90, r180, r270 eller mirror
+and {} more	och {} till
+and {} more parts	och {} fler delar
+errors	fel
+no thread to read it	ingen tråd att läsa den från
+notes	anteckningar
+warnings	varningar
+{} changes	{} ändringar
+{} copper layers · {} footprints	{} kopparlager · {} fotavtryck
+{} does not give one net per pin	{} ger inte ett nät per pinne
+{} errors	{} fel
+{} files written to {}	{} filer skrivna till {}
+{} files written to {}; {} notices to read in the board panel	{} filer skrivna till {}; {} aviseringar att läsa i kortpanelen
+{} footprints	{} fotavtryck
+{} has no pin or field `{}` (pins: {})	{} har ingen pinne eller ingen fält `{}` (pinnar: {})
+{} has no value	{} har inget värde
+{} in the list	{} i listan
+{} is not an analysis	{} är inte en analys
+{} lines	{} rader
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} behöver {} nät (pinnar {}) efter ett valfritt värde, men raden har {}
+{} on disk; they are made again when needed	{} på disk; de skapas på nytt vid behov
+{} part	{} del
+{} parts	{} delar
+{} problems	{} problem
+{} steps	{} steg
+{} things are selected.	{} saker är markerade.
+{} to route	{} att dra
+{} warnings	{} varningar
+{} · {} · net {}	{} · {} · nät {}
+{}: `{}` is not a valid value ({})	{}: `{}` är inte ett giltigt värde ({})

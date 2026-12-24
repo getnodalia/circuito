@@ -1,0 +1,726 @@
+(no net)	(넷 없음)
+A DC sweep needs a voltage source.	DC 스윕에는 전압원이 필요합니다.
+A SPICE deck has no drawing to edit.	SPICE 덱에는 편집할 도면이 없습니다.
+A coarser grid	더 성긴 격자
+A colour for each	항목마다 색 하나
+A finer grid	더 촘촘한 격자
+A grid behind the schematic and the board	회로도와 기판 뒤에 표시되는 격자
+A name cannot be empty	이름은 비워 둘 수 없습니다
+A parenthesis or quote is not closed	괄호나 따옴표가 닫히지 않았습니다
+A resonance at 5 kHz	5 kHz에서의 공진
+A rule that is switched off reports nothing.	꺼진 규칙은 아무것도 보고하지 않습니다.
+A variant called {} already exists	{}(이)라는 변형이 이미 있습니다
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	변형은 이 회로의 다른 구성입니다. 일부 부품을 빼거나 다른 값을 줄 수 있습니다. 시뮬레이션, 규칙 검사, 넷리스트는 선택된 변형을 따릅니다. 부품을 선택하여 변형이 그 부품에 무엇을 하는지 확인하세요.
+A wire is one conductor. Its ends join what they touch.	전선은 하나의 도체입니다. 끝은 닿은 것과 연결됩니다.
+AC sweep	AC 스윕
+AI assistant	AI 도우미
+AI provider, model and API key	AI 제공자, 모델 및 API 키
+About Circuito	Circuito 정보
+Acute angle	예각
+Add a DC sweep	DC 스윕 추가
+Add a footprint	풋프린트 추가
+Add a frequency sweep	주파수 스윕 추가
+Add a transient	과도 해석 추가
+Add a variant	변형 추가
+Add an analysis	해석 추가
+Add an operating point	동작점 해석 추가
+An empty sheet	빈 시트
+Analog and switching	아날로그 및 스위칭
+Analyses	해석
+Analyses run on a worker thread, so the window stays responsive.	해석은 작업 스레드에서 실행되므로 창이 계속 반응합니다.
+Animated	애니메이션
+Another part is already called {}	다른 부품의 이름이 이미 {}입니다
+Any angle	임의의 각도
+Appearance	모양
+Application	응용 프로그램
+Apply	적용
+Around	주변
+Arrange	정렬
+As drawn	그린 대로
+As it is made	만들어지는 대로
+At 45 degrees	45도로
+Back to circuit	회로로 돌아가기
+Beside each part	각 부품 옆
+Black	검정
+Blue	파랑
+Board	보드
+Board colour	기판 색
+Board edge	기판 가장자리
+Boards open as	기판을 여는 방식
+Bottom	아래
+Bottom adhesive	아래 접착제
+Bottom copper	아래 구리
+Bottom courtyards	아래 코트야드
+Bottom fabrication	아래 제조층
+Bottom paste	아래 페이스트
+Bottom silkscreen	아래 실크스크린
+Bottom solder mask	아래 솔더 마스크
+Cancel	취소
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	`{}` 부품 종류를 알 수 없습니다. `{}:KIND` 형식으로 쓰세요. 예: `{}:R`
+Capacitor	커패시터
+Capacitor 0402	커패시터 0402
+Capacitor 0603	커패시터 0603
+Capacitor 0805	커패시터 0805
+Change a variant	변형 바꾸기
+Change layer with a via	비아로 층 바꾸기
+Change the board	기판 변경
+Change the circuit	회로 변경
+Check for updates when Circuito starts	Circuito 시작 시 업데이트 확인
+Check for updates…	업데이트 확인…
+Check the rules	규칙 검사
+Checking…	확인 중…
+Checks	검사
+Circuit	회로
+Circuit as code	코드로서의 회로
+Circuito's banner while the window gets ready	창을 준비하는 동안 나타나는 Circuito 배너
+Circuits you open appear here.	열린 회로가 여기에 표시됩니다.
+Circuits, boards, KiCad files and SPICE decks	회로, 기판, KiCad 파일, SPICE 덱
+Class	클래스
+Clear	지우기
+Clearance	간격
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	레이어를 클릭하여 표시하거나 숨깁니다. 구리 레이어를 오른쪽 클릭하면 그 레이어만 볼 수 있습니다.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	패드, 비아 또는 배선을 클릭하여 시작합니다. 다시 클릭하면 각 구간을 배치하고, 같은 넷의 구리 위에서 완료합니다. /는 꺾인 부분을 바꾸고, Shift+V는 레이어를 바꾸며, Esc는 놓습니다.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	도면에서 부품을 클릭하여 편집하거나, 왼쪽 목록에서 고른 뒤 클릭하여 배치합니다.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	구리를 클릭하면 그 넷이 강조되고, 풋프린트를 클릭하면 선택됩니다. 풋프린트를 끌면 이동하고, R은 회전하며, Delete는 삭제합니다. 빈 기판을 끌면 이동하고, 스크롤하면 확대·축소합니다.
+Click one to show it or hide it	하나를 클릭하면 표시하거나 숨깁니다
+Click to place.	클릭하여 배치합니다.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	클릭하여 풋프린트를 놓습니다. 격자에 맞춰지며, 다음 클릭으로 다른 것을 놓습니다. 풋프린트 목록에서 패키지를 고르고, 오른쪽 패널에서 패드를 연결합니다. Esc로 멈춥니다.
+Close	닫기
+Close circuit	회로 닫기
+Close, minimise and maximise	닫기, 최소화, 최대화
+Coarse	거친 격자
+Code	코드
+Comments	댓글
+Contrast	대비
+Copper layers	구리 레이어
+Copper pours	구리 채움
+Copper to board edge	구리가 기판 가장자리에 너무 가까움
+Copper too close to a pour	구리가 채우기에 너무 가까움
+Copper too close to the edge	구리가 가장자리에 너무 가까움
+Copy	복사
+Could not export: {}	내보낼 수 없습니다: {}
+Could not open the file dialog.	파일 대화 상자를 열 수 없습니다.
+Could not open {}: {}	{}을(를) 열 수 없습니다: {}
+Could not save {}: {}	{}을(를) 저장할 수 없습니다: {}
+Could not start filling the pours.	채우기를 시작할 수 없습니다.
+Could not start saving.	저장을 시작할 수 없습니다.
+Could not start the export.	내보내기를 시작할 수 없습니다.
+Could not start the search.	검색을 시작할 수 없습니다.
+Courtyards must not overlap	코트야드끼리 겹치면 안 됩니다
+Courtyards overlap	코트야드가 겹칩니다
+Crosses	교차
+Crossings	교차점
+Current	전류
+Current gain	전류 이득
+Current source	전류원
+Current source with no return path	복귀 경로가 없는 전류원
+Currents	전류
+Cut	잘라내기
+DC point	DC 점
+DC sweep	DC 스윕
+Dangling track	끊어진 배선
+Dark	다크
+Delete	삭제
+Delete the saved pictures	저장된 그림 삭제
+Delete the track	배선 삭제
+Design	디자인
+Design a 5 V supply from a 12 V input with a Zener and a transistor	제너 다이오드와 트랜지스터로 12 V 입력에서 5 V 전원 설계
+Design rules	설계 규칙
+Design rules check	설계 규칙 검사
+Design rules…	설계 규칙…
+Diode	다이오드
+Discard	버리기
+Dots	점
+Drag a part from the list on the left, or write the circuit in the code pane.	왼쪽 목록에서 부품을 끌어 놓거나, 코드 창에 회로를 쓰세요.
+Draw	그리기
+Draw a 1 kHz low-pass filter with an op-amp and check its response	연산 증폭기로 1 kHz 저역통과 필터를 그리고 응답 확인
+Draw a circuit	회로 그리기
+Draw the circuit {}	회로 {} 그리기
+Draw wires	전선 그리기
+Draw, check and simulate	그리기, 검사, 시뮬레이션
+Drawings	도면
+Drill	드릴
+Drill drawing	드릴 도면
+Drill too small	드릴 구멍이 너무 작음
+Duplicate	복제
+Edit	편집
+Elbow	엘보
+Empties the list; the files stay where they are	목록을 비웁니다. 파일은 그대로 남습니다.
+Empty two-layer board	빈 2층 기판
+Engineering notes 1	공학 메모 1
+Engineering notes 2	공학 메모 2
+Enlarge the via to {} mm	비아를 {} mm로 키우기
+Error	오류
+Every sheet	모든 시트
+Export	내보내기
+Export manufacturing files…	제조 파일 내보내기…
+File	파일
+Files	파일
+Fill the pours	채우기 실행
+Fill the pours again when the board is edited	기판을 편집할 때마다 채우기 다시 실행
+Filter commands…	명령 필터링…
+Filter footprints	풋프린트 필터링
+Filter nets	넷 필터링
+Finding	발견 사항
+Findings	발견 사항
+Fine	가는
+Fit to window	창에 맞춤
+Fitted	맞춤
+Fix the problems in the code first.	먼저 코드의 문제를 고치세요.
+Footprint	풋프린트
+Footprints	풋프린트
+Forget the recent files	최근 파일 목록 지우기
+Frequency and step	주파수와 간격
+Frequency sweep	주파수 스윕
+Fuse	퓨즈
+Gain	Gain
+Go	이동
+Going on on {}	{}에서 계속 중
+Green	초록
+Grid	그리드
+Grid and zoom	격자와 확대/축소
+Grid behind the plots	플롯 뒤의 격자
+Grid spacing	그리드 간격
+Grid style	격자 스타일
+Ground	접지
+Heavy	굵게
+Hide the results panel	결과 패널 숨기기
+High contrast	고대비
+Hole to hole	구멍에서 구멍으로
+Holes too close	구멍이 너무 가까움
+Home	홈
+Home shows each schematic or board; made in the background and kept on disk	시작 화면에 각 회로도나 기판을 표시합니다. 백그라운드에서 만들어 디스크에 보관합니다
+How a board looks and how its tracks are laid. Applies to open boards too.	기판의 모양과 배선 방식. 열린 기판에도 적용됩니다.
+How a circuit is drawn. The sample above the settings follows them.	회로를 그리는 방식. 설정 위의 예시가 이를 따릅니다.
+How close together its marks are drawn	눈금 표시가 얼마나 촘촘한지
+How far one step of the wheel goes	휠 한 칸에 이동하는 거리
+How many circuits Home and File > Open recent list	홈 및 파일 > 최근 열기 목록에 있는 회로 수
+IC DIP-8 (7.62 mm)	IC DIP-8 (7.62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1.27 mm)
+Icon: original work.	아이콘: 원본 작업물.
+In step with the drawing	도면과 함께 맞춤
+In this variant	이 변형에서
+Inductor	인덕터
+Inner copper {}	내부 구리 {}
+Input nothing drives	아무것도 구동하지 않는 입력
+Interface	인터페이스
+Interface size	인터페이스 크기
+Invalid value	잘못된 값
+It can still be changed for each board in its Layers panel	레이어 패널에서 기판마다 여전히 바꿀 수 있습니다
+It was changed after the assistant worked on it, so it stays as it is.	어시스턴트가 작업한 뒤에 변경되어 그대로 둡니다.
+Jumper	점퍼
+Junction joins nothing	아무것도 잇지 않는 접합점
+Junctions	접합점
+Keyboard shortcuts	키보드 단축키
+KiCad board	KiCad 기판
+Kind	종류
+LED	LED
+Label	라벨
+Label on several wires	여러 전선의 레이블
+Label touches nothing	아무것도 닿지 않은 레이블
+Labels with the same name on a sheet are one net.	시트에서 같은 이름의 레이블은 하나의 넷입니다.
+Language	언어
+Large	크게
+Lay the track again round what is in the way	방해물을 피해 배선을 다시 배치
+Layer	레이어
+Layers	레이어
+Layers, nets and findings	레이어, 넷 및 발견 사항
+Length	길이
+Light	라이트
+Light paper in a dark window, or the other way round	어두운 창의 밝은 종이, 또는 그 반대
+Light weight	가는 선
+Light, dark or the desktop's own	밝음, 어두움 또는 데스크톱 설정
+Like the window	창과 같이
+Limits	한계
+Line weight	선 두께
+Line {}: {}	{}행: {}
+Lines	선
+Lines at the marks of both axes	두 축의 눈금에 선
+Look	모양
+Look at the screen	화면 확인
+Look through the parts and footprints	부품과 풋프린트 살펴보기
+Looks for a new release in the background	백그라운드에서 새 릴리스 찾기
+Lower the rule to {} mm	규칙을 {} mm로 낮추기
+Main menu	주 메뉴
+Make the board	기판 만들기
+Make the board of this circuit with a ground pour and route it	이 회로의 기판을 그라운드 채움으로 만들고 배선하기
+Manufacturing	제조
+Margin	여백
+Mask bridge too thin	마스크 브리지가 너무 얇음
+Mask sliver	마스크 조각
+Maximize	최대화
+Measured	측정값
+Medium	중간
+Minimize	최소화
+Minimum annular ring	최소 환형 링
+Minimum drill	최소 드릴
+Minimum mask web	최소 마스크 웹
+Minimum silkscreen width	최소 실크스크린 폭
+Minimum track width	최소 배선 폭
+Minimum via diameter	최소 비아 지름
+Minimum via drill	최소 비아 드릴
+Mirror	거울
+Mirror left to right	좌우 대칭
+Mirror top to bottom	상하 대칭
+Model	모델
+Modules	모듈
+Mouse wheel	마우스 휠
+Move tracks in the way aside	방해되는 배선을 옆으로 옮기기
+Movement	움직임
+Moves other tracks	다른 배선을 옮김
+N-channel MOSFET	N채널 MOSFET
+NPN transistor	NPN 트랜지스터
+Name	이름
+Navigator	탐색기
+Net	넷
+Net label	넷 레이블
+Net tie	넷 타이
+Net tie, two pads	넷 타이, 패드 두 개
+Net with a single pin	핀이 하나뿐인 넷
+Net with two names	이름이 두 개인 넷
+Net {}	넷 {}
+Netlist	넷리스트
+Nets	넷
+New board	새 기판
+New circuit	새 회로
+New net	새 넷
+New variant name	새 변형 이름
+New versions of Circuito.	Circuito의 새 버전.
+Next	다음
+Next circuit	다음 회로
+Next finding	다음 발견 사항
+No	아니요
+No DC path to ground	접지까지 DC 경로가 없음
+No board outline	기판 외곽선이 없음
+No circuit	회로 없음
+No circuit is open.	열려 있는 회로가 없습니다.
+No command matches.	일치하는 명령이 없습니다.
+No findings. The design rules check passed.	발견 사항 없음. 설계 규칙 검사를 통과했습니다.
+No findings. The rules check passed.	발견 사항 없음. 규칙 검사를 통과했습니다.
+No footprint matches.	일치하는 풋프린트가 없습니다.
+No ground reference	접지 기준이 없음
+No net matches.	일치하는 넷이 없습니다.
+No part matches.	일치하는 부품이 없습니다.
+No poles or zeros.	극점이나 영점이 없습니다.
+No setting matches	일치하는 설정이 없습니다
+No-connect	연결 안 함
+No-connect flag not on a pin	핀에 붙지 않은 연결 안 함 표시
+Noise	노이즈
+Noise current	잡음 전류
+Noise voltage	잡음 전압
+Normal	보통
+Not run yet. Press Run (F5).	아직 실행되지 않았습니다. 실행(F5)을 누르세요.
+Note	메모
+Nothing to plot: every signal is hidden.	그릴 것이 없습니다: 모든 신호가 숨겨져 있습니다.
+Nothing to redo.	다시 실행할 것이 없습니다.
+Nothing to undo.	실행 취소할 것이 없습니다.
+Notices	알림
+Of references, values and net names	참조 지정자, 값, 넷 이름의
+Of the curves of voltages and currents	전압과 전류 곡선의
+Of the wires and of the symbols	배선과 기호의
+Off, Circuito starts with a new circuit	끄면 Circuito는 새 회로로 시작합니다
+Only drawn circuits can be saved here.	그린 회로만 여기에 저장할 수 있습니다.
+Op-amp	연산 증폭기
+Op-amp with supply pins	전원 핀이 있는 연산 증폭기
+Open	열기
+Open a SPICE deck	SPICE 덱 열기
+Open a board to export its manufacturing files.	제조 파일을 내보내려면 기판을 여세요.
+Open a circuit	회로 열기
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	회로도를 열어 확인한 뒤 시뮬레이션합니다: 동작점, AC, 과도, DC 스윕.
+Open on Home	시작 화면에서 열기
+Open the results when an analysis runs	해석이 실행될 때 결과 열기
+Open…	열기…
+Operating point	동작점
+Operating point and sweep	동작점 및 스윕
+Outside the board	기판 밖
+P-channel MOSFET	P채널 MOSFET
+PCB layout	PCB 레이아웃
+PNP transistor	PNP 트랜지스터
+Package	패키지
+Pad	패드
+Pad in a keep-out	금지 영역 안의 패드
+Pad nets	패드 넷
+Pad ring too thin	패드 링이 너무 얇음
+Pad to pad	패드와 패드
+Pad to via	패드와 비아
+Pad too close to a via	비아에 너무 가까운 패드
+Pad {}	패드 {}
+Pads	패드
+Pads too close	패드가 너무 가까움
+Panels	패널
+Paper	용지
+Part left out of the netlist	넷리스트에서 빠진 부품
+Part of Nodalia · Engineering	Nodalia · Engineering의 일부
+Part without a value	값이 없는 부품
+Parts	부품
+Parts and sheets	부품과 시트
+Parts and tracks	부품과 배선
+Passive	수동
+Paste	붙여넣기
+Phase	위상
+Pick a footprint to turn first.	먼저 회전할 풋프린트를 고르세요.
+Pick something to delete first.	먼저 삭제할 것을 고르세요.
+Pictures of the recent files	최근 파일의 그림
+Pin `{}` of {} is given twice	{}의 핀 `{}`이(가) 두 번 지정됨
+Pin connected to nothing	아무것도 연결되지 않은 핀
+Pin header 1x2 (2.54 mm)	핀 헤더 1x2 (2.54 mm)
+Pin header 1x4 (2.54 mm)	핀 헤더 1x4 (2.54 mm)
+Pin marked no-connect is connected	연결 안 함으로 표시된 핀이 연결되어 있음
+Pin types that conflict	충돌하는 핀 종류
+Pins	핀
+Place	배치
+Place a footprint	풋프린트 배치
+Place a ground or supply	접지나 전원 배치
+Place a net label	넷 레이블 배치
+Place a no-connect flag	연결 안 함 표시 배치
+Plots	그래프
+Plots and checks	플롯과 검사
+Polarised capacitor	극성 커패시터
+Pole {}	극점 {}
+Poles and zeros	극점과 영점
+Position	위치
+Potentiometer	가변 저항
+Pour in a keep-out	금지 영역 안의 채우기
+Pour not filled	채우기가 되지 않음
+Pour to copper	구리에 채우기
+Pours	채우기
+Pours are refilled once the board has been edited, never when it opens	채우기는 기판을 편집한 뒤에 다시 채워지며, 열 때는 다시 채우지 않습니다
+Pours filled.	채우기 완료.
+Power and ground	전원 및 접지
+Power input nothing drives	아무것도 구동하지 않는 전원 입력
+Power port	전원 포트
+Power port touches nothing	전원 포트가 아무것에도 닿지 않음
+Preferences	환경설정
+Previous	이전
+Previous circuit	이전 회로
+Previous finding	이전 발견 사항
+Program	프로그램
+Properties	속성
+Purple	보라
+Push aside	옆으로 밀기
+Quit	종료
+Quit with unsaved changes?	저장하지 않은 변경 사항이 있습니다. 종료할까요?
+Quit without saving	저장하지 않고 종료
+RC filter, AC and transient	RC 필터, AC 및 과도 응답
+RC low-pass filter	RC 저역 통과 필터
+Reaches	도달
+Read and run a netlist	넷리스트를 읽고 실행
+Read what is open	열린 항목 읽기
+Reading…	읽는 중…
+Ready	준비됨
+Realistic	사실적
+Recent	최근
+Recent files	최근 파일
+Recent files kept	보관할 최근 파일
+Rectangle	사각형
+Red	빨강
+Redo	다시 실행
+Reference	참조
+Reference used twice	참조가 두 번 사용됨
+References	참조 지정자
+Reload	다시 불러오기
+Reload from disk	디스크에서 다시 불러오기
+Reloaded {}	{}을(를) 다시 불러왔습니다
+Remove	제거
+Remove a variant	변형 제거
+Remove this variant	이 변형 제거
+Report a problem	문제 신고
+Report acute angles	예각 신고
+Report dangling tracks	끊어진 배선 신고
+Required	필수
+Resistor	저항
+Resistor 0402	저항 0402
+Resistor 0603	저항 0603
+Resistor 0805	저항 0805
+Resistor 1206	저항 1206
+Resistor divider	저항 분배기
+Resistors	저항
+Restore	복원
+Result ready	결과 준비됨
+Results	결과
+Rotate	회전
+Rotate the other way	반대 방향으로 회전
+Rotation	회전
+Route	라우팅
+Route on	라우팅 켜기
+Route round obstacles	방해물 주변으로 라우팅
+Route the board	기판 배선
+Route tracks	배선 라우팅
+Routing	라우팅
+Rule	규칙선
+Rules	규칙
+Rules check	규칙 검사
+Rules check passed	규칙 검사 통과
+Rules switched off	규칙 끄기
+Run	실행
+Run all	모두 실행
+Run every analysis	모든 해석 실행
+Run the analyses when a circuit opens or changes	회로를 열거나 바뀔 때 해석 실행
+Run the analysis	해석 실행
+SPICE deck	SPICE 덱
+Sample board	샘플 기판
+Sample deck	샘플 덱
+Save	저장
+Save as…	다른 이름으로 저장…
+Save the board	기판 저장
+Save the changes to {}?	{}의 변경 내용을 저장할까요?
+Save the circuit	회로 저장
+Saved {}	저장됨 {}
+Saved {}; {} things KiCad's format cannot hold were left out	{}을(를) 저장했습니다. KiCad 형식에 담을 수 없는 {}개 항목은 제외되었습니다
+Scales text and controls of the whole window	창 전체의 텍스트와 컨트롤 크기 조절
+Schematic	회로도
+Search commands	명령 검색
+Search commands…	명령 검색…
+Search parts	부품 검색
+Search settings	설정 검색
+Select	선택
+Select all	모두 선택
+Select and move	선택하고 이동
+Select one thing on the drawing first	먼저 도면에서 한 가지를 선택하세요
+Selection	선택 영역
+Semiconductors	반도체
+Sensitivity	민감도
+Series RLC resonator	직렬 RLC 공진기
+Several sheets cannot be written as code; save as .circuito.	여러 시트는 코드로 쓸 수 없습니다. .circuito로 저장하세요.
+Severity	심각도
+Sheet	시트
+Sheets	시트
+Short circuit	단락
+Shove	밀어내기
+Show a document	문서 표시
+Show every layer	모든 레이어 표시
+Show the AI assistant	AI 어시스턴트 표시
+Show the code	코드 표시
+Show the grid	격자 표시
+Show the loading banner	로딩 배너 표시
+Show the navigator	탐색기 표시
+Show the netlist	넷리스트 표시
+Show the properties	속성 표시
+Show the results panel	결과 패널 표시
+Show the rules check	규칙 검사 표시
+Show the schematic	회로도 표시
+Show the simulation	시뮬레이션 표시
+Shows the Results panel as soon as you start an analysis	해석을 시작하면 결과 패널을 바로 표시합니다
+Side	측면
+Signals	신호
+Silkscreen and mask	실크스크린 및 마스크
+Silkscreen over a pad	패드 위 실크스크린
+Silkscreen to pad	패드까지 실크스크린
+Silkscreen too thin	실크스크린이 너무 얇음
+Simulate the circuit and measure it	회로를 시뮬레이션하고 측정하기
+Simulate the controller program	제어기 프로그램 시뮬레이션
+Simulating…	시뮬레이션 중…
+Simulation	시뮬레이션
+Simulation failed	시뮬레이션 실패
+Size	크기
+Small	작게
+Snap grid	격자 스냅
+Solder jumper, bridged	땜납 점퍼, 연결됨
+Solder mask	솔더 마스크
+Solved in {} · {} · Newton iterations: {}	{} · {}에서 해결 · 뉴턴 반복: {}
+Source code	소스 코드
+Sources	소스
+Standard	표준
+Start	시작
+Start a track first; a via joins its two layers.	먼저 배선을 시작하세요. 비아는 두 레이어를 잇습니다.
+Start a track on a pad, a via or a track.	패드, 비아 또는 배선에서 배선을 시작하세요.
+Starting…	시작하는 중…
+Startup	시작
+Still	정지
+Still finding the way; click again in a moment.	아직 경로를 찾는 중입니다. 잠시 후 다시 클릭하세요.
+Still turns off animations and the scroll bounce	정지 모드는 애니메이션과 스크롤 바운스를 끕니다
+Stop	정지
+Stop the simulation	시뮬레이션 중지
+Stopped before it finished.	완료되기 전에 중지되었습니다.
+Straight	스트레이트
+Straight there	바로 그곳으로
+Stronger borders and text for low vision	저시력을 위한 더 진한 테두리와 텍스트
+Suggested fixes	제안된 수정
+Switch	전환
+Symbol not in the library	라이브러리에 없는 기호
+Symbols	기호
+System	시스템
+Text	텍스트
+Text beside the sheet	시트 옆 텍스트
+Text size	글자 크기
+That copper belongs to another net.	그 구리는 다른 넷에 속합니다.
+That is not a valid name	올바른 이름이 아닙니다
+That point is off the board.	그 점은 기판 밖에 있습니다.
+The assistant is not available here.	여기서는 어시스턴트를 사용할 수 없습니다.
+The assistant that draws, simulates and lays out circuits with you.	회로를 그리고 시뮬레이션하고 배치하는 것을 함께하는 어시스턴트.
+The board changed while its pours were being filled; fill them again.	채우기를 다시 채우는 동안 기판이 바뀌었습니다. 다시 채우세요.
+The board has no pours to fill.	기판에 채울 것이 없습니다.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	기판은 이 값들을 기준으로 검사됩니다. 값은 기판 파일에 저장되며, KiCad 파일에는 저장되지 않습니다.
+The circuit asks for no analysis.	이 회로는 해석을 요구하지 않습니다.
+The circuit could not be drawn	회로를 그릴 수 없습니다
+The circuit has too many parts	회로의 부품이 너무 많습니다
+The circuits Circuito remembers.	Circuito가 기억하는 회로.
+The colour of a board in the realistic look	사실적 보기에서 기판의 색
+The colours, the size and the movement of the whole window.	창 전체의 색, 크기, 움직임.
+The design rules belong to a board.	설계 규칙은 기판에 속합니다.
+The design rules check could not run on this board.	이 기판에서는 설계 규칙 검사를 실행할 수 없습니다.
+The desktop's	데스크톱의
+The dot where wires are joined	배선이 연결되는 점
+The grid behind the drawing and what the wheel does. For schematics and boards.	도면 뒤의 격자와 휠의 동작. 회로도와 기판용.
+The language of menus, messages and findings.	메뉴, 메시지, 발견 사항의 언어.
+The language of the interface	인터페이스 언어
+The netlist is longer; only the start is shown.	넷리스트가 길어 처음 부분만 표시합니다.
+The pours were already filled.	채우기는 이미 완료되었습니다.
+The rules check reads schematics. A SPICE deck has no drawing to check.	규칙 검사는 회로도를 읽습니다. SPICE 덱에는 검사할 도면이 없습니다.
+The shortest way	가장 짧은 경로
+The simulation engine stopped	시뮬레이션 엔진이 중지됨
+The simulation engine stopped. Restart Circuito.	시뮬레이션 엔진이 중지되었습니다. Circuito를 다시 시작하세요.
+The simulation failed: {}	시뮬레이션 실패: {}
+The standard their symbol follows. The file does not change	기호가 따르는 표준. 파일은 바뀌지 않습니다.
+The text is too long	텍스트가 너무 깁니다
+Theme	테마
+There are more findings than are listed here.	여기에 나열된 것보다 발견 사항이 더 많습니다.
+There are too many variants	변형이 너무 많습니다
+There is already a part called `{}`	`{}`(이)라는 부품이 이미 있습니다
+There is no circuit to simulate.	시뮬레이션할 회로가 없습니다.
+There is no drawing to save.	저장할 도면이 없습니다.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	`{}` 모델 종류가 없습니다 (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	이 회로의 넷리스트가 없습니다.
+There is no part kind `{}`	`{}` 부품 종류가 없습니다
+These circuits have changes that are not saved: {}	이 회로들에는 저장되지 않은 변경 사항이 있습니다: {}
+This board has nothing to draw yet.	이 기판에는 아직 그릴 것이 없습니다.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	이 회로는 해석을 요구하지 않습니다 (.op, .dc, .ac 또는 .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	이 회로는 해석을 요구하지 않습니다. .op, .dc, .ac 또는 .tran 줄을 추가하세요.
+This circuit cannot be simulated: {}	이 회로는 시뮬레이션할 수 없습니다: {}
+This circuit is not a file, so there is nothing to reload.	이 회로는 파일이 아니므로 다시 불러올 것이 없습니다.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	이 도면에는 다른 프로그램의 기호가 있으며, 코드로는 아직 설명할 수 없습니다. 캔버스에서 편집하세요.
+This is not a board.	기판이 아닙니다.
+This loosens the check on this board; the rules are in Edit, Design rules.	이 설정은 이 기판의 검사를 느슨하게 합니다. 규칙은 편집 > 설계 규칙에 있습니다.
+This sheet	이 시트
+Title	제목
+Too many layers for the process	공정에 비해 레이어가 너무 많습니다
+Top	위
+Top adhesive	위 접착제
+Top copper	위 구리
+Top courtyards	위 코트야드
+Top fabrication	위 제조층
+Top paste	위 페이스트
+Top silkscreen	위 실크스크린
+Top solder mask	위 솔더 마스크
+Trace weight	배선 두께
+Track	트래킹
+Track in a keep-out	금지 영역 안의 배선
+Track length	배선 길이
+Track to pad	패드까지의 배선
+Track to track	배선과 배선
+Track to via	비아까지의 배선
+Track too close to a pad	패드에 너무 가까운 배선
+Track too close to a via	비아에 너무 가까운 배선
+Track too narrow	배선이 너무 좁음
+Tracks	배선
+Tracks go with the elbow again.	배선의 꺾인 부분을 다시 맞춥니다.
+Tracks now go round the copper in the way.	배선이 이제 방해되는 구리를 돌아갑니다.
+Tracks of other nets in the way are moved aside when there is no other way.	다른 넷의 방해되는 배선은 다른 길이 없을 때 옆으로 옮겨집니다.
+Tracks of other nets stay where they are.	다른 넷의 배선은 제자리에 둡니다.
+Tracks too close	배선이 너무 가까움
+Transfer function	전달 함수
+Transformer	변압기
+Transient	과도 해석
+Transistor SOT-23	SOT-23 트랜지스터
+Turn the track's elbow	배선의 꺾인 부분 돌리기
+Two outputs drive one net	출력 두 개가 넷 하나를 구동함
+Two power outputs on one net	넷 하나에 전원 출력 두 개
+Type a command	명령 입력
+Unconnected	연결 안 됨
+Undo	실행 취소
+Unknown model	알 수 없는 모델
+Untitled	제목 없음
+Updates	업데이트
+Use the profile's rules	프로필의 규칙 사용
+User layer {}	사용자 레이어 {}
+Value	값
+Values	값
+Variants	변형
+Version {}	버전 {}
+Via	비아
+Via in a keep-out	금지 영역 안의 비아
+Via ring too thin	비아 링이 너무 얇음
+Via to via	비아와 비아
+Via too small	비아가 너무 작음
+Via type the process cannot make	공정으로 만들 수 없는 비아 종류
+Vias	비아
+Vias and holes	비아와 구멍
+Vias too close	비아가 너무 가까움
+View	보기
+Voltage	전압
+Voltage source	전압원
+Voltage sources in a loop	루프 안의 전압원
+Voltages	전압
+Walkaround	우회
+Walkaround at 45 degrees or any angle	45도 또는 임의 각도로 우회
+Walkaround goes at 0, 45 and 90 degrees.	우회는 0, 45, 90도로 이뤄집니다.
+Walkaround now goes at any angle.	우회가 이제 임의 각도로 이뤄집니다.
+Warning	경고
+Website	웹사이트
+What Circuito does while it opens.	Circuito가 열리는 동안 하는 작업.
+What a new track does with the copper in its way	새 배선이 경로의 구리를 처리하는 방식
+What is around the drawing when a circuit is open.	회로를 열었을 때 도면 주변에 있는 것.
+What is selected	선택된 항목
+What marks each step	각 단계를 표시하는 것
+What turning the wheel away from you does	휠을 나에게서 멀어지게 돌렸을 때의 동작
+When the analyses run and how their plots are drawn.	해석을 언제 실행하고 플롯을 어떻게 그릴지.
+Where to put the manufacturing files	제조 파일을 둘 위치
+Where tracks, vias and footprints land	배선, 비아, 풋프린트가 놓이는 곳
+Where two wires cross and are not joined	두 배선이 교차하지만 연결되지 않는 곳
+White	흰색
+Widen the track to {} mm	배선을 {} mm로 넓히기
+Width	너비
+Window	창
+Window buttons	창 버튼
+Wire	전선
+Wire touches without a junction	접합점 없이 닿는 전선
+Wires	전선
+With a hop	점프 표시와 함께
+Write a model as `model NAME KIND param=value ...`	모델을 `model NAME KIND param=value ...` 형식으로 쓰기
+Write it as `{}`	`{}`(으)로 쓰기
+Write the code again from the drawing	도면에서 코드를 다시 쓰기
+Write the start and stop program of a motor and test it	모터의 시작/정지 프로그램을 작성하고 테스트
+Yes	예
+Your changes are lost if you do not save them.	저장하지 않으면 변경 사항이 사라집니다.
+Your own agents over MCP	MCP로 연결하는 나만의 에이전트
+Zener diode	제너 다이오드
+Zero {}	0 {}
+Zigzag	지그재그
+Zoom direction	확대/축소 방향
+Zoom in	확대
+Zoom out	축소
+Zoom speed	확대/축소 속도
+Zooms in	확대
+Zooms out	축소
+`{}` is not a number	`{}`은(는) 숫자가 아닙니다
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}`은(는) 부품 이름이 아닙니다: 문자로 시작하고, 이어서 문자, 숫자 또는 _를 써야 합니다
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}`은(는) 위치가 아닙니다: 정수로 `@x,y`를 쓰고, 선택적으로 r90, r180, r270 또는 mirror를 붙입니다
+and {} more	그 밖의 {}개
+and {} more parts	그 밖의 {}개 부품
+errors	오류
+no thread to read it	읽을 스레드가 없음
+notes	메모
+warnings	경고
+{} changes	{}개 변경
+{} copper layers · {} footprints	구리 레이어 {}개 · 풋프린트 {}개
+{} does not give one net per pin	{}은(는) 핀마다 하나의 넷을 만들지 않습니다
+{} errors	{}개 오류
+{} files written to {}	{}개 파일을 {}에 기록함
+{} files written to {}; {} notices to read in the board panel	{}개 파일을 {}에 기록; 기판 패널에서 읽을 알림 {}개
+{} footprints	풋프린트 {}개
+{} has no pin or field `{}` (pins: {})	{}에 핀 또는 필드 `{}`이(가) 없습니다 (핀: {})
+{} has no value	{}에 값이 없습니다
+{} in the list	목록에 {}개
+{} is not an analysis	{}은(는) 해석이 아닙니다
+{} lines	{}행
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{}은(는) 선택적 값 뒤에 넷 {}개(핀 {})가 필요하지만, 이 줄에는 {}개가 있습니다
+{} on disk; they are made again when needed	디스크에 {}; 필요할 때 다시 만듭니다
+{} part	부품 {}개
+{} parts	부품 {}개
+{} problems	문제 {}개
+{} steps	스텝 {}개
+{} things are selected.	항목 {}개가 선택되었습니다.
+{} to route	배선할 {}개
+{} warnings	경고 {}개
+{} · {} · net {}	{} · {} · 넷 {}
+{}: `{}` is not a valid value ({})	{}: `{}`은(는) 올바른 값이 아닙니다 ({})
