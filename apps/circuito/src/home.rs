@@ -96,7 +96,7 @@ fn recent(settings: &Settings, page: Option<Module>) -> Vec<&Path> {
 pub fn show(
     ui: &mut Ui,
     look: &Look,
-    icon: egui::TextureId,
+    icon: Option<egui::TextureId>,
     settings: &Settings,
     thumbs: &mut Thumbs,
     page: Option<Module>,
@@ -149,7 +149,7 @@ pub fn show(
     };
     let (mut card, mut picked_recent) = (None, None);
     let nav_pick = office::file_view(ui, &home, &nav, |ui| {
-        eng::home_header(ui, look, Some(icon), &heading, &caption);
+        eng::home_header(ui, look, icon, &heading, &caption);
         let section = if page.is_none() {
             tr("Modules")
         } else {

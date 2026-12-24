@@ -715,7 +715,6 @@ dependencies = [
  "nodalia-splash",
  "nodalia-theme",
  "nodalia-update",
- "png",
  "pollster",
  "rfd",
  "serde",
