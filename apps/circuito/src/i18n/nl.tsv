@@ -1,0 +1,726 @@
+(no net)	(geen net)
+A DC sweep needs a voltage source.	Een DC-sweep heeft een spanningsbron nodig.
+A SPICE deck has no drawing to edit.	Een SPICE-bestand heeft geen tekening om te bewerken.
+A coarser grid	Een grovere raster
+A colour for each	Een kleur per item
+A finer grid	Een fijner raster
+A grid behind the schematic and the board	Een raster achter het schema en de printplaat
+A name cannot be empty	Een naam mag niet leeg zijn
+A parenthesis or quote is not closed	Een haakje of aanhalingsteken is niet gesloten
+A resonance at 5 kHz	Een resonantie bij 5 kHz
+A rule that is switched off reports nothing.	Een uitgeschakelde regel meldt niets.
+A variant called {} already exists	Een variant met de naam {} bestaat al
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	Een variant is een andere uitvoering van dit circuit: hij laat onderdelen weg of geeft ze andere waarden. De simulatie, de regelcontrole en de netlijst volgen de gekozen variant. Kies een onderdeel om te zien wat een variant ermee doet.
+A wire is one conductor. Its ends join what they touch.	Een draad is één geleider. De uiteinden verbinden met wat ze raken.
+AC sweep	AC-sweep
+AI assistant	AI-assistent
+AI provider, model and API key	AI-provider, model en API-sleutel
+About Circuito	Over Circuito
+Acute angle	Scherpe hoek
+Add a DC sweep	Een DC-sweep toevoegen
+Add a footprint	Een footprint toevoegen
+Add a frequency sweep	Een frequentiesweep toevoegen
+Add a transient	Een transiënte analyse toevoegen
+Add a variant	Een variant toevoegen
+Add an analysis	Een analyse toevoegen
+Add an operating point	Een werkpunt toevoegen
+An empty sheet	Een leeg blad
+Analog and switching	Analoog en schakelend
+Analyses	Analyses
+Analyses run on a worker thread, so the window stays responsive.	Analyses draaien op een werkthread, zodat het venster reageert.
+Animated	Geanimeerd
+Another part is already called {}	Een ander onderdeel heet al {}
+Any angle	Elke hoek
+Appearance	Weergave
+Application	Toepassing
+Apply	Toepassen
+Around	Rond
+Arrange	Ordenen
+As drawn	Zoals getekend
+As it is made	Zoals het gemaakt wordt
+At 45 degrees	Onder 45 graden
+Back to circuit	Terug naar het circuit
+Beside each part	Naast elk onderdeel
+Black	Zwart
+Blue	Blauw
+Board	Bord
+Board colour	Kleur van de printplaat
+Board edge	Rand van de printplaat
+Boards open as	Printplaten openen als
+Bottom	Onder
+Bottom adhesive	Onderste lijm
+Bottom copper	Onderste koper
+Bottom courtyards	Onderste courtyards
+Bottom fabrication	Onderste fabricagelaag
+Bottom paste	Onderste soldeerpasta
+Bottom silkscreen	Onderste zeefdruk
+Bottom solder mask	Onderste soldeermasker
+Cancel	Annuleren
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	Het soort onderdeel `{}` kan niet worden bepaald; schrijf het als `{}:KIND`, bijvoorbeeld `{}:R`
+Capacitor	Condensator
+Capacitor 0402	Condensator 0402
+Capacitor 0603	Condensator 0603
+Capacitor 0805	Condensator 0805
+Change a variant	Een variant wijzigen
+Change layer with a via	Laag wisselen met een via
+Change the board	De printplaat wijzigen
+Change the circuit	De schakeling wijzigen
+Check for updates when Circuito starts	Controleren op updates wanneer Circuito start
+Check for updates…	Controleren op updates…
+Check the rules	De regels controleren
+Checking…	Controleren…
+Checks	Controles
+Circuit	Circuit
+Circuit as code	Circuit als code
+Circuito's banner while the window gets ready	Het spandoek van Circuito terwijl het venster klaarmaakt
+Circuits you open appear here.	Circuits die je opent, verschijnen hier.
+Circuits, boards, KiCad files and SPICE decks	Circuits, printplaten, KiCad-bestanden en SPICE-bestanden
+Class	Klasse
+Clear	Wissen
+Clearance	Speling
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Klik op een laag om hem te tonen of te verbergen. Klik met de rechtermuisknop op een koperlaag om alleen die te zien.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Klik op een pad, een via of een spoor om te beginnen; klik opnieuw om elk stuk te leggen, en op koper van hetzelfde net om af te ronden. / draait de hoek, Shift+V wisselt de laag, Esc laat los.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Klik op een onderdeel in de tekening om het te bewerken, of kies er een uit de lijst links en klik om het te plaatsen.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Klik op koper om het net op te lichten, of op een footprint om die te kiezen. Sleep een footprint om hem te verplaatsen, R draait hem, Delete verwijdert hem. Sleep op de lege printplaat om te verschuiven, scrol om te zoomen.
+Click one to show it or hide it	Klik op een om die te tonen of te verbergen
+Click to place.	Klik om te plaatsen.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Klik om de footprint neer te zetten; hij snapt op het raster en de volgende klik zet er weer een neer. Kies het pakket in de lijst Footprints, verbind de pads in het paneel rechts, Esc stopt.
+Close	Sluiten
+Close circuit	Circuit sluiten
+Close, minimise and maximise	Sluiten, minimaliseren en maximaliseren
+Coarse	Grof
+Code	Code
+Comments	Opmerkingen
+Contrast	Contrast
+Copper layers	Koperlagen
+Copper pours	Koperen vlakken
+Copper to board edge	Koper tot rand van de printplaat
+Copper too close to a pour	Koper te dicht bij een vulling
+Copper too close to the edge	Koper te dicht bij de rand
+Copy	Kopiëren
+Could not export: {}	Kon niet exporteren: {}
+Could not open the file dialog.	Het bestandsvenster kon niet worden geopend.
+Could not open {}: {}	Kon {} niet openen: {}
+Could not save {}: {}	Kon {} niet opslaan: {}
+Could not start filling the pours.	Het vullen van de vullingen kon niet worden gestart.
+Could not start saving.	Het opslaan kon niet worden gestart.
+Could not start the export.	De export kon niet worden gestart.
+Could not start the search.	De zoekopdracht kon niet worden gestart.
+Courtyards must not overlap	Courtyards mogen elkaar niet overlappen
+Courtyards overlap	Courtyards overlappen
+Crosses	Kruisingen
+Crossings	Kruispunten
+Current	Stroom
+Current gain	Stroomversterking
+Current source	Stroombron
+Current source with no return path	Stroombron zonder terugweg
+Currents	Stromen
+Cut	Knippen
+DC point	DC-werkpunt
+DC sweep	DC-sweep
+Dangling track	Losse spoor
+Dark	Donker
+Delete	Verwijderen
+Delete the saved pictures	De opgeslagen afbeeldingen verwijderen
+Delete the track	Het spoor verwijderen
+Design	Ontwerp
+Design a 5 V supply from a 12 V input with a Zener and a transistor	Ontwerp een voeding van 5 V uit een ingang van 12 V met een zenerdiode en een transistor
+Design rules	Ontwerpregels
+Design rules check	Controle van ontwerpregels
+Design rules…	Ontwerpregels…
+Diode	Diode
+Discard	Weggooien
+Dots	Stippen
+Drag a part from the list on the left, or write the circuit in the code pane.	Sleep een onderdeel uit de lijst links, of schrijf het circuit in het codepaneel.
+Draw	Tekenen
+Draw a 1 kHz low-pass filter with an op-amp and check its response	Teken een laagdoorlaatfilter van 1 kHz met een operationele versterker en controleer de respons
+Draw a circuit	Een schakeling tekenen
+Draw the circuit {}	De schakeling {} tekenen
+Draw wires	Draden tekenen
+Draw, check and simulate	Tekenen, controleren en simuleren
+Drawings	Tekeningen
+Drill	Boor
+Drill drawing	Boortekening
+Drill too small	Boorgat te klein
+Duplicate	Dupliceren
+Edit	Bewerken
+Elbow	Elleboog
+Empties the list; the files stay where they are	Leegt de lijst; de bestanden blijven waar ze zijn
+Empty two-layer board	Lege printplaat met twee lagen
+Engineering notes 1	Technische notities 1
+Engineering notes 2	Technische notities 2
+Enlarge the via to {} mm	De via vergroten naar {} mm
+Error	Fout
+Every sheet	Elk blad
+Export	Exporteren
+Export manufacturing files…	Productiebestanden exporteren…
+File	Bestand
+Files	Bestanden
+Fill the pours	De vullingen vullen
+Fill the pours again when the board is edited	De vullingen opnieuw vullen wanneer de printplaat is bewerkt
+Filter commands…	Opdrachten filteren…
+Filter footprints	Footprints filteren
+Filter nets	Netten filteren
+Finding	Bevinding
+Findings	Bevindingen
+Fine	Fijn
+Fit to window	Passend maken in venster
+Fitted	Passend
+Fix the problems in the code first.	Los eerst de problemen in de code op.
+Footprint	Footprint
+Footprints	Footprints
+Forget the recent files	De recente bestanden vergeten
+Frequency and step	Frequentie en stap
+Frequency sweep	Frequentiesweep
+Fuse	Zekering
+Gain	Gain
+Go	Ga
+Going on on {}	Gaat door op {}
+Green	Groen
+Grid	Raster
+Grid and zoom	Raster en zoom
+Grid behind the plots	Raster achter de grafieken
+Grid spacing	Rasterafstand
+Grid style	Rasterstijl
+Ground	Aarde
+Heavy	Zwaar
+Hide the results panel	Het resultatenpaneel verbergen
+High contrast	Hoog contrast
+Hole to hole	Gat naar gat
+Holes too close	Gaten te dicht bij elkaar
+Home	Start
+Home shows each schematic or board; made in the background and kept on disk	Start toont elk schema of elke printplaat; wordt op de achtergrond gemaakt en op schijf bewaard
+How a board looks and how its tracks are laid. Applies to open boards too.	Hoe een printplaat eruitziet en hoe de sporen zijn gelegd. Geldt ook voor geopende printplaten.
+How a circuit is drawn. The sample above the settings follows them.	Hoe een schakeling wordt getekend. Het voorbeeld boven de instellingen volgt ze.
+How close together its marks are drawn	Hoe dicht de markeringen bij elkaar worden getekend
+How far one step of the wheel goes	Hoeveel één stap van het wiel verplaatst
+How many circuits Home and File > Open recent list	Hoeveel circuits de lijst Start en Bestand > Recent openen bevat
+IC DIP-8 (7.62 mm)	IC DIP-8 (7,62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1,27 mm)
+Icon: original work.	Pictogram: origineel werk.
+In step with the drawing	In lijn met de tekening
+In this variant	In deze variant
+Inductor	Spoel
+Inner copper {}	Binnenkoper {}
+Input nothing drives	Ingang die niets aanstuurt
+Interface	Interface
+Interface size	Grootte van de interface
+Invalid value	Ongeldige waarde
+It can still be changed for each board in its Layers panel	Het kan voor elke printplaat nog worden aangepast in het paneel Lagen
+It was changed after the assistant worked on it, so it stays as it is.	Het is gewijzigd nadat de assistent eraan heeft gewerkt, dus het blijft zoals het is.
+Jumper	Jumper
+Junction joins nothing	Verbindingspunt verbindt niets
+Junctions	Knooppunten
+Keyboard shortcuts	Sneltoetsen
+KiCad board	KiCad-printplaat
+Kind	Soort
+LED	LED
+Label	Label
+Label on several wires	Label op meerdere draden
+Label touches nothing	Label raakt niets
+Labels with the same name on a sheet are one net.	Labels met dezelfde naam op een blad vormen één net.
+Language	Taal
+Large	Groot
+Lay the track again round what is in the way	Leg het spoor opnieuw om wat in de weg ligt
+Layer	Laag
+Layers	Lagen
+Layers, nets and findings	Lagen, netten en bevindingen
+Length	Lengte
+Light	Licht
+Light paper in a dark window, or the other way round	Licht papier in een donker venster, of andersom
+Light weight	Lichte lijn
+Light, dark or the desktop's own	Licht, donker of de eigen instelling van het bureaublad
+Like the window	Zoals het venster
+Limits	Grenzen
+Line weight	Lijndikte
+Line {}: {}	Regel {}: {}
+Lines	Lijnen
+Lines at the marks of both axes	Lijnen bij de markeringen van beide assen
+Look	Uiterlijk
+Look at the screen	Kijk naar het scherm
+Look through the parts and footprints	Bekijk de onderdelen en footprints
+Looks for a new release in the background	Zoekt op de achtergrond naar een nieuwe versie
+Lower the rule to {} mm	Verlaag de regel naar {} mm
+Main menu	Hoofdmenu
+Make the board	De printplaat maken
+Make the board of this circuit with a ground pour and route it	Maak de printplaat van deze schakeling met een massavlak en leg de sporen
+Manufacturing	Productie
+Margin	Marge
+Mask bridge too thin	Maskerbrug te dun
+Mask sliver	Maskersplinter
+Maximize	Maximaliseren
+Measured	Gemeten
+Medium	Gemiddeld
+Minimize	Minimaliseren
+Minimum annular ring	Minimale annulaire ring
+Minimum drill	Minimale boor
+Minimum mask web	Minimaal maskerweb
+Minimum silkscreen width	Minimale breedte zeefdruk
+Minimum track width	Minimale spoorbreedte
+Minimum via diameter	Minimale diameter van een via
+Minimum via drill	Minimale boor van een via
+Mirror	Spiegel
+Mirror left to right	Spiegel links naar rechts
+Mirror top to bottom	Spiegel boven naar onder
+Model	Model
+Modules	Modules
+Mouse wheel	Muiswiel
+Move tracks in the way aside	Sporen die in de weg liggen opzij schuiven
+Movement	Beweging
+Moves other tracks	Verplaatst andere sporen
+N-channel MOSFET	N-kanaal-MOSFET
+NPN transistor	NPN-transistor
+Name	Naam
+Navigator	Navigator
+Net	Net
+Net label	Netlabel
+Net tie	Netverbinding
+Net tie, two pads	Netverbinding, twee pads
+Net with a single pin	Net met één pin
+Net with two names	Net met twee namen
+Net {}	Net {}
+Netlist	Netlijst
+Nets	Netten
+New board	Nieuwe printplaat
+New circuit	Nieuw circuit
+New net	Nieuw net
+New variant name	Nieuwe variantnaam
+New versions of Circuito.	Nieuwe versies van Circuito.
+Next	Volgende
+Next circuit	Volgend circuit
+Next finding	Volgende bevinding
+No	Nee
+No DC path to ground	Geen gelijkstroompad naar aarde
+No board outline	Geen printplaatcontour
+No circuit	Geen circuit
+No circuit is open.	Er is geen circuit geopend.
+No command matches.	Geen opdracht komt overeen.
+No findings. The design rules check passed.	Geen bevindingen. De controle van ontwerpregels is geslaagd.
+No findings. The rules check passed.	Geen bevindingen. De regelcontrole is geslaagd.
+No footprint matches.	Geen footprint komt overeen.
+No ground reference	Geen aardereferentie
+No net matches.	Geen net komt overeen.
+No part matches.	Geen onderdeel komt overeen.
+No poles or zeros.	Geen polen of nullen.
+No setting matches	Geen instelling komt overeen
+No-connect	Niet verbonden
+No-connect flag not on a pin	Niet-verbindingsvlag niet op een pin
+Noise	Ruis
+Noise current	Ruisstroom
+Noise voltage	Ruisspanning
+Normal	Normaal
+Not run yet. Press Run (F5).	Nog niet uitgevoerd. Druk op Uitvoeren (F5).
+Note	Notitie
+Nothing to plot: every signal is hidden.	Niets om te plotten: alle signalen zijn verborgen.
+Nothing to redo.	Niets om opnieuw te doen.
+Nothing to undo.	Niets om ongedaan te maken.
+Notices	Meldingen
+Of references, values and net names	Van referenties, waarden en netnamen
+Of the curves of voltages and currents	Van de krommen van spanningen en stromen
+Of the wires and of the symbols	Van de draden en de symbolen
+Off, Circuito starts with a new circuit	Uit, Circuito start met een nieuwe schakeling
+Only drawn circuits can be saved here.	Alleen getekende circuits kunnen hier worden opgeslagen.
+Op-amp	Op-amp
+Op-amp with supply pins	Op-amp met voedingspennen
+Open	Openen
+Open a SPICE deck	Een SPICE-deck openen
+Open a board to export its manufacturing files.	Open een printplaat om de productiebestanden te exporteren.
+Open a circuit	Een circuit openen
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Open schema's en controleer ze, en simuleer ze: werkpunt, AC, transiënt en DC-sweeps.
+Open on Home	Openen op Start
+Open the results when an analysis runs	De resultaten openen wanneer een analyse wordt uitgevoerd
+Open…	Openen…
+Operating point	Werkpunt
+Operating point and sweep	Werkpunt en sweep
+Outside the board	Buiten de printplaat
+P-channel MOSFET	P-kanaal-MOSFET
+PCB layout	PCB-layout
+PNP transistor	PNP-transistor
+Package	Verpakken
+Pad	Pad
+Pad in a keep-out	Pad in een keep-out
+Pad nets	Padnetten
+Pad ring too thin	Padring te dun
+Pad to pad	Pad naar pad
+Pad to via	Pad naar via
+Pad too close to a via	Pad te dicht bij een via
+Pad {}	Pad {}
+Pads	Pads
+Pads too close	Pads te dicht bij elkaar
+Panels	Panelen
+Paper	Papier
+Part left out of the netlist	Onderdeel weggelaten uit de netlijst
+Part of Nodalia · Engineering	Onderdeel van Nodalia · Engineering
+Part without a value	Onderdeel zonder waarde
+Parts	Onderdelen
+Parts and sheets	Onderdelen en bladen
+Parts and tracks	Onderdelen en sporen
+Passive	Passief
+Paste	Plakken
+Phase	Fase
+Pick a footprint to turn first.	Kies eerst een footprint om te draaien.
+Pick something to delete first.	Kies eerst iets om te verwijderen.
+Pictures of the recent files	Afbeeldingen van de recente bestanden
+Pin `{}` of {} is given twice	Pin `{}` van {} is twee keer opgegeven
+Pin connected to nothing	Pin verbonden met niets
+Pin header 1x2 (2.54 mm)	Pinheader 1x2 (2,54 mm)
+Pin header 1x4 (2.54 mm)	Pinheader 1x4 (2,54 mm)
+Pin marked no-connect is connected	Pin gemarkeerd als niet-verbonden is wel verbonden
+Pin types that conflict	Pinsoorten die met elkaar in conflict zijn
+Pins	Pinnen
+Place	Plaatsen
+Place a footprint	Een footprint plaatsen
+Place a ground or supply	Een aarde of voeding plaatsen
+Place a net label	Een netlabel plaatsen
+Place a no-connect flag	Een niet-verbindingsvlag plaatsen
+Plots	Grafieken
+Plots and checks	Grafieken en controles
+Polarised capacitor	Gepolariseerde condensator
+Pole {}	Pool {}
+Poles and zeros	Polen en nullen
+Position	Positie
+Potentiometer	Potentiometer
+Pour in a keep-out	Vulling in een keep-out
+Pour not filled	Vulling niet gevuld
+Pour to copper	Vulling naar koper
+Pours	Vullingen
+Pours are refilled once the board has been edited, never when it opens	Vullingen worden opnieuw gevuld nadat de printplaat is bewerkt, nooit bij het openen
+Pours filled.	Vullingen gevuld.
+Power and ground	Voeding en aarde
+Power input nothing drives	Voedingsingang die niets aanstuurt
+Power port	Voedingspoort
+Power port touches nothing	Voedingspoort raakt niets
+Preferences	Voorkeuren
+Previous	Vorige
+Previous circuit	Vorig circuit
+Previous finding	Vorige bevinding
+Program	Programma
+Properties	Eigenschappen
+Purple	Paars
+Push aside	Opzij schuiven
+Quit	Afsluiten
+Quit with unsaved changes?	Afsluiten met niet-opgeslagen wijzigingen?
+Quit without saving	Afsluiten zonder opslaan
+RC filter, AC and transient	RC-filter, AC en transiënt
+RC low-pass filter	RC-laagdoorlaatfilter
+Reaches	Bereikt
+Read and run a netlist	Een netlijst lezen en uitvoeren
+Read what is open	Lees wat er open is
+Reading…	Lezen…
+Ready	Gereed
+Realistic	Realistisch
+Recent	Recent
+Recent files	Recente bestanden
+Recent files kept	Bewaarde recente bestanden
+Rectangle	Rechthoek
+Red	Rood
+Redo	Opnieuw uitvoeren
+Reference	Referentie
+Reference used twice	Referentie twee keer gebruikt
+References	Referenties
+Reload	Opnieuw laden
+Reload from disk	Opnieuw laden van schijf
+Reloaded {}	{} opnieuw geladen
+Remove	Verwijderen
+Remove a variant	Een variant verwijderen
+Remove this variant	Deze variant verwijderen
+Report a problem	Een probleem melden
+Report acute angles	Scherpe hoeken melden
+Report dangling tracks	Losse sporen melden
+Required	Vereist
+Resistor	Weerstand
+Resistor 0402	Weerstand 0402
+Resistor 0603	Weerstand 0603
+Resistor 0805	Weerstand 0805
+Resistor 1206	Weerstand 1206
+Resistor divider	Spanningsdeler
+Resistors	Weerstanden
+Restore	Herstellen
+Result ready	Resultaat gereed
+Results	Resultaten
+Rotate	Draaien
+Rotate the other way	Draai de andere kant op
+Rotation	Rotatie
+Route	Route
+Route on	Route aan
+Route round obstacles	Route om obstakels heen
+Route the board	De printplaat routeren
+Route tracks	Sporen routeren
+Routing	Routering
+Rule	Lijn
+Rules	Regels
+Rules check	Regelcontrole
+Rules check passed	Regelcontrole geslaagd
+Rules switched off	Regels uitgeschakeld
+Run	Uitvoeren
+Run all	Alles uitvoeren
+Run every analysis	Elke analyse uitvoeren
+Run the analyses when a circuit opens or changes	De analyses uitvoeren wanneer een circuit wordt geopend of gewijzigd
+Run the analysis	De analyse uitvoeren
+SPICE deck	SPICE-bestand
+Sample board	Voorbeeldprintplaat
+Sample deck	Voorbeeld-SPICE-bestand
+Save	Opslaan
+Save as…	Opslaan als…
+Save the board	De printplaat opslaan
+Save the changes to {}?	De wijzigingen in {} opslaan?
+Save the circuit	Het circuit opslaan
+Saved {}	Opgeslagen {}
+Saved {}; {} things KiCad's format cannot hold were left out	{} opgeslagen; {} dingen die het KiCad-formaat niet kan bevatten, zijn weggelaten
+Scales text and controls of the whole window	Schaalt tekst en besturing van het hele venster
+Schematic	Schema
+Search commands	Opdrachten zoeken
+Search commands…	Opdrachten zoeken…
+Search parts	Onderdelen zoeken
+Search settings	Instellingen zoeken
+Select	Selecteren
+Select all	Alles selecteren
+Select and move	Selecteren en verplaatsen
+Select one thing on the drawing first	Selecteer eerst één ding op de tekening
+Selection	Selectie
+Semiconductors	Halfgeleiders
+Sensitivity	Gevoeligheid
+Series RLC resonator	Seriële RLC-resonator
+Several sheets cannot be written as code; save as .circuito.	Meerdere bladen kunnen niet als code worden geschreven; sla op als .circuito.
+Severity	Ernst
+Sheet	Blad
+Sheets	Bladen
+Short circuit	Kortsluiting
+Shove	Duwen
+Show a document	Een document tonen
+Show every layer	Alle lagen tonen
+Show the AI assistant	De AI-assistent tonen
+Show the code	De code tonen
+Show the grid	Het raster tonen
+Show the loading banner	De laadbanner tonen
+Show the navigator	De navigator tonen
+Show the netlist	De netlijst tonen
+Show the properties	De eigenschappen tonen
+Show the results panel	Het resultatenpaneel tonen
+Show the rules check	De regelcontrole tonen
+Show the schematic	Het schema tonen
+Show the simulation	De simulatie tonen
+Shows the Results panel as soon as you start an analysis	Toont het paneel Resultaten zodra je een analyse start
+Side	Zijkant
+Signals	Signalen
+Silkscreen and mask	Zeefdruk en masker
+Silkscreen over a pad	Zeefdruk over een pad
+Silkscreen to pad	Zeefdruk tot pad
+Silkscreen too thin	Zeefdruk te dun
+Simulate the circuit and measure it	De schakeling simuleren en meten
+Simulate the controller program	Het regelprogramma simuleren
+Simulating…	Bezig met simuleren…
+Simulation	Simulatie
+Simulation failed	Simulatie mislukt
+Size	Grootte
+Small	Klein
+Snap grid	Raster uitlijnen
+Solder jumper, bridged	Soldeerjumper, overbrugd
+Solder mask	Soldeermasker
+Solved in {} · {} · Newton iterations: {}	Opgelost in {} · {} · Newton-iteraties: {}
+Source code	Broncode
+Sources	Bronnen
+Standard	Standaard
+Start	Start
+Start a track first; a via joins its two layers.	Start eerst een spoor; een via verbindt de twee lagen.
+Start a track on a pad, a via or a track.	Start een spoor op een pad, een via of een spoor.
+Starting…	Opstarten…
+Startup	Opstarten
+Still	Stil
+Still finding the way; click again in a moment.	Er wordt nog de weg gezocht; klik zo dadelijk nog eens.
+Still turns off animations and the scroll bounce	Stil schakelt animaties en het scrollen met veerwerking uit
+Stop	Stoppen
+Stop the simulation	Simulatie stoppen
+Stopped before it finished.	Gestopt voordat het klaar was.
+Straight	Niet-voorvermenigvuldigd
+Straight there	Rechtstreeks daarheen
+Stronger borders and text for low vision	Sterkere randen en tekst voor slechtzienden
+Suggested fixes	Voorgestelde oplossingen
+Switch	Wisselen
+Symbol not in the library	Symbool niet in de bibliotheek
+Symbols	Symbolen
+System	Systeem
+Text	Tekst
+Text beside the sheet	Tekst naast het blad
+Text size	Tekstgrootte
+That copper belongs to another net.	Dat koper hoort bij een ander net.
+That is not a valid name	Dat is geen geldige naam
+That point is off the board.	Dat punt ligt buiten de printplaat.
+The assistant is not available here.	De assistent is hier niet beschikbaar.
+The assistant that draws, simulates and lays out circuits with you.	De assistent die met je schakelingen tekent, simuleert en indeelt.
+The board changed while its pours were being filled; fill them again.	De printplaat is gewijzigd terwijl de vullingen werden gevuld; vul ze opnieuw.
+The board has no pours to fill.	De printplaat heeft geen vullingen om te vullen.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	De printplaat wordt gecontroleerd aan de hand van deze getallen. Ze worden in het bestand bewaard; KiCad-bestanden bevatten ze niet.
+The circuit asks for no analysis.	Het circuit vraagt om geen analyse.
+The circuit could not be drawn	Het circuit kon niet worden getekend
+The circuit has too many parts	Het circuit heeft te veel onderdelen
+The circuits Circuito remembers.	De schakelingen die Circuito onthoudt.
+The colour of a board in the realistic look	De kleur van een printplaat in de realistische weergave
+The colours, the size and the movement of the whole window.	De kleuren, de grootte en de beweging van het hele venster.
+The design rules belong to a board.	De ontwerpregels horen bij een printplaat.
+The design rules check could not run on this board.	De controle van ontwerpregels kon op deze printplaat niet worden uitgevoerd.
+The desktop's	Die van het bureaublad
+The dot where wires are joined	Het punt waar draden worden verbonden
+The grid behind the drawing and what the wheel does. For schematics and boards.	Het raster achter de tekening en wat het wiel doet. Voor schema's en printplaten.
+The language of menus, messages and findings.	De taal van menu's, berichten en bevindingen.
+The language of the interface	De taal van de interface
+The netlist is longer; only the start is shown.	De netlijst is langer; alleen het begin wordt getoond.
+The pours were already filled.	De vullingen waren al gevuld.
+The rules check reads schematics. A SPICE deck has no drawing to check.	De regelcontrole leest schema's. Een SPICE-bestand heeft geen tekening om te controleren.
+The shortest way	De kortste weg
+The simulation engine stopped	De simulatiemotor is gestopt
+The simulation engine stopped. Restart Circuito.	De simulatiemotor is gestopt. Start Circuito opnieuw.
+The simulation failed: {}	De simulatie is mislukt: {}
+The standard their symbol follows. The file does not change	De standaard die hun symbool volgt. Het bestand verandert niet.
+The text is too long	De tekst is te lang
+Theme	Thema
+There are more findings than are listed here.	Er zijn meer bevindingen dan hier staan.
+There are too many variants	Er zijn te veel varianten
+There is already a part called `{}`	Er bestaat al een onderdeel met de naam `{}`
+There is no circuit to simulate.	Er is geen circuit om te simuleren.
+There is no drawing to save.	Er is geen tekening om op te slaan.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Er bestaat geen modelsoort `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Er is geen netlijst voor dit circuit.
+There is no part kind `{}`	Er bestaat geen onderdeelsoort `{}`
+These circuits have changes that are not saved: {}	Deze circuits hebben niet-opgeslagen wijzigingen: {}
+This board has nothing to draw yet.	Deze printplaat heeft nog niets om te tekenen.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Dit circuit vraagt om geen analyse (.op, .dc, .ac of .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Dit circuit vraagt om geen analyse. Voeg een regel .op, .dc, .ac of .tran toe.
+This circuit cannot be simulated: {}	Dit circuit kan niet worden gesimuleerd: {}
+This circuit is not a file, so there is nothing to reload.	Dit circuit is geen bestand, dus er is niets om opnieuw te laden.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Deze tekening heeft symbolen van een ander programma, die de code nog niet kan beschrijven. Bewerk hem op het canvas.
+This is not a board.	Dit is geen printplaat.
+This loosens the check on this board; the rules are in Edit, Design rules.	Dit verruimt de controle op deze printplaat; de regels staan onder Bewerken, Ontwerpregels.
+This sheet	Dit blad
+Title	Titel
+Too many layers for the process	Te veel lagen voor het proces
+Top	Boven
+Top adhesive	Bovenste lijm
+Top copper	Bovenste koper
+Top courtyards	Bovenste courtyards
+Top fabrication	Bovenste fabricagelaag
+Top paste	Bovenste soldeerpasta
+Top silkscreen	Bovenste zeefdruk
+Top solder mask	Bovenste soldeermasker
+Trace weight	Spoorbreedte
+Track	Spoor
+Track in a keep-out	Spoor in een keep-out
+Track length	Sporlengte
+Track to pad	Spoor naar pad
+Track to track	Spoor naar spoor
+Track to via	Spoor naar via
+Track too close to a pad	Spoor te dicht bij een pad
+Track too close to a via	Spoor te dicht bij een via
+Track too narrow	Spoor te smal
+Tracks	Sporen
+Tracks go with the elbow again.	Sporen gaan weer met de elleboog mee.
+Tracks now go round the copper in the way.	Sporen gaan nu om het koper heen dat in de weg ligt.
+Tracks of other nets in the way are moved aside when there is no other way.	Sporen van andere netten die in de weg liggen, worden opzij geschoven als er geen andere weg is.
+Tracks of other nets stay where they are.	Sporen van andere netten blijven waar ze zijn.
+Tracks too close	Sporen te dicht bij elkaar
+Transfer function	Overdrachtsfunctie
+Transformer	Transformator
+Transient	Transiënte analyse
+Transistor SOT-23	SOT-23-transistor
+Turn the track's elbow	De elleboog van het spoor draaien
+Two outputs drive one net	Twee uitgangen sturen één net aan
+Two power outputs on one net	Twee voedingsuitgangen op één net
+Type a command	Typ een opdracht
+Unconnected	Niet verbonden
+Undo	Ongedaan maken
+Unknown model	Onbekend model
+Untitled	Naamloos
+Updates	Updates
+Use the profile's rules	De regels van het profiel gebruiken
+User layer {}	Gebruikerslaag {}
+Value	Waarde
+Values	Waarden
+Variants	Varianten
+Version {}	Versie {}
+Via	Via
+Via in a keep-out	Via in een keep-out
+Via ring too thin	Viaring te dun
+Via to via	Via naar via
+Via too small	Via te klein
+Via type the process cannot make	Viatype dat het proces niet kan maken
+Vias	Vias
+Vias and holes	Vias en gaten
+Vias too close	Vias te dicht bij elkaar
+View	Weergave
+Voltage	Spanning
+Voltage source	Spanningsbron
+Voltage sources in a loop	Spanningsbronnen in een lus
+Voltages	Spanningen
+Walkaround	Omweg
+Walkaround at 45 degrees or any angle	Omweg onder 45 graden of onder elke hoek
+Walkaround goes at 0, 45 and 90 degrees.	De omweg gaat onder 0, 45 en 90 graden.
+Walkaround now goes at any angle.	De omweg gaat nu onder elke hoek.
+Warning	Waarschuwing
+Website	Website
+What Circuito does while it opens.	Wat Circuito doet terwijl het opent.
+What a new track does with the copper in its way	Wat een nieuw spoor doet met het koper dat in de weg zit
+What is around the drawing when a circuit is open.	Wat er rond de tekening is wanneer een schakeling geopend is.
+What is selected	Wat geselecteerd is
+What marks each step	Wat elke stap markeert
+What turning the wheel away from you does	Wat het wiel van je af draaien doet
+When the analyses run and how their plots are drawn.	Wanneer de analyses draaien en hoe hun grafieken worden getekend.
+Where to put the manufacturing files	Waar de productiebestanden moeten komen
+Where tracks, vias and footprints land	Waar sporen, vias en footprints terechtkomen
+Where two wires cross and are not joined	Waar twee draden elkaar kruisen zonder verbonden te zijn
+White	Wit
+Widen the track to {} mm	Het spoor verbreden naar {} mm
+Width	Breedte
+Window	Venster
+Window buttons	Vensterknoppen
+Wire	Draad
+Wire touches without a junction	Draad raakt zonder verbindingspunt
+Wires	Draden
+With a hop	Met een sprong
+Write a model as `model NAME KIND param=value ...`	Schrijf een model als `model NAAM SOORT param=waarde ...`
+Write it as `{}`	Schrijf het als `{}`
+Write the code again from the drawing	Schrijf de code opnieuw op basis van de tekening
+Write the start and stop program of a motor and test it	Schrijf het start- en stopprogramma van een motor en test het
+Yes	Ja
+Your changes are lost if you do not save them.	Je wijzigingen gaan verloren als je ze niet opslaat.
+Your own agents over MCP	Je eigen agenten via MCP
+Zener diode	Zenerdiode
+Zero {}	Nul {}
+Zigzag	Zigzag
+Zoom direction	Zoomrichting
+Zoom in	Inzoomen
+Zoom out	Uitzoomen
+Zoom speed	Zoomsnelheid
+Zooms in	Zoomt in
+Zooms out	Zoomt uit
+`{}` is not a number	`{}` is geen getal
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` is geen onderdeelnaam: begin met een letter, daarna letters, cijfers of _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` is geen positie: schrijf `@x,y` met gehele getallen, optioneel gevolgd door r90, r180, r270 of mirror
+and {} more	en {} meer
+and {} more parts	en {} onderdelen meer
+errors	fouten
+no thread to read it	geen thread om het uit te lezen
+notes	notities
+warnings	waarschuwingen
+{} changes	{} wijzigingen
+{} copper layers · {} footprints	{} koperlagen · {} footprints
+{} does not give one net per pin	{} geeft niet één net per pin
+{} errors	{} fouten
+{} files written to {}	{} bestanden geschreven naar {}
+{} files written to {}; {} notices to read in the board panel	{} bestanden geschreven naar {}; {} meldingen om te lezen in het printplaatpaneel
+{} footprints	{} footprints
+{} has no pin or field `{}` (pins: {})	{} heeft geen pin of veld `{}` (pennen: {})
+{} has no value	{} heeft geen waarde
+{} in the list	{} in de lijst
+{} is not an analysis	{} is geen analyse
+{} lines	{} regels
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} heeft na een optionele waarde {} netten (pennen {}) nodig, maar de regel heeft {}
+{} on disk; they are made again when needed	{} op schijf; ze worden opnieuw gemaakt wanneer dat nodig is
+{} part	{} onderdeel
+{} parts	{} onderdelen
+{} problems	{} problemen
+{} steps	{} stappen
+{} things are selected.	{} dingen zijn geselecteerd.
+{} to route	{} om te routeren
+{} warnings	{} waarschuwingen
+{} · {} · net {}	{} · {} · net {}
+{}: `{}` is not a valid value ({})	{}: `{}` is geen geldige waarde ({})

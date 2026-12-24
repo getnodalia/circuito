@@ -192,7 +192,7 @@ fn home_screen(
     cmds: &mut Vec<Cmd>,
 ) {
     let area = Rect::from_min_max(pos2(full.left(), title.bottom()), full.max);
-    let icon = app.icon(ui.ctx());
+    let icon = App::icon(ui.ctx(), 52.0);
     let has_doc = app.ws.active().is_some();
     let asked = ui
         .scope_builder(UiBuilder::new().max_rect(area).id_salt("home"), |ui| {
@@ -462,7 +462,7 @@ fn title_bar(
         .zip(dirty)
         .map(|(d, modified)| Document { modified, ..d })
         .collect();
-    let icon = app.icon(&ctx);
+    let icon = App::icon(&ctx, 24.0);
     // A deck is read only here, so only what can be edited has these.
     let editable = app
         .ws
@@ -475,7 +475,7 @@ fn title_bar(
     };
     let title = TitleBar {
         app: circuito_app::NAME,
-        icon: Some(icon),
+        icon,
         documents: &documents,
         active: if app.home {
             None

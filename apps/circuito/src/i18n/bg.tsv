@@ -1,0 +1,726 @@
+(no net)	(няма мрежа)
+A DC sweep needs a voltage source.	Анализът с постоянен ток се нуждае от източник на напрежение.
+A SPICE deck has no drawing to edit.	SPICE файлът няма чертеж за редактиране.
+A coarser grid	По-груба мрежа
+A colour for each	По един цвят за всеки
+A finer grid	По-фина мрежа
+A grid behind the schematic and the board	Мрежа зад схемата и платката
+A name cannot be empty	Името не може да е празно
+A parenthesis or quote is not closed	Скоба или кавичка не е затворена
+A resonance at 5 kHz	Резонанс при 5 kHz
+A rule that is switched off reports nothing.	Правило, което е изключено, не докладва нищо.
+A variant called {} already exists	Вариант с име {} вече съществува
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	Вариантът е друга версия на тази верига: пропуска някои части или им дава други стойности. Симулацията, проверката на правилата и списъкът на мрежите следват избрания. Изберете част, за да укажете какво прави вариантът с нея.
+A wire is one conductor. Its ends join what they touch.	Проводникът е един проводник. Краищата му се свързват с каквото докосват.
+AC sweep	Анализ с променлив ток
+AI assistant	AI асистент
+AI provider, model and API key	Доставчик на ИИ, модел и ключ за API
+About Circuito	Относно Circuito
+Acute angle	Остър ъгъл
+Add a DC sweep	Добавяне на анализ с постоянен ток
+Add a footprint	Добави корпус
+Add a frequency sweep	Добавяне на честотен анализ
+Add a transient	Добавяне на преходен процес
+Add a variant	Добави вариант
+Add an analysis	Добавяне на анализ
+Add an operating point	Добавяне на работна точка
+An empty sheet	Празен лист
+Analog and switching	Аналогови и комутационни
+Analyses	Анализи
+Analyses run on a worker thread, so the window stays responsive.	Анализите се изпълняват в отделна нишка, така че прозорецът остава отзивчив.
+Animated	Анимирано
+Another part is already called {}	Друга част вече се казва {}
+Any angle	Произволен ъгъл
+Appearance	Външен вид
+Application	Приложение
+Apply	Приложи
+Around	Около
+Arrange	Подреждане
+As drawn	Както е начертано
+As it is made	Както е изработено
+At 45 degrees	Под 45 градуса
+Back to circuit	Обратно към веригата
+Beside each part	Отстрани на всяка част
+Black	Черен
+Blue	Син
+Board	Дъска
+Board colour	Цвят на платката
+Board edge	Ръб на платката
+Boards open as	Платките се отварят като
+Bottom	Отдолу
+Bottom adhesive	Долно лепило
+Bottom copper	Долна мед
+Bottom courtyards	Долни дворове
+Bottom fabrication	Долна документация за производство
+Bottom paste	Долна паста
+Bottom silkscreen	Долен ситопечат
+Bottom solder mask	Долна спойна маска
+Cancel	Отказ
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	Не може да се определи видът на частта `{}`; запишете я като `{}:KIND`, например `{}:R`
+Capacitor	Кондензатор
+Capacitor 0402	Кондензатор 0402
+Capacitor 0603	Кондензатор 0603
+Capacitor 0805	Кондензатор 0805
+Change a variant	Промени вариант
+Change layer with a via	Смени слоя с преходен отвор
+Change the board	Промяна на платката
+Change the circuit	Промяна на схемата
+Check for updates when Circuito starts	Проверка за обновления при стартиране на Circuito
+Check for updates…	Провери за актуализации…
+Check the rules	Проверка на правилата
+Checking…	Проверява се…
+Checks	Проверки
+Circuit	Верига
+Circuit as code	Веригата като код
+Circuito's banner while the window gets ready	Банер на Circuito, докато прозорецът се подготвя
+Circuits you open appear here.	Отворените от вас вериги се показват тук.
+Circuits, boards, KiCad files and SPICE decks	Вериги, платки, файлове на KiCad и SPICE описания
+Class	Клас
+Clear	Изчисти
+Clearance	Разстояние
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Щракнете върху слой, за да го покажете или скриете. Щракнете с десния бутон върху медния слой, за да видите само него.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Щракнете върху контактна площадка, преходен отвор или проводник, за да започнете; щракнете отново, за да положите всеки участък, а на мед от същата мрежа — за да завършите. / завърта коляното, Shift+V сменя слоя, Esc освобождава.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Щракнете върху част в чертежа, за да я редактирате, или изберете една от списъка вляво и щракнете, за да я поставите.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Щракнете върху мед, за да осветите мрежата ѝ, или върху корпус, за да го изберете. Плъзнете корпус, за да го преместите, R го завърта, Delete го премахва. Плъзнете празната платка, за да я местите, колелцето — за мащаб.
+Click one to show it or hide it	Щракнете върху някой, за да го покажете или скриете
+Click to place.	Щракнете, за да поставите.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Щракнете, за да поставите корпуса; той се прихваща към мрежата и следващото щракване поставя друг. Изберете капсулата в списъка Корпуси, свържете контактните ѝ площадки в панела вдясно, Esc спира.
+Close	Затвори
+Close circuit	Затвори веригата
+Close, minimise and maximise	Затваряне, минимизиране и максимизиране
+Coarse	Грубо
+Code	Код
+Comments	Коментари
+Contrast	Контраст
+Copper layers	Медни слоеве
+Copper pours	Медни заливки
+Copper to board edge	Мед до ръба на платката
+Copper too close to a pour	Медта е твърде близо до запълване
+Copper too close to the edge	Медта е твърде близо до ръба
+Copy	Копирай
+Could not export: {}	Не можа да се експортира: {}
+Could not open the file dialog.	Не можа да се отвори диалогът за файлове.
+Could not open {}: {}	Не можа да се отвори {}: {}
+Could not save {}: {}	Не можа да се запази {}: {}
+Could not start filling the pours.	Запълването на медните зони не можа да започне.
+Could not start saving.	Запазването не можа да започне.
+Could not start the export.	Експортирането не можа да започне.
+Could not start the search.	Търсенето не можа да започне.
+Courtyards must not overlap	Дворовете не трябва да се припокриват
+Courtyards overlap	Дворовете се припокриват
+Crosses	Кръстове
+Crossings	Пресичания
+Current	Ток
+Current gain	Усилване по ток
+Current source	Токов източник
+Current source with no return path	Токов източник без обратен път
+Currents	Токове
+Cut	Изрежи
+DC point	Точка за постоянен ток
+DC sweep	Анализ с постоянен ток
+Dangling track	Висящ проводник
+Dark	Тъмна
+Delete	Изтрий
+Delete the saved pictures	Изтриване на запазените изображения
+Delete the track	Изтрий проводника
+Design	Дизайн
+Design a 5 V supply from a 12 V input with a Zener and a transistor	Проектирайте захранване от 5 V от вход 12 V със стабилитрон и транзистор
+Design rules	Правила за проектиране
+Design rules check	Проверка на правилата за проектиране
+Design rules…	Правила за проектиране…
+Diode	Диод
+Discard	Отхвърли
+Dots	Точки
+Drag a part from the list on the left, or write the circuit in the code pane.	Плъзнете част от списъка вляво или напишете веригата в панела с код.
+Draw	Рисуване
+Draw a 1 kHz low-pass filter with an op-amp and check its response	Начертайте нискочестотен филтър от 1 kHz с операционен усилвател и проверете отговора му
+Draw a circuit	Начертаване на схема
+Draw the circuit {}	Начертаване на схемата {}
+Draw wires	Чертай проводници
+Draw, check and simulate	Чертайте, проверявайте и симулирайте
+Drawings	Чертежи
+Drill	Пробивка
+Drill drawing	Чертеж на пробивките
+Drill too small	Пробивката е твърде малка
+Duplicate	Дублирай
+Edit	Редактирай
+Elbow	Коляно
+Empties the list; the files stay where they are	Изпразва списъка; файловете остават там, където са
+Empty two-layer board	Празна двуслойна платка
+Engineering notes 1	Инженерни бележки 1
+Engineering notes 2	Инженерни бележки 2
+Enlarge the via to {} mm	Увеличи преходния отвор до {} мм
+Error	Грешка
+Every sheet	Всеки лист
+Export	Експорт
+Export manufacturing files…	Експорт на файлове за производство…
+File	Файл
+Files	Файлове
+Fill the pours	Запълни медните зони
+Fill the pours again when the board is edited	Запълвай отново медните зони при редакция на платката
+Filter commands…	Филтрирай командите…
+Filter footprints	Филтрирай корпусите
+Filter nets	Филтрирай мрежите
+Finding	Констатация
+Findings	Резултати
+Fine	Фина
+Fit to window	Побери в прозореца
+Fitted	Побрано
+Fix the problems in the code first.	Първо поправете проблемите в кода.
+Footprint	Корпус
+Footprints	Корпуси
+Forget the recent files	Забрави последните файлове
+Frequency and step	Честота и стъпка
+Frequency sweep	Честотен анализ
+Fuse	Предпазител
+Gain	Усилване
+Go	Напред
+Going on on {}	Продължава на {}
+Green	Зелен
+Grid	Мрежа
+Grid and zoom	Мрежа и мащаб
+Grid behind the plots	Мрежата зад графиките
+Grid spacing	Разстояние на мрежата
+Grid style	Стил на мрежата
+Ground	Земя
+Heavy	Тежко
+Hide the results panel	Скрий панела с резултати
+High contrast	Висок контраст
+Hole to hole	Отвор до отвор
+Holes too close	Отворите са твърде близо
+Home	Начало
+Home shows each schematic or board; made in the background and kept on disk	Начало показва всяка схема или платка; създава се във фонов режим и се пази на диска
+How a board looks and how its tracks are laid. Applies to open boards too.	Как изглежда платката и как са положени пътечките ѝ. Важи и за отворените платки.
+How a circuit is drawn. The sample above the settings follows them.	Как се рисува схемата. Примерът над настройките следва тях.
+How close together its marks are drawn	На колко близо една до друга са нарисувани маркировките ѝ
+How far one step of the wheel goes	Колко се движи една стъпка на колелцето
+How many circuits Home and File > Open recent list	Колко вериги има в списъка Начало и Файл > Скорошни
+IC DIP-8 (7.62 mm)	IC DIP-8 (7.62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1.27 mm)
+Icon: original work.	Икона: оригинална работа.
+In step with the drawing	Синхронно с чертежа
+In this variant	В този вариант
+Inductor	Индуктивност
+Inner copper {}	Вътрешна мед {}
+Input nothing drives	Вход, който нищо не задвижва
+Interface	Интерфейс
+Interface size	Размер на интерфейса
+Invalid value	Невалидна стойност
+It can still be changed for each board in its Layers panel	Може да се промени за всяка платка в панела „Слоеве“
+It was changed after the assistant worked on it, so it stays as it is.	Беше променен, след като асистентът работи по него, затова остава такъв.
+Jumper	Джъмпер
+Junction joins nothing	Възелът не свързва нищо
+Junctions	Съединения
+Keyboard shortcuts	Клавишни комбинации
+KiCad board	Платка KiCad
+Kind	Вид
+LED	LED
+Label	Етикет
+Label on several wires	Етикет върху няколко проводника
+Label touches nothing	Етикетът не докосва нищо
+Labels with the same name on a sheet are one net.	Етикетите с едно и също име на лист са една мрежа.
+Language	Език
+Large	Голям
+Lay the track again round what is in the way	Прокарай проводника отново около препятствието
+Layer	Слой
+Layers	Слоеве
+Layers, nets and findings	Слоеве, мрежи и констатации
+Length	Дължина
+Light	Светла
+Light paper in a dark window, or the other way round	Светла хартия в тъмен прозорец или обратното
+Light weight	Тънка линия
+Light, dark or the desktop's own	Светла, тъмна или на настолната среда
+Like the window	Както прозорецът
+Limits	Граници
+Line weight	Дебелина на линията
+Line {}: {}	Ред {}: {}
+Lines	Линии
+Lines at the marks of both axes	Линии при маркировките на двете оси
+Look	Вид
+Look at the screen	Погледнете екрана
+Look through the parts and footprints	Разглеждане на частите и отпечатъците
+Looks for a new release in the background	Търси нова версия във фонов режим
+Lower the rule to {} mm	Понижи правилото до {} мм
+Main menu	Главно меню
+Make the board	Създаване на платката
+Make the board of this circuit with a ground pour and route it	Създайте платката на тази схема с медна заливка по земя и я трасирайте
+Manufacturing	Производство
+Margin	Марж
+Mask bridge too thin	Маската на моста е твърде тънка
+Mask sliver	Ивица от маската
+Maximize	Максимизирай
+Measured	Измерено
+Medium	Среден
+Minimize	Минимизирай
+Minimum annular ring	Минимален анулярен пръстен
+Minimum drill	Минимална пробивка
+Minimum mask web	Минимална перемка на маската
+Minimum silkscreen width	Минимална ширина на ситопечата
+Minimum track width	Минимална ширина на проводника
+Minimum via diameter	Минимален диаметър на преходен отвор
+Minimum via drill	Минимална пробивка на преходен отвор
+Mirror	Огледало
+Mirror left to right	Огледално отляво надясно
+Mirror top to bottom	Огледално отгоре надолу
+Model	Модел
+Modules	Модули
+Mouse wheel	Колелце на мишката
+Move tracks in the way aside	Премести проводниците на пътя настрани
+Movement	Движение
+Moves other tracks	Премества другите пътечки
+N-channel MOSFET	N-канален MOSFET
+NPN transistor	NPN транзистор
+Name	Име
+Navigator	Навигатор
+Net	Мрежа
+Net label	Етикет на мрежа
+Net tie	Свързване на мрежа
+Net tie, two pads	Свързване на мрежа, две контактни площадки
+Net with a single pin	Мрежа с един извод
+Net with two names	Мрежа с две имена
+Net {}	Мрежа {}
+Netlist	Списък на мрежите
+Nets	Мрежи
+New board	Нова платка
+New circuit	Нова верига
+New net	Нова мрежа
+New variant name	Ново име на вариант
+New versions of Circuito.	Нови версии на Circuito.
+Next	Напред
+Next circuit	Следваща верига
+Next finding	Следваща констатация
+No	Не
+No DC path to ground	Няма постояннотокова връзка към маса
+No board outline	Няма контур на платката
+No circuit	Няма верига
+No circuit is open.	Няма отворена верига.
+No command matches.	Няма съвпадаща команда.
+No findings. The design rules check passed.	Няма констатации. Проверката на правилата за проектиране премина.
+No findings. The rules check passed.	Няма констатации. Проверката на правилата премина.
+No footprint matches.	Няма съвпадащ корпус.
+No ground reference	Няма отправна точка за маса
+No net matches.	Няма съвпадаща мрежа.
+No part matches.	Няма съвпадаща част.
+No poles or zeros.	Няма полюси или нули.
+No setting matches	Няма съвпадаща настройка
+No-connect	Без свързване
+No-connect flag not on a pin	Флагът за „без свързване“ не е на извод
+Noise	Шум
+Noise current	Шумов ток
+Noise voltage	Шумово напрежение
+Normal	Обикновен
+Not run yet. Press Run (F5).	Още не е стартирано. Натиснете Старт (F5).
+Note	Бележка
+Nothing to plot: every signal is hidden.	Няма какво да се начертае: всички сигнали са скрити.
+Nothing to redo.	Няма какво да се възстанови.
+Nothing to undo.	Няма какво да се отмени.
+Notices	Известия
+Of references, values and net names	На референции, стойности и имена на мрежи
+Of the curves of voltages and currents	На кривите на напреженията и токовете
+Of the wires and of the symbols	На проводниците и символите
+Off, Circuito starts with a new circuit	Ако е изключено, Circuito започва с нова схема
+Only drawn circuits can be saved here.	Тук могат да се запазват само начертани вериги.
+Op-amp	Операционен усилвател
+Op-amp with supply pins	Операционен усилвател със захранващи изводи
+Open	Отвори
+Open a SPICE deck	Отваряне на SPICE файл
+Open a board to export its manufacturing files.	Отворете платка, за да експортирате файловете ѝ за производство.
+Open a circuit	Отвори верига
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Отворете и проверете схеми, после ги симулирайте: работна точка, променлив ток, преходен процес и DC сканиране.
+Open on Home	Отваряне в Начало
+Open the results when an analysis runs	Отвори резултатите при стартиране на анализ
+Open…	Отваряне…
+Operating point	Работна точка
+Operating point and sweep	Работна точка и сканиране
+Outside the board	Извън платката
+P-channel MOSFET	P-канален MOSFET
+PCB layout	Разположение на печатна платка
+PNP transistor	PNP транзистор
+Package	Пакет
+Pad	Контактна площадка
+Pad in a keep-out	Контактна площадка в зона без достъп
+Pad nets	Мрежи на контактните площадки
+Pad ring too thin	Пръстенът на контактната площадка е твърде тънък
+Pad to pad	Контактна площадка към контактна площадка
+Pad to via	Контактна площадка към преходен отвор
+Pad too close to a via	Контактната площадка е твърде близо до преходен отвор
+Pad {}	Контактна площадка {}
+Pads	Контактни площадки
+Pads too close	Контактните площадки са твърде близо
+Panels	Панели
+Paper	Хартия
+Part left out of the netlist	Част, пропусната от списъка на мрежите
+Part of Nodalia · Engineering	Част от Nodalia · Инженерство
+Part without a value	Част без стойност
+Parts	Части
+Parts and sheets	Части и листове
+Parts and tracks	Части и пътечки
+Passive	Пасивен
+Paste	Постави
+Phase	Фаза
+Pick a footprint to turn first.	Първо изберете корпус за завъртане.
+Pick something to delete first.	Първо изберете нещо за изтриване.
+Pictures of the recent files	Снимки на последните файлове
+Pin `{}` of {} is given twice	Извод `{}` на {} е зададен два пъти
+Pin connected to nothing	Извод, свързан към нищо
+Pin header 1x2 (2.54 mm)	Конектор 1x2 (2.54 mm)
+Pin header 1x4 (2.54 mm)	Конектор 1x4 (2.54 mm)
+Pin marked no-connect is connected	Извод, маркиран като без свързване, е свързан
+Pin types that conflict	Типове изводи, които са в конфликт
+Pins	Изводи
+Place	Поставяне
+Place a footprint	Постави корпус
+Place a ground or supply	Постави маса или захранване
+Place a net label	Постави етикет на мрежа
+Place a no-connect flag	Постави флаг „без свързване“
+Plots	Графики
+Plots and checks	Графики и проверки
+Polarised capacitor	Поляризиран кондензатор
+Pole {}	Полюс {}
+Poles and zeros	Полюси и нули
+Position	Позиция
+Potentiometer	Потенциометър
+Pour in a keep-out	Запълване в зона без достъп
+Pour not filled	Запълването не е направено
+Pour to copper	Запълване към мед
+Pours	Запълвания
+Pours are refilled once the board has been edited, never when it opens	Запълванията се възстановяват след редакция на платката, никога при отварянето ѝ
+Pours filled.	Запълванията са направени.
+Power and ground	Захранване и маса
+Power input nothing drives	Захранващ вход, който нищо не задвижва
+Power port	Захранващ порт
+Power port touches nothing	Захранващият порт не докосва нищо
+Preferences	Предпочитания
+Previous	Предишен
+Previous circuit	Предишна верига
+Previous finding	Предишна констатация
+Program	Програма
+Properties	Свойства
+Purple	Лилав
+Push aside	Изместване встрани
+Quit	Изход
+Quit with unsaved changes?	Излез с незапазени промени?
+Quit without saving	Излез без запазване
+RC filter, AC and transient	RC филтър, променлив ток и преходен процес
+RC low-pass filter	RC нискочестотен филтър
+Reaches	Достига
+Read and run a netlist	Прочетете и изпълнете списък на мрежите
+Read what is open	Преглед на отворените
+Reading…	Чете се…
+Ready	Готово
+Realistic	Реалистичен
+Recent	Скорошни
+Recent files	Скорошни файлове
+Recent files kept	Запазвани скорошни файлове
+Rectangle	Правоъгълник
+Red	Червен
+Redo	Повтори
+Reference	Справка
+Reference used twice	Справка, използвана два пъти
+References	Референции
+Reload	Презареди
+Reload from disk	Презареди от диска
+Reloaded {}	Презаредено: {}
+Remove	Премахни
+Remove a variant	Премахни вариант
+Remove this variant	Премахни този вариант
+Report a problem	Съобщи за проблем
+Report acute angles	Съобщи за остри ъгли
+Report dangling tracks	Съобщи за висящи проводници
+Required	Задължително
+Resistor	Резистор
+Resistor 0402	Резистор 0402
+Resistor 0603	Резистор 0603
+Resistor 0805	Резистор 0805
+Resistor 1206	Резистор 1206
+Resistor divider	Делител на напрежение
+Resistors	Резистори
+Restore	Възстанови
+Result ready	Резултатът е готов
+Results	Резултати
+Rotate	Завъртане
+Rotate the other way	Завърти в другата посока
+Rotation	Завъртане
+Route	Трасирай
+Route on	Трасирай на
+Route round obstacles	Трасирай около препятствия
+Route the board	Трасиране на платката
+Route tracks	Трасирай проводниците
+Routing	Трасиране
+Rule	Линия
+Rules	Правила
+Rules check	Проверка на правилата
+Rules check passed	Проверката на правилата премина
+Rules switched off	Правилата са изключени
+Run	Изпълни
+Run all	Изпълни всичко
+Run every analysis	Изпълни всички анализи
+Run the analyses when a circuit opens or changes	Изпълнявай анализите при отваряне или промяна на верига
+Run the analysis	Изпълни анализа
+SPICE deck	SPICE файл
+Sample board	Примерна платка
+Sample deck	Примерен файл
+Save	Запази
+Save as…	Запази като…
+Save the board	Запази платката
+Save the changes to {}?	Да запазя ли промените в {}?
+Save the circuit	Запази веригата
+Saved {}	Запазено {}
+Saved {}; {} things KiCad's format cannot hold were left out	Запазено: {}; {} неща, които форматът на KiCad не може да съхрани, бяха пропуснати
+Scales text and controls of the whole window	Мащабира текста и контролите на целия прозорец
+Schematic	Схема
+Search commands	Търсене на команди
+Search commands…	Търсене на команди…
+Search parts	Търси части
+Search settings	Търси настройки
+Select	Избери
+Select all	Избери всичко
+Select and move	Избери и премести
+Select one thing on the drawing first	Първо изберете едно нещо в чертежа
+Selection	Избор
+Semiconductors	Полупроводници
+Sensitivity	Чувствителност
+Series RLC resonator	Последователен RLC резонатор
+Several sheets cannot be written as code; save as .circuito.	Няколко листа не могат да се запишат като код; запазете като .circuito.
+Severity	Сериозност
+Sheet	Лист
+Sheets	Листове
+Short circuit	Късо съединение
+Shove	Избутване
+Show a document	Показване на документ
+Show every layer	Покажи всички слоеве
+Show the AI assistant	Показване на асистента с ИИ
+Show the code	Покажи кода
+Show the grid	Покажи мрежата
+Show the loading banner	Показване на банера за зареждане
+Show the navigator	Покажи навигатора
+Show the netlist	Покажи списъка на мрежите
+Show the properties	Покажи свойствата
+Show the results panel	Покажи панела с резултати
+Show the rules check	Покажи проверката на правилата
+Show the schematic	Покажи схемата
+Show the simulation	Покажи симулацията
+Shows the Results panel as soon as you start an analysis	Показва панела с резултати веднага щом стартирате анализ
+Side	Страна
+Signals	Сигнали
+Silkscreen and mask	Ситопечат и маска
+Silkscreen over a pad	Ситопечат върху контактна площадка
+Silkscreen to pad	Ситопечат до контактна площадка
+Silkscreen too thin	Ситопечатът е твърде тънък
+Simulate the circuit and measure it	Симулирайте схемата и я измерете
+Simulate the controller program	Симулирайте програмата на контролера
+Simulating…	Симулира се…
+Simulation	Симулация
+Simulation failed	Симулацията не успя
+Size	Размер
+Small	Малък
+Snap grid	Привързване към мрежата
+Solder jumper, bridged	Спойна перемка, свързана
+Solder mask	Маска за спойка
+Solved in {} · {} · Newton iterations: {}	Решено за {} · {} · итерации на Нютон: {}
+Source code	Изходен код
+Sources	Източници
+Standard	Стандартно
+Start	Начало
+Start a track first; a via joins its two layers.	Първо започнете проводник; преходният отвор свързва двата си слоя.
+Start a track on a pad, a via or a track.	Започнете проводник върху контактна площадка, преходен отвор или проводник.
+Starting…	Стартиране…
+Startup	Стартиране
+Still	Неподвижно
+Still finding the way; click again in a moment.	Още търси пътя; щракнете отново след малко.
+Still turns off animations and the scroll bounce	„Неподвижно“ изключва анимациите и отскока при превъртане
+Stop	Спри
+Stop the simulation	Спри симулацията
+Stopped before it finished.	Спряно преди да приключи.
+Straight	Без премултипликация
+Straight there	Право натам
+Stronger borders and text for low vision	По-силни граници и текст за слабо зрение
+Suggested fixes	Предложени поправки
+Switch	Превключвател
+Symbol not in the library	Символът го няма в библиотеката
+Symbols	Символи
+System	Система
+Text	Текст
+Text beside the sheet	Текст до листа
+Text size	Размер на текста
+That copper belongs to another net.	Тази мед принадлежи на друга мрежа.
+That is not a valid name	Това не е валидно име
+That point is off the board.	Тази точка е извън платката.
+The assistant is not available here.	Асистентът не е наличен тук.
+The assistant that draws, simulates and lays out circuits with you.	Асистентът, който чертае, симулира и трасира схеми с вас.
+The board changed while its pours were being filled; fill them again.	Платката се промени, докато се запълваха медните зони; запълнете ги отново.
+The board has no pours to fill.	Платката няма медни зони за запълване.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	Платката се проверява спрямо тези числа. Те се пазят във файла ѝ; файловете на KiCad не ги съдържат.
+The circuit asks for no analysis.	Веригата не изисква анализ.
+The circuit could not be drawn	Веригата не можа да бъде начертана
+The circuit has too many parts	Веригата има твърде много части
+The circuits Circuito remembers.	Схемите, които Circuito помни.
+The colour of a board in the realistic look	Цветът на платката в реалистичния изглед
+The colours, the size and the movement of the whole window.	Цветовете, размерът и движението на целия прозорец.
+The design rules belong to a board.	Правилата за проектиране принадлежат към платка.
+The design rules check could not run on this board.	Проверката на правилата за проектиране не можа да се изпълни върху тази платка.
+The desktop's	Този на работния плот
+The dot where wires are joined	Точката, където се свързват проводниците
+The grid behind the drawing and what the wheel does. For schematics and boards.	Мрежата зад чертежа и какво прави колелцето. За схеми и платки.
+The language of menus, messages and findings.	Езикът на менютата, съобщенията и резултатите.
+The language of the interface	Езикът на интерфейса
+The netlist is longer; only the start is shown.	Списъкът на мрежите е по-дълъг; показано е само началото.
+The pours were already filled.	Запълванията вече са направени.
+The rules check reads schematics. A SPICE deck has no drawing to check.	Проверката на правилата чете схеми. SPICE файл няма чертеж за проверка.
+The shortest way	Най-краткият път
+The simulation engine stopped	Симулационният двигател спря
+The simulation engine stopped. Restart Circuito.	Симулационният двигател спря. Рестартирайте Circuito.
+The simulation failed: {}	Симулацията се провали: {}
+The standard their symbol follows. The file does not change	Стандартът, на който следва символът им. Файлът не се променя
+The text is too long	Текстът е твърде дълъг
+Theme	Тема
+There are more findings than are listed here.	Има повече констатации, отколкото са изброени тук.
+There are too many variants	Има твърде много варианти
+There is already a part called `{}`	Вече има част с име `{}`
+There is no circuit to simulate.	Няма верига за симулиране.
+There is no drawing to save.	Няма чертеж за запазване.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Няма такъв тип модел `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Няма списък на мрежите за тази верига.
+There is no part kind `{}`	Няма такъв тип част `{}`
+These circuits have changes that are not saved: {}	Тези вериги имат незапазени промени: {}
+This board has nothing to draw yet.	Тази платка още няма какво да се начертае.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Тази верига не изисква анализ (.op, .dc, .ac или .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Тази верига не изисква анализ. Добавете ред .op, .dc, .ac или .tran.
+This circuit cannot be simulated: {}	Тази верига не може да се симулира: {}
+This circuit is not a file, so there is nothing to reload.	Тази верига не е файл, затова няма какво да се презареди.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Този чертеж има символи от друга програма, които кодът още не може да опише. Редактирайте го върху платното.
+This is not a board.	Това не е платка.
+This loosens the check on this board; the rules are in Edit, Design rules.	Това отслабва проверката на тази платка; правилата са в Редактиране, Правила за проектиране.
+This sheet	Този лист
+Title	Заглавие
+Too many layers for the process	Твърде много слоеве за този процес
+Top	Отгоре
+Top adhesive	Горно лепило
+Top copper	Горна мед
+Top courtyards	Горни дворове
+Top fabrication	Горна документация за производство
+Top paste	Горна паста
+Top silkscreen	Горен ситопечат
+Top solder mask	Горна спойна маска
+Trace weight	Дебелина на пътечката
+Track	Проследи
+Track in a keep-out	Проводник в зона без достъп
+Track length	Дължина на проводника
+Track to pad	Проводник до контактна площадка
+Track to track	Проводник до проводник
+Track to via	Проводник до преходен отвор
+Track too close to a pad	Проводникът е твърде близо до контактна площадка
+Track too close to a via	Проводникът е твърде близо до преходен отвор
+Track too narrow	Проводникът е твърде тесен
+Tracks	Проводници
+Tracks go with the elbow again.	Проводниците отново следват коляното.
+Tracks now go round the copper in the way.	Проводниците сега заобикалят медта на пътя.
+Tracks of other nets in the way are moved aside when there is no other way.	Проводниците на други мрежи на пътя се преместват настрани, когато няма друг начин.
+Tracks of other nets stay where they are.	Проводниците на други мрежи остават на местата си.
+Tracks too close	Проводниците са твърде близо
+Transfer function	Предавателна функция
+Transformer	Трансформатор
+Transient	Преходен процес
+Transistor SOT-23	Транзистор SOT-23
+Turn the track's elbow	Завърти коляното на проводника
+Two outputs drive one net	Два изхода задвижват една мрежа
+Two power outputs on one net	Два захранващи изхода на една мрежа
+Type a command	Напишете команда
+Unconnected	Несвързан
+Undo	Отмени
+Unknown model	Непознат модел
+Untitled	Без заглавие
+Updates	Обновления
+Use the profile's rules	Използвай правилата на профила
+User layer {}	Потребителски слой {}
+Value	Стойност
+Values	Стойности
+Variants	Варианти
+Version {}	Версия {}
+Via	Преходен отвор
+Via in a keep-out	Преходен отвор в зона без достъп
+Via ring too thin	Пръстенът на преходния отвор е твърде тънък
+Via to via	Преходен отвор към преходен отвор
+Via too small	Преходният отвор е твърде малък
+Via type the process cannot make	Тип преходен отвор, който процесът не може да направи
+Vias	Преходни отвори
+Vias and holes	Преходни отвори и пробивки
+Vias too close	Преходните отвори са твърде близо
+View	Изглед
+Voltage	Напрежение
+Voltage source	Източник на напрежение
+Voltage sources in a loop	Източници на напрежение в контур
+Voltages	Напрежения
+Walkaround	Заобикаляне
+Walkaround at 45 degrees or any angle	Заобикаляне под 45 градуса или под произволен ъгъл
+Walkaround goes at 0, 45 and 90 degrees.	Заобикалянето е под 0, 45 и 90 градуса.
+Walkaround now goes at any angle.	Заобикалянето вече е под произволен ъгъл.
+Warning	Предупреждение
+Website	Уебсайт
+What Circuito does while it opens.	Какво прави Circuito при отваряне.
+What a new track does with the copper in its way	Какво прави новата пътечка с медта на пътя си
+What is around the drawing when a circuit is open.	Какво има около чертежа, когато схемата е отворена.
+What is selected	Какво е избрано
+What marks each step	Какво маркира всяка стъпка
+What turning the wheel away from you does	Какво прави завъртането на колелцето от вас
+When the analyses run and how their plots are drawn.	Кога се изпълняват анализите и как се рисуват графиките им.
+Where to put the manufacturing files	Къде да се поставят файловете за производство
+Where tracks, vias and footprints land	Къде попадат пътечките, преходните отвори и отпечатъците
+Where two wires cross and are not joined	Къде два проводника се пресичат, без да са свързани
+White	Бял
+Widen the track to {} mm	Разшири проводника до {} мм
+Width	Ширина
+Window	Прозорец
+Window buttons	Бутони на прозореца
+Wire	Проводник
+Wire touches without a junction	Проводникът докосва без възел
+Wires	Проводници
+With a hop	С прескачане
+Write a model as `model NAME KIND param=value ...`	Запишете модел като `model NAME KIND param=value ...`
+Write it as `{}`	Напишете го като `{}`
+Write the code again from the drawing	Напишете кода отново по чертежа
+Write the start and stop program of a motor and test it	Напишете програма за пускане и спиране на мотор и я тествайте
+Yes	Да
+Your changes are lost if you do not save them.	Промените ви ще се загубят, ако не ги запазите.
+Your own agents over MCP	Вашите собствени агенти през MCP
+Zener diode	Диод на Зенер
+Zero {}	Нула {}
+Zigzag	Зигзаг
+Zoom direction	Посока на мащабиране
+Zoom in	Приближи
+Zoom out	Отдалечи
+Zoom speed	Скорост на мащабиране
+Zooms in	Увеличава
+Zooms out	Намалява
+`{}` is not a number	`{}` не е число
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` не е име на част: започнете с буква, после букви, цифри или _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` не е позиция: напишете `@x,y` с цели числа, после по избор r90, r180, r270 или mirror
+and {} more	и още {}
+and {} more parts	и още {} части
+errors	грешки
+no thread to read it	няма нишка за четене
+notes	бележки
+warnings	предупреждения
+{} changes	{} промени
+{} copper layers · {} footprints	{} медни слоя · {} корпуса
+{} does not give one net per pin	{} не дава по една мрежа за всеки извод
+{} errors	{} грешки
+{} files written to {}	{} файла записани в {}
+{} files written to {}; {} notices to read in the board panel	Записани са {} файла в {}; {} известия за преглед в панела на платката
+{} footprints	{} корпуса
+{} has no pin or field `{}` (pins: {})	{} няма извод или поле `{}` (изводи: {})
+{} has no value	{} няма стойност
+{} in the list	{} в списъка
+{} is not an analysis	{} не е анализ
+{} lines	{} реда
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} изисква {} мрежи (изводи {}) след незадължителна стойност, но редът има {}
+{} on disk; they are made again when needed	{} на диска; създават се отново при нужда
+{} part	{} част
+{} parts	{} части
+{} problems	{} проблема
+{} steps	{} стъпки
+{} things are selected.	{} неща са избрани.
+{} to route	{} за трасиране
+{} warnings	{} предупреждения
+{} · {} · net {}	{} · {} · мрежа {}
+{}: `{}` is not a valid value ({})	{}: `{}` не е валидна стойност ({})

@@ -33,11 +33,11 @@ nodalia-assistant.workspace = true
 nodalia-caption.workspace = true
 nodalia-open.workspace = true
 nodalia-region.workspace = true
+nodalia-app-icon.workspace = true
 nodalia-splash.workspace = true
 nodalia-theme.workspace = true
 nodalia-update.workspace = true
 image = { version = "0.25", default-features = false, features = ["png"] }
-png = "0.18"
 serde.workspace = true
 serde_json.workspace = true
 directories = "6"

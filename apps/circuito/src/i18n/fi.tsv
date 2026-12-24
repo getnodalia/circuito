@@ -1,0 +1,726 @@
+(no net)	(ei verkkoa)
+A DC sweep needs a voltage source.	DC-analyysi tarvitsee jännitelähteen.
+A SPICE deck has no drawing to edit.	SPICE-tiedostolla ei ole piirrosta muokattavaksi.
+A coarser grid	Karkeampi ruudukko
+A colour for each	Väri jokaiselle
+A finer grid	Tarkempi ruudukko
+A grid behind the schematic and the board	Ruudukko kytkentäkaavion ja piirilevyn takana
+A name cannot be empty	Nimi ei voi olla tyhjä
+A parenthesis or quote is not closed	Sulkumerkki tai lainausmerkki on sulkematta
+A resonance at 5 kHz	Resonanssi 5 kHz:ssä
+A rule that is switched off reports nothing.	Pois kytketty sääntö ei raportoi mitään.
+A variant called {} already exists	Muunnelma nimeltä {} on jo olemassa
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	Muunnelma on toinen versio tästä piiristä: se jättää osia pois tai antaa niille muita arvoja. Simulointi, sääntötarkistus ja verkkolista seuraavat valittua. Valitse osa, niin näet, mitä muunnelma sille tekee.
+A wire is one conductor. Its ends join what they touch.	Johdin on yksi johdin. Sen päät yhdistyvät siihen, mihin ne koskettavat.
+AC sweep	AC-analyysi
+AI assistant	Tekoälyavustaja
+AI provider, model and API key	Tekoälypalveluntarjoaja, malli ja API-avain
+About Circuito	Tietoja Circuitosta
+Acute angle	Terävä kulma
+Add a DC sweep	Lisää DC-analyysi
+Add a footprint	Lisää jalanjälki
+Add a frequency sweep	Lisää taajuusanalyysi
+Add a transient	Lisää transientti
+Add a variant	Lisää muunnelma
+Add an analysis	Lisää analyysi
+Add an operating point	Lisää toimintapiste
+An empty sheet	Tyhjä arkki
+Analog and switching	Analogiset ja kytkimet
+Analyses	Analyysit
+Analyses run on a worker thread, so the window stays responsive.	Analyysit suoritetaan taustasäikeessä, joten ikkuna pysyy vastaavana.
+Animated	Animoitu
+Another part is already called {}	Toinen komponentti on jo nimeltään {}
+Any angle	Mikä tahansa kulma
+Appearance	Ulkoasu
+Application	Sovellus
+Apply	Käytä
+Around	Ympärillä
+Arrange	Järjestä
+As drawn	Piirretyn mukaan
+As it is made	Valmistettuna
+At 45 degrees	45 asteen kulmassa
+Back to circuit	Takaisin piiriin
+Beside each part	Jokaisen osan vieressä
+Black	Musta
+Blue	Sininen
+Board	Taulu
+Board colour	Piirilevyn väri
+Board edge	Piirilevyn reuna
+Boards open as	Piirilevyt avautuvat tyyppinä
+Bottom	Ala
+Bottom adhesive	Alapuolen liima
+Bottom copper	Alapuolen kupari
+Bottom courtyards	Alapuolen piha-alueet
+Bottom fabrication	Alapuolen valmistuskerros
+Bottom paste	Alapuolen juotospasta
+Bottom silkscreen	Alapuolen silkkipaino
+Bottom solder mask	Alapuolen juotosmaski
+Cancel	Peruuta
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	Komponentin lajia `{}` ei voi päätellä; kirjoita se muodossa `{}:KIND`, esimerkiksi `{}:R`
+Capacitor	Kondensaattori
+Capacitor 0402	Kondensaattori 0402
+Capacitor 0603	Kondensaattori 0603
+Capacitor 0805	Kondensaattori 0805
+Change a variant	Vaihda muunnelmaa
+Change layer with a via	Vaihda kerrosta läpiviennillä
+Change the board	Muokkaa piirilevyä
+Change the circuit	Muokkaa piiriä
+Check for updates when Circuito starts	Tarkista päivitykset Circuiton käynnistyessä
+Check for updates…	Tarkista päivitykset…
+Check the rules	Tarkista säännöt
+Checking…	Tarkistetaan…
+Checks	Tarkistukset
+Circuit	Piiri
+Circuit as code	Piiri koodina
+Circuito's banner while the window gets ready	Circuiton banneri ikkunan valmistelun ajan
+Circuits you open appear here.	Avaamasi piirit näkyvät täällä.
+Circuits, boards, KiCad files and SPICE decks	Piirit, piirilevyt, KiCad-tiedostot ja SPICE-tiedostot
+Class	Luokka
+Clear	Tyhjennä
+Clearance	Välys
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Napsauta kerrosta näyttääksesi tai piilottaaksesi sen. Napsauta kerrosta hiiren oikealla nähdäksesi vain sen.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Aloita napsauttamalla tyynyä, läpivientiä tai piirijälkeä; napsauta uudelleen asettaaksesi kunkin osuuden ja lopettaaksesi saman verkon kuparilla. / kääntää mutkan, Shift+V vaihtaa kerrosta, Esc päästää irti.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Muokkaa komponenttia napsauttamalla sitä piirustuksessa tai valitse se vasemmalta luettelosta ja napsauta sijoittaaksesi se.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Napsauta kuparia korostaaksesi sen verkon tai jalanjälkeä valitaksesi sen. Vedä jalanjälkeä siirtääksesi sitä, R kääntää sitä, Delete poistaa sen. Vedä tyhjää piirilevyä siirtyäksesi, vieritä zoomataksesi.
+Click one to show it or hide it	Napsauta yhtä näyttääksesi tai piilottaaksesi sen
+Click to place.	Napsauta sijoittaaksesi.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Napsauta asettaaksesi jalanjäljen; se tarttuu ruudukkoon ja seuraava napsautus asettaa toisen. Valitse kotelo Jalanjäljet-luettelosta, yhdistä sen tyynyt oikealla olevassa paneelissa, Esc lopettaa.
+Close	Sulje
+Close circuit	Sulje piiri
+Close, minimise and maximise	Sulje, pienennä ja suurenna
+Coarse	Karkea
+Code	Koodi
+Comments	Kommentit
+Contrast	Kontrasti
+Copper layers	Kuparikerrokset
+Copper pours	Kuparitäytöt
+Copper to board edge	Kupari piirilevyn reunaan
+Copper too close to a pour	Kupari liian lähellä kuparitäytettä
+Copper too close to the edge	Kupari liian lähellä reunaa
+Copy	Kopioi
+Could not export: {}	Ei voitu viedä: {}
+Could not open the file dialog.	Tiedostovalintaikkunaa ei voitu avata.
+Could not open {}: {}	{} ei voitu avata: {}
+Could not save {}: {}	{} ei voitu tallentaa: {}
+Could not start filling the pours.	Kuparitäytön täyttöä ei voitu aloittaa.
+Could not start saving.	Tallennusta ei voitu aloittaa.
+Could not start the export.	Vientiä ei voitu aloittaa.
+Could not start the search.	Hakua ei voitu aloittaa.
+Courtyards must not overlap	Piha-alueet eivät saa mennä päällekkäin
+Courtyards overlap	Piha-alueet menevät päällekkäin
+Crosses	Ristit
+Crossings	Risteykset
+Current	Virta
+Current gain	Virtavahvistus
+Current source	Virtalähde
+Current source with no return path	Virtalähde ilman paluureittiä
+Currents	Virrat
+Cut	Leikkaa
+DC point	DC-toimintapiste
+DC sweep	DC-analyysi
+Dangling track	Roikkuva piirijälki
+Dark	Tumma
+Delete	Poista
+Delete the saved pictures	Poista tallennetut kuvat
+Delete the track	Poista piirijälki
+Design	Suunnittelu
+Design a 5 V supply from a 12 V input with a Zener and a transistor	Suunnittele 5 V:n virtalähde 12 V:n tulosta zener-diodilla ja transistorilla
+Design rules	Suunnittelusäännöt
+Design rules check	Suunnittelusääntötarkistus
+Design rules…	Suunnittelusäännöt…
+Diode	Diodi
+Discard	Hylkää
+Dots	Pisteet
+Drag a part from the list on the left, or write the circuit in the code pane.	Vedä komponentti vasemmalla olevasta luettelosta tai kirjoita piiri koodiruutuun.
+Draw	Piirrä
+Draw a 1 kHz low-pass filter with an op-amp and check its response	Piirrä 1 kHz:n alipäästösuodatin operaatiovahvistimella ja tarkista sen vaste
+Draw a circuit	Piirrä piiri
+Draw the circuit {}	Piirrä piiri {}
+Draw wires	Piirrä johtimet
+Draw, check and simulate	Piirrä, tarkista ja simuloi
+Drawings	Piirustukset
+Drill	Poraus
+Drill drawing	Poraluonnos
+Drill too small	Pora liian pieni
+Duplicate	Kahdenna
+Edit	Muokkaa
+Elbow	Mutka
+Empties the list; the files stay where they are	Tyhjentää luettelon; tiedostot pysyvät paikoillaan
+Empty two-layer board	Tyhjä kaksikerroksinen piirilevy
+Engineering notes 1	Suunnittelumuistiinpanot 1
+Engineering notes 2	Suunnittelumuistiinpanot 2
+Enlarge the via to {} mm	Suurenna läpivienti {} mm:iin
+Error	Virhe
+Every sheet	Jokainen arkki
+Export	Vie
+Export manufacturing files…	Vie valmistustiedostot…
+File	Tiedosto
+Files	Tiedostot
+Fill the pours	Täytä kuparitäytöt
+Fill the pours again when the board is edited	Täytä kuparitäytöt uudelleen, kun piirilevyä muokataan
+Filter commands…	Suodata komentoja…
+Filter footprints	Suodata jalanjälkiä
+Filter nets	Suodata verkkoja
+Finding	Löydös
+Findings	Havainnot
+Fine	Tarkka
+Fit to window	Sovita ikkunaan
+Fitted	Sovitettu
+Fix the problems in the code first.	Korjaa ensin ongelmat koodissa.
+Footprint	Jalanjälki
+Footprints	Jalanjäljet
+Forget the recent files	Unohda viimeisimmät tiedostot
+Frequency and step	Taajuus ja askel
+Frequency sweep	Taajuusanalyysi
+Fuse	Sulake
+Gain	Vahvistus
+Go	Siirry
+Going on on {}	Jatkuu: {}
+Green	Vihreä
+Grid	Ruudukko
+Grid and zoom	Ruudukko ja zoomaus
+Grid behind the plots	Ruudukko kuvaajien takana
+Grid spacing	Ruudukon väli
+Grid style	Ruudukon tyyli
+Ground	Maa
+Heavy	Paksu
+Hide the results panel	Piilota tulospaneeli
+High contrast	Korkea kontrasti
+Hole to hole	Reikä reikään
+Holes too close	Reiät liian lähellä toisiaan
+Home	Koti
+Home shows each schematic or board; made in the background and kept on disk	Aloitus näyttää jokaisen kaavion tai piirilevyn; luodaan taustalla ja tallennetaan levylle
+How a board looks and how its tracks are laid. Applies to open boards too.	Miltä piirilevy näyttää ja miten sen johtimet on reititetty. Koskee myös avoimia piirilevyjä.
+How a circuit is drawn. The sample above the settings follows them.	Miten piiri piirretään. Asetusten yläpuolella oleva esimerkki noudattaa niitä.
+How close together its marks are drawn	Kuinka tiheästi sen merkit piirretään
+How far one step of the wheel goes	Kuinka pitkälle yksi pyörän askel menee
+How many circuits Home and File > Open recent list	Montako piiriä näkyy Koti ja Tiedosto > Viimeisimmät -luettelossa
+IC DIP-8 (7.62 mm)	IC DIP-8 (7,62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1,27 mm)
+Icon: original work.	Kuvake: alkuperäinen työ.
+In step with the drawing	Synkronissa piirustuksen kanssa
+In this variant	Tässä muunnelmassa
+Inductor	Kela
+Inner copper {}	Sisäkerroksen kupari {}
+Input nothing drives	Tulo, jota mikään ei ohjaa
+Interface	Käyttöliittymä
+Interface size	Käyttöliittymän koko
+Invalid value	Virheellinen arvo
+It can still be changed for each board in its Layers panel	Sitä voi yhä muuttaa kullekin piirilevylle sen Tasot-paneelista
+It was changed after the assistant worked on it, so it stays as it is.	Sitä muutettiin avustajan työskentelyn jälkeen, joten se pysyy ennallaan.
+Jumper	Hyppyjohdin
+Junction joins nothing	Risteys ei yhdistä mitään
+Junctions	Liitokset
+Keyboard shortcuts	Pikanäppäimet
+KiCad board	KiCad-piirilevy
+Kind	Laji
+LED	LED
+Label	Tunniste
+Label on several wires	Nimike useilla johtimilla
+Label touches nothing	Nimike ei kosketa mitään
+Labels with the same name on a sheet are one net.	Saman niminen nimike samalla arkilla on yksi verkko.
+Language	Kieli
+Large	Suuri
+Lay the track again round what is in the way	Reititä piirijälki uudelleen esteen ympäri
+Layer	Kerros
+Layers	Tasot
+Layers, nets and findings	Kerrokset, verkot ja löydökset
+Length	Pituus
+Light	Vaalea
+Light paper in a dark window, or the other way round	Vaalea paperi tummassa ikkunassa tai päinvastoin
+Light weight	Ohut viiva
+Light, dark or the desktop's own	Vaalea, tumma tai työpöydän oma
+Like the window	Kuten ikkuna
+Limits	Rajat
+Line weight	Viivan paksuus
+Line {}: {}	Rivi {}: {}
+Lines	Viivat
+Lines at the marks of both axes	Viivat molempien akselien merkeillä
+Look	Ulkoasu
+Look at the screen	Katso ruutua
+Look through the parts and footprints	Selaa osia ja jalanjälkiä
+Looks for a new release in the background	Etsii taustalla uutta julkaisua
+Lower the rule to {} mm	Laske sääntö arvoon {} mm
+Main menu	Päävalikko
+Make the board	Tee piirilevy
+Make the board of this circuit with a ground pour and route it	Tee tämän piirin piirilevy maadoitustäytöllä ja reititä se
+Manufacturing	Valmistus
+Margin	Marginaali
+Mask bridge too thin	Maskisilta liian ohut
+Mask sliver	Maskisiru
+Maximize	Suurenna
+Measured	Mitattu
+Medium	Keskikokoinen
+Minimize	Pienennä
+Minimum annular ring	Pienin renkaan leveys
+Minimum drill	Pienin pora
+Minimum mask web	Pienin maskisilta
+Minimum silkscreen width	Pienin silkkipainon leveys
+Minimum track width	Pienin piirijäljen leveys
+Minimum via diameter	Pienin läpiviennin halkaisija
+Minimum via drill	Pienin läpiviennin pora
+Mirror	Peili
+Mirror left to right	Peilaa vasemmalta oikealle
+Mirror top to bottom	Peilaa ylhäältä alas
+Model	Malli
+Modules	Moduulit
+Mouse wheel	Hiiren rulla
+Move tracks in the way aside	Siirrä esteenä olevia piirijälkiä sivuun
+Movement	Liike
+Moves other tracks	Siirtää muita johtimia
+N-channel MOSFET	N-kanavainen MOSFET
+NPN transistor	NPN-transistori
+Name	Nimi
+Navigator	Navigaattori
+Net	Verkko
+Net label	Verkon nimike
+Net tie	Verkkoliitos
+Net tie, two pads	Verkkoliitos, kaksi tyynyä
+Net with a single pin	Verkko yhdellä nastalla
+Net with two names	Verkko kahdella nimellä
+Net {}	Verkko {}
+Netlist	Verkkolista
+Nets	Verkot
+New board	Uusi piirilevy
+New circuit	Uusi piiri
+New net	Uusi verkko
+New variant name	Uuden muunnelman nimi
+New versions of Circuito.	Circuiton uudet versiot.
+Next	Seuraava
+Next circuit	Seuraava piiri
+Next finding	Seuraava löydös
+No	Ei
+No DC path to ground	Ei tasavirtareittiä maahan
+No board outline	Piirilevyn ääriviivaa ei ole
+No circuit	Ei piiriä
+No circuit is open.	Yhtään piiriä ei ole avoinna.
+No command matches.	Ei vastaavia komentoja.
+No findings. The design rules check passed.	Ei löydöksiä. Suunnittelusääntötarkistus meni läpi.
+No findings. The rules check passed.	Ei löydöksiä. Sääntötarkistus meni läpi.
+No footprint matches.	Yksikään jalanjälki ei täsmää.
+No ground reference	Ei maaviitettä
+No net matches.	Yksikään verkko ei täsmää.
+No part matches.	Yksikään komponentti ei täsmää.
+No poles or zeros.	Ei napoja eikä nollia.
+No setting matches	Yksikään asetus ei täsmää
+No-connect	Ei kytkentää
+No-connect flag not on a pin	Ei-kytkentälippu ei ole nastalla
+Noise	Kohina
+Noise current	Kohinavirta
+Noise voltage	Kohinajännite
+Normal	Normaali
+Not run yet. Press Run (F5).	Ei vielä suoritettu. Paina Suorita (F5).
+Note	Huomautus
+Nothing to plot: every signal is hidden.	Ei piirrettävää: kaikki signaalit on piilotettu.
+Nothing to redo.	Ei mitään tehtävää uudelleen.
+Nothing to undo.	Ei mitään kumottavaa.
+Notices	Ilmoitukset
+Of references, values and net names	Viitteistä, arvoista ja verkkojen nimistä
+Of the curves of voltages and currents	Jännitteiden ja virtojen käyristä
+Of the wires and of the symbols	Johtimista ja symboleista
+Off, Circuito starts with a new circuit	Kun pois päältä, Circuito käynnistyy uudella piirillä
+Only drawn circuits can be saved here.	Tänne voi tallentaa vain piirrettyjä piirejä.
+Op-amp	Operaatiovahvistin
+Op-amp with supply pins	Operaatiovahvistin syöttönastoilla
+Open	Avaa
+Open a SPICE deck	Avaa SPICE-tiedosto
+Open a board to export its manufacturing files.	Avaa piirilevy viedäksesi sen valmistustiedostot.
+Open a circuit	Avaa piiri
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Avaa ja tarkista kytkentäkaaviot ja simuloi ne: toimintapiste, AC, transientti ja DC-pyyhkäisyt.
+Open on Home	Avaa aloitussivulla
+Open the results when an analysis runs	Avaa tulokset, kun analyysi käynnistyy
+Open…	Avaa…
+Operating point	Toimintapiste
+Operating point and sweep	Toimintapiste ja pyyhkäisy
+Outside the board	Piirilevyn ulkopuolella
+P-channel MOSFET	P-kanavainen MOSFET
+PCB layout	Piirilevysuunnittelu
+PNP transistor	PNP-transistori
+Package	Paketti
+Pad	Tyyny
+Pad in a keep-out	Tyyny rajoitusalueella
+Pad nets	Tyynyjen verkot
+Pad ring too thin	Tyynyrengas liian ohut
+Pad to pad	Tyyny tyynyyn
+Pad to via	Tyyny läpivientiin
+Pad too close to a via	Tyyny liian lähellä läpivientiä
+Pad {}	Tyyny {}
+Pads	Tyynyt
+Pads too close	Tyynyt liian lähellä toisiaan
+Panels	Paneelit
+Paper	Paperi
+Part left out of the netlist	Komponentti jätetty pois verkkolistasta
+Part of Nodalia · Engineering	Osa Nodaliaa · Tekniikka
+Part without a value	Komponentti ilman arvoa
+Parts	Komponentit
+Parts and sheets	Osat ja arkit
+Parts and tracks	Osat ja johtimet
+Passive	Passiivinen
+Paste	Liitä
+Phase	Vaihe
+Pick a footprint to turn first.	Valitse ensin jalanjälki kierrettäväksi.
+Pick something to delete first.	Valitse ensin jotain poistettavaa.
+Pictures of the recent files	Viimeisimpien tiedostojen kuvat
+Pin `{}` of {} is given twice	Nasta `{}` kohteelle {} on annettu kahdesti
+Pin connected to nothing	Nasta ei ole kytketty mihinkään
+Pin header 1x2 (2.54 mm)	Nastalista 1x2 (2,54 mm)
+Pin header 1x4 (2.54 mm)	Nastalista 1x4 (2,54 mm)
+Pin marked no-connect is connected	Ei-kytkentänastaan on kytketty jotain
+Pin types that conflict	Nastatyypit, jotka ovat ristiriidassa
+Pins	Nastat
+Place	Sijoita
+Place a footprint	Sijoita jalanjälki
+Place a ground or supply	Sijoita maa tai syöttö
+Place a net label	Sijoita verkon nimike
+Place a no-connect flag	Sijoita ei-kytkentälippu
+Plots	Kuvaajat
+Plots and checks	Kuvaajat ja tarkistukset
+Polarised capacitor	Napaistettu kondensaattori
+Pole {}	Napa {}
+Poles and zeros	Navat ja nollakohdat
+Position	Sijainti
+Potentiometer	Potentiometri
+Pour in a keep-out	Kuparitäyte rajoitusalueella
+Pour not filled	Kuparitäytettä ei täytetty
+Pour to copper	Kuparitäyte kupariin
+Pours	Kuparitäytöt
+Pours are refilled once the board has been edited, never when it opens	Kuparitäytöt täytetään uudelleen piirilevyä muokattaessa, ei koskaan avattaessa
+Pours filled.	Kuparitäytöt täytetty.
+Power and ground	Syöttö ja maa
+Power input nothing drives	Syöttötulo, jota mikään ei ohjaa
+Power port	Syöttöportti
+Power port touches nothing	Syöttöportti ei kosketa mitään
+Preferences	Asetukset
+Previous	Edellinen
+Previous circuit	Edellinen piiri
+Previous finding	Edellinen löydös
+Program	Ohjelma
+Properties	Ominaisuudet
+Purple	Violetti
+Push aside	Työnnä sivuun
+Quit	Lopeta
+Quit with unsaved changes?	Lopetetaanko tallentamattomin muutoksin?
+Quit without saving	Lopeta tallentamatta
+RC filter, AC and transient	RC-suodatin, AC ja transientti
+RC low-pass filter	RC-alipäästösuodatin
+Reaches	Saavuttaa
+Read and run a netlist	Lue ja suorita verkkolista
+Read what is open	Lue, mitä on auki
+Reading…	Luetaan…
+Ready	Valmis
+Realistic	Realistinen
+Recent	Viimeisimmät
+Recent files	Viimeisimmät tiedostot
+Recent files kept	Säilytettävät viimeisimmät tiedostot
+Rectangle	Suorakulmio
+Red	Punainen
+Redo	Tee uudelleen
+Reference	Viite
+Reference used twice	Viite käytetty kahdesti
+References	Viitteet
+Reload	Lataa uudelleen
+Reload from disk	Lataa uudelleen levyltä
+Reloaded {}	Ladattu uudelleen: {}
+Remove	Poista
+Remove a variant	Poista muunnelma
+Remove this variant	Poista tämä muunnelma
+Report a problem	Ilmoita ongelmasta
+Report acute angles	Raportoi terävät kulmat
+Report dangling tracks	Raportoi roikkuvat piirijäljet
+Required	Pakollinen
+Resistor	Vastus
+Resistor 0402	Vastus 0402
+Resistor 0603	Vastus 0603
+Resistor 0805	Vastus 0805
+Resistor 1206	Vastus 1206
+Resistor divider	Jännitteenjakaja
+Resistors	Vastukset
+Restore	Palauta
+Result ready	Tulos valmis
+Results	Tulokset
+Rotate	Kierrä
+Rotate the other way	Kierrä toiseen suuntaan
+Rotation	Kierto
+Route	Reititys
+Route on	Reititä
+Route round obstacles	Reititä esteiden ympäri
+Route the board	Reititä piirilevy
+Route tracks	Reititä piirijäljet
+Routing	Reititys
+Rule	Viiva
+Rules	Säännöt
+Rules check	Sääntötarkistus
+Rules check passed	Sääntötarkistus meni läpi
+Rules switched off	Säännöt pois käytöstä
+Run	Suorita
+Run all	Suorita kaikki
+Run every analysis	Suorita kaikki analyysit
+Run the analyses when a circuit opens or changes	Suorita analyysit, kun piiri avataan tai muuttuu
+Run the analysis	Suorita analyysi
+SPICE deck	SPICE-tiedosto
+Sample board	Esimerkkipiirilevy
+Sample deck	Esimerkkitiedosto
+Save	Tallenna
+Save as…	Tallenna nimellä…
+Save the board	Tallenna piirilevy
+Save the changes to {}?	Tallennetaanko muutokset kohteeseen {}?
+Save the circuit	Tallenna piiri
+Saved {}	Tallennettu {}
+Saved {}; {} things KiCad's format cannot hold were left out	Tallennettu: {}; {} asiaa, joita KiCad-muoto ei voi sisältää, jätettiin pois
+Scales text and controls of the whole window	Skaalaa koko ikkunan tekstit ja säätimet
+Schematic	Kytkentäkaavio
+Search commands	Hae komentoja
+Search commands…	Hae komentoja…
+Search parts	Hae komponentteja
+Search settings	Hae asetuksia
+Select	Valitse
+Select all	Valitse kaikki
+Select and move	Valitse ja siirrä
+Select one thing on the drawing first	Valitse ensin yksi kohde piirustuksesta
+Selection	Valinta
+Semiconductors	Puolijohteet
+Sensitivity	Herkkyys
+Series RLC resonator	Sarja-RLC-resonaattori
+Several sheets cannot be written as code; save as .circuito.	Useita arkkeja ei voi kirjoittaa koodina; tallenna .circuito-muodossa.
+Severity	Vakavuus
+Sheet	Taulukko
+Sheets	Taulukot
+Short circuit	Oikosulku
+Shove	Työntö
+Show a document	Näytä asiakirja
+Show every layer	Näytä kaikki kerrokset
+Show the AI assistant	Näytä tekoälyavustaja
+Show the code	Näytä koodi
+Show the grid	Näytä ruudukko
+Show the loading banner	Näytä latausbanneri
+Show the navigator	Näytä navigaattori
+Show the netlist	Näytä verkkolista
+Show the properties	Näytä ominaisuudet
+Show the results panel	Näytä tulospaneeli
+Show the rules check	Näytä sääntötarkistus
+Show the schematic	Näytä kytkentäkaavio
+Show the simulation	Näytä simulointi
+Shows the Results panel as soon as you start an analysis	Näyttää tulospaneelin heti, kun aloitat analyysin
+Side	Sivu
+Signals	Signaalit
+Silkscreen and mask	Silkkipaino ja maski
+Silkscreen over a pad	Silkkipaino tyynyn päällä
+Silkscreen to pad	Silkkipaino tyynyyn
+Silkscreen too thin	Silkkipaino liian ohut
+Simulate the circuit and measure it	Simuloi piiri ja mittaa se
+Simulate the controller program	Simuloi ohjaimen ohjelma
+Simulating…	Simuloidaan…
+Simulation	Simulaatio
+Simulation failed	Simulointi epäonnistui
+Size	Koko
+Small	Pieni
+Snap grid	Tarttuva ruudukko
+Solder jumper, bridged	Juotoshyppy, sillattu
+Solder mask	Juotosmaski
+Solved in {} · {} · Newton iterations: {}	Ratkaistu ajassa {} · {} · Newtonin iteraatiot: {}
+Source code	Lähdekoodi
+Sources	Lähteet
+Standard	Vakio
+Start	Alku
+Start a track first; a via joins its two layers.	Aloita ensin piirijälki; läpivienti yhdistää kaksi kerrosta.
+Start a track on a pad, a via or a track.	Aloita piirijälki tyynystä, läpiviennistä tai piirijäljestä.
+Starting…	Käynnistyy…
+Startup	Käynnistys
+Still	Paikallaan
+Still finding the way; click again in a moment.	Etsitään vielä reittiä; napsauta hetken päästä uudelleen.
+Still turns off animations and the scroll bounce	Paikallaan kytkee animaatiot ja vierityksen takaisinpomautuksen pois
+Stop	Pysäytä
+Stop the simulation	Pysäytä simulointi
+Stopped before it finished.	Pysäytettiin ennen valmistumista.
+Straight	Suora
+Straight there	Suoraan sinne
+Stronger borders and text for low vision	Vahvemmat reunat ja teksti heikkonäköisille
+Suggested fixes	Ehdotetut korjaukset
+Switch	Vaihda
+Symbol not in the library	Symbolia ei ole kirjastossa
+Symbols	Symbolit
+System	Järjestelmä
+Text	Teksti
+Text beside the sheet	Teksti arkin vieressä
+Text size	Tekstin koko
+That copper belongs to another net.	Tuo kupari kuuluu toiseen verkkoon.
+That is not a valid name	Tuo ei ole kelvollinen nimi
+That point is off the board.	Tuo kohta on piirilevyn ulkopuolella.
+The assistant is not available here.	Avustaja ei ole käytettävissä täällä.
+The assistant that draws, simulates and lays out circuits with you.	Avustaja, joka piirtää, simuloi ja sijoittelee piirejä kanssasi.
+The board changed while its pours were being filled; fill them again.	Piirilevy muuttui kuparitäyttöjen aikana; täytä ne uudelleen.
+The board has no pours to fill.	Piirilevyssä ei ole täytettäviä kuparitäyttöjä.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	Piirilevy tarkistetaan näitä lukuja vasten. Ne säilytetään sen tiedostossa; KiCad-tiedostot eivät sisällä niitä.
+The circuit asks for no analysis.	Piiri ei pyydä analyysiä.
+The circuit could not be drawn	Piiriä ei voitu piirtää
+The circuit has too many parts	Piirissä on liian monta komponenttia
+The circuits Circuito remembers.	Piirit, jotka Circuito muistaa.
+The colour of a board in the realistic look	Piirilevyn väri realistisessa ulkoasussa
+The colours, the size and the movement of the whole window.	Koko ikkunan värit, koko ja liike.
+The design rules belong to a board.	Suunnittelusäännöt kuuluvat piirilevylle.
+The design rules check could not run on this board.	Suunnittelusääntötarkistusta ei voitu suorittaa tälle piirilevylle.
+The desktop's	Työpöydän
+The dot where wires are joined	Piste, jossa johtimet yhdistetään
+The grid behind the drawing and what the wheel does. For schematics and boards.	Piirroksen takana oleva ruudukko ja mitä pyörä tekee. Kaavioille ja piirilevyille.
+The language of menus, messages and findings.	Valikoiden, viestien ja havaintojen kieli.
+The language of the interface	Käyttöliittymän kieli
+The netlist is longer; only the start is shown.	Verkkolista on pidempi; näytetään vain alku.
+The pours were already filled.	Kuparitäytöt oli jo täytetty.
+The rules check reads schematics. A SPICE deck has no drawing to check.	Sääntötarkistus lukee kytkentäkaavioita. SPICE-tiedostolla ei ole piirrosta tarkistettavaksi.
+The shortest way	Lyhin tie
+The simulation engine stopped	Simulointimoottori pysähtyi
+The simulation engine stopped. Restart Circuito.	Simulointimoottori pysähtyi. Käynnistä Circuito uudelleen.
+The simulation failed: {}	Simulointi epäonnistui: {}
+The standard their symbol follows. The file does not change	Standardi, jota niiden symboli noudattaa. Tiedosto ei muutu
+The text is too long	Teksti on liian pitkä
+Theme	Teema
+There are more findings than are listed here.	Löydöksiä on enemmän kuin tässä on lueteltu.
+There are too many variants	Muunnelmia on liian monta
+There is already a part called `{}`	Komponentti nimeltä `{}` on jo olemassa
+There is no circuit to simulate.	Ei ole piiriä simuloitavaksi.
+There is no drawing to save.	Ei ole piirrosta tallennettavaksi.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Mallilajia `{}` ei ole (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Tälle piirille ei ole verkkolistaa.
+There is no part kind `{}`	Komponenttilajia `{}` ei ole
+These circuits have changes that are not saved: {}	Näissä piireissä on tallentamattomia muutoksia: {}
+This board has nothing to draw yet.	Tässä piirilevyssä ei ole vielä mitään piirrettävää.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Tämä piiri ei pyydä analyysiä (.op, .dc, .ac tai .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Tämä piiri ei pyydä analyysiä. Lisää rivi .op, .dc, .ac tai .tran.
+This circuit cannot be simulated: {}	Tätä piiriä ei voi simuloida: {}
+This circuit is not a file, so there is nothing to reload.	Tämä piiri ei ole tiedosto, joten ei ole mitään ladattavaksi uudelleen.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Tässä piirustuksessa on symboleja toisesta ohjelmasta, joita koodi ei vielä osaa kuvata. Muokkaa sitä piirtoalustalla.
+This is not a board.	Tämä ei ole piirilevy.
+This loosens the check on this board; the rules are in Edit, Design rules.	Tämä löysäyttää tarkistusta tällä piirilevyllä; säännöt ovat kohdassa Muokkaa, Suunnittelusäännöt.
+This sheet	Tämä arkki
+Title	Otsikko
+Too many layers for the process	Liian monta kerrosta prosessille
+Top	Ylä
+Top adhesive	Ylempi liima
+Top copper	Ylempi kupari
+Top courtyards	Ylemmät piha-alueet
+Top fabrication	Ylempi valmistuskerros
+Top paste	Ylempi juotospasta
+Top silkscreen	Ylempi silkkipaino
+Top solder mask	Ylempi juotosmaski
+Trace weight	Johtimen paksuus
+Track	Seuraa
+Track in a keep-out	Piirijälki rajoitusalueella
+Track length	Piirijäljen pituus
+Track to pad	Piirijälki tyynyyn
+Track to track	Piirijälki piirijäljeen
+Track to via	Piirijälki läpivientiin
+Track too close to a pad	Piirijälki liian lähellä tyynyä
+Track too close to a via	Piirijälki liian lähellä läpivientiä
+Track too narrow	Piirijälki liian kapea
+Tracks	Piirijäljet
+Tracks go with the elbow again.	Piirijäljet kulkevat taas mutkan mukaan.
+Tracks now go round the copper in the way.	Piirijäljet kulkevat nyt esteenä olevan kuparin ympäri.
+Tracks of other nets in the way are moved aside when there is no other way.	Esteenä olevien muiden verkkojen piirijäljet siirretään sivuun, kun muuta reittiä ei ole.
+Tracks of other nets stay where they are.	Muiden verkkojen piirijäljet pysyvät paikoillaan.
+Tracks too close	Piirijäljet liian lähellä toisiaan
+Transfer function	Siirtofunktio
+Transformer	Muuntaja
+Transient	Transientti
+Transistor SOT-23	Transistori SOT-23
+Turn the track's elbow	Käännä piirijäljen mutka
+Two outputs drive one net	Kaksi lähtöä ohjaa yhtä verkkoa
+Two power outputs on one net	Kaksi syöttölähtöä yhdessä verkossa
+Type a command	Kirjoita komento
+Unconnected	Kytkemätön
+Undo	Kumoa
+Unknown model	Tuntematon malli
+Untitled	Nimetön
+Updates	Päivitykset
+Use the profile's rules	Käytä profiilin sääntöjä
+User layer {}	Käyttäjän kerros {}
+Value	Arvo
+Values	Arvot
+Variants	Muunnelmat
+Version {}	Versio {}
+Via	Läpivienti
+Via in a keep-out	Läpivienti rajoitusalueella
+Via ring too thin	Läpiviennin rengas liian ohut
+Via to via	Läpivienti läpivientiin
+Via too small	Läpivienti liian pieni
+Via type the process cannot make	Läpiviennin tyyppi, jota prosessi ei voi valmistaa
+Vias	Läpiviennit
+Vias and holes	Läpiviennit ja reiät
+Vias too close	Läpiviennit liian lähellä toisiaan
+View	Näkymä
+Voltage	Jännite
+Voltage source	Jännitelähde
+Voltage sources in a loop	Jännitelähteet silmukassa
+Voltages	Jännitteet
+Walkaround	Kiertoreitti
+Walkaround at 45 degrees or any angle	Kiertoreitti 45 asteessa tai mielivaltaisessa kulmassa
+Walkaround goes at 0, 45 and 90 degrees.	Kiertoreitti kulkee 0, 45 ja 90 asteessa.
+Walkaround now goes at any angle.	Kiertoreitti kulkee nyt mihin kulmaan tahansa.
+Warning	Varoitus
+Website	Verkkosivusto
+What Circuito does while it opens.	Mitä Circuito tekee avautuessaan.
+What a new track does with the copper in its way	Mitä uusi johdin tekee tiellään olevalle kuparille
+What is around the drawing when a circuit is open.	Mitä piirroksen ympärillä on, kun piiri on auki.
+What is selected	Mikä on valittuna
+What marks each step	Mikä merkitsee kunkin askeleen
+What turning the wheel away from you does	Mitä pyörän kääntäminen poispäin itsestä tekee
+When the analyses run and how their plots are drawn.	Milloin analyysit ajetaan ja miten niiden kuvaajat piirretään.
+Where to put the manufacturing files	Minne valmistustiedostot sijoitetaan
+Where tracks, vias and footprints land	Minne johtimet, läpiviennit ja jalanjäljet sijoittuvat
+Where two wires cross and are not joined	Missä kaksi johdinta risteää eivätkä ole yhdistetty
+White	Valkoinen
+Widen the track to {} mm	Leventä piirijälki {} mm:iin
+Width	Leveys
+Window	Ikkuna
+Window buttons	Ikkunan painikkeet
+Wire	Johdin
+Wire touches without a junction	Johdin koskettaa ilman risteystä
+Wires	Johtimet
+With a hop	Hypyllä
+Write a model as `model NAME KIND param=value ...`	Kirjoita malli muodossa `model NAME KIND param=value ...`
+Write it as `{}`	Kirjoita se muodossa `{}`
+Write the code again from the drawing	Kirjoita koodi uudelleen piirustuksesta
+Write the start and stop program of a motor and test it	Kirjoita moottorin käynnistys- ja pysäytysohjelma ja testaa se
+Yes	Kyllä
+Your changes are lost if you do not save them.	Muutoksesi menetetään, jos et tallenna niitä.
+Your own agents over MCP	Omat agenttisi MCP:n kautta
+Zener diode	Zener-diodi
+Zero {}	Nolla {}
+Zigzag	Siksak
+Zoom direction	Zoomauksen suunta
+Zoom in	Lähennä
+Zoom out	Loitonna
+Zoom speed	Zoomauksen nopeus
+Zooms in	Lähentää
+Zooms out	Loitontaa
+`{}` is not a number	`{}` ei ole luku
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` ei ole komponentin nimi: aloita kirjaimella, sen jälkeen kirjaimilla, numeroilla tai _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` ei ole sijainti: kirjoita `@x,y` kokonaisluvuin, ja halutessasi r90, r180, r270 tai mirror
+and {} more	ja {} lisää
+and {} more parts	ja {} komponenttia lisää
+errors	virhettä
+no thread to read it	ei ketjua, josta lukea
+notes	muistiinpanot
+warnings	varoitukset
+{} changes	{} muutosta
+{} copper layers · {} footprints	{} kuparikerrosta · {} jalanjälkeä
+{} does not give one net per pin	{} ei anna yhtä verkkoa nastaa kohden
+{} errors	{} virhettä
+{} files written to {}	{} tiedostoa kirjoitettu kohteeseen {}
+{} files written to {}; {} notices to read in the board panel	{} tiedostoa kirjoitettu kohteeseen {}; {} ilmoitusta luettavana piirilevypaneelissa
+{} footprints	{} jalanjälkeä
+{} has no pin or field `{}` (pins: {})	{}:ssä ei ole nastaa tai kenttää `{}` (nastat: {})
+{} has no value	{}:lla ei ole arvoa
+{} in the list	{} luettelossa
+{} is not an analysis	{} ei ole analyysi
+{} lines	{} riviä
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} tarvitsee {} verkkoa (nastat {}) valinnaisen arvon jälkeen, mutta rivillä on {}
+{} on disk; they are made again when needed	{} levyllä; ne luodaan uudelleen tarvittaessa
+{} part	{} komponentti
+{} parts	{} komponenttia
+{} problems	{} ongelmaa
+{} steps	{} askelta
+{} things are selected.	{} kohdetta on valittu.
+{} to route	{} reititettävänä
+{} warnings	{} varoitusta
+{} · {} · net {}	{} · {} · verkko {}
+{}: `{}` is not a valid value ({})	{}: `{}` ei ole kelvollinen arvo ({})

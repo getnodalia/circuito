@@ -233,6 +233,18 @@ fn appearance(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
         );
         changed |= choose(picked, &[false, true], &mut s.high_contrast);
     });
+    if nodalia_app_icon::installed(ui.ctx()) {
+        let code = i18n::code();
+        let title = nodalia_app_icon::texts(code).title;
+        cx.block(ui, title, |ui| {
+            let ink = nodalia_theme::for_egui::color(cx.look().palette.text_primary);
+            let font = nodalia_theme::engineering::panel_title();
+            ui.add_space(18.0);
+            ui.label(egui::RichText::new(title).font(font).color(ink));
+            ui.add_space(6.0);
+            nodalia_app_icon::preferences(ui, code);
+        });
+    }
     cx.section(ui, tr("Window"), |ui| {
         let drawn = SCALES.map(|p| pics::interface_size(f32::from(p) / 100.0));
         let names = SCALES.map(|p| format!("{p} %"));
@@ -349,18 +361,35 @@ fn panels(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
 }
 
 fn language(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
-    let codes = ["auto", "en", "es"];
-    let picked = cx.choice(
+    let shown = match s.language.as_str() {
+        "auto" => tr("System"),
+        code => Lang::from_setting(code).name(),
+    };
+    let mut picked = None;
+    cx.row(
         ui,
         tr("Language"),
         tr("The language of the interface"),
-        &[tr("System"), "English", "Español"],
-        position(&codes, &s.language.as_str()),
+        |ui| {
+            egui::ComboBox::from_id_salt("language")
+                .selected_text(shown)
+                .height(320.0)
+                .show_ui(ui, |ui| {
+                    let languages = std::iter::once(("auto", tr("System")))
+                        .chain(Lang::ALL.iter().map(|l| (l.code(), l.name())));
+                    for (code, name) in languages {
+                        let selected = s.language == code;
+                        if ui.selectable_label(selected, name).clicked() && !selected {
+                            picked = Some(code);
+                        }
+                    }
+                });
+        },
     );
-    let Some(code) = picked.and_then(|i| codes.get(i)) else {
+    let Some(code) = picked else {
         return false;
     };
-    s.language = (*code).to_owned();
+    s.language = code.to_owned();
     i18n::set(Lang::from_setting(code));
     true
 }

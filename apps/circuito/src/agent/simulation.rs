@@ -238,7 +238,7 @@ fn frequency(axis: &[f64], w: &Wave, at: &[usize], middle: f64, swing: f64) -> O
         .collect();
     let mean = periods.iter().sum::<f64>() / periods.len() as f64;
     let even = periods.iter().all(|p| (p - mean).abs() < 0.05 * mean);
-    (periods.len() >= 2 && even && mean > 0.0).then(|| 1.0 / mean)
+    (periods.len() >= 2 && even && mean > 0.0).then_some(1.0 / mean)
 }
 
 /// The measures of a phasor over a frequency sweep.

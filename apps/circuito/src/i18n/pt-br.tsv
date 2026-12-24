@@ -1,0 +1,726 @@
+(no net)	(sem rede)
+A DC sweep needs a voltage source.	Uma varredura DC precisa de uma fonte de tensão.
+A SPICE deck has no drawing to edit.	Um deck SPICE não tem desenho para editar.
+A coarser grid	Uma grade mais grossa
+A colour for each	Uma cor para cada
+A finer grid	Uma grade mais fina
+A grid behind the schematic and the board	Uma grade atrás do esquemático e da placa
+A name cannot be empty	Um nome não pode estar vazio
+A parenthesis or quote is not closed	Um parêntese ou aspas não foi fechado
+A resonance at 5 kHz	Uma ressonância em 5 kHz
+A rule that is switched off reports nothing.	Uma regra desligada não reporta nada.
+A variant called {} already exists	Uma variante chamada {} já existe
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	Uma variante é outra versão deste circuito: ela deixa de fora algumas peças ou dá a elas outros valores. A simulação, a verificação de regras e a netlist seguem a variante escolhida. Escolha uma peça para ver o que a variante faz com ela.
+A wire is one conductor. Its ends join what they touch.	Um fio é um condutor. Suas pontas se conectam ao que tocam.
+AC sweep	Varredura AC
+AI assistant	Assistente de IA
+AI provider, model and API key	Provedor de IA, modelo e chave de API
+About Circuito	Sobre o Circuito
+Acute angle	Ângulo agudo
+Add a DC sweep	Adicionar uma varredura DC
+Add a footprint	Adicionar footprint
+Add a frequency sweep	Adicionar uma varredura de frequência
+Add a transient	Adicionar um transitório
+Add a variant	Adicionar variante
+Add an analysis	Adicionar uma análise
+Add an operating point	Adicionar um ponto de operação
+An empty sheet	Uma planilha vazia
+Analog and switching	Analógico e chaveamento
+Analyses	Análises
+Analyses run on a worker thread, so the window stays responsive.	As análises rodam em uma thread de trabalho, então a janela continua respondendo.
+Animated	Animado
+Another part is already called {}	Outra peça já se chama {}
+Any angle	Qualquer ângulo
+Appearance	Aparência
+Application	Aplicativo
+Apply	Aplicar
+Around	Ao redor
+Arrange	Organizar
+As drawn	Como desenhado
+As it is made	Conforme é feito
+At 45 degrees	A 45 graus
+Back to circuit	Voltar ao circuito
+Beside each part	Ao lado de cada peça
+Black	Preto
+Blue	Azul
+Board	Quadro
+Board colour	Cor da placa
+Board edge	Borda da placa
+Boards open as	Placas abertas como
+Bottom	Inferior
+Bottom adhesive	Adesivo inferior
+Bottom copper	Cobre inferior
+Bottom courtyards	Courtyards inferiores
+Bottom fabrication	Fabricação inferior
+Bottom paste	Pasta de solda inferior
+Bottom silkscreen	Serigrafia inferior
+Bottom solder mask	Máscara de solda inferior
+Cancel	Cancelar
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	Não foi possível identificar o tipo da peça `{}`; escreva-a como `{}:KIND`, por exemplo `{}:R`
+Capacitor	Capacitor
+Capacitor 0402	Capacitor 0402
+Capacitor 0603	Capacitor 0603
+Capacitor 0805	Capacitor 0805
+Change a variant	Trocar uma variante
+Change layer with a via	Trocar de camada com um via
+Change the board	Alterar a placa
+Change the circuit	Alterar o circuito
+Check for updates when Circuito starts	Verificar atualizações quando o Circuito iniciar
+Check for updates…	Verificar atualizações…
+Check the rules	Verificar as regras
+Checking…	Verificando…
+Checks	Verificações
+Circuit	Circuito
+Circuit as code	Circuito como código
+Circuito's banner while the window gets ready	Banner do Circuito enquanto a janela é preparada
+Circuits you open appear here.	Os circuitos que você abrir aparecem aqui.
+Circuits, boards, KiCad files and SPICE decks	Circuitos, placas, arquivos KiCad e decks SPICE
+Class	Classe
+Clear	Limpar
+Clearance	Folga
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Clique em uma camada para mostrá-la ou ocultá-la. Clique com o botão direito em uma camada de cobre para ver apenas ela.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Clique em um pad, um via ou uma trilha para começar; clique de novo para traçar cada trecho e em cobre da mesma rede para terminar. / gira a curva, Shift+V troca de camada, Esc solta.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Clique em uma peça no desenho para editá-la, ou escolha uma na lista à esquerda e clique para posicioná-la.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Clique em cobre para destacar a rede dele, ou em um footprint para selecioná-lo. Arraste um footprint para movê-lo, R o gira, Delete o remove. Arraste a placa vazia para deslocar, role para dar zoom.
+Click one to show it or hide it	Clique em um para mostrá-lo ou ocultá-lo
+Click to place.	Clique para posicionar.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Clique para posicionar o footprint; ele se encaixa na grade e o próximo clique coloca outro. Escolha o encapsulamento na lista Footprints, conecte os pads no painel à direita, Esc para.
+Close	Fechar
+Close circuit	Fechar circuito
+Close, minimise and maximise	Fechar, minimizar e maximizar
+Coarse	Grossa
+Code	Código
+Comments	Comentários
+Contrast	Contraste
+Copper layers	Camadas de cobre
+Copper pours	Preenchimentos de cobre
+Copper to board edge	Cobre até a borda da placa
+Copper too close to a pour	Cobre muito perto de um preenchimento
+Copper too close to the edge	Cobre muito perto da borda
+Copy	Copiar
+Could not export: {}	Não foi possível exportar: {}
+Could not open the file dialog.	Não foi possível abrir a janela de arquivos.
+Could not open {}: {}	Não foi possível abrir {}: {}
+Could not save {}: {}	Não foi possível salvar {}: {}
+Could not start filling the pours.	Não foi possível iniciar o preenchimento dos polígonos.
+Could not start saving.	Não foi possível iniciar o salvamento.
+Could not start the export.	Não foi possível iniciar a exportação.
+Could not start the search.	Não foi possível iniciar a busca.
+Courtyards must not overlap	Courtyards não podem se sobrepor
+Courtyards overlap	Courtyards se sobrepõem
+Crosses	Cruzamentos
+Crossings	Interseções
+Current	Corrente
+Current gain	Ganho de corrente
+Current source	Fonte de corrente
+Current source with no return path	Fonte de corrente sem caminho de retorno
+Currents	Correntes
+Cut	Recortar
+DC point	Ponto DC
+DC sweep	Varredura DC
+Dangling track	Trilha pendurada
+Dark	Escuro
+Delete	Excluir
+Delete the saved pictures	Excluir as imagens salvas
+Delete the track	Excluir a trilha
+Design	Design
+Design a 5 V supply from a 12 V input with a Zener and a transistor	Projetar uma fonte de 5 V a partir de uma entrada de 12 V com um diodo Zener e um transistor
+Design rules	Regras de projeto
+Design rules check	Verificação de regras de projeto
+Design rules…	Regras de projeto…
+Diode	Diodo
+Discard	Descartar
+Dots	Pontos
+Drag a part from the list on the left, or write the circuit in the code pane.	Arraste uma peça da lista à esquerda ou escreva o circuito no painel de código.
+Draw	Desenhar
+Draw a 1 kHz low-pass filter with an op-amp and check its response	Desenhar um filtro passa-baixas de 1 kHz com um amplificador operacional e verificar sua resposta
+Draw a circuit	Desenhar um circuito
+Draw the circuit {}	Desenhar o circuito {}
+Draw wires	Desenhar fios
+Draw, check and simulate	Desenhar, verificar e simular
+Drawings	Desenhos
+Drill	Furo
+Drill drawing	Desenho de furos
+Drill too small	Furo pequeno demais
+Duplicate	Duplicar
+Edit	Editar
+Elbow	Cotovelo
+Empties the list; the files stay where they are	Esvazia a lista; os arquivos continuam onde estão
+Empty two-layer board	Placa vazia de duas camadas
+Engineering notes 1	Notas de engenharia 1
+Engineering notes 2	Notas de engenharia 2
+Enlarge the via to {} mm	Aumentar o via para {} mm
+Error	Erro
+Every sheet	Todas as folhas
+Export	Exportar
+Export manufacturing files…	Exportar arquivos de fabricação…
+File	Arquivo
+Files	Arquivos
+Fill the pours	Preencher os polígonos
+Fill the pours again when the board is edited	Preencher os polígonos de novo quando a placa for editada
+Filter commands…	Filtrar comandos…
+Filter footprints	Filtrar footprints
+Filter nets	Filtrar redes
+Finding	Achado
+Findings	Descobertas
+Fine	Fina
+Fit to window	Ajustar à janela
+Fitted	Ajustado
+Fix the problems in the code first.	Corrija primeiro os problemas no código.
+Footprint	Footprint
+Footprints	Footprints
+Forget the recent files	Esquecer os arquivos recentes
+Frequency and step	Frequência e passo
+Frequency sweep	Varredura de frequência
+Fuse	Fusível
+Gain	Gain
+Go	Ir
+Going on on {}	Continuando em {}
+Green	Verde
+Grid	Grade
+Grid and zoom	Grade e zoom
+Grid behind the plots	Grade atrás dos gráficos
+Grid spacing	Espaçamento da grade
+Grid style	Estilo da grade
+Ground	Terra
+Heavy	Pesado
+Hide the results panel	Ocultar o painel de resultados
+High contrast	Alto contraste
+Hole to hole	Furo a furo
+Holes too close	Furos muito próximos
+Home	Início
+Home shows each schematic or board; made in the background and kept on disk	A tela inicial mostra cada esquema ou placa; geradas em segundo plano e mantidas no disco
+How a board looks and how its tracks are laid. Applies to open boards too.	Como uma placa aparece e como suas trilhas são roteadas. Também vale para placas abertas.
+How a circuit is drawn. The sample above the settings follows them.	Como um circuito é desenhado. O exemplo acima das configurações as segue.
+How close together its marks are drawn	Quão próximas entre si as marcas são desenhadas
+How far one step of the wheel goes	Quanto anda um passo da roda
+How many circuits Home and File > Open recent list	Quantos circuitos a lista de Início e Arquivo > Abrir recentes mostra
+IC DIP-8 (7.62 mm)	IC DIP-8 (7,62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1,27 mm)
+Icon: original work.	Ícone: obra original.
+In step with the drawing	Alinhado com o desenho
+In this variant	Nesta variante
+Inductor	Indutor
+Inner copper {}	Cobre interno {}
+Input nothing drives	Entrada que nada aciona
+Interface	Interface
+Interface size	Tamanho da interface
+Invalid value	Valor inválido
+It can still be changed for each board in its Layers panel	Ainda pode ser alterado para cada placa no painel Camadas
+It was changed after the assistant worked on it, so it stays as it is.	Foi alterado depois que o assistente trabalhou nele, então permanece como está.
+Jumper	Jumper
+Junction joins nothing	Junção que não conecta nada
+Junctions	Junções
+Keyboard shortcuts	Atalhos de teclado
+KiCad board	Placa KiCad
+Kind	Tipo
+LED	LED
+Label	Rótulo
+Label on several wires	Rótulo em vários fios
+Label touches nothing	Rótulo que não toca em nada
+Labels with the same name on a sheet are one net.	Rótulos com o mesmo nome em uma folha formam uma única rede.
+Language	Idioma
+Large	Grande
+Lay the track again round what is in the way	Refazer a trilha contornando o que está no caminho
+Layer	Camada
+Layers	Camadas
+Layers, nets and findings	Camadas, redes e achados
+Length	Comprimento
+Light	Claro
+Light paper in a dark window, or the other way round	Papel claro em uma janela escura, ou o contrário
+Light weight	Traço fino
+Light, dark or the desktop's own	Claro, escuro ou o do sistema
+Like the window	Como a janela
+Limits	Limites
+Line weight	Espessura da linha
+Line {}: {}	Linha {}: {}
+Lines	Linhas
+Lines at the marks of both axes	Linhas nas marcas dos dois eixos
+Look	Aparência
+Look at the screen	Olhar para a tela
+Look through the parts and footprints	Ver as peças e footprints
+Looks for a new release in the background	Procura uma nova versão em segundo plano
+Lower the rule to {} mm	Reduzir a regra para {} mm
+Main menu	Menu principal
+Make the board	Criar a placa
+Make the board of this circuit with a ground pour and route it	Criar a placa deste circuito com um preenchimento de terra e rotear
+Manufacturing	Fabricação
+Margin	Margem
+Mask bridge too thin	Ponte de máscara fina demais
+Mask sliver	Lasca de máscara
+Maximize	Maximizar
+Measured	Medido
+Medium	Médio
+Minimize	Minimizar
+Minimum annular ring	Anel anular mínimo
+Minimum drill	Furo mínimo
+Minimum mask web	Ponte de máscara mínima
+Minimum silkscreen width	Largura mínima da serigrafia
+Minimum track width	Largura mínima da trilha
+Minimum via diameter	Diâmetro mínimo do via
+Minimum via drill	Furo mínimo do via
+Mirror	Espelho
+Mirror left to right	Espelhar da esquerda para a direita
+Mirror top to bottom	Espelhar de cima para baixo
+Model	Modelo
+Modules	Módulos
+Mouse wheel	Roda do mouse
+Move tracks in the way aside	Afastar as trilhas que estão no caminho
+Movement	Movimento
+Moves other tracks	Move outras trilhas
+N-channel MOSFET	MOSFET de canal N
+NPN transistor	Transistor NPN
+Name	Nome
+Navigator	Navegador
+Net	Rede
+Net label	Rótulo de rede
+Net tie	Ligação de rede
+Net tie, two pads	Ligação de rede, dois pads
+Net with a single pin	Rede com um só pino
+Net with two names	Rede com dois nomes
+Net {}	Rede {}
+Netlist	Netlist
+Nets	Redes
+New board	Nova placa
+New circuit	Novo circuito
+New net	Nova rede
+New variant name	Nome da nova variante
+New versions of Circuito.	Novas versões do Circuito.
+Next	Próximo
+Next circuit	Próximo circuito
+Next finding	Próximo achado
+No	Não
+No DC path to ground	Sem caminho DC até a terra
+No board outline	Sem contorno de placa
+No circuit	Nenhum circuito
+No circuit is open.	Nenhum circuito está aberto.
+No command matches.	Nenhum comando corresponde.
+No findings. The design rules check passed.	Nenhum achado. A verificação de regras de projeto foi aprovada.
+No findings. The rules check passed.	Nenhum achado. A verificação de regras foi aprovada.
+No footprint matches.	Nenhum footprint corresponde.
+No ground reference	Sem referência de terra
+No net matches.	Nenhuma rede corresponde.
+No part matches.	Nenhuma peça corresponde.
+No poles or zeros.	Sem polos ou zeros.
+No setting matches	Nenhuma configuração corresponde
+No-connect	Sem conexão
+No-connect flag not on a pin	Marcador de sem conexão fora de um pino
+Noise	Ruído
+Noise current	Corrente de ruído
+Noise voltage	Tensão de ruído
+Normal	Normal
+Not run yet. Press Run (F5).	Ainda não executado. Pressione Executar (F5).
+Note	Nota
+Nothing to plot: every signal is hidden.	Nada para plotar: todos os sinais estão ocultos.
+Nothing to redo.	Nada para refazer.
+Nothing to undo.	Nada para desfazer.
+Notices	Avisos
+Of references, values and net names	De referências, valores e nomes de nets
+Of the curves of voltages and currents	Das curvas de tensões e correntes
+Of the wires and of the symbols	Dos fios e dos símbolos
+Off, Circuito starts with a new circuit	Desativado: o Circuito começa com um novo circuito
+Only drawn circuits can be saved here.	Só circuitos desenhados podem ser salvos aqui.
+Op-amp	Amp-op
+Op-amp with supply pins	Amp-op com pinos de alimentação
+Open	Abrir
+Open a SPICE deck	Abrir um deck SPICE
+Open a board to export its manufacturing files.	Abra uma placa para exportar seus arquivos de fabricação.
+Open a circuit	Abrir um circuito
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Abra e verifique os esquemáticos e depois simule-os: ponto de operação, CA, transitório e varreduras CC.
+Open on Home	Abrir na tela inicial
+Open the results when an analysis runs	Mostrar os resultados quando uma análise for executada
+Open…	Abrir…
+Operating point	Ponto de operação
+Operating point and sweep	Ponto de operação e varredura
+Outside the board	Fora da placa
+P-channel MOSFET	MOSFET de canal P
+PCB layout	Layout de PCB
+PNP transistor	Transistor PNP
+Package	Encapsulamento
+Pad	Pad
+Pad in a keep-out	Pad em uma área de exclusão
+Pad nets	Redes dos pads
+Pad ring too thin	Anel do pad fino demais
+Pad to pad	Pad a pad
+Pad to via	Pad a via
+Pad too close to a via	Pad muito perto de um via
+Pad {}	Pad {}
+Pads	Pads
+Pads too close	Pads muito próximos
+Panels	Painéis
+Paper	Papel
+Part left out of the netlist	Peça deixada fora da netlist
+Part of Nodalia · Engineering	Parte da Nodalia · Engineering
+Part without a value	Peça sem valor
+Parts	Peças
+Parts and sheets	Peças e folhas
+Parts and tracks	Peças e trilhas
+Passive	Passivo
+Paste	Colar
+Phase	Fase
+Pick a footprint to turn first.	Escolha primeiro um footprint para girar.
+Pick something to delete first.	Escolha algo para excluir primeiro.
+Pictures of the recent files	Imagens dos arquivos recentes
+Pin `{}` of {} is given twice	O pino `{}` de {} foi informado duas vezes
+Pin connected to nothing	Pino ligado a nada
+Pin header 1x2 (2.54 mm)	Barra de pinos 1x2 (2,54 mm)
+Pin header 1x4 (2.54 mm)	Barra de pinos 1x4 (2,54 mm)
+Pin marked no-connect is connected	Pino marcado como sem conexão está conectado
+Pin types that conflict	Tipos de pino em conflito
+Pins	Pinos
+Place	Posicionar
+Place a footprint	Posicionar um footprint
+Place a ground or supply	Posicionar um terra ou uma alimentação
+Place a net label	Posicionar um rótulo de rede
+Place a no-connect flag	Posicionar um marcador de sem conexão
+Plots	Gráficos
+Plots and checks	Gráficos e verificações
+Polarised capacitor	Capacitor polarizado
+Pole {}	Polo {}
+Poles and zeros	Polos e zeros
+Position	Posição
+Potentiometer	Potenciômetro
+Pour in a keep-out	Preenchimento em uma área de exclusão
+Pour not filled	Preenchimento não preenchido
+Pour to copper	Preenchimento até o cobre
+Pours	Preenchimentos
+Pours are refilled once the board has been edited, never when it opens	Os preenchimentos são refeitos depois que a placa é editada, nunca ao abri-la
+Pours filled.	Preenchimentos concluídos.
+Power and ground	Alimentação e terra
+Power input nothing drives	Entrada de alimentação que nada aciona
+Power port	Porta de alimentação
+Power port touches nothing	Porta de alimentação que não toca em nada
+Preferences	Preferências
+Previous	Anterior
+Previous circuit	Circuito anterior
+Previous finding	Achado anterior
+Program	Programa
+Properties	Propriedades
+Purple	Roxo
+Push aside	Afastar para o lado
+Quit	Sair
+Quit with unsaved changes?	Sair com alterações não salvas?
+Quit without saving	Sair sem salvar
+RC filter, AC and transient	Filtro RC, CA e transitório
+RC low-pass filter	Filtro passa-baixas RC
+Reaches	Alcança
+Read and run a netlist	Ler e executar uma netlist
+Read what is open	Ler o que está aberto
+Reading…	Lendo…
+Ready	Pronto
+Realistic	Realista
+Recent	Recentes
+Recent files	Arquivos recentes
+Recent files kept	Arquivos recentes mantidos
+Rectangle	Retângulo
+Red	Vermelho
+Redo	Refazer
+Reference	Referência
+Reference used twice	Referência usada duas vezes
+References	Referências
+Reload	Recarregar
+Reload from disk	Recarregar do disco
+Reloaded {}	{} recarregado
+Remove	Remover
+Remove a variant	Remover uma variante
+Remove this variant	Remover esta variante
+Report a problem	Relatar um problema
+Report acute angles	Relatar ângulos agudos
+Report dangling tracks	Relatar trilhas penduradas
+Required	Obrigatório
+Resistor	Resistor
+Resistor 0402	Resistor 0402
+Resistor 0603	Resistor 0603
+Resistor 0805	Resistor 0805
+Resistor 1206	Resistor 1206
+Resistor divider	Divisor resistivo
+Resistors	Resistores
+Restore	Restaurar
+Result ready	Resultado pronto
+Results	Resultados
+Rotate	Girar
+Rotate the other way	Girar no outro sentido
+Rotation	Rotação
+Route	Roteamento
+Route on	Roteamento ligado
+Route round obstacles	Rotear contornando obstáculos
+Route the board	Rotear a placa
+Route tracks	Rotear trilhas
+Routing	Roteamento
+Rule	Regra
+Rules	Regras
+Rules check	Verificação de regras
+Rules check passed	Verificação de regras aprovada
+Rules switched off	Regras desligadas
+Run	Executar
+Run all	Executar tudo
+Run every analysis	Executar todas as análises
+Run the analyses when a circuit opens or changes	Executar as análises quando um circuito for aberto ou alterado
+Run the analysis	Executar a análise
+SPICE deck	Deck SPICE
+Sample board	Placa de exemplo
+Sample deck	Deck de exemplo
+Save	Salvar
+Save as…	Salvar como…
+Save the board	Salvar a placa
+Save the changes to {}?	Salvar as alterações em {}?
+Save the circuit	Salvar o circuito
+Saved {}	{} salvo
+Saved {}; {} things KiCad's format cannot hold were left out	{} salvo; {} itens que o formato KiCad não comporta foram deixados de fora
+Scales text and controls of the whole window	Ajusta o texto e os controles de toda a janela
+Schematic	Esquemático
+Search commands	Pesquisar comandos
+Search commands…	Pesquisar comandos…
+Search parts	Pesquisar peças
+Search settings	Pesquisar configurações
+Select	Selecionar
+Select all	Selecionar tudo
+Select and move	Selecionar e mover
+Select one thing on the drawing first	Selecione antes um item no desenho
+Selection	Seleção
+Semiconductors	Semicondutores
+Sensitivity	Sensibilidade
+Series RLC resonator	Ressonador RLC série
+Several sheets cannot be written as code; save as .circuito.	Várias folhas não podem ser escritas como código; salve como .circuito.
+Severity	Gravidade
+Sheet	Planilha
+Sheets	Folhas
+Short circuit	Curto-circuito
+Shove	Empurrar
+Show a document	Mostrar um documento
+Show every layer	Mostrar todas as camadas
+Show the AI assistant	Mostrar o assistente de IA
+Show the code	Mostrar o código
+Show the grid	Mostrar a grade
+Show the loading banner	Mostrar a faixa de carregamento
+Show the navigator	Mostrar o navegador
+Show the netlist	Mostrar a netlist
+Show the properties	Mostrar as propriedades
+Show the results panel	Mostrar o painel de resultados
+Show the rules check	Mostrar a verificação de regras
+Show the schematic	Mostrar o esquemático
+Show the simulation	Mostrar a simulação
+Shows the Results panel as soon as you start an analysis	Mostra o painel Resultados assim que você inicia uma análise
+Side	Lado
+Signals	Sinais
+Silkscreen and mask	Serigrafia e máscara
+Silkscreen over a pad	Serigrafia sobre um pad
+Silkscreen to pad	Serigrafia até o pad
+Silkscreen too thin	Serigrafia fina demais
+Simulate the circuit and measure it	Simular o circuito e medi-lo
+Simulate the controller program	Simular o programa do controlador
+Simulating…	Simulando…
+Simulation	Simulação
+Simulation failed	Falha na simulação
+Size	Tamanho
+Small	Pequeno
+Snap grid	Grade de encaixe
+Solder jumper, bridged	Jumper de solda, em curto
+Solder mask	Máscara de solda
+Solved in {} · {} · Newton iterations: {}	Resolvido em {} · {} · iterações de Newton: {}
+Source code	Código-fonte
+Sources	Fontes
+Standard	Padrão
+Start	Início
+Start a track first; a via joins its two layers.	Comece uma trilha antes; um via une suas duas camadas.
+Start a track on a pad, a via or a track.	Comece uma trilha em um pad, um via ou uma trilha.
+Starting…	Iniciando…
+Startup	Inicialização
+Still	Estático
+Still finding the way; click again in a moment.	Ainda procurando o caminho; clique de novo em instantes.
+Still turns off animations and the scroll bounce	Estático desativa as animações e o efeito de rolagem
+Stop	Parar
+Stop the simulation	Interromper a simulação
+Stopped before it finished.	Interrompido antes de terminar.
+Straight	Reto
+Straight there	Direto até lá
+Stronger borders and text for low vision	Bordas e texto mais fortes para baixa visão
+Suggested fixes	Correções sugeridas
+Switch	Alternar
+Symbol not in the library	Símbolo não está na biblioteca
+Symbols	Símbolos
+System	Sistema
+Text	Texto
+Text beside the sheet	Texto ao lado da folha
+Text size	Tamanho do texto
+That copper belongs to another net.	Esse cobre pertence a outra rede.
+That is not a valid name	Esse não é um nome válido
+That point is off the board.	Esse ponto está fora da placa.
+The assistant is not available here.	O assistente não está disponível aqui.
+The assistant that draws, simulates and lays out circuits with you.	O assistente que desenha, simula e posiciona circuitos com você.
+The board changed while its pours were being filled; fill them again.	A placa mudou enquanto os preenchimentos eram feitos; preencha-os de novo.
+The board has no pours to fill.	A placa não tem preenchimentos para fazer.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	A placa é verificada com estes números. Eles são guardados no arquivo dela; arquivos KiCad não os guardam.
+The circuit asks for no analysis.	O circuito não pede análise.
+The circuit could not be drawn	Não foi possível desenhar o circuito
+The circuit has too many parts	O circuito tem peças demais
+The circuits Circuito remembers.	Os circuitos que o Circuito lembra.
+The colour of a board in the realistic look	A cor de uma placa no aspecto realista
+The colours, the size and the movement of the whole window.	As cores, o tamanho e o movimento de toda a janela.
+The design rules belong to a board.	As regras de projeto pertencem a uma placa.
+The design rules check could not run on this board.	A verificação de regras de projeto não pôde ser executada nesta placa.
+The desktop's	Da área de trabalho
+The dot where wires are joined	O ponto onde os fios são conectados
+The grid behind the drawing and what the wheel does. For schematics and boards.	A grade atrás do desenho e o que a roda faz. Para esquemas e placas.
+The language of menus, messages and findings.	O idioma dos menus, das mensagens e das descobertas.
+The language of the interface	O idioma da interface
+The netlist is longer; only the start is shown.	A netlist é mais longa; só o início é mostrado.
+The pours were already filled.	Os preenchimentos já estavam feitos.
+The rules check reads schematics. A SPICE deck has no drawing to check.	A verificação de regras lê esquemáticos. Um deck SPICE não tem desenho para verificar.
+The shortest way	O caminho mais curto
+The simulation engine stopped	O mecanismo de simulação parou
+The simulation engine stopped. Restart Circuito.	O mecanismo de simulação parou. Reinicie o Circuito.
+The simulation failed: {}	A simulação falhou: {}
+The standard their symbol follows. The file does not change	O padrão que o símbolo segue. O arquivo não muda.
+The text is too long	O texto é longo demais
+Theme	Tema
+There are more findings than are listed here.	Há mais achados do que os listados aqui.
+There are too many variants	Há variantes demais
+There is already a part called `{}`	Já existe uma peça chamada `{}`
+There is no circuit to simulate.	Não há circuito para simular.
+There is no drawing to save.	Não há desenho para salvar.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Não existe o tipo de modelo `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Não há netlist para este circuito.
+There is no part kind `{}`	Não existe o tipo de peça `{}`
+These circuits have changes that are not saved: {}	Estes circuitos têm alterações não salvas: {}
+This board has nothing to draw yet.	Esta placa ainda não tem nada para desenhar.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Este circuito não pede análise (.op, .dc, .ac ou .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Este circuito não pede análise. Adicione uma linha .op, .dc, .ac ou .tran.
+This circuit cannot be simulated: {}	Este circuito não pode ser simulado: {}
+This circuit is not a file, so there is nothing to reload.	Este circuito não é um arquivo, então não há o que recarregar.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Este desenho tem símbolos de outro programa, que o código ainda não sabe descrever. Edite-o na tela.
+This is not a board.	Esta não é uma placa.
+This loosens the check on this board; the rules are in Edit, Design rules.	Isto afrouxa a verificação desta placa; as regras estão em Editar, Regras de projeto.
+This sheet	Esta folha
+Title	Título
+Too many layers for the process	Camadas demais para o processo
+Top	Superior
+Top adhesive	Adesivo superior
+Top copper	Cobre superior
+Top courtyards	Courtyards superiores
+Top fabrication	Fabricação superior
+Top paste	Pasta de solda superior
+Top silkscreen	Serigrafia superior
+Top solder mask	Máscara de solda superior
+Trace weight	Largura da trilha
+Track	Trilha
+Track in a keep-out	Trilha em uma área de exclusão
+Track length	Comprimento da trilha
+Track to pad	Trilha até o pad
+Track to track	Trilha até a trilha
+Track to via	Trilha até o via
+Track too close to a pad	Trilha muito perto de um pad
+Track too close to a via	Trilha muito perto de um via
+Track too narrow	Trilha estreita demais
+Tracks	Trilhas
+Tracks go with the elbow again.	As trilhas voltam a seguir a curva.
+Tracks now go round the copper in the way.	As trilhas agora contornam o cobre que está no caminho.
+Tracks of other nets in the way are moved aside when there is no other way.	Trilhas de outras redes que estão no caminho são afastadas quando não há outro caminho.
+Tracks of other nets stay where they are.	Trilhas de outras redes permanecem onde estão.
+Tracks too close	Trilhas próximas demais
+Transfer function	Função de transferência
+Transformer	Transformador
+Transient	Transitório
+Transistor SOT-23	Transistor SOT-23
+Turn the track's elbow	Girar o cotovelo da trilha
+Two outputs drive one net	Duas saídas acionam uma mesma rede
+Two power outputs on one net	Duas saídas de alimentação em uma mesma rede
+Type a command	Digite um comando
+Unconnected	Não conectado
+Undo	Desfazer
+Unknown model	Modelo desconhecido
+Untitled	Sem título
+Updates	Atualizações
+Use the profile's rules	Usar as regras do perfil
+User layer {}	Camada do usuário {}
+Value	Valor
+Values	Valores
+Variants	Variantes
+Version {}	Versão {}
+Via	Via
+Via in a keep-out	Via em uma área de exclusão
+Via ring too thin	Anel do via fino demais
+Via to via	Via a via
+Via too small	Via pequeno demais
+Via type the process cannot make	Tipo de via que o processo não consegue fazer
+Vias	Vias
+Vias and holes	Vias e furos
+Vias too close	Vias muito próximos
+View	Visualização
+Voltage	Tensão
+Voltage source	Fonte de tensão
+Voltage sources in a loop	Fontes de tensão em uma malha
+Voltages	Tensões
+Walkaround	Desvio
+Walkaround at 45 degrees or any angle	Desvio em 45 graus ou em qualquer ângulo
+Walkaround goes at 0, 45 and 90 degrees.	O desvio segue 0, 45 e 90 graus.
+Walkaround now goes at any angle.	O desvio agora segue qualquer ângulo.
+Warning	Aviso
+Website	Site
+What Circuito does while it opens.	O que o Circuito faz enquanto abre.
+What a new track does with the copper in its way	O que uma nova trilha faz com o cobre que está no caminho
+What is around the drawing when a circuit is open.	O que fica ao redor do desenho quando um circuito está aberto.
+What is selected	O que está selecionado
+What marks each step	O que marca cada passo
+What turning the wheel away from you does	O que acontece ao girar a roda para longe de você
+When the analyses run and how their plots are drawn.	Quando as análises são executadas e como os gráficos são desenhados.
+Where to put the manufacturing files	Onde colocar os arquivos de fabricação
+Where tracks, vias and footprints land	Onde trilhas, vias e footprints são colocados
+Where two wires cross and are not joined	Onde dois fios se cruzam sem estar conectados
+White	Branco
+Widen the track to {} mm	Alargar a trilha para {} mm
+Width	Largura
+Window	Janela
+Window buttons	Botões da janela
+Wire	Fio
+Wire touches without a junction	Fio toca sem uma junção
+Wires	Fios
+With a hop	Com um salto
+Write a model as `model NAME KIND param=value ...`	Escreva um modelo como `model NOME TIPO param=valor ...`
+Write it as `{}`	Escreva como `{}`
+Write the code again from the drawing	Reescreva o código a partir do desenho
+Write the start and stop program of a motor and test it	Escrever o programa de partida e parada de um motor e testá-lo
+Yes	Sim
+Your changes are lost if you do not save them.	Suas alterações serão perdidas se você não salvá-las.
+Your own agents over MCP	Seus próprios agentes via MCP
+Zener diode	Diodo Zener
+Zero {}	Zero {}
+Zigzag	Ziguezague
+Zoom direction	Direção do zoom
+Zoom in	Aproximar
+Zoom out	Afastar
+Zoom speed	Velocidade do zoom
+Zooms in	Aproxima
+Zooms out	Afasta
+`{}` is not a number	`{}` não é um número
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` não é um nome de peça: comece com uma letra, depois letras, dígitos ou _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` não é uma posição: escreva `@x,y` com números inteiros e, opcionalmente, r90, r180, r270 ou mirror
+and {} more	e mais {}
+and {} more parts	e mais {} peças
+errors	erros
+no thread to read it	nenhuma thread para ler
+notes	notas
+warnings	avisos
+{} changes	{} alterações
+{} copper layers · {} footprints	{} camadas de cobre · {} footprints
+{} does not give one net per pin	{} não dá uma rede por pino
+{} errors	{} erros
+{} files written to {}	{} arquivos gravados em {}
+{} files written to {}; {} notices to read in the board panel	{} arquivos gravados em {}; {} avisos para ler no painel da placa
+{} footprints	{} footprints
+{} has no pin or field `{}` (pins: {})	{} não tem o pino ou campo `{}` (pinos: {})
+{} has no value	{} não tem valor
+{} in the list	{} na lista
+{} is not an analysis	{} não é uma análise
+{} lines	{} linhas
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} precisa de {} redes (pinos {}) depois de um valor opcional, mas a linha tem {}
+{} on disk; they are made again when needed	{} no disco; são gerados novamente quando necessário
+{} part	{} peça
+{} parts	{} peças
+{} problems	{} problemas
+{} steps	{} passos
+{} things are selected.	{} itens estão selecionados.
+{} to route	{} para rotear
+{} warnings	{} avisos
+{} · {} · net {}	{} · {} · rede {}
+{}: `{}` is not a valid value ({})	{}: `{}` não é um valor válido ({})

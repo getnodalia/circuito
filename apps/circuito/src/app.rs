@@ -146,7 +146,6 @@ pub struct App {
     #[cfg(target_os = "linux")]
     menu: Option<crate::linux_menu::GlobalMenu>,
     ctx: egui::Context,
-    icon: Option<egui::TextureHandle>,
     /// Pictures of the recent files on Home.
     pub thumbs: nodalia_theme::thumbs::Thumbs,
     updates: crate::updates::Runtime,
@@ -218,7 +217,6 @@ impl App {
             ),
             ai: crate::assistant::Runtime::new(&ctx),
             ctx,
-            icon: None,
             thumbs: crate::recent_thumbs::new(),
             updates: crate::updates::Runtime::default(),
             opener,
@@ -265,17 +263,15 @@ impl App {
         (Look::new(eng::palette(mode, Accent::Circuito)), mode)
     }
 
-    /// The icon as a texture, made once.
-    pub fn icon(&mut self, ctx: &egui::Context) -> egui::TextureId {
-        self.icon
-            .get_or_insert_with(|| {
-                // A missing icon draws as one transparent pixel rather than failing.
-                let (w, h, rgba) = circuito_app::icon::rgba(circuito_app::icon::SMALL)
-                    .unwrap_or_else(|| (1, 1, vec![0; 4]));
-                let image = egui::ColorImage::from_rgba_unmultiplied([w, h], &rgba);
-                ctx.load_texture("circuito-icon", image, egui::TextureOptions::LINEAR)
-            })
-            .id()
+    /// The icon at `points`, drawn at that size so it stays sharp; made once per size.
+    pub fn icon(ctx: &egui::Context, points: f32) -> Option<egui::TextureId> {
+        nodalia_app_icon::texture(
+            ctx,
+            &nodalia_app_icon::apps::CIRCUITO,
+            nodalia_app_icon::Style::Face,
+            points,
+        )
+        .map(|icon| icon.id())
     }
 
     fn apply_appearance(&mut self, ctx: &egui::Context) {

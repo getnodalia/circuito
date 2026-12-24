@@ -108,7 +108,7 @@ pub fn place(board: &mut Board, parts: &[Id], gap: Nm) -> Result<()> {
             (shared, fp.pads.len())
         };
         let Some(k) = (0..order.len()).max_by_key(|k| {
-            let score = order.get(*k).map(&tied).unwrap_or_default();
+            let score = order.get(*k).map(tied).unwrap_or_default();
             (score, std::cmp::Reverse(*k))
         }) else {
             break;

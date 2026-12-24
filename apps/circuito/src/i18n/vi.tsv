@@ -1,0 +1,726 @@
+(no net)	(không có net)
+A DC sweep needs a voltage source.	Quét DC cần một nguồn điện áp.
+A SPICE deck has no drawing to edit.	Tệp SPICE không có bản vẽ để chỉnh sửa.
+A coarser grid	Lưới thưa hơn
+A colour for each	Một màu cho mỗi mục
+A finer grid	Lưới dày hơn
+A grid behind the schematic and the board	Lưới nằm sau sơ đồ nguyên lý và bảng mạch
+A name cannot be empty	Tên không được để trống
+A parenthesis or quote is not closed	Thiếu dấu ngoặc đơn hoặc dấu nháy đóng
+A resonance at 5 kHz	Cộng hưởng ở 5 kHz
+A rule that is switched off reports nothing.	Quy tắc đã tắt sẽ không báo gì.
+A variant called {} already exists	Đã có biến thể tên {}
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	Biến thể là một phiên bản khác của mạch này: nó bỏ bớt linh kiện hoặc đặt giá trị khác cho chúng. Mô phỏng, kiểm tra quy tắc và danh sách mạng đi theo biến thể được chọn. Chọn một linh kiện để cho biết biến thể làm gì với nó.
+A wire is one conductor. Its ends join what they touch.	Một dây là một vật dẫn. Hai đầu của nó nối với những gì chúng chạm vào.
+AC sweep	Quét AC
+AI assistant	Trợ lý AI
+AI provider, model and API key	Nhà cung cấp AI, mô hình và khóa API
+About Circuito	Giới thiệu Circuito
+Acute angle	Góc nhọn
+Add a DC sweep	Thêm quét DC
+Add a footprint	Thêm dấu chân linh kiện
+Add a frequency sweep	Thêm quét tần số
+Add a transient	Thêm phân tích quá độ
+Add a variant	Thêm biến thể
+Add an analysis	Thêm một phân tích
+Add an operating point	Thêm điểm làm việc
+An empty sheet	Một trang tính trống
+Analog and switching	Tương tự và đóng cắt
+Analyses	Phân tích
+Analyses run on a worker thread, so the window stays responsive.	Các phân tích chạy trên luồng riêng, nên cửa sổ vẫn phản hồi.
+Animated	Có hoạt ảnh
+Another part is already called {}	Một linh kiện khác đã có tên {}
+Any angle	Góc bất kỳ
+Appearance	Giao diện
+Application	Ứng dụng
+Apply	Áp dụng
+Around	Xung quanh
+Arrange	Sắp xếp
+As drawn	Như đã vẽ
+As it is made	Khi được tạo
+At 45 degrees	Ở góc 45 độ
+Back to circuit	Quay lại mạch
+Beside each part	Bên cạnh mỗi linh kiện
+Black	Đen
+Blue	Xanh dương
+Board	Bảng
+Board colour	Màu bảng mạch
+Board edge	Cạnh bảng mạch
+Boards open as	Bo mạch mở dưới dạng
+Bottom	Dưới
+Bottom adhesive	Keo dưới
+Bottom copper	Đồng dưới
+Bottom courtyards	Sân dưới linh kiện
+Bottom fabrication	Chế tạo dưới
+Bottom paste	Kem hàn dưới
+Bottom silkscreen	Lụa in dưới
+Bottom solder mask	Mặt nạ hàn dưới
+Cancel	Hủy
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	Không xác định được loại linh kiện `{}`; hãy viết là `{}:KIND`, ví dụ `{}:R`
+Capacitor	Tụ điện
+Capacitor 0402	Tụ điện 0402
+Capacitor 0603	Tụ điện 0603
+Capacitor 0805	Tụ điện 0805
+Change a variant	Đổi một biến thể
+Change layer with a via	Đổi lớp bằng via
+Change the board	Thay đổi bo mạch
+Change the circuit	Thay đổi mạch
+Check for updates when Circuito starts	Kiểm tra cập nhật khi Circuito khởi động
+Check for updates…	Kiểm tra cập nhật…
+Check the rules	Kiểm tra các quy tắc
+Checking…	Đang kiểm tra…
+Checks	Kiểm tra
+Circuit	Mạch
+Circuit as code	Mạch dưới dạng mã
+Circuito's banner while the window gets ready	Biểu ngữ của Circuito trong khi cửa sổ được chuẩn bị
+Circuits you open appear here.	Các mạch bạn mở sẽ hiện ở đây.
+Circuits, boards, KiCad files and SPICE decks	Mạch, bảng mạch, tệp KiCad và tệp SPICE
+Class	Lớp
+Clear	Xóa
+Clearance	Khoảng hở
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Nhấp vào một lớp để hiện hoặc ẩn lớp đó. Nhấp chuột phải vào một lớp đồng để chỉ xem lớp đó.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Nhấp vào một pad, một via hoặc một đường dẫn để bắt đầu; nhấp lại để đặt từng đoạn và trên đồng cùng net để kết thúc. / xoay khuỷu, Shift+V đổi lớp, Esc thả ra.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Nhấp vào một linh kiện trên bản vẽ để sửa, hoặc chọn một linh kiện trong danh sách bên trái rồi nhấp để đặt.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Nhấp vào đồng để làm sáng net của nó, hoặc vào dấu chân linh kiện để chọn. Kéo dấu chân để di chuyển, R xoay, Delete xóa. Kéo vùng bảng trống để di chuyển khung nhìn, cuộn để phóng to.
+Click one to show it or hide it	Nhấp vào một mục để hiện hoặc ẩn nó
+Click to place.	Nhấp để đặt.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Nhấp để đặt dấu chân xuống; nó bắt vào lưới và lần nhấp kế tiếp đặt thêm một cái nữa. Chọn gói trong danh sách Dấu chân, nối các pad của nó trong bảng bên phải, Esc để dừng.
+Close	Đóng
+Close circuit	Đóng mạch
+Close, minimise and maximise	Đóng, thu nhỏ và phóng to
+Coarse	Thô
+Code	Mã
+Comments	Nhận xét
+Contrast	Độ tương phản
+Copper layers	Các lớp đồng
+Copper pours	Vùng phủ đồng
+Copper to board edge	Đồng đến cạnh bảng
+Copper too close to a pour	Đồng quá gần vùng đổ
+Copper too close to the edge	Đồng quá gần mép
+Copy	Sao chép
+Could not export: {}	Không thể xuất: {}
+Could not open the file dialog.	Không thể mở hộp thoại chọn tệp.
+Could not open {}: {}	Không thể mở {}: {}
+Could not save {}: {}	Không thể lưu {}: {}
+Could not start filling the pours.	Không thể bắt đầu đổ đầy các vùng đổ.
+Could not start saving.	Không thể bắt đầu lưu.
+Could not start the export.	Không thể bắt đầu xuất.
+Could not start the search.	Không thể bắt đầu tìm kiếm.
+Courtyards must not overlap	Vùng cấm không được chồng lên nhau
+Courtyards overlap	Sân linh kiện chồng lên nhau
+Crosses	Giao cắt không nối
+Crossings	Điểm nối
+Current	Dòng điện
+Current gain	Độ lợi dòng
+Current source	Nguồn dòng
+Current source with no return path	Nguồn dòng không có đường về
+Currents	Dòng điện
+Cut	Cắt
+DC point	Điểm làm việc DC
+DC sweep	Quét DC
+Dangling track	Đường dẫn treo
+Dark	Tối
+Delete	Xóa
+Delete the saved pictures	Xóa các hình ảnh đã lưu
+Delete the track	Xóa đường dẫn
+Design	Thiết kế
+Design a 5 V supply from a 12 V input with a Zener and a transistor	Thiết kế nguồn 5 V từ đầu vào 12 V bằng diode Zener và transistor
+Design rules	Quy tắc thiết kế
+Design rules check	Kiểm tra quy tắc thiết kế
+Design rules…	Quy tắc thiết kế…
+Diode	Diode
+Discard	Bỏ
+Dots	Chấm
+Drag a part from the list on the left, or write the circuit in the code pane.	Kéo một linh kiện từ danh sách bên trái, hoặc viết mạch trong khung mã.
+Draw	Vẽ
+Draw a 1 kHz low-pass filter with an op-amp and check its response	Vẽ bộ lọc thông thấp 1 kHz bằng bộ khuếch đại thuật toán và kiểm tra đáp ứng
+Draw a circuit	Vẽ một mạch
+Draw the circuit {}	Vẽ mạch {}
+Draw wires	Vẽ dây
+Draw, check and simulate	Vẽ, kiểm tra và mô phỏng
+Drawings	Bản vẽ
+Drill	Mũi khoan
+Drill drawing	Bản vẽ khoan
+Drill too small	Lỗ quá nhỏ
+Duplicate	Nhân bản
+Edit	Sửa
+Elbow	Khuỷu
+Empties the list; the files stay where they are	Xóa danh sách; các tệp vẫn ở nguyên chỗ
+Empty two-layer board	Bảng mạch hai lớp trống
+Engineering notes 1	Ghi chú kỹ thuật 1
+Engineering notes 2	Ghi chú kỹ thuật 2
+Enlarge the via to {} mm	Mở rộng via lên {} mm
+Error	Lỗi
+Every sheet	Mọi trang
+Export	Xuất
+Export manufacturing files…	Xuất tệp chế tạo…
+File	Tệp
+Files	Tệp
+Fill the pours	Đổ đầy các vùng đổ
+Fill the pours again when the board is edited	Đổ lại các vùng đổ khi bảng mạch được sửa
+Filter commands…	Lọc lệnh…
+Filter footprints	Lọc dấu chân
+Filter nets	Lọc net
+Finding	Kết quả tìm thấy
+Findings	Phát hiện
+Fine	Mịn
+Fit to window	Vừa cửa sổ
+Fitted	Đã vừa
+Fix the problems in the code first.	Trước hết hãy sửa các lỗi trong mã.
+Footprint	Dấu chân linh kiện
+Footprints	Các dấu chân linh kiện
+Forget the recent files	Quên các tệp gần đây
+Frequency and step	Tần số và bước
+Frequency sweep	Quét tần số
+Fuse	Cầu chì
+Gain	Độ lợi
+Go	Đi
+Going on on {}	Đang tiếp tục trên {}
+Green	Xanh lá
+Grid	Lưới
+Grid and zoom	Lưới và thu phóng
+Grid behind the plots	Lưới phía sau biểu đồ
+Grid spacing	Khoảng cách lưới
+Grid style	Kiểu lưới
+Ground	Đất
+Heavy	Đậm
+Hide the results panel	Ẩn bảng kết quả
+High contrast	Độ tương phản cao
+Hole to hole	Lỗ đến lỗ
+Holes too close	Các lỗ quá gần nhau
+Home	Trang chủ
+Home shows each schematic or board; made in the background and kept on disk	Màn hình chính hiển thị từng sơ đồ hoặc bo mạch; được tạo ở chế độ nền và lưu trên đĩa
+How a board looks and how its tracks are laid. Applies to open boards too.	Bo mạch trông như thế nào và các đường mạch được đi ra sao. Cũng áp dụng cho bo mạch đang mở.
+How a circuit is drawn. The sample above the settings follows them.	Cách vẽ một mạch. Ví dụ phía trên cài đặt sẽ theo các cài đặt này.
+How close together its marks are drawn	Các vạch đánh dấu được vẽ sát nhau đến mức nào
+How far one step of the wheel goes	Một bước của con lăn di chuyển bao xa
+How many circuits Home and File > Open recent list	Có bao nhiêu mạch trong danh sách Trang chủ và Tệp > Mở gần đây
+IC DIP-8 (7.62 mm)	IC DIP-8 (7,62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1,27 mm)
+Icon: original work.	Biểu tượng: tác phẩm gốc.
+In step with the drawing	Khớp với bản vẽ
+In this variant	Trong biến thể này
+Inductor	Cuộn cảm
+Inner copper {}	Đồng bên trong {}
+Input nothing drives	Đầu vào không có gì điều khiển
+Interface	Giao diện
+Interface size	Kích thước giao diện
+Invalid value	Giá trị không hợp lệ
+It can still be changed for each board in its Layers panel	Vẫn có thể thay đổi cho từng bo mạch trong bảng Lớp
+It was changed after the assistant worked on it, so it stays as it is.	Nó đã được thay đổi sau khi trợ lý làm việc với nó nên giữ nguyên như hiện tại.
+Jumper	Cầu nối
+Junction joins nothing	Điểm nối không nối với gì
+Junctions	Điểm nối
+Keyboard shortcuts	Phím tắt
+KiCad board	Bảng KiCad
+Kind	Loại
+LED	LED
+Label	Nhãn
+Label on several wires	Nhãn trên nhiều dây
+Label touches nothing	Nhãn không chạm vào gì
+Labels with the same name on a sheet are one net.	Các nhãn cùng tên trên một trang là một net.
+Language	Ngôn ngữ
+Large	Lớn
+Lay the track again round what is in the way	Vẽ lại đường dẫn vòng qua vật cản
+Layer	Lớp
+Layers	Layer
+Layers, nets and findings	Lớp, net và phát hiện
+Length	Chiều dài
+Light	Sáng
+Light paper in a dark window, or the other way round	Giấy sáng trong cửa sổ tối, hoặc ngược lại
+Light weight	Nét mảnh
+Light, dark or the desktop's own	Sáng, tối hoặc theo màn hình
+Like the window	Giống cửa sổ
+Limits	Giới hạn
+Line weight	Độ dày nét
+Line {}: {}	Dòng {}: {}
+Lines	Đường thẳng
+Lines at the marks of both axes	Đường tại các vạch của cả hai trục
+Look	Giao diện
+Look at the screen	Nhìn màn hình
+Look through the parts and footprints	Xem các linh kiện và dấu chân
+Looks for a new release in the background	Tìm phiên bản mới ở nền
+Lower the rule to {} mm	Hạ quy tắc xuống {} mm
+Main menu	Menu chính
+Make the board	Tạo bo mạch
+Make the board of this circuit with a ground pour and route it	Tạo bo mạch của mạch này với vùng phủ mass và đi dây
+Manufacturing	Sản xuất
+Margin	Lề
+Mask bridge too thin	Cầu mặt nạ quá mỏng
+Mask sliver	Mảnh mặt nạ
+Maximize	Phóng to
+Measured	Đo được
+Medium	Vừa
+Minimize	Thu nhỏ
+Minimum annular ring	Vòng đồng nhỏ nhất
+Minimum drill	Mũi khoan nhỏ nhất
+Minimum mask web	Cầu mặt nạ nhỏ nhất
+Minimum silkscreen width	Độ rộng lụa in nhỏ nhất
+Minimum track width	Độ rộng đường dẫn nhỏ nhất
+Minimum via diameter	Đường kính via nhỏ nhất
+Minimum via drill	Mũi khoan via nhỏ nhất
+Mirror	Gương
+Mirror left to right	Lật trái sang phải
+Mirror top to bottom	Lật trên xuống dưới
+Model	Mô hình
+Modules	Mô-đun
+Mouse wheel	Con lăn chuột
+Move tracks in the way aside	Dời các đường dẫn đang chắn sang một bên
+Movement	Chuyển động
+Moves other tracks	Di chuyển các đường mạch khác
+N-channel MOSFET	MOSFET kênh N
+NPN transistor	Transistor NPN
+Name	Tên
+Navigator	Trình điều hướng
+Net	Net
+Net label	Nhãn net
+Net tie	Nối net
+Net tie, two pads	Nối net, hai pad
+Net with a single pin	Net có một chân
+Net with two names	Net có hai tên
+Net {}	Net {}
+Netlist	Danh sách net
+Nets	Các net
+New board	Bảng mới
+New circuit	Mạch mới
+New net	Net mới
+New variant name	Tên biến thể mới
+New versions of Circuito.	Phiên bản mới của Circuito.
+Next	Tiếp theo
+Next circuit	Mạch tiếp theo
+Next finding	Phát hiện tiếp theo
+No	Không
+No DC path to ground	Không có đường một chiều xuống đất
+No board outline	Không có đường viền bảng
+No circuit	Không có mạch
+No circuit is open.	Chưa mở mạch nào.
+No command matches.	Không có lệnh nào khớp.
+No findings. The design rules check passed.	Không có phát hiện nào. Kiểm tra quy tắc thiết kế đã đạt.
+No findings. The rules check passed.	Không có phát hiện nào. Kiểm tra quy tắc đã đạt.
+No footprint matches.	Không có dấu chân nào khớp.
+No ground reference	Không có tham chiếu đất
+No net matches.	Không có net nào khớp.
+No part matches.	Không có linh kiện nào khớp.
+No poles or zeros.	Không có cực hoặc không điểm nào.
+No setting matches	Không có cài đặt nào khớp
+No-connect	Không nối
+No-connect flag not on a pin	Cờ không nối không nằm trên chân
+Noise	Nhiễu
+Noise current	Dòng nhiễu
+Noise voltage	Áp nhiễu
+Normal	Bình thường
+Not run yet. Press Run (F5).	Chưa chạy. Nhấn Chạy (F5).
+Note	Ghi chú
+Nothing to plot: every signal is hidden.	Không có gì để vẽ: mọi tín hiệu đều bị ẩn.
+Nothing to redo.	Không có gì để làm lại.
+Nothing to undo.	Không có gì để hoàn tác.
+Notices	Thông báo
+Of references, values and net names	Của ký hiệu tham chiếu, giá trị và tên net
+Of the curves of voltages and currents	Của các đường cong điện áp và dòng điện
+Of the wires and of the symbols	Của dây dẫn và ký hiệu
+Off, Circuito starts with a new circuit	Khi tắt, Circuito khởi động với một mạch mới
+Only drawn circuits can be saved here.	Chỉ mạch đã vẽ mới lưu được ở đây.
+Op-amp	Bộ khuếch đại thuật toán
+Op-amp with supply pins	Bộ khuếch đại thuật toán có chân nguồn
+Open	Mở
+Open a SPICE deck	Mở một tệp SPICE
+Open a board to export its manufacturing files.	Mở một bảng mạch để xuất tệp chế tạo của nó.
+Open a circuit	Mở một mạch
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Mở và kiểm tra sơ đồ, rồi mô phỏng: điểm làm việc, xoay chiều, quá độ và quét một chiều.
+Open on Home	Mở ở Màn hình chính
+Open the results when an analysis runs	Hiện kết quả khi một phân tích chạy
+Open…	Mở…
+Operating point	Điểm làm việc
+Operating point and sweep	Điểm làm việc và quét
+Outside the board	Ngoài bảng mạch
+P-channel MOSFET	MOSFET kênh P
+PCB layout	Bố trí bảng mạch
+PNP transistor	Transistor PNP
+Package	Đóng gói
+Pad	Pad
+Pad in a keep-out	Pad trong vùng cấm
+Pad nets	Net của pad
+Pad ring too thin	Vòng pad quá mỏng
+Pad to pad	Pad đến pad
+Pad to via	Pad đến via
+Pad too close to a via	Pad quá gần via
+Pad {}	Pad {}
+Pads	Các pad
+Pads too close	Các pad quá gần nhau
+Panels	Bảng
+Paper	Giấy
+Part left out of the netlist	Linh kiện bị bỏ khỏi danh sách net
+Part of Nodalia · Engineering	Một phần của Nodalia · Kỹ thuật
+Part without a value	Linh kiện không có giá trị
+Parts	Linh kiện
+Parts and sheets	Linh kiện và trang
+Parts and tracks	Linh kiện và đường mạch
+Passive	Thụ động
+Paste	Dán
+Phase	Pha
+Pick a footprint to turn first.	Chọn một dấu chân để xoay trước.
+Pick something to delete first.	Chọn thứ gì đó để xóa trước.
+Pictures of the recent files	Ảnh của các tệp gần đây
+Pin `{}` of {} is given twice	Chân `{}` của {} được nêu hai lần
+Pin connected to nothing	Chân không nối với gì
+Pin header 1x2 (2.54 mm)	Đầu cắm 1x2 (2,54 mm)
+Pin header 1x4 (2.54 mm)	Đầu cắm 1x4 (2,54 mm)
+Pin marked no-connect is connected	Chân được đánh dấu không nối lại đang được nối
+Pin types that conflict	Các loại chân xung đột
+Pins	Chân
+Place	Đặt
+Place a footprint	Đặt một dấu chân
+Place a ground or supply	Đặt đất hoặc nguồn
+Place a net label	Đặt một nhãn net
+Place a no-connect flag	Đặt cờ không nối
+Plots	Đồ thị
+Plots and checks	Biểu đồ và kiểm tra
+Polarised capacitor	Tụ điện phân cực
+Pole {}	Cực {}
+Poles and zeros	Cực và không điểm
+Position	Vị trí
+Potentiometer	Biến trở
+Pour in a keep-out	Vùng đổ trong vùng cấm
+Pour not filled	Vùng đổ chưa được lấp đầy
+Pour to copper	Đổ đến đồng
+Pours	Các vùng đổ
+Pours are refilled once the board has been edited, never when it opens	Vùng đổ được đổ lại sau khi bảng mạch được sửa, không bao giờ khi mở
+Pours filled.	Đã đổ đầy các vùng đổ.
+Power and ground	Nguồn và đất
+Power input nothing drives	Đầu vào nguồn không có gì điều khiển
+Power port	Cổng nguồn
+Power port touches nothing	Cổng nguồn không chạm vào gì
+Preferences	Tùy chọn
+Previous	Trước
+Previous circuit	Mạch trước
+Previous finding	Phát hiện trước
+Program	Chương trình
+Properties	Thuộc tính
+Purple	Tím
+Push aside	Đẩy sang một bên
+Quit	Thoát
+Quit with unsaved changes?	Thoát khi còn thay đổi chưa lưu?
+Quit without saving	Thoát mà không lưu
+RC filter, AC and transient	Bộ lọc RC, xoay chiều và quá độ
+RC low-pass filter	Bộ lọc thông thấp RC
+Reaches	Đạt tới
+Read and run a netlist	Đọc và chạy một danh sách net
+Read what is open	Đọc những gì đang mở
+Reading…	Đang đọc…
+Ready	Sẵn sàng
+Realistic	Thực tế
+Recent	Gần đây
+Recent files	Tệp gần đây
+Recent files kept	Số tệp gần đây được giữ
+Rectangle	Hình chữ nhật
+Red	Đỏ
+Redo	Làm lại
+Reference	Tham chiếu
+Reference used twice	Tham chiếu được dùng hai lần
+References	Ký hiệu tham chiếu
+Reload	Tải lại
+Reload from disk	Tải lại từ đĩa
+Reloaded {}	Đã tải lại {}
+Remove	Gỡ bỏ
+Remove a variant	Xóa một biến thể
+Remove this variant	Xóa biến thể này
+Report a problem	Báo cáo sự cố
+Report acute angles	Báo góc nhọn
+Report dangling tracks	Báo đường dẫn treo
+Required	Bắt buộc
+Resistor	Điện trở
+Resistor 0402	Điện trở 0402
+Resistor 0603	Điện trở 0603
+Resistor 0805	Điện trở 0805
+Resistor 1206	Điện trở 1206
+Resistor divider	Bộ chia áp
+Resistors	Điện trở
+Restore	Khôi phục
+Result ready	Kết quả đã sẵn sàng
+Results	Kết quả
+Rotate	Xoay
+Rotate the other way	Xoay theo chiều ngược lại
+Rotation	Xoay
+Route	Đi dây
+Route on	Đi dây đang bật
+Route round obstacles	Đi dây vòng qua vật cản
+Route the board	Đi dây bo mạch
+Route tracks	Đi đường dẫn
+Routing	Đi dây
+Rule	Đường kẻ
+Rules	Các quy tắc
+Rules check	Kiểm tra quy tắc
+Rules check passed	Kiểm tra quy tắc đã đạt
+Rules switched off	Quy tắc đã tắt
+Run	Chạy
+Run all	Chạy tất cả
+Run every analysis	Chạy mọi phân tích
+Run the analyses when a circuit opens or changes	Chạy các phân tích khi mạch được mở hoặc thay đổi
+Run the analysis	Chạy phân tích
+SPICE deck	Tệp SPICE
+Sample board	Bảng mạch mẫu
+Sample deck	Tệp SPICE mẫu
+Save	Lưu
+Save as…	Lưu thành…
+Save the board	Lưu bảng mạch
+Save the changes to {}?	Lưu các thay đổi trong {}?
+Save the circuit	Lưu mạch
+Saved {}	Đã lưu {}
+Saved {}; {} things KiCad's format cannot hold were left out	Đã lưu {}; {} mục mà định dạng KiCad không thể chứa đã bị bỏ qua
+Scales text and controls of the whole window	Thu phóng chữ và các điều khiển của toàn bộ cửa sổ
+Schematic	Sơ đồ nguyên lý
+Search commands	Tìm kiếm lệnh
+Search commands…	Tìm lệnh…
+Search parts	Tìm linh kiện
+Search settings	Tìm cài đặt
+Select	Chọn
+Select all	Chọn tất cả
+Select and move	Chọn và di chuyển
+Select one thing on the drawing first	Trước hết chọn một đối tượng trên bản vẽ
+Selection	Vùng chọn
+Semiconductors	Bán dẫn
+Sensitivity	Độ nhạy
+Series RLC resonator	Bộ cộng hưởng RLC nối tiếp
+Several sheets cannot be written as code; save as .circuito.	Nhiều trang không thể ghi thành mã; hãy lưu dưới dạng .circuito.
+Severity	Mức độ nghiêm trọng
+Sheet	Trang tính
+Sheets	Các trang
+Short circuit	Ngắn mạch
+Shove	Đẩy
+Show a document	Hiển thị một tài liệu
+Show every layer	Hiện mọi lớp
+Show the AI assistant	Hiển thị trợ lý AI
+Show the code	Hiện mã
+Show the grid	Hiện lưới
+Show the loading banner	Hiển thị biểu ngữ tải
+Show the navigator	Hiện trình điều hướng
+Show the netlist	Hiện danh sách net
+Show the properties	Hiện thuộc tính
+Show the results panel	Hiện bảng kết quả
+Show the rules check	Hiện kiểm tra quy tắc
+Show the schematic	Hiện sơ đồ nguyên lý
+Show the simulation	Hiện mô phỏng
+Shows the Results panel as soon as you start an analysis	Hiện bảng kết quả ngay khi bắt đầu một phân tích
+Side	Mặt bên
+Signals	Tín hiệu
+Silkscreen and mask	Lụa in và mặt nạ
+Silkscreen over a pad	Lụa in đè lên pad
+Silkscreen to pad	Lụa in đến pad
+Silkscreen too thin	Lụa in quá mỏng
+Simulate the circuit and measure it	Mô phỏng mạch và đo nó
+Simulate the controller program	Mô phỏng chương trình bộ điều khiển
+Simulating…	Đang mô phỏng…
+Simulation	Mô phỏng
+Simulation failed	Mô phỏng thất bại
+Size	Kích thước
+Small	Nhỏ
+Snap grid	Bắt vào lưới
+Solder jumper, bridged	Cầu hàn, đã nối
+Solder mask	Lớp mặt nạ hàn
+Solved in {} · {} · Newton iterations: {}	Đã giải trong {} · {} · lần lặp Newton: {}
+Source code	Mã nguồn
+Sources	Nguồn
+Standard	Chuẩn
+Start	Bắt đầu
+Start a track first; a via joins its two layers.	Hãy bắt đầu một đường dẫn trước; một via nối hai lớp của nó.
+Start a track on a pad, a via or a track.	Bắt đầu một đường dẫn trên một pad, một via hoặc một đường dẫn.
+Starting…	Đang khởi động…
+Startup	Khởi động
+Still	Tĩnh
+Still finding the way; click again in a moment.	Vẫn đang tìm đường; hãy nhấp lại sau một lát.
+Still turns off animations and the scroll bounce	Tĩnh tắt hoạt ảnh và hiệu ứng nảy khi cuộn
+Stop	Dừng
+Stop the simulation	Dừng mô phỏng
+Stopped before it finished.	Đã dừng trước khi hoàn tất.
+Straight	Thẳng (không liên kết alpha)
+Straight there	Thẳng tới đó
+Stronger borders and text for low vision	Viền và chữ đậm hơn cho người thị lực kém
+Suggested fixes	Gợi ý sửa lỗi
+Switch	Chuyển
+Symbol not in the library	Ký hiệu không có trong thư viện
+Symbols	Ký hiệu
+System	Hệ thống
+Text	Văn bản
+Text beside the sheet	Văn bản bên cạnh trang tính
+Text size	Cỡ chữ
+That copper belongs to another net.	Đồng đó thuộc net khác.
+That is not a valid name	Đó không phải là tên hợp lệ
+That point is off the board.	Điểm đó nằm ngoài bảng mạch.
+The assistant is not available here.	Trợ lý không khả dụng ở đây.
+The assistant that draws, simulates and lays out circuits with you.	Trợ lý vẽ, mô phỏng và bố trí mạch cùng bạn.
+The board changed while its pours were being filled; fill them again.	Bảng mạch đã thay đổi khi các vùng đổ đang được lấp đầy; hãy đổ lại.
+The board has no pours to fill.	Bảng mạch không có vùng đổ nào để lấp đầy.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	Bảng mạch được kiểm tra theo các số này. Chúng được lưu trong tệp của nó; tệp KiCad không chứa chúng.
+The circuit asks for no analysis.	Mạch không yêu cầu phân tích nào.
+The circuit could not be drawn	Không thể vẽ mạch
+The circuit has too many parts	Mạch có quá nhiều linh kiện
+The circuits Circuito remembers.	Các mạch mà Circuito ghi nhớ.
+The colour of a board in the realistic look	Màu của bo mạch trong kiểu hiển thị thực tế
+The colours, the size and the movement of the whole window.	Màu sắc, kích thước và chuyển động của toàn bộ cửa sổ.
+The design rules belong to a board.	Quy tắc thiết kế thuộc về một bảng mạch.
+The design rules check could not run on this board.	Không thể chạy kiểm tra quy tắc thiết kế trên bảng mạch này.
+The desktop's	Của màn hình nền
+The dot where wires are joined	Chấm nơi các dây được nối với nhau
+The grid behind the drawing and what the wheel does. For schematics and boards.	Lưới phía sau bản vẽ và thao tác của con lăn. Dành cho sơ đồ và bo mạch.
+The language of menus, messages and findings.	Ngôn ngữ của menu, thông báo và phát hiện.
+The language of the interface	Ngôn ngữ của giao diện
+The netlist is longer; only the start is shown.	Danh sách net dài hơn; chỉ hiện phần đầu.
+The pours were already filled.	Các vùng đổ đã được lấp đầy trước đó.
+The rules check reads schematics. A SPICE deck has no drawing to check.	Kiểm tra quy tắc đọc sơ đồ nguyên lý. Tệp SPICE không có bản vẽ để kiểm tra.
+The shortest way	Đường ngắn nhất
+The simulation engine stopped	Bộ mô phỏng đã dừng
+The simulation engine stopped. Restart Circuito.	Bộ mô phỏng đã dừng. Hãy khởi động lại Circuito.
+The simulation failed: {}	Mô phỏng thất bại: {}
+The standard their symbol follows. The file does not change	Tiêu chuẩn mà ký hiệu của chúng tuân theo. Tệp không thay đổi.
+The text is too long	Văn bản quá dài
+Theme	Giao diện
+There are more findings than are listed here.	Có nhiều phát hiện hơn số được liệt kê ở đây.
+There are too many variants	Có quá nhiều biến thể
+There is already a part called `{}`	Đã có linh kiện tên `{}`
+There is no circuit to simulate.	Không có mạch nào để mô phỏng.
+There is no drawing to save.	Không có bản vẽ nào để lưu.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Không có loại mô hình `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Mạch này không có danh sách net.
+There is no part kind `{}`	Không có loại linh kiện `{}`
+These circuits have changes that are not saved: {}	Các mạch này có thay đổi chưa lưu: {}
+This board has nothing to draw yet.	Bảng mạch này chưa có gì để vẽ.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Mạch này không yêu cầu phân tích nào (.op, .dc, .ac hoặc .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Mạch này không yêu cầu phân tích nào. Thêm một dòng .op, .dc, .ac hoặc .tran.
+This circuit cannot be simulated: {}	Không thể mô phỏng mạch này: {}
+This circuit is not a file, so there is nothing to reload.	Đây không phải là tệp nên không có gì để tải lại.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Bản vẽ này có ký hiệu từ chương trình khác, mà mã chưa mô tả được. Hãy sửa nó trên vùng vẽ.
+This is not a board.	Đây không phải là bảng mạch.
+This loosens the check on this board; the rules are in Edit, Design rules.	Việc này làm lỏng kiểm tra trên bảng mạch này; các quy tắc nằm trong Sửa, Quy tắc thiết kế.
+This sheet	Trang này
+Title	Tiêu đề
+Too many layers for the process	Quá nhiều lớp cho quy trình
+Top	Trên
+Top adhesive	Keo trên
+Top copper	Đồng trên
+Top courtyards	Sân trên linh kiện
+Top fabrication	Chế tạo trên
+Top paste	Kem hàn trên
+Top silkscreen	Lụa in trên
+Top solder mask	Mặt nạ hàn trên
+Trace weight	Độ rộng đường mạch
+Track	Theo dõi
+Track in a keep-out	Đường dẫn trong vùng cấm
+Track length	Chiều dài đường dẫn
+Track to pad	Đường dẫn đến pad
+Track to track	Đường dẫn đến đường dẫn
+Track to via	Đường dẫn đến via
+Track too close to a pad	Đường dẫn quá gần pad
+Track too close to a via	Đường dẫn quá gần via
+Track too narrow	Đường dẫn quá hẹp
+Tracks	Các đường dẫn
+Tracks go with the elbow again.	Đường dẫn lại đi theo khuỷu.
+Tracks now go round the copper in the way.	Đường dẫn giờ đi vòng qua đồng đang chắn.
+Tracks of other nets in the way are moved aside when there is no other way.	Đường dẫn của net khác đang chắn được dời sang một bên khi không còn đường nào khác.
+Tracks of other nets stay where they are.	Đường dẫn của net khác giữ nguyên vị trí.
+Tracks too close	Các đường dẫn quá gần nhau
+Transfer function	Hàm truyền
+Transformer	Biến áp
+Transient	Quá độ
+Transistor SOT-23	Transistor SOT-23
+Turn the track's elbow	Xoay khuỷu đường dẫn
+Two outputs drive one net	Hai đầu ra cùng điều khiển một net
+Two power outputs on one net	Hai đầu ra nguồn trên cùng một net
+Type a command	Nhập một lệnh
+Unconnected	Không nối
+Undo	Hoàn tác
+Unknown model	Mô hình không xác định
+Untitled	Chưa đặt tên
+Updates	Cập nhật
+Use the profile's rules	Dùng các quy tắc của hồ sơ
+User layer {}	Lớp người dùng {}
+Value	Giá trị
+Values	Các giá trị
+Variants	Biến thể
+Version {}	Phiên bản {}
+Via	Via
+Via in a keep-out	Via trong vùng cấm
+Via ring too thin	Vòng via quá mỏng
+Via to via	Via đến via
+Via too small	Via quá nhỏ
+Via type the process cannot make	Loại via mà quy trình không thể chế tạo
+Vias	Các via
+Vias and holes	Các via và lỗ
+Vias too close	Các via quá gần nhau
+View	Xem
+Voltage	Điện áp
+Voltage source	Nguồn áp
+Voltage sources in a loop	Nguồn áp trong một vòng
+Voltages	Điện áp
+Walkaround	Đi vòng
+Walkaround at 45 degrees or any angle	Đi vòng theo 45 độ hoặc góc bất kỳ
+Walkaround goes at 0, 45 and 90 degrees.	Đi vòng theo 0, 45 và 90 độ.
+Walkaround now goes at any angle.	Đi vòng giờ theo góc bất kỳ.
+Warning	Cảnh báo
+Website	Trang web
+What Circuito does while it opens.	Circuito làm gì khi đang mở.
+What a new track does with the copper in its way	Đường mạch mới làm gì với đồng nằm trên đường đi của nó
+What is around the drawing when a circuit is open.	Những gì xung quanh bản vẽ khi một mạch đang mở.
+What is selected	Những gì đang được chọn
+What marks each step	Điều gì đánh dấu từng bước
+What turning the wheel away from you does	Xoay con lăn ra xa mình thì làm gì
+When the analyses run and how their plots are drawn.	Khi nào các phân tích chạy và cách vẽ biểu đồ của chúng.
+Where to put the manufacturing files	Đặt các tệp chế tạo ở đâu
+Where tracks, vias and footprints land	Đường mạch, via và dấu chân được đặt ở đâu
+Where two wires cross and are not joined	Chỗ hai dây giao nhau mà không nối với nhau
+White	Trắng
+Widen the track to {} mm	Mở rộng đường dẫn lên {} mm
+Width	Chiều rộng
+Window	Cửa sổ
+Window buttons	Các nút cửa sổ
+Wire	Dây
+Wire touches without a junction	Dây chạm nhau mà không có điểm nối
+Wires	Các dây
+With a hop	Có nhảy cầu
+Write a model as `model NAME KIND param=value ...`	Viết một mô hình dưới dạng `model NAME KIND param=value ...`
+Write it as `{}`	Viết dưới dạng `{}`
+Write the code again from the drawing	Viết lại mã từ bản vẽ
+Write the start and stop program of a motor and test it	Viết chương trình khởi động và dừng của một động cơ và kiểm thử nó
+Yes	Có
+Your changes are lost if you do not save them.	Các thay đổi của bạn sẽ mất nếu bạn không lưu.
+Your own agents over MCP	Các tác tử của riêng bạn qua MCP
+Zener diode	Diode Zener
+Zero {}	Số không {}
+Zigzag	Ziczac
+Zoom direction	Hướng thu phóng
+Zoom in	Phóng to
+Zoom out	Thu nhỏ
+Zoom speed	Tốc độ thu phóng
+Zooms in	Phóng to
+Zooms out	Thu nhỏ
+`{}` is not a number	`{}` không phải là một số
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` không phải là tên linh kiện: bắt đầu bằng một chữ cái, sau đó là chữ, số hoặc _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` không phải là vị trí: viết `@x,y` bằng số nguyên, tùy chọn thêm r90, r180, r270 hoặc mirror
+and {} more	và {} nữa
+and {} more parts	và {} linh kiện nữa
+errors	lỗi
+no thread to read it	không có sợi nào để đọc nó
+notes	ghi chú
+warnings	cảnh báo
+{} changes	{} thay đổi
+{} copper layers · {} footprints	{} lớp đồng · {} dấu chân linh kiện
+{} does not give one net per pin	{} không cho một net cho mỗi chân
+{} errors	{} lỗi
+{} files written to {}	{} tệp đã ghi vào {}
+{} files written to {}; {} notices to read in the board panel	Đã ghi {} tệp vào {}; {} thông báo cần đọc trong bảng bo mạch
+{} footprints	{} dấu chân linh kiện
+{} has no pin or field `{}` (pins: {})	{} không có chân hoặc trường `{}` (các chân: {})
+{} has no value	{} không có giá trị
+{} in the list	{} trong danh sách
+{} is not an analysis	{} không phải là một phân tích
+{} lines	{} dòng
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} cần {} net (chân {}) sau một giá trị tùy chọn, nhưng dòng có {}
+{} on disk; they are made again when needed	{} trên đĩa; chúng được tạo lại khi cần
+{} part	{} linh kiện
+{} parts	{} linh kiện
+{} problems	{} vấn đề
+{} steps	{} bước
+{} things are selected.	{} mục đang được chọn.
+{} to route	{} cần đi dây
+{} warnings	{} cảnh báo
+{} · {} · net {}	{} · {} · net {}
+{}: `{}` is not a valid value ({})	{}: `{}` không phải là giá trị hợp lệ ({})
