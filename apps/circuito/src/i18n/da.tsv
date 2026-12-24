@@ -1,0 +1,726 @@
+(no net)	(intet net)
+A DC sweep needs a voltage source.	En DC-analyse kræver en spændingskilde.
+A SPICE deck has no drawing to edit.	En SPICE-fil har ingen tegning at redigere.
+A coarser grid	Et grovere gitter
+A colour for each	En farve til hver
+A finer grid	Et finere gitter
+A grid behind the schematic and the board	Et gitter bag diagrammet og printpladen
+A name cannot be empty	Et navn kan ikke være tomt
+A parenthesis or quote is not closed	En parentes eller et citationstegn er ikke lukket
+A resonance at 5 kHz	En resonans ved 5 kHz
+A rule that is switched off reports nothing.	En regel, der er slået fra, rapporterer ingenting.
+A variant called {} already exists	En variant ved navn {} findes allerede
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	En variant er en anden udgave af dette kredsløb: den udelader nogle dele eller giver dem andre værdier. Simuleringen, regelkontrollen og netlisten følger den valgte. Vælg en del for at se, hvad en variant gør ved den.
+A wire is one conductor. Its ends join what they touch.	En ledning er én leder. Dens ender forbinder det, de rører.
+AC sweep	AC-analyse
+AI assistant	AI-assistent
+AI provider, model and API key	AI-udbyder, model og API-nøgle
+About Circuito	Om Circuito
+Acute angle	Spidsvinkel
+Add a DC sweep	Tilføj en DC-analyse
+Add a footprint	Tilføj et footprint
+Add a frequency sweep	Tilføj en frekvensanalyse
+Add a transient	Tilføj en transient
+Add a variant	Tilføj en variant
+Add an analysis	Tilføj en analyse
+Add an operating point	Tilføj et arbejdspunkt
+An empty sheet	Et tomt ark
+Analog and switching	Analog og koblende
+Analyses	Analyser
+Analyses run on a worker thread, so the window stays responsive.	Analyser kører på en baggrundstråd, så vinduet forbliver responsivt.
+Animated	Animeret
+Another part is already called {}	En anden del hedder allerede {}
+Any angle	Enhver vinkel
+Appearance	Udseende
+Application	Program
+Apply	Anvend
+Around	Omkring
+Arrange	Arrangér
+As drawn	Som tegnet
+As it is made	Som det er fremstillet
+At 45 degrees	I 45 grader
+Back to circuit	Tilbage til kredsløbet
+Beside each part	Ved siden af hver del
+Black	Sort
+Blue	Blå
+Board	Tavle
+Board colour	Printfarve
+Board edge	Printkant
+Boards open as	Print åbnes som
+Bottom	Bund
+Bottom adhesive	Bundlim
+Bottom copper	Bundkobber
+Bottom courtyards	Bundgårdsområder
+Bottom fabrication	Bundfabrikation
+Bottom paste	Bundpasta
+Bottom silkscreen	Bundsilketryk
+Bottom solder mask	Bundlödemaske
+Cancel	Annullér
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	Kan ikke afgøre, hvilken slags del `{}` er; skriv den som `{}:KIND`, for eksempel `{}:R`
+Capacitor	Kondensator
+Capacitor 0402	Kondensator 0402
+Capacitor 0603	Kondensator 0603
+Capacitor 0805	Kondensator 0805
+Change a variant	Skift en variant
+Change layer with a via	Skift lag med en via
+Change the board	Ændr printet
+Change the circuit	Ændr kredsløbet
+Check for updates when Circuito starts	Søg efter opdateringer når Circuito starter
+Check for updates…	Søg efter opdateringer…
+Check the rules	Kontroller reglerne
+Checking…	Kontrollerer…
+Checks	Kontroller
+Circuit	Kredsløb
+Circuit as code	Kredsløb som kode
+Circuito's banner while the window gets ready	Circuitos banner, mens vinduet gøres klar
+Circuits you open appear here.	Kredsløb du åbner vises her.
+Circuits, boards, KiCad files and SPICE decks	Kredsløb, printplader, KiCad-filer og SPICE-beskrivelser
+Class	Klasse
+Clear	Ryd
+Clearance	Afstand
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Klik på et lag for at vise eller skjule det. Højreklik på et kobberlag for kun at se det.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Klik på en pude, en via eller et spor for at begynde; klik igen for at lægge hvert led, og på kobber på samme net for at afslutte. / drejer albuen, Shift+V skifter lag, Esc slipper.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Klik på en del i tegningen for at redigere den, eller vælg en fra listen til venstre og klik for at placere den.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Klik på kobber for at tænde dets net, eller på et footprint for at vælge det. Træk et footprint for at flytte det, R drejer det, Delete fjerner det. Træk i den tomme plade for at panorere, rul for at zoome.
+Click one to show it or hide it	Klik på en for at vise eller skjule den
+Click to place.	Klik for at placere.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Klik for at sætte footprintet ned; det snapper til gitteret, og næste klik sætter et nyt. Vælg pakken i listen Footprints, forbind dens pads i panelet til højre, Esc stopper.
+Close	Luk
+Close circuit	Luk kredsløb
+Close, minimise and maximise	Luk, minimer og maksimer
+Coarse	Grov
+Code	Kode
+Comments	Kommentarer
+Contrast	Kontrast
+Copper layers	Kobberlag
+Copper pours	Kobberflader
+Copper to board edge	Kobber til printkant
+Copper too close to a pour	Kobber for tæt på en udfyldning
+Copper too close to the edge	Kobber for tæt på kanten
+Copy	Kopiér
+Could not export: {}	Kunne ikke eksportere: {}
+Could not open the file dialog.	Kunne ikke åbne filvælgeren.
+Could not open {}: {}	Kunne ikke åbne {}: {}
+Could not save {}: {}	Kunne ikke gemme {}: {}
+Could not start filling the pours.	Kunne ikke begynde at fylde udfyldningerne.
+Could not start saving.	Kunne ikke begynde at gemme.
+Could not start the export.	Kunne ikke starte eksporten.
+Could not start the search.	Kunne ikke starte søgningen.
+Courtyards must not overlap	Gårdsområder må ikke overlappe
+Courtyards overlap	Gårdsområder overlapper
+Crosses	Krydsninger
+Crossings	Kryds
+Current	Strøm
+Current gain	Strømforstærkning
+Current source	Strømkilde
+Current source with no return path	Strømkilde uden returvej
+Currents	Strømme
+Cut	Klip
+DC point	DC-punkt
+DC sweep	DC-analyse
+Dangling track	Hængende spor
+Dark	Mørk
+Delete	Slet
+Delete the saved pictures	Slet de gemte billeder
+Delete the track	Slet sporet
+Design	Design
+Design a 5 V supply from a 12 V input with a Zener and a transistor	Design en 5 V forsyning fra en 12 V indgang med en zenerdiode og en transistor
+Design rules	Designregler
+Design rules check	Designregelkontrol
+Design rules…	Designregler…
+Diode	Diode
+Discard	Kassér
+Dots	Prikker
+Drag a part from the list on the left, or write the circuit in the code pane.	Træk en del fra listen til venstre, eller skriv kredsløbet i kodepanelet.
+Draw	Tegn
+Draw a 1 kHz low-pass filter with an op-amp and check its response	Tegn et 1 kHz lavpasfilter med en operationsforstærker og kontrollér dets respons
+Draw a circuit	Tegn et kredsløb
+Draw the circuit {}	Tegn kredsløbet {}
+Draw wires	Tegn ledninger
+Draw, check and simulate	Tegn, kontroller og simuler
+Drawings	Tegninger
+Drill	Bore
+Drill drawing	Boretegning
+Drill too small	Boret er for lille
+Duplicate	Dublér
+Edit	Redigér
+Elbow	Albue
+Empties the list; the files stay where they are	Tømmer listen; filerne bliver, hvor de er
+Empty two-layer board	Tom tolagspladen
+Engineering notes 1	Tekniske noter 1
+Engineering notes 2	Tekniske noter 2
+Enlarge the via to {} mm	Forstør viaen til {} mm
+Error	Fejl
+Every sheet	Hvert ark
+Export	Eksportér
+Export manufacturing files…	Eksporter produktionsfiler…
+File	Fil
+Files	Filer
+Fill the pours	Fyld udfyldningerne
+Fill the pours again when the board is edited	Fyld udfyldningerne igen, når printpladen redigeres
+Filter commands…	Filtrer kommandoer…
+Filter footprints	Filtrer footprints
+Filter nets	Filtrer net
+Finding	Fund
+Findings	Fund
+Fine	Fin
+Fit to window	Tilpas til vindue
+Fitted	Tilpasset
+Fix the problems in the code first.	Ret først problemerne i koden.
+Footprint	Footprint
+Footprints	Footprints
+Forget the recent files	Glem de nyeste filer
+Frequency and step	Frekvens og trin
+Frequency sweep	Frekvensanalyse
+Fuse	Sikring
+Gain	Forstærkning
+Go	Gå
+Going on on {}	Fortsætter på {}
+Green	Grøn
+Grid	Gitter
+Grid and zoom	Gitter og zoom
+Grid behind the plots	Gitter bag graferne
+Grid spacing	Gitterafstand
+Grid style	Gitterstil
+Ground	Jord
+Heavy	Kraftig
+Hide the results panel	Skjul resultatpanelet
+High contrast	Høj kontrast
+Hole to hole	Hul til hul
+Holes too close	Huller er for tætte
+Home	Start
+Home shows each schematic or board; made in the background and kept on disk	Start viser hvert diagram eller print; laves i baggrunden og gemmes på disk
+How a board looks and how its tracks are laid. Applies to open boards too.	Hvordan et print ser ud, og hvordan dets spor er lagt. Gælder også for åbne print.
+How a circuit is drawn. The sample above the settings follows them.	Hvordan et kredsløb tegnes. Eksemplet over indstillingerne følger dem.
+How close together its marks are drawn	Hvor tæt dens markeringer tegnes
+How far one step of the wheel goes	Hvor langt et trin på hjulet går
+How many circuits Home and File > Open recent list	Hvor mange kredsløb der er på listen Start og Fil > Åbn seneste
+IC DIP-8 (7.62 mm)	IC DIP-8 (7.62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1.27 mm)
+Icon: original work.	Ikon: originalt værk.
+In step with the drawing	I takt med tegningen
+In this variant	I denne variant
+Inductor	Spole
+Inner copper {}	Indre kobber {}
+Input nothing drives	Input som intet driver
+Interface	Grænseflade
+Interface size	Grænsefladestørrelse
+Invalid value	Ugyldig værdi
+It can still be changed for each board in its Layers panel	Den kan stadig ændres for hvert print i dens panel Lag
+It was changed after the assistant worked on it, so it stays as it is.	Den blev ændret, efter assistenten arbejdede på den, så den bliver, som den er.
+Jumper	Jumper
+Junction joins nothing	Samlepunkt forbinder ingenting
+Junctions	Forbindelsespunkter
+Keyboard shortcuts	Tastaturgenveje
+KiCad board	KiCad-print
+Kind	Type
+LED	LED
+Label	Etiket
+Label on several wires	Etiket på flere ledninger
+Label touches nothing	Etiket rører ingenting
+Labels with the same name on a sheet are one net.	Etiketter med samme navn på et ark er ét net.
+Language	Sprog
+Large	Stor
+Lay the track again round what is in the way	Læg sporet igen rundt om forhindringen
+Layer	Lag
+Layers	Lag
+Layers, nets and findings	Lag, net og fund
+Length	Længde
+Light	Lys
+Light paper in a dark window, or the other way round	Lyst papir i et mørkt vindue, eller omvendt
+Light weight	Let linje
+Light, dark or the desktop's own	Lys, mørk eller skrivebordets eget
+Like the window	Ligesom vinduet
+Limits	Grænser
+Line weight	Linjetykkelse
+Line {}: {}	Linje {}: {}
+Lines	Linjer
+Lines at the marks of both axes	Linjer ved markeringerne på begge akser
+Look	Udseende
+Look at the screen	Se på skærmen
+Look through the parts and footprints	Gennemse dele og fodaftryk
+Looks for a new release in the background	Søger efter en ny udgave i baggrunden
+Lower the rule to {} mm	Sænk reglen til {} mm
+Main menu	Hovedmenu
+Make the board	Lav printet
+Make the board of this circuit with a ground pour and route it	Lav printet til dette kredsløb med en jordflade og før sporene
+Manufacturing	Fremstilling
+Margin	Margen
+Mask bridge too thin	Maskebro for tynd
+Mask sliver	Maskesliver
+Maximize	Maksimér
+Measured	Målt
+Medium	Mellem
+Minimize	Minimér
+Minimum annular ring	Mindste ringbredde
+Minimum drill	Mindste bore
+Minimum mask web	Mindste maskebro
+Minimum silkscreen width	Mindste silketryksbredde
+Minimum track width	Mindste sporbredde
+Minimum via diameter	Mindste viadiameter
+Minimum via drill	Mindste viaboring
+Mirror	Spejl
+Mirror left to right	Spejl venstre mod højre
+Mirror top to bottom	Spejl top mod bund
+Model	Model
+Modules	Moduler
+Mouse wheel	Musehjul
+Move tracks in the way aside	Flyt spor i vejen til side
+Movement	Bevægelse
+Moves other tracks	Flytter andre spor
+N-channel MOSFET	N-kanal MOSFET
+NPN transistor	NPN-transistor
+Name	Navn
+Navigator	Navigator
+Net	Net
+Net label	Netetiket
+Net tie	Netforbindelse
+Net tie, two pads	Netforbindelse, to pads
+Net with a single pin	Net med ét ben
+Net with two names	Net med to navne
+Net {}	Net {}
+Netlist	Netliste
+Nets	Net
+New board	Ny print
+New circuit	Nyt kredsløb
+New net	Nyt net
+New variant name	Nyt variantnavn
+New versions of Circuito.	Nye versioner af Circuito.
+Next	Næste
+Next circuit	Næste kredsløb
+Next finding	Næste fund
+No	Nej
+No DC path to ground	Ingen DC-vej til jord
+No board outline	Ingen printkontur
+No circuit	Intet kredsløb
+No circuit is open.	Intet kredsløb er åbent.
+No command matches.	Ingen kommando matcher.
+No findings. The design rules check passed.	Ingen fund. Designregelkontrollen bestod.
+No findings. The rules check passed.	Ingen fund. Regelkontrollen bestod.
+No footprint matches.	Intet footprint passer.
+No ground reference	Ingen jordreference
+No net matches.	Intet net passer.
+No part matches.	Ingen del passer.
+No poles or zeros.	Ingen poler eller nulpunkter.
+No setting matches	Ingen indstilling passer
+No-connect	Ingen forbindelse
+No-connect flag not on a pin	Flag for ingen forbindelse er ikke på et ben
+Noise	Støj
+Noise current	Støjstrøm
+Noise voltage	Støjspænding
+Normal	Normal
+Not run yet. Press Run (F5).	Ikke kørt endnu. Tryk på Kør (F5).
+Note	Note
+Nothing to plot: every signal is hidden.	Intet at plotte: alle signaler er skjult.
+Nothing to redo.	Intet at gøre om.
+Nothing to undo.	Intet at fortryde.
+Notices	Meddelelser
+Of references, values and net names	Af referencer, værdier og netnavne
+Of the curves of voltages and currents	Af kurverne for spændinger og strømme
+Of the wires and of the symbols	Af ledningerne og symbolerne
+Off, Circuito starts with a new circuit	Fra: Circuito starter med et nyt kredsløb
+Only drawn circuits can be saved here.	Kun tegnede kredsløb kan gemmes her.
+Op-amp	Operationsforstærker
+Op-amp with supply pins	Operationsforstærker med forsyningsben
+Open	Åbn
+Open a SPICE deck	Åbn en SPICE-fil
+Open a board to export its manufacturing files.	Åbn en print for at eksportere dens produktionsfiler.
+Open a circuit	Åbn et kredsløb
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Åbn og kontroller diagrammer, og simuler dem derefter: arbejdspunkt, vekselstrøm, transient og DC-sweep.
+Open on Home	Åbn på Start
+Open the results when an analysis runs	Åbn resultaterne når en analyse kører
+Open…	Åbn…
+Operating point	Arbejdspunkt
+Operating point and sweep	Arbejdspunkt og sweep
+Outside the board	Uden for printet
+P-channel MOSFET	P-kanal MOSFET
+PCB layout	Printlayout
+PNP transistor	PNP-transistor
+Package	Pakke
+Pad	Pad
+Pad in a keep-out	Pad i et forbudsområde
+Pad nets	Pad-net
+Pad ring too thin	Padring for tynd
+Pad to pad	Pad til pad
+Pad to via	Pad til via
+Pad too close to a via	Pad for tæt på en via
+Pad {}	Pad {}
+Pads	Pads
+Pads too close	Pads for tætte
+Panels	Paneler
+Paper	Papir
+Part left out of the netlist	Del udeladt af netlisten
+Part of Nodalia · Engineering	Del af Nodalia · Engineering
+Part without a value	Del uden værdi
+Parts	Dele
+Parts and sheets	Dele og ark
+Parts and tracks	Dele og spor
+Passive	Passiv
+Paste	Indsæt
+Phase	Fase
+Pick a footprint to turn first.	Vælg først et footprint at dreje.
+Pick something to delete first.	Vælg først noget at slette.
+Pictures of the recent files	Billeder af de nylige filer
+Pin `{}` of {} is given twice	Ben `{}` på {} er angivet to gange
+Pin connected to nothing	Ben forbundet til ingenting
+Pin header 1x2 (2.54 mm)	Stiftlister 1x2 (2.54 mm)
+Pin header 1x4 (2.54 mm)	Stiftlister 1x4 (2.54 mm)
+Pin marked no-connect is connected	Ben markeret som ingen forbindelse er forbundet
+Pin types that conflict	Benatyper, der er i konflikt
+Pins	Ben
+Place	Placér
+Place a footprint	Placer et footprint
+Place a ground or supply	Placer en jord eller forsyning
+Place a net label	Placer en netetiket
+Place a no-connect flag	Placer et flag for ingen forbindelse
+Plots	Plots
+Plots and checks	Grafer og kontroller
+Polarised capacitor	Polariseret kondensator
+Pole {}	Pol {}
+Poles and zeros	Poler og nulpunkter
+Position	Placering
+Potentiometer	Potentiometer
+Pour in a keep-out	Udfyldning i et forbudsområde
+Pour not filled	Udfyldning ikke fyldt
+Pour to copper	Udfyldning til kobber
+Pours	Udfyldninger
+Pours are refilled once the board has been edited, never when it opens	Udfyldninger fyldes igen, når printet er redigeret, aldrig når det åbnes
+Pours filled.	Udfyldninger fyldt.
+Power and ground	Forsyning og jord
+Power input nothing drives	Forsyningsindgang som intet driver
+Power port	Forsyningsport
+Power port touches nothing	Forsyningsport rører ingenting
+Preferences	Indstillinger
+Previous	Forrige
+Previous circuit	Forrige kredsløb
+Previous finding	Forrige fund
+Program	Program
+Properties	Egenskaber
+Purple	Lilla
+Push aside	Skub til siden
+Quit	Afslut
+Quit with unsaved changes?	Afslut med ikke-gemte ændringer?
+Quit without saving	Afslut uden at gemme
+RC filter, AC and transient	RC-filter, vekselstrøm og transient
+RC low-pass filter	RC-lavpasfilter
+Reaches	Når
+Read and run a netlist	Læs og kør en netliste
+Read what is open	Læs det, der er åbent
+Reading…	Læser…
+Ready	Klar
+Realistic	Realistisk
+Recent	Seneste
+Recent files	Seneste filer
+Recent files kept	Antal seneste filer der gemmes
+Rectangle	Rektangel
+Red	Rød
+Redo	Gentag
+Reference	Reference
+Reference used twice	Reference brugt to gange
+References	Referencer
+Reload	Genindlæs
+Reload from disk	Genindlæs fra disk
+Reloaded {}	Genindlæst {}
+Remove	Fjern
+Remove a variant	Fjern en variant
+Remove this variant	Fjern denne variant
+Report a problem	Rapportér et problem
+Report acute angles	Rapportér spidsvinkler
+Report dangling tracks	Rapportér hængende spor
+Required	Påkrævet
+Resistor	Modstand
+Resistor 0402	Modstand 0402
+Resistor 0603	Modstand 0603
+Resistor 0805	Modstand 0805
+Resistor 1206	Modstand 1206
+Resistor divider	Spændingsdeler
+Resistors	Modstande
+Restore	Gendan
+Result ready	Resultat klar
+Results	Resultater
+Rotate	Rotér
+Rotate the other way	Drej den anden vej
+Rotation	Rotation
+Route	Rut
+Route on	Rut på
+Route round obstacles	Rut uden om forhindringer
+Route the board	Før printet
+Route tracks	Rut spor
+Routing	Routing
+Rule	Linje
+Rules	Regler
+Rules check	Regelkontrol
+Rules check passed	Regelkontrol bestået
+Rules switched off	Regler slået fra
+Run	Kør
+Run all	Kør alle
+Run every analysis	Kør alle analyser
+Run the analyses when a circuit opens or changes	Kør analyserne når et kredsløb åbnes eller ændres
+Run the analysis	Kør analysen
+SPICE deck	SPICE-fil
+Sample board	Eksempelprint
+Sample deck	Eksempelfil
+Save	Gem
+Save as…	Gem som…
+Save the board	Gem printet
+Save the changes to {}?	Gem ændringerne i {}?
+Save the circuit	Gem kredsløbet
+Saved {}	Gemt {}
+Saved {}; {} things KiCad's format cannot hold were left out	Gemt {}; {} ting, som KiCad-formatet ikke kan rumme, blev udeladt
+Scales text and controls of the whole window	Skalerer tekst og kontroller i hele vinduet
+Schematic	Diagram
+Search commands	Søg i kommandoer
+Search commands…	Søg i kommandoer…
+Search parts	Søg i dele
+Search settings	Søg i indstillinger
+Select	Vælg
+Select all	Markér alt
+Select and move	Markér og flyt
+Select one thing on the drawing first	Markér først ét element i tegningen
+Selection	Markering
+Semiconductors	Halvledere
+Sensitivity	Følsomhed
+Series RLC resonator	Seriel RLC-resonator
+Several sheets cannot be written as code; save as .circuito.	Flere ark kan ikke skrives som kode; gem som .circuito.
+Severity	Alvorlighed
+Sheet	Ark
+Sheets	Ark
+Short circuit	Kortslutning
+Shove	Skub
+Show a document	Vis et dokument
+Show every layer	Vis alle lag
+Show the AI assistant	Vis AI-assistenten
+Show the code	Vis koden
+Show the grid	Vis gitteret
+Show the loading banner	Vis opstartsbanneret
+Show the navigator	Vis navigatoren
+Show the netlist	Vis netlisten
+Show the properties	Vis egenskaberne
+Show the results panel	Vis resultatpanelet
+Show the rules check	Vis regelkontrollen
+Show the schematic	Vis diagrammet
+Show the simulation	Vis simuleringen
+Shows the Results panel as soon as you start an analysis	Viser resultatpanelet, så snart du starter en analyse
+Side	Side
+Signals	Signaler
+Silkscreen and mask	Silketryk og maske
+Silkscreen over a pad	Silketryk over en pad
+Silkscreen to pad	Silketryk til pad
+Silkscreen too thin	Silketryk for tyndt
+Simulate the circuit and measure it	Simulér kredsløbet og mål det
+Simulate the controller program	Simulér styreprogrammet
+Simulating…	Simulerer…
+Simulation	Simulering
+Simulation failed	Simuleringen mislykkedes
+Size	Størrelse
+Small	Lille
+Snap grid	Fangegitter
+Solder jumper, bridged	Loddejumper, broet
+Solder mask	Loddemaske
+Solved in {} · {} · Newton iterations: {}	Løst på {} · {} · Newton-iterationer: {}
+Source code	Kildekode
+Sources	Kilder
+Standard	Standard
+Start	Start
+Start a track first; a via joins its two layers.	Start et spor først; en via forbinder dens to lag.
+Start a track on a pad, a via or a track.	Start et spor på en pad, en via eller et spor.
+Starting…	Starter…
+Startup	Opstart
+Still	Stille
+Still finding the way; click again in a moment.	Finder stadig vej; klik igen om et øjeblik.
+Still turns off animations and the scroll bounce	Stille slår animationer og rulleefterspilning fra
+Stop	Stop
+Stop the simulation	Stop simuleringen
+Stopped before it finished.	Stoppet før den var færdig.
+Straight	Lige
+Straight there	Lige derhen
+Stronger borders and text for low vision	Stærkere kanter og tekst for svagtseende
+Suggested fixes	Foreslåede rettelser
+Switch	Skift
+Symbol not in the library	Symbol ikke i biblioteket
+Symbols	Symboler
+System	System
+Text	Tekst
+Text beside the sheet	Tekst ved siden af arket
+Text size	Tekststørrelse
+That copper belongs to another net.	Det kobber hører til et andet net.
+That is not a valid name	Det er ikke et gyldigt navn
+That point is off the board.	Det punkt er uden for printet.
+The assistant is not available here.	Assistenten er ikke tilgængelig her.
+The assistant that draws, simulates and lays out circuits with you.	Assistenten, der tegner, simulerer og layouter kredsløb sammen med dig.
+The board changed while its pours were being filled; fill them again.	Printet ændrede sig, mens dets udfyldninger blev fyldt; fyld dem igen.
+The board has no pours to fill.	Printet har ingen udfyldninger at fylde.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	Printet kontrolleres mod disse tal. De gemmes i dets fil; KiCad-filer indeholder dem ikke.
+The circuit asks for no analysis.	Kredsløbet kræver ingen analyse.
+The circuit could not be drawn	Kredsløbet kunne ikke tegnes
+The circuit has too many parts	Kredsløbet har for mange dele
+The circuits Circuito remembers.	De kredsløb, Circuito husker.
+The colour of a board in the realistic look	Farven på et print i det realistiske udseende
+The colours, the size and the movement of the whole window.	Farverne, størrelsen og bevægelsen i hele vinduet.
+The design rules belong to a board.	Designreglerne hører til et print.
+The design rules check could not run on this board.	Designregelkontrollen kunne ikke køre på dette print.
+The desktop's	Skrivebordets
+The dot where wires are joined	Prikken hvor ledninger forbindes
+The grid behind the drawing and what the wheel does. For schematics and boards.	Gitteret bag tegningen og hvad hjulet gør. Til diagrammer og print.
+The language of menus, messages and findings.	Sproget for menuer, meddelelser og fund.
+The language of the interface	Sprog i grænsefladen
+The netlist is longer; only the start is shown.	Netlisten er længere; kun starten vises.
+The pours were already filled.	Udfyldningerne var allerede fyldt.
+The rules check reads schematics. A SPICE deck has no drawing to check.	Regelkontrollen læser diagrammer. En SPICE-fil har ingen tegning at kontrollere.
+The shortest way	Den korteste vej
+The simulation engine stopped	Simuleringsmotoren stoppede
+The simulation engine stopped. Restart Circuito.	Simuleringsmotoren stoppede. Genstart Circuito.
+The simulation failed: {}	Simuleringen mislykkedes: {}
+The standard their symbol follows. The file does not change	Standarden deres symbol følger. Filen ændres ikke
+The text is too long	Teksten er for lang
+Theme	Tema
+There are more findings than are listed here.	Der er flere fund, end der er vist her.
+There are too many variants	Der er for mange varianter
+There is already a part called `{}`	Der findes allerede en del med navnet `{}`
+There is no circuit to simulate.	Der er intet kredsløb at simulere.
+There is no drawing to save.	Der er ingen tegning at gemme.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Der findes ingen modeltype `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Der er ingen netliste for dette kredsløb.
+There is no part kind `{}`	Der findes ingen delttype `{}`
+These circuits have changes that are not saved: {}	Disse kredsløb har ikke-gemte ændringer: {}
+This board has nothing to draw yet.	Dette print har endnu intet at tegne.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Dette kredsløb kræver ingen analyse (.op, .dc, .ac eller .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Dette kredsløb kræver ingen analyse. Tilføj en linje med .op, .dc, .ac eller .tran.
+This circuit cannot be simulated: {}	Dette kredsløb kan ikke simuleres: {}
+This circuit is not a file, so there is nothing to reload.	Dette kredsløb er ikke en fil, så der er intet at genindlæse.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Denne tegning har symboler fra et andet program, som koden endnu ikke kan beskrive. Rediger den på lærredet.
+This is not a board.	Dette er ikke et print.
+This loosens the check on this board; the rules are in Edit, Design rules.	Dette slækker kontrollen på dette print; reglerne findes under Rediger, Designregler.
+This sheet	Dette ark
+Title	Titel
+Too many layers for the process	For mange lag til processen
+Top	Top
+Top adhesive	Øvre klæbemiddel
+Top copper	Øvre kobber
+Top courtyards	Øvre gårdsområder
+Top fabrication	Øvre fabrikation
+Top paste	Øvre pasta
+Top silkscreen	Øvre silketryk
+Top solder mask	Øvre loddemaske
+Trace weight	Sporbredde
+Track	Spor
+Track in a keep-out	Spor i et forbudsområde
+Track length	Sporlængde
+Track to pad	Spor til pad
+Track to track	Spor til spor
+Track to via	Spor til via
+Track too close to a pad	Spor for tæt på en pad
+Track too close to a via	Spor for tæt på en via
+Track too narrow	Spor for smalt
+Tracks	Spor
+Tracks go with the elbow again.	Spor følger albuen igen.
+Tracks now go round the copper in the way.	Spor går nu uden om kobberet i vejen.
+Tracks of other nets in the way are moved aside when there is no other way.	Spor fra andre net i vejen flyttes til side, når der ikke er nogen anden vej.
+Tracks of other nets stay where they are.	Spor fra andre net bliver, hvor de er.
+Tracks too close	Spor for tætte
+Transfer function	Overføringsfunktion
+Transformer	Transformer
+Transient	Transient
+Transistor SOT-23	Transistor SOT-23
+Turn the track's elbow	Drej sporets albue
+Two outputs drive one net	To udgange driver ét net
+Two power outputs on one net	To strømudgange på samme net
+Type a command	Skriv en kommando
+Unconnected	Ikke forbundet
+Undo	Fortryd
+Unknown model	Ukendt model
+Untitled	Unavngivet
+Updates	Opdateringer
+Use the profile's rules	Brug profilens regler
+User layer {}	Brugerlag {}
+Value	Værdi
+Values	Værdier
+Variants	Varianter
+Version {}	Version {}
+Via	Via
+Via in a keep-out	Via i et forbudsområde
+Via ring too thin	Viaring for tynd
+Via to via	Via til via
+Via too small	Via for lille
+Via type the process cannot make	Viatype som processen ikke kan lave
+Vias	Vias
+Vias and holes	Vias og huller
+Vias too close	Vias for tætte
+View	Visning
+Voltage	Spænding
+Voltage source	Spændingskilde
+Voltage sources in a loop	Spændingskilder i en sløjfe
+Voltages	Spændinger
+Walkaround	Omgåelse
+Walkaround at 45 degrees or any angle	Omgåelse i 45 grader eller i vilkårlig vinkel
+Walkaround goes at 0, 45 and 90 degrees.	Omgåelse går i 0, 45 og 90 grader.
+Walkaround now goes at any angle.	Omgåelse går nu i vilkårlige vinkler.
+Warning	Advarsel
+Website	Websted
+What Circuito does while it opens.	Hvad Circuito gør, mens det åbner.
+What a new track does with the copper in its way	Hvad et nyt spor gør med kobberet i vejen
+What is around the drawing when a circuit is open.	Hvad der er rundt om tegningen, når et kredsløb er åbent.
+What is selected	Hvad der er markeret
+What marks each step	Hvad der markerer hvert trin
+What turning the wheel away from you does	Hvad det gør at dreje hjulet væk fra dig
+When the analyses run and how their plots are drawn.	Hvornår analyserne kører, og hvordan deres grafer tegnes.
+Where to put the manufacturing files	Hvor produktionsfilerne skal placeres
+Where tracks, vias and footprints land	Hvor spor, vias og fodaftryk lander
+Where two wires cross and are not joined	Hvor to ledninger krydser og ikke er forbundet
+White	Hvid
+Widen the track to {} mm	Gør sporet bredere til {} mm
+Width	Bredde
+Window	Vindue
+Window buttons	Vinduesknapper
+Wire	Ledning
+Wire touches without a junction	Ledning rører uden et samlepunkt
+Wires	Ledninger
+With a hop	Med et spring
+Write a model as `model NAME KIND param=value ...`	Skriv en model som `model NAME KIND param=value ...`
+Write it as `{}`	Skriv det som `{}`
+Write the code again from the drawing	Skriv koden igen ud fra tegningen
+Write the start and stop program of a motor and test it	Skriv start- og stopprogrammet for en motor og test det
+Yes	Ja
+Your changes are lost if you do not save them.	Dine ændringer går tabt, hvis du ikke gemmer dem.
+Your own agents over MCP	Dine egne agenter over MCP
+Zener diode	Zener-diode
+Zero {}	Nul {}
+Zigzag	Zigzag
+Zoom direction	Zoomretning
+Zoom in	Zoom ind
+Zoom out	Zoom ud
+Zoom speed	Zoomhastighed
+Zooms in	Zoomer ind
+Zooms out	Zoomer ud
+`{}` is not a number	`{}` er ikke et tal
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` er ikke et delnavn: start med et bogstav, derefter bogstaver, cifre eller _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` er ikke en position: skriv `@x,y` med hele tal, og eventuelt r90, r180, r270 eller mirror
+and {} more	og {} mere
+and {} more parts	og {} flere dele
+errors	fejl
+no thread to read it	ingen tråd at læse den fra
+notes	noter
+warnings	advarsler
+{} changes	{} ændringer
+{} copper layers · {} footprints	{} kobberlag · {} footprints
+{} does not give one net per pin	{} giver ikke ét net pr. ben
+{} errors	{} fejl
+{} files written to {}	{} filer skrevet til {}
+{} files written to {}; {} notices to read in the board panel	{} filer skrevet til {}; {} meddelelser at læse i printpanelet
+{} footprints	{} footprints
+{} has no pin or field `{}` (pins: {})	{} har ingen ben eller felt `{}` (ben: {})
+{} has no value	{} har ingen værdi
+{} in the list	{} på listen
+{} is not an analysis	{} er ikke en analyse
+{} lines	{} linjer
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} kræver {} net (ben {}) efter en valgfri værdi, men linjen har {}
+{} on disk; they are made again when needed	{} på disk; de laves igen, når der er brug for dem
+{} part	{} del
+{} parts	{} dele
+{} problems	{} problemer
+{} steps	{} trin
+{} things are selected.	{} ting er markeret.
+{} to route	{} at rute
+{} warnings	{} advarsler
+{} · {} · net {}	{} · {} · net {}
+{}: `{}` is not a valid value ({})	{}: `{}` er ikke en gyldig værdi ({})

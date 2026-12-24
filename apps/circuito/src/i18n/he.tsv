@@ -1,0 +1,726 @@
+(no net)	(ללא רשת)
+A DC sweep needs a voltage source.	ניתוח זרם ישר דורש מקור מתח.
+A SPICE deck has no drawing to edit.	לקובץ SPICE אין שרטוט לעריכה.
+A coarser grid	רשת גסה יותר
+A colour for each	צבע לכל אחד
+A finer grid	רשת דקה יותר
+A grid behind the schematic and the board	רשת מאחורי התרשים והלוח
+A name cannot be empty	שם לא יכול להיות ריק
+A parenthesis or quote is not closed	סוגריים או מירכאות לא סגורים
+A resonance at 5 kHz	תהודה ב-5 kHz
+A rule that is switched off reports nothing.	כלל שכבוי אינו מדווח על דבר.
+A variant called {} already exists	כבר קיימת וריאנט בשם {}
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	וריאנט הוא גרסה אחרת של מעגל זה: הוא משמיט חלקים או נותן להם ערכים אחרים. הסימולציה, בדיקת הכללים ורשימת הרשת עוקבות אחר הוריאנט שנבחר. בחרו רכיב כדי לציין מה הוריאנט עושה לו.
+A wire is one conductor. Its ends join what they touch.	חוט הוא מוליך יחיד. קצותיו מתחברים למה שהם נוגעים בו.
+AC sweep	ניתוח זרם חילופין
+AI assistant	עוזר בינה מלאכותית
+AI provider, model and API key	ספק בינה מלאכותית, מודל ומפתח API
+About Circuito	אודות Circuito
+Acute angle	זווית חדה
+Add a DC sweep	הוספת ניתוח זרם ישר
+Add a footprint	הוספת footprint
+Add a frequency sweep	הוספת סריקת תדר
+Add a transient	הוספת ניתוח מעברי
+Add a variant	הוספת וריאנט
+Add an analysis	הוספת ניתוח
+Add an operating point	הוספת נקודת עבודה
+An empty sheet	גיליון ריק
+Analog and switching	אנלוגי ומיתוג
+Analyses	ניתוחים
+Analyses run on a worker thread, so the window stays responsive.	הניתוחים רצים בחוט עבודה נפרד, כך שהחלון נשאר מגיב.
+Animated	מונפש
+Another part is already called {}	רכיב אחר כבר נקרא {}
+Any angle	כל זווית
+Appearance	מראה
+Application	יישום
+Apply	החל
+Around	סביב
+Arrange	סידור
+As drawn	כפי שצויר
+As it is made	כפי שהוא מיוצר
+At 45 degrees	בזווית של 45 מעלות
+Back to circuit	חזרה למעגל
+Beside each part	בצד כל רכיב
+Black	שחור
+Blue	כחול
+Board	לוח
+Board colour	צבע הלוח
+Board edge	שפת הלוח
+Boards open as	לוחות נפתחים כ
+Bottom	תחתון
+Bottom adhesive	דבק תחתון
+Bottom copper	נחושת תחתונה
+Bottom courtyards	חצרות תחתונות
+Bottom fabrication	ייצור תחתון
+Bottom paste	משחת הלחמה תחתונה
+Bottom silkscreen	סיתוגרפיה תחתונה
+Bottom solder mask	מסיכת הלחמה תחתונה
+Cancel	ביטול
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	לא ניתן לזהות את סוג הרכיב `{}`; כתבו אותו כ-`{}:KIND`, למשל `{}:R`
+Capacitor	קבל
+Capacitor 0402	קבל 0402
+Capacitor 0603	קבל 0603
+Capacitor 0805	קבל 0805
+Change a variant	שינוי וריאנט
+Change layer with a via	החלפת שכבה עם via
+Change the board	שינוי הלוח
+Change the circuit	שינוי המעגל
+Check for updates when Circuito starts	בדיקת עדכונים כשCircuito מופעל
+Check for updates…	בדוק עדכונים…
+Check the rules	בדיקת הכללים
+Checking…	בודק…
+Checks	בדיקות
+Circuit	מעגל
+Circuit as code	מעגל כקוד
+Circuito's banner while the window gets ready	הבאנר של Circuito בזמן שהחלון מתכונן
+Circuits you open appear here.	מעגלים שתפתחו יופיעו כאן.
+Circuits, boards, KiCad files and SPICE decks	מעגלים, לוחות, קובצי KiCad ותיאורי SPICE
+Class	מחלקה
+Clear	נקה
+Clearance	מרווח
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	לחצו על שכבה כדי להציג או להסתיר אותה. לחיצה ימנית על שכבת נחושת מציגה רק אותה.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	לחצו על פד, via או מסלול כדי להתחיל; לחצו שוב כדי להניח כל קטע, ועל נחושת של אותה רשת כדי לסיים. / מסובב את הברך, Shift+V מחליף שכבה, Esc משחרר.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	לחצו על רכיב בשרטוט כדי לערוך אותו, או בחרו אחד מהרשימה משמאל ולחצו כדי למקם אותו.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	לחצו על נחושת כדי להאיר את הרשת שלה, או על footprint כדי לבחור בו. גררו footprint כדי להזיז אותו, R מסובב אותו, Delete מוחק. גררו את הלוח הריק כדי להזיז את התצוגה, גלילה מקרבת.
+Click one to show it or hide it	לחיצה על אחד מהם מציגה או מסתירה אותו
+Click to place.	לחצו כדי להציב.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	לחצו כדי להניח את ה-footprint; הוא נצמד לרשת, והלחיצה הבאה מניחה עוד אחד. בחרו את המארז ברשימת Footprints, חברו את הפדים שלו בחלונית מימין, Esc עוצר.
+Close	סגור
+Close circuit	סגירת המעגל
+Close, minimise and maximise	סגירה, מזעור והגדלה
+Coarse	גס
+Code	קוד
+Comments	תגובות
+Contrast	ניגודיות
+Copper layers	שכבות נחושת
+Copper pours	מילוי נחושת
+Copper to board edge	נחושת עד שפת הלוח
+Copper too close to a pour	נחושת קרובה מדי למילוי
+Copper too close to the edge	נחושת קרובה מדי לשפה
+Copy	העתק
+Could not export: {}	לא ניתן לייצא: {}
+Could not open the file dialog.	לא ניתן לפתוח את תיבת הקבצים.
+Could not open {}: {}	לא ניתן לפתוח את {}: {}
+Could not save {}: {}	לא ניתן לשמור את {}: {}
+Could not start filling the pours.	לא ניתן להתחיל למלא את המילויים.
+Could not start saving.	לא ניתן להתחיל בשמירה.
+Could not start the export.	לא ניתן להתחיל בייצוא.
+Could not start the search.	לא ניתן להתחיל בחיפוש.
+Courtyards must not overlap	חצרות אסור שיחפפו
+Courtyards overlap	חצרות חופפות
+Crosses	צלבים
+Crossings	חציות
+Current	זרם
+Current gain	הגבר זרם
+Current source	מקור זרם
+Current source with no return path	מקור זרם ללא מסלול חזרה
+Currents	זרמים
+Cut	גזור
+DC point	נקודת זרם ישר
+DC sweep	ניתוח זרם ישר
+Dangling track	מסלול תלוי
+Dark	כהה
+Delete	מחק
+Delete the saved pictures	מחיקת התמונות השמורות
+Delete the track	מחיקת המסלול
+Design	עיצוב
+Design a 5 V supply from a 12 V input with a Zener and a transistor	תכננו ספק מתח של 5 V מכניסה של 12 V עם דיודת זנר וטרנזיסטור
+Design rules	כללי תכנון
+Design rules check	בדיקת כללי תכנון
+Design rules…	כללי תכנון…
+Diode	דיודה
+Discard	בטל
+Dots	נקודות
+Drag a part from the list on the left, or write the circuit in the code pane.	גררו רכיב מהרשימה משמאל, או כתבו את המעגל בחלונית הקוד.
+Draw	ציור
+Draw a 1 kHz low-pass filter with an op-amp and check its response	צייר מסנן מעביר-נמוכים של 1 kHz עם מגבר מבדל ובדוק את התגובה שלו
+Draw a circuit	ציור מעגל
+Draw the circuit {}	ציור המעגל {}
+Draw wires	שרטוט חוטים
+Draw, check and simulate	שרטוט, בדיקה וסימולציה
+Drawings	שרטוטים
+Drill	קידוח
+Drill drawing	שרטוט קידוחים
+Drill too small	הקידוח קטן מדי
+Duplicate	שכפל
+Edit	ערוך
+Elbow	ברך
+Empties the list; the files stay where they are	מרוקן את הרשימה; הקבצים נשארים במקומם
+Empty two-layer board	לוח דו-שכבתי ריק
+Engineering notes 1	הערות הנדסיות 1
+Engineering notes 2	הערות הנדסיות 2
+Enlarge the via to {} mm	הגדלת ה-via ל-{} מ"מ
+Error	שגיאה
+Every sheet	כל גיליון
+Export	ייצוא
+Export manufacturing files…	ייצוא קובצי ייצור…
+File	קובץ
+Files	קבצים
+Fill the pours	מילוי המילויים
+Fill the pours again when the board is edited	מילוי המילויים מחדש כשהלוח נערך
+Filter commands…	סינון פקודות…
+Filter footprints	סינון footprints
+Filter nets	סינון רשתות
+Finding	ממצא
+Findings	ממצאים
+Fine	עדין
+Fit to window	התאמה לחלון
+Fitted	הותאם
+Fix the problems in the code first.	תקנו קודם את הבעיות בקוד.
+Footprint	Footprint
+Footprints	Footprints
+Forget the recent files	שכחת הקבצים האחרונים
+Frequency and step	תדר וצעד
+Frequency sweep	סריקת תדר
+Fuse	נתך
+Gain	הגבר
+Go	קדימה
+Going on on {}	ממשיך ב-{}
+Green	ירוק
+Grid	רשת
+Grid and zoom	רשת והגדלה
+Grid behind the plots	רשת מאחורי הגרפים
+Grid spacing	מרווח רשת
+Grid style	סגנון רשת
+Ground	הארקה
+Heavy	כבד
+Hide the results panel	הסתרת חלונית התוצאות
+High contrast	ניגודיות גבוהה
+Hole to hole	חור לחור
+Holes too close	חורים קרובים מדי
+Home	בית
+Home shows each schematic or board; made in the background and kept on disk	מסך הבית מציג כל סכמה או לוח; הם נוצרים ברקע ונשמרים בדיסק
+How a board looks and how its tracks are laid. Applies to open boards too.	איך נראה לוח ואיך מסלולי הנחושת שלו מנותבים. חל גם על לוחות פתוחים.
+How a circuit is drawn. The sample above the settings follows them.	איך מציירים מעגל. הדוגמה שמעל ההגדרות פועלת לפיהן.
+How close together its marks are drawn	כמה קרובים זה לזה הסימונים שלו
+How far one step of the wheel goes	כמה רחוק זוזה צעד אחד של הגלגלת
+How many circuits Home and File > Open recent list	כמה מעגלים מופיעים ברשימה של בית וקובץ > פתיחה אחרונה
+IC DIP-8 (7.62 mm)	IC DIP-8 (7.62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1.27 mm)
+Icon: original work.	סמל: יצירה מקורית.
+In step with the drawing	בקצב השרטוט
+In this variant	בוריאנט זה
+Inductor	משראה
+Inner copper {}	נחושת פנימית {}
+Input nothing drives	כניסה שאף דבר אינו מניע
+Interface	ממשק
+Interface size	גודל ממשק
+Invalid value	ערך לא תקין
+It can still be changed for each board in its Layers panel	אפשר לשנות זאת לכל לוח בחלונית השכבות שלו
+It was changed after the assistant worked on it, so it stays as it is.	הוא השתנה אחרי שהעוזר עבד עליו, ולכן הוא נשאר כפי שהוא.
+Jumper	גשר קפיצה
+Junction joins nothing	צומת שאינו מחבר דבר
+Junctions	צמתים
+Keyboard shortcuts	קיצורי מקלדת
+KiCad board	לוח KiCad
+Kind	סוג
+LED	LED
+Label	תווית
+Label on several wires	תווית על כמה חוטים
+Label touches nothing	התווית אינה נוגעת בכלום
+Labels with the same name on a sheet are one net.	תוויות בעלות אותו שם בגיליון אחד הן רשת אחת.
+Language	שפה
+Large	גדול
+Lay the track again round what is in the way	הניתוב מחדש של המסלול סביב המכשול
+Layer	שכבה
+Layers	שכבות
+Layers, nets and findings	שכבות, רשתות וממצאים
+Length	אורך
+Light	בהיר
+Light paper in a dark window, or the other way round	נייר בהיר בחלון כהה, או להפך
+Light weight	קו דק
+Light, dark or the desktop's own	בהיר, כהה או כמו שולחן העבודה
+Like the window	כמו החלון
+Limits	גבולות
+Line weight	עובי קו
+Line {}: {}	שורה {}: {}
+Lines	קווים
+Lines at the marks of both axes	קווים בסימוני שני הצירים
+Look	מראה
+Look at the screen	הביטו במסך
+Look through the parts and footprints	עיון ברכיבים ובטביעות הרגל
+Looks for a new release in the background	מחפש גרסה חדשה ברקע
+Lower the rule to {} mm	הורדת הכלל ל-{} מ"מ
+Main menu	תפריט ראשי
+Make the board	יצירת הלוח
+Make the board of this circuit with a ground pour and route it	צרו את לוח המעגל הזה עם מילוי הארקה וטבעו בו מסלולים
+Manufacturing	ייצור
+Margin	שוליים
+Mask bridge too thin	גשר מסיכה דק מדי
+Mask sliver	שבר מסיכה
+Maximize	הגדל
+Measured	נמדד
+Medium	בינוני
+Minimize	מזער
+Minimum annular ring	טבעת אנולרית מינימלית
+Minimum drill	קידוח מינימלי
+Minimum mask web	גשר מסיכה מינימלי
+Minimum silkscreen width	רוחב סיתוגרפיה מינימלי
+Minimum track width	רוחב מסלול מינימלי
+Minimum via diameter	קוטר via מינימלי
+Minimum via drill	קידוח via מינימלי
+Mirror	מראה
+Mirror left to right	שיקוף משמאל לימין
+Mirror top to bottom	שיקוף מלמעלה למטה
+Model	מודל
+Modules	מודולים
+Mouse wheel	גלגלת העכבר
+Move tracks in the way aside	הזזת מסלולים שמפריעים הצידה
+Movement	תנועה
+Moves other tracks	מזיז מסלולים אחרים
+N-channel MOSFET	MOSFET בערוץ N
+NPN transistor	טרנזיסטור NPN
+Name	שם
+Navigator	ניווט
+Net	רשת
+Net label	תווית רשת
+Net tie	קשר רשתות
+Net tie, two pads	קשר רשתות, שני פדים
+Net with a single pin	רשת עם פין בודד
+Net with two names	רשת עם שני שמות
+Net {}	רשת {}
+Netlist	רשימת רשת
+Nets	רשתות
+New board	לוח חדש
+New circuit	מעגל חדש
+New net	רשת חדשה
+New variant name	שם הוריאנט החדש
+New versions of Circuito.	גרסאות חדשות של Circuito.
+Next	הבא
+Next circuit	המעגל הבא
+Next finding	הממצא הבא
+No	לא
+No DC path to ground	אין מסלול DC להארקה
+No board outline	אין קו מתאר ללוח
+No circuit	אין מעגל
+No circuit is open.	אין מעגל פתוח.
+No command matches.	אין פקודה תואמת.
+No findings. The design rules check passed.	אין ממצאים. בדיקת כללי התכנון עברה.
+No findings. The rules check passed.	אין ממצאים. בדיקת הכללים עברה.
+No footprint matches.	אין footprint תואם.
+No ground reference	אין הפניה להארקה
+No net matches.	אין רשת תואמת.
+No part matches.	אין רכיב תואם.
+No poles or zeros.	אין קטבים או אפסים.
+No setting matches	אין הגדרה תואמת
+No-connect	ללא חיבור
+No-connect flag not on a pin	סימון ללא חיבור לא נמצא על פין
+Noise	רעש
+Noise current	זרם רעש
+Noise voltage	מתח רעש
+Normal	רגיל
+Not run yet. Press Run (F5).	עדיין לא הורץ. לחצו על הרצה (F5).
+Note	הערה
+Nothing to plot: every signal is hidden.	אין מה לשרטט: כל האותות מוסתרים.
+Nothing to redo.	אין מה לשחזר.
+Nothing to undo.	אין מה לבטל.
+Notices	הודעות
+Of references, values and net names	של הפניות, ערכים ושמות רשתות
+Of the curves of voltages and currents	של עקומות המתחים והזרמים
+Of the wires and of the symbols	של החוטים והסמלים
+Off, Circuito starts with a new circuit	כבוי, Circuito מתחיל במעגל חדש
+Only drawn circuits can be saved here.	אפשר לשמור כאן רק מעגלים שצוירו.
+Op-amp	מגבר תפעולי
+Op-amp with supply pins	מגבר תפעולי עם פיני הזנה
+Open	פתח
+Open a SPICE deck	פתיחת קובץ SPICE
+Open a board to export its manufacturing files.	פתחו לוח כדי לייצא את קובצי הייצור שלו.
+Open a circuit	פתיחת מעגל
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	פתחו ובדקו סכמות, ואז הריצו עליהן סימולציה: נקודת עבודה, זרם חילופין, מעבר וסריקות DC.
+Open on Home	פתיחה במסך הבית
+Open the results when an analysis runs	פתיחת התוצאות כשניתוח מופעל
+Open…	פתח…
+Operating point	נקודת עבודה
+Operating point and sweep	נקודת עבודה וסריקה
+Outside the board	מחוץ ללוח
+P-channel MOSFET	MOSFET בערוץ P
+PCB layout	פריסת לוח מודפס
+PNP transistor	טרנזיסטור PNP
+Package	אריזה
+Pad	פד
+Pad in a keep-out	פד באזור אסור
+Pad nets	רשתות פדים
+Pad ring too thin	טבעת פד דקה מדי
+Pad to pad	פד לפד
+Pad to via	פד ל-via
+Pad too close to a via	פד קרוב מדי ל-via
+Pad {}	פד {}
+Pads	פדים
+Pads too close	פדים קרובים מדי
+Panels	לוחות
+Paper	נייר
+Part left out of the netlist	רכיב שהושמט מרשימת הרשת
+Part of Nodalia · Engineering	חלק מ-Nodalia · הנדסה
+Part without a value	רכיב ללא ערך
+Parts	רכיבים
+Parts and sheets	רכיבים וגיליונות
+Parts and tracks	רכיבים ומסלולים
+Passive	פסיבי
+Paste	הדבק
+Phase	פאזה
+Pick a footprint to turn first.	בחרו קודם footprint לסיבוב.
+Pick something to delete first.	בחרו קודם משהו למחיקה.
+Pictures of the recent files	תמונות של הקבצים האחרונים
+Pin `{}` of {} is given twice	הפין `{}` של {} מוגדר פעמיים
+Pin connected to nothing	פין מחובר לכלום
+Pin header 1x2 (2.54 mm)	מחבר פינים 1x2 (2.54 mm)
+Pin header 1x4 (2.54 mm)	מחבר פינים 1x4 (2.54 mm)
+Pin marked no-connect is connected	פין שסומן כללא חיבור מחובר
+Pin types that conflict	סוגי פינים בסתירה
+Pins	פינים
+Place	הטמע
+Place a footprint	מיקום footprint
+Place a ground or supply	מיקום הארקה או אספקה
+Place a net label	מיקום תווית רשת
+Place a no-connect flag	מיקום סימון ללא חיבור
+Plots	גרפים
+Plots and checks	גרפים ובדיקות
+Polarised capacitor	קבל מקוטב
+Pole {}	קוטב {}
+Poles and zeros	קטבים ואפסים
+Position	מיקום
+Potentiometer	פוטנציומטר
+Pour in a keep-out	מילוי באזור אסור
+Pour not filled	מילוי לא מולא
+Pour to copper	מילוי אל הנחושת
+Pours	מילויים
+Pours are refilled once the board has been edited, never when it opens	המילויים ממולאים מחדש אחרי עריכת הלוח, ולעולם לא בפתיחתו
+Pours filled.	המילויים מולאו.
+Power and ground	הזנה והארקה
+Power input nothing drives	כניסת הזנה שאף דבר אינו מניע
+Power port	יציאת הזנה
+Power port touches nothing	יציאת ההזנה אינה נוגעת בכלום
+Preferences	העדפות
+Previous	הקודם
+Previous circuit	המעגל הקודם
+Previous finding	הממצא הקודם
+Program	תוכנית
+Properties	מאפיינים
+Purple	סגול
+Push aside	דחיפה הצידה
+Quit	צא
+Quit with unsaved changes?	לצאת עם שינויים שלא נשמרו?
+Quit without saving	יציאה בלי לשמור
+RC filter, AC and transient	מסנן RC, חילופין ומעבר
+RC low-pass filter	מסנן RC מעביר נמוכים
+Reaches	מגיע ל
+Read and run a netlist	קריאה והרצה של רשימת רשת
+Read what is open	קריאת מה שפתוח
+Reading…	קורא…
+Ready	מוכן
+Realistic	ריאליסטי
+Recent	אחרונים
+Recent files	קבצים אחרונים
+Recent files kept	מספר הקבצים האחרונים שנשמרים
+Rectangle	מלבן
+Red	אדום
+Redo	בצע שוב
+Reference	הפניה
+Reference used twice	הפניה בשימוש פעמיים
+References	הפניות
+Reload	טעינה מחדש
+Reload from disk	טעינה מחדש מהדיסק
+Reloaded {}	נטען מחדש: {}
+Remove	הסר
+Remove a variant	הסרת וריאנט
+Remove this variant	הסרת הוריאנט הזה
+Report a problem	דיווח על בעיה
+Report acute angles	דיווח על זוויות חדות
+Report dangling tracks	דיווח על מסלולים תלויים
+Required	נדרש
+Resistor	נגד
+Resistor 0402	נגד 0402
+Resistor 0603	נגד 0603
+Resistor 0805	נגד 0805
+Resistor 1206	נגד 1206
+Resistor divider	מחלק מתח
+Resistors	נגדים
+Restore	שחזר
+Result ready	התוצאה מוכנה
+Results	תוצאות
+Rotate	סיבוב
+Rotate the other way	סיבוב לכיוון השני
+Rotation	סיבוב
+Route	ניתוב
+Route on	ניתוב על
+Route round obstacles	ניתוב מסביב למכשולים
+Route the board	ניתוב הלוח
+Route tracks	ניתוב מסלולים
+Routing	ניתוב
+Rule	קו
+Rules	כללים
+Rules check	בדיקת כללים
+Rules check passed	בדיקת הכללים עברה
+Rules switched off	כללים כבויים
+Run	הפעל
+Run all	הרצת הכול
+Run every analysis	הרצת כל הניתוחים
+Run the analyses when a circuit opens or changes	הרצת הניתוחים כשמעגל נפתח או משתנה
+Run the analysis	הרצת הניתוח
+SPICE deck	קובץ SPICE
+Sample board	לוח לדוגמה
+Sample deck	קובץ לדוגמה
+Save	שמור
+Save as…	שמירה בשם…
+Save the board	שמירת הלוח
+Save the changes to {}?	לשמור את השינויים ב-{}?
+Save the circuit	שמירת המעגל
+Saved {}	נשמר {}
+Saved {}; {} things KiCad's format cannot hold were left out	נשמר: {}; {} דברים שאינם נכנסים לפורמט של KiCad הושמטו
+Scales text and controls of the whole window	משנה את הגודל של הטקסט ושל הפקדים בכל החלון
+Schematic	סכמה
+Search commands	חפש פקודות
+Search commands…	חיפוש פקודות…
+Search parts	חיפוש רכיבים
+Search settings	חיפוש הגדרות
+Select	בחר
+Select all	בחירת הכול
+Select and move	בחירה והזזה
+Select one thing on the drawing first	בחרו קודם פריט אחד בשרטוט
+Selection	בחירה
+Semiconductors	מוליכים למחצה
+Sensitivity	רגישות
+Series RLC resonator	מהוד RLC טורי
+Several sheets cannot be written as code; save as .circuito.	לא ניתן לכתוב כמה גיליונות כקוד; שמרו כ-.circuito.
+Severity	חומרה
+Sheet	גיליון
+Sheets	גיליונות
+Short circuit	קצר
+Shove	דחיפה
+Show a document	הצגת מסמך
+Show every layer	הצגת כל השכבות
+Show the AI assistant	הצגת עוזר הבינה המלאכותית
+Show the code	הצגת הקוד
+Show the grid	הצגת הרשת
+Show the loading banner	הצגת באנר הטעינה
+Show the navigator	הצגת הניווט
+Show the netlist	הצגת רשימת הרשת
+Show the properties	הצגת המאפיינים
+Show the results panel	הצגת חלונית התוצאות
+Show the rules check	הצגת בדיקת הכללים
+Show the schematic	הצגת הסכמה
+Show the simulation	הצגת הסימולציה
+Shows the Results panel as soon as you start an analysis	מציג את חלונית התוצאות ברגע שמתחיל ניתוח
+Side	צד
+Signals	אותות
+Silkscreen and mask	סיתוגרפיה ומסיכה
+Silkscreen over a pad	סיתוגרפיה מעל פד
+Silkscreen to pad	סיתוגרפיה עד פד
+Silkscreen too thin	סיתוגרפיה דקה מדי
+Simulate the circuit and measure it	הדמיית המעגל ומדידתו
+Simulate the controller program	הדמיית תוכנית הבקר
+Simulating…	מבצע סימולציה…
+Simulation	סימולציה
+Simulation failed	ההדמיה נכשלה
+Size	גודל
+Small	קטן
+Snap grid	רשת הצמדה
+Solder jumper, bridged	גשר הלחמה, מקוצר
+Solder mask	מסכת הלחמה
+Solved in {} · {} · Newton iterations: {}	נפתר ב-{} · {} · איטרציות ניוטון: {}
+Source code	קוד מקור
+Sources	מקורות
+Standard	סטנדרטי
+Start	התחלה
+Start a track first; a via joins its two layers.	התחילו מסלול קודם; via מחבר את שתי השכבות שלו.
+Start a track on a pad, a via or a track.	התחילו מסלול על פד, על via או על מסלול.
+Starting…	מתחיל…
+Startup	הפעלה
+Still	עומד
+Still finding the way; click again in a moment.	עדיין מחפש את הדרך; לחצו שוב בעוד רגע.
+Still turns off animations and the scroll bounce	עומד מכבה אנימציות וקפיצת גלילה
+Stop	עצור
+Stop the simulation	עצירת הסימולציה
+Stopped before it finished.	נעצר לפני שהסתיים.
+Straight	ישר
+Straight there	ישר לשם
+Stronger borders and text for low vision	קווים וטקסט חזקים יותר לליקויי ראייה
+Suggested fixes	תיקונים מוצעים
+Switch	החלפה
+Symbol not in the library	הסמל אינו בספרייה
+Symbols	סמלים
+System	מערכת
+Text	טקסט
+Text beside the sheet	טקסט לצד הגיליון
+Text size	גודל טקסט
+That copper belongs to another net.	הנחושת הזו שייכת לרשת אחרת.
+That is not a valid name	זה לא שם תקין
+That point is off the board.	הנקודה הזו מחוץ ללוח.
+The assistant is not available here.	העוזר אינו זמין כאן.
+The assistant that draws, simulates and lays out circuits with you.	העוזר שמצייר, מדמה ומנתב מעגלים איתך.
+The board changed while its pours were being filled; fill them again.	הלוח השתנה בזמן שמילוייו מולאו; מלאו אותם שוב.
+The board has no pours to fill.	ללוח אין מילויים למלא.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	הלוח נבדק מול המספרים האלה. הם נשמרים בקובץ שלו; קובצי KiCad אינם מכילים אותם.
+The circuit asks for no analysis.	המעגל אינו דורש ניתוח.
+The circuit could not be drawn	לא ניתן היה לשרטט את המעגל
+The circuit has too many parts	למעגל יש יותר מדי רכיבים
+The circuits Circuito remembers.	המעגלים ש-Circuito זוכר.
+The colour of a board in the realistic look	צבע הלוח במראה הריאליסטי
+The colours, the size and the movement of the whole window.	הצבעים, הגודל והתנועה של החלון כולו.
+The design rules belong to a board.	כללי התכנון שייכים ללוח.
+The design rules check could not run on this board.	בדיקת כללי התכנון לא הצליחה לרוץ על הלוח הזה.
+The desktop's	של שולחן העבודה
+The dot where wires are joined	הנקודה שבה חוטים מתחברים
+The grid behind the drawing and what the wheel does. For schematics and boards.	הרשת שמאחורי השרטוט ומה הגלגלת עושה. לסכמות וללוחות.
+The language of menus, messages and findings.	שפת התפריטים, ההודעות והממצאים.
+The language of the interface	שפת הממשק
+The netlist is longer; only the start is shown.	רשימת הרשת ארוכה יותר; מוצג רק תחילתה.
+The pours were already filled.	המילויים כבר מולאו.
+The rules check reads schematics. A SPICE deck has no drawing to check.	בדיקת הכללים קוראת סכמות. לקובץ SPICE אין שרטוט לבדיקה.
+The shortest way	הדרך הקצרה ביותר
+The simulation engine stopped	מנוע הסימולציה נעצר
+The simulation engine stopped. Restart Circuito.	מנוע הסימולציה נעצר. הפעילו מחדש את Circuito.
+The simulation failed: {}	הסימולציה נכשלה: {}
+The standard their symbol follows. The file does not change	התקן שהסמל שלהם עוקב אחריו. הקובץ אינו משתנה
+The text is too long	הטקסט ארוך מדי
+Theme	ערכת נושא
+There are more findings than are listed here.	יש יותר ממצאים ממה שמוצג כאן.
+There are too many variants	יש יותר מדי וריאנטים
+There is already a part called `{}`	כבר קיים רכיב בשם `{}`
+There is no circuit to simulate.	אין מעגל לסימולציה.
+There is no drawing to save.	אין שרטוט לשמירה.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	אין סוג מודל `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	אין רשימת רשת למעגל הזה.
+There is no part kind `{}`	אין סוג רכיב `{}`
+These circuits have changes that are not saved: {}	למעגלים האלה יש שינויים שלא נשמרו: {}
+This board has nothing to draw yet.	ללוח הזה עדיין אין מה לשרטט.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	המעגל הזה אינו דורש ניתוח (.op, .dc, .ac או .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	המעגל הזה אינו דורש ניתוח. הוסיפו שורה של .op, .dc, .ac או .tran.
+This circuit cannot be simulated: {}	לא ניתן לסמלץ את המעגל הזה: {}
+This circuit is not a file, so there is nothing to reload.	המעגל הזה אינו קובץ, ולכן אין מה לטעון מחדש.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	השרטוט הזה מכיל סמלים מתוכנה אחרת, שהקוד עדיין לא יכול לתאר. ערכו אותו על הקנבס.
+This is not a board.	זה אינו לוח.
+This loosens the check on this board; the rules are in Edit, Design rules.	זה מרפה את הבדיקה על הלוח הזה; הכללים נמצאים תחת עריכה, כללי תכנון.
+This sheet	הגיליון הזה
+Title	כותרת
+Too many layers for the process	יותר מדי שכבות לתהליך
+Top	עליון
+Top adhesive	דבק עליון
+Top copper	נחושת עליונה
+Top courtyards	חצרות עליונות
+Top fabrication	ייצור עליון
+Top paste	משחת הלחמה עליונה
+Top silkscreen	סיתוגרפיה עליונה
+Top solder mask	מסיכת הלחמה עליונה
+Trace weight	עובי מסלול
+Track	עקוב
+Track in a keep-out	מסלול באזור אסור
+Track length	אורך מסלול
+Track to pad	מסלול אל פד
+Track to track	מסלול אל מסלול
+Track to via	מסלול אל via
+Track too close to a pad	מסלול קרוב מדי לפד
+Track too close to a via	מסלול קרוב מדי ל-via
+Track too narrow	מסלול צר מדי
+Tracks	מסלולים
+Tracks go with the elbow again.	המסלולים הולכים שוב לפי הברך.
+Tracks now go round the copper in the way.	המסלולים עוברים עכשיו מסביב לנחושת שבדרך.
+Tracks of other nets in the way are moved aside when there is no other way.	מסלולים של רשתות אחרות שבדרך מוזזים הצידה כשאין דרך אחרת.
+Tracks of other nets stay where they are.	מסלולים של רשתות אחרות נשארים במקומם.
+Tracks too close	מסלולים קרובים מדי
+Transfer function	פונקציית העברה
+Transformer	שנאי
+Transient	מעברי
+Transistor SOT-23	טרנזיסטור SOT-23
+Turn the track's elbow	סיבוב הברך של המסלול
+Two outputs drive one net	שתי יציאות מניעות רשת אחת
+Two power outputs on one net	שתי יציאות הזנה על רשת אחת
+Type a command	הקלידו פקודה
+Unconnected	לא מחובר
+Undo	בטל
+Unknown model	מודל לא ידוע
+Untitled	ללא כותרת
+Updates	עדכונים
+Use the profile's rules	השתמשו בכללי הפרופיל
+User layer {}	שכבת משתמש {}
+Value	ערך
+Values	ערכים
+Variants	וריאנטים
+Version {}	גרסה {}
+Via	Via
+Via in a keep-out	Via באזור אסור
+Via ring too thin	טבעת via דקה מדי
+Via to via	Via אל via
+Via too small	Via קטן מדי
+Via type the process cannot make	סוג via שהתהליך אינו יכול לייצר
+Vias	Vias
+Vias and holes	Vias וחורים
+Vias too close	Vias קרובים מדי
+View	תצוגה
+Voltage	מתח
+Voltage source	מקור מתח
+Voltage sources in a loop	מקורות מתח בלולאה
+Voltages	מתחים
+Walkaround	עקיפה
+Walkaround at 45 degrees or any angle	עקיפה בזווית של 45 מעלות או בכל זווית
+Walkaround goes at 0, 45 and 90 degrees.	העקיפה הולכת בזוויות 0, 45 ו-90 מעלות.
+Walkaround now goes at any angle.	העקיפה הולכת עכשיו בכל זווית.
+Warning	אזהרה
+Website	אתר
+What Circuito does while it opens.	מה Circuito עושה בזמן שהוא נפתח.
+What a new track does with the copper in its way	מה מסלול חדש עושה לנחושת שבדרכו
+What is around the drawing when a circuit is open.	מה נמצא סביב השרטוט כשמעגל פתוח.
+What is selected	מה נבחר
+What marks each step	מה מסמן כל צעד
+What turning the wheel away from you does	מה עושה הסתובבות הגלגלת מכם
+When the analyses run and how their plots are drawn.	מתי הניתוחים רצים ואיך מצוירים הגרפים שלהם.
+Where to put the manufacturing files	איפה לשים את קובצי הייצור
+Where tracks, vias and footprints land	איפה נוחתים מסלולים, ויאס וטביעות רגל
+Where two wires cross and are not joined	היכן שני חוטים חוצים זה את זה ואינם מחוברים
+White	לבן
+Widen the track to {} mm	הרחבת המסלול ל-{} מ"מ
+Width	רוחב
+Window	חלון
+Window buttons	כפתורי חלון
+Wire	חוט
+Wire touches without a junction	חוט נוגע ללא צומת
+Wires	חוטים
+With a hop	עם קפיצה
+Write a model as `model NAME KIND param=value ...`	כתבו מודל בתור `model NAME KIND param=value ...`
+Write it as `{}`	כתבו אותו בתור `{}`
+Write the code again from the drawing	כתבו מחדש את הקוד לפי השרטוט
+Write the start and stop program of a motor and test it	כתבו את תוכנית ההפעלה והעצירה של מנוע ובדקו אותה
+Yes	כן
+Your changes are lost if you do not save them.	השינויים שלכם יאבדו אם לא תשמרו אותם.
+Your own agents over MCP	הסוכנים שלכם דרך MCP
+Zener diode	דיודת זנר
+Zero {}	אפס {}
+Zigzag	זיגזג
+Zoom direction	כיוון הזום
+Zoom in	הגדלה
+Zoom out	הקטנה
+Zoom speed	מהירות הזום
+Zooms in	מגדיל
+Zooms out	מקטין
+`{}` is not a number	`{}` אינו מספר
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` אינו שם רכיב: התחילו באות, ואחריה אותיות, ספרות או _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` אינו מיקום: כתבו `@x,y` במספרים שלמים, ואחריהם אופציונלית r90, r180, r270 או mirror
+and {} more	ועוד {}
+and {} more parts	ועוד {} רכיבים
+errors	שגיאות
+no thread to read it	אין חוט לקרוא ממנו
+notes	הערות
+warnings	אזהרות
+{} changes	{} שינויים
+{} copper layers · {} footprints	{} שכבות נחושת · {} footprints
+{} does not give one net per pin	{} אינו נותן רשת אחת לכל פין
+{} errors	{} שגיאות
+{} files written to {}	נכתבו {} קבצים אל {}
+{} files written to {}; {} notices to read in the board panel	נכתבו {} קבצים אל {}; {} הודעות לקריאה בחלונית הלוחות
+{} footprints	{} footprints
+{} has no pin or field `{}` (pins: {})	ל-{} אין פין או שדה `{}` (פינים: {})
+{} has no value	ל-{} אין ערך
+{} in the list	{} ברשימה
+{} is not an analysis	{} אינו ניתוח
+{} lines	{} שורות
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} דורש {} רשתות (פינים {}) אחרי ערך אופציונלי, אבל בשורה יש {}
+{} on disk; they are made again when needed	{} בדיסק; הם נוצרים מחדש לפי הצורך
+{} part	{} רכיב
+{} parts	{} רכיבים
+{} problems	{} בעיות
+{} steps	{} צעדים
+{} things are selected.	{} פריטים נבחרו.
+{} to route	{} לניתוב
+{} warnings	{} אזהרות
+{} · {} · net {}	{} · {} · רשת {}
+{}: `{}` is not a valid value ({})	{}: `{}` אינו ערך תקף ({})

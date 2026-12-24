@@ -1,0 +1,726 @@
+(no net)	(brak sieci)
+A DC sweep needs a voltage source.	Analiza DC wymaga źródła napięcia.
+A SPICE deck has no drawing to edit.	Plik SPICE nie ma rysunku do edycji.
+A coarser grid	Grubsza siatka
+A colour for each	Kolor dla każdego
+A finer grid	Drobniejsza siatka
+A grid behind the schematic and the board	Siatka za schematem i płytką
+A name cannot be empty	Nazwa nie może być pusta
+A parenthesis or quote is not closed	Nawias lub cudzysłów nie jest zamknięty
+A resonance at 5 kHz	Rezonans przy 5 kHz
+A rule that is switched off reports nothing.	Wyłączona reguła niczego nie zgłasza.
+A variant called {} already exists	Wariant o nazwie {} już istnieje
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	Wariant to inna wersja tego obwodu: pomija niektóre elementy lub nadaje im inne wartości. Symulacja, kontrola reguł i lista połączeń korzystają z wybranego wariantu. Wybierz element, aby zobaczyć, co wariant z nim robi.
+A wire is one conductor. Its ends join what they touch.	Przewód to jeden przewodnik. Jego końce łączą się z tym, czego dotykają.
+AC sweep	Analiza AC
+AI assistant	Asystent AI
+AI provider, model and API key	Dostawca AI, model i klucz API
+About Circuito	Informacje o Circuito
+Acute angle	Kąt ostry
+Add a DC sweep	Dodaj analizę DC
+Add a footprint	Dodaj footprint
+Add a frequency sweep	Dodaj analizę częstotliwościową
+Add a transient	Dodaj analizę przejściową
+Add a variant	Dodaj wariant
+Add an analysis	Dodaj analizę
+Add an operating point	Dodaj punkt pracy
+An empty sheet	Pusty arkusz
+Analog and switching	Analogowe i przełączające
+Analyses	Analizy
+Analyses run on a worker thread, so the window stays responsive.	Analizy działają w osobnym wątku, dzięki czemu okno pozostaje responsywne.
+Animated	Animowane
+Another part is already called {}	Inny element nazywa się już {}
+Any angle	Dowolny kąt
+Appearance	Wygląd
+Application	Aplikacja
+Apply	Zastosuj
+Around	Dookoła
+Arrange	Uporządkuj
+As drawn	Tak, jak narysowano
+As it is made	Tak jak powstaje
+At 45 degrees	Pod kątem 45 stopni
+Back to circuit	Wróć do obwodu
+Beside each part	Obok każdej części
+Black	Czarny
+Blue	Niebieski
+Board	Tablica
+Board colour	Kolor płytki
+Board edge	Krawędź płytki
+Boards open as	Płytki otwierane jako
+Bottom	Dół
+Bottom adhesive	Dolny klej
+Bottom copper	Dolna miedź
+Bottom courtyards	Dolne courtyardy
+Bottom fabrication	Dolna warstwa produkcyjna
+Bottom paste	Dolna pasta lutownicza
+Bottom silkscreen	Dolny nadruk
+Bottom solder mask	Dolna maska lutownicza
+Cancel	Anuluj
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	Nie można ustalić rodzaju elementu `{}`; zapisz go jako `{}:KIND`, na przykład `{}:R`
+Capacitor	Kondensator
+Capacitor 0402	Kondensator 0402
+Capacitor 0603	Kondensator 0603
+Capacitor 0805	Kondensator 0805
+Change a variant	Zmień wariant
+Change layer with a via	Zmień warstwę za pomocą przelotki
+Change the board	Zmień płytkę
+Change the circuit	Zmień obwód
+Check for updates when Circuito starts	Sprawdzaj aktualizacje przy starcie Circuito
+Check for updates…	Sprawdź aktualizacje…
+Check the rules	Sprawdź reguły
+Checking…	Sprawdzanie…
+Checks	Kontrole
+Circuit	Obwód
+Circuit as code	Obwód jako kod
+Circuito's banner while the window gets ready	Baner Circuito podczas przygotowywania okna
+Circuits you open appear here.	Otwarte obwody pojawią się tutaj.
+Circuits, boards, KiCad files and SPICE decks	Obwody, płytki, pliki KiCad i pliki SPICE
+Class	Klasa
+Clear	Wyczyść
+Clearance	Odstęp
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Kliknij warstwę, aby ją pokazać lub ukryć. Kliknij prawym przyciskiem miedzianą warstwę, aby widzieć tylko ją.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Kliknij pad, przelotkę lub ścieżkę, aby zacząć; kliknij ponownie, aby położyć każdy odcinek, a na miedzi tej samej sieci, aby zakończyć. / obraca załamanie, Shift+V zmienia warstwę, Esc odpuszcza.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Kliknij element na rysunku, aby go edytować, albo wybierz jeden z listy po lewej i kliknij, aby go umieścić.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Kliknij miedź, aby podświetlić jej sieć, albo footprint, aby go wybrać. Przeciągnij footprint, aby go przesunąć, R go obraca, Delete usuwa. Przeciągnij pustą płytkę, aby przesunąć widok, przewijaj, aby powiększać.
+Click one to show it or hide it	Kliknij jeden, aby go pokazać lub ukryć
+Click to place.	Kliknij, aby umieścić.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Kliknij, aby położyć footprint; przyciąga się do siatki, a kolejne kliknięcie położy następny. Wybierz obudowę z listy Footprints, połącz jej pady w panelu po prawej, Esc kończy.
+Close	Zamknij
+Close circuit	Zamknij obwód
+Close, minimise and maximise	Zamknij, minimalizuj i maksymalizuj
+Coarse	Gruba
+Code	Kod
+Comments	Komentarze
+Contrast	Kontrast
+Copper layers	Warstwy miedzi
+Copper pours	Wylewki miedzi
+Copper to board edge	Miedź do krawędzi płytki
+Copper too close to a pour	Miedź za blisko wypełnienia
+Copper too close to the edge	Miedź za blisko krawędzi
+Copy	Kopiuj
+Could not export: {}	Nie udało się wyeksportować: {}
+Could not open the file dialog.	Nie udało się otworzyć okna wyboru pliku.
+Could not open {}: {}	Nie udało się otworzyć {}: {}
+Could not save {}: {}	Nie udało się zapisać {}: {}
+Could not start filling the pours.	Nie udało się rozpocząć wypełniania.
+Could not start saving.	Nie udało się rozpocząć zapisu.
+Could not start the export.	Nie udało się rozpocząć eksportu.
+Could not start the search.	Nie udało się rozpocząć wyszukiwania.
+Courtyards must not overlap	Courtyardy nie mogą na siebie nachodzić
+Courtyards overlap	Courtyardy nachodzą na siebie
+Crosses	Krzyżowania
+Crossings	Skrzyżowania
+Current	Prąd
+Current gain	Wzmocnienie prądowe
+Current source	Źródło prądowe
+Current source with no return path	Źródło prądowe bez drogi powrotnej
+Currents	Prądy
+Cut	Wytnij
+DC point	Punkt pracy DC
+DC sweep	Analiza DC
+Dangling track	Zawieszona ścieżka
+Dark	Ciemny
+Delete	Usuń
+Delete the saved pictures	Usuń zapisane obrazy
+Delete the track	Usuń ścieżkę
+Design	Projekt
+Design a 5 V supply from a 12 V input with a Zener and a transistor	Zaprojektuj zasilacz 5 V z wejścia 12 V, używając diody Zenera i tranzystora
+Design rules	Reguły projektowe
+Design rules check	Kontrola reguł projektowych
+Design rules…	Reguły projektowe…
+Diode	Dioda
+Discard	Odrzuć
+Dots	Kropki
+Drag a part from the list on the left, or write the circuit in the code pane.	Przeciągnij element z listy po lewej albo wpisz obwód w panelu kodu.
+Draw	Rysuj
+Draw a 1 kHz low-pass filter with an op-amp and check its response	Narysuj filtr dolnoprzepustowy 1 kHz na wzmacniaczu operacyjnym i sprawdź jego charakterystykę
+Draw a circuit	Narysuj obwód
+Draw the circuit {}	Narysuj obwód {}
+Draw wires	Rysuj przewody
+Draw, check and simulate	Rysuj, sprawdzaj i symuluj
+Drawings	Rysunki
+Drill	Wiertło
+Drill drawing	Rysunek wierteł
+Drill too small	Otwór za mały
+Duplicate	Duplikuj
+Edit	Edytuj
+Elbow	Kolanko
+Empties the list; the files stay where they are	Opróżnia listę; pliki pozostają na miejscu
+Empty two-layer board	Pusta dwuwarstwowa płytka
+Engineering notes 1	Notatki inżynierskie 1
+Engineering notes 2	Notatki inżynierskie 2
+Enlarge the via to {} mm	Powiększ przelotkę do {} mm
+Error	Błąd
+Every sheet	Każdy arkusz
+Export	Eksportuj
+Export manufacturing files…	Eksportuj pliki produkcyjne…
+File	Plik
+Files	Pliki
+Fill the pours	Wypełnij wypełnienia
+Fill the pours again when the board is edited	Wypełnij wypełnienia ponownie po edycji płytki
+Filter commands…	Filtruj polecenia…
+Filter footprints	Filtruj footprinty
+Filter nets	Filtruj sieci
+Finding	Wynik kontroli
+Findings	Wyniki
+Fine	Drobna
+Fit to window	Dopasuj do okna
+Fitted	Dopasowano
+Fix the problems in the code first.	Najpierw popraw problemy w kodzie.
+Footprint	Footprint
+Footprints	Footprinty
+Forget the recent files	Zapomnij ostatnie pliki
+Frequency and step	Częstotliwość i krok
+Frequency sweep	Analiza częstotliwościowa
+Fuse	Bezpiecznik
+Gain	Gain
+Go	Dalej
+Going on on {}	Kontynuuje na {}
+Green	Zielony
+Grid	Siatka
+Grid and zoom	Siatka i powiększenie
+Grid behind the plots	Siatka za wykresami
+Grid spacing	Odstęp siatki
+Grid style	Styl siatki
+Ground	Masa
+Heavy	Gruby
+Hide the results panel	Ukryj panel wyników
+High contrast	Wysoki kontrast
+Hole to hole	Otwór do otworu
+Holes too close	Otwory za blisko siebie
+Home	Start
+Home shows each schematic or board; made in the background and kept on disk	Ekran główny pokazuje każdy schemat lub płytkę; tworzone w tle i zapisywane na dysku
+How a board looks and how its tracks are laid. Applies to open boards too.	Wygląd płytki i sposób prowadzenia ścieżek. Dotyczy także otwartych płytek.
+How a circuit is drawn. The sample above the settings follows them.	Sposób rysowania obwodu. Przykład nad ustawieniami się do nich stosuje.
+How close together its marks are drawn	Jak gęsto rysowane są znaczniki
+How far one step of the wheel goes	Jak daleko przesuwa się jeden krok kółka
+How many circuits Home and File > Open recent list	Ile obwodów w liście Start i Plik > Ostatnio otwarte
+IC DIP-8 (7.62 mm)	IC DIP-8 (7,62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1,27 mm)
+Icon: original work.	Ikona: oryginalna praca.
+In step with the drawing	Zgodnie z rysunkiem
+In this variant	W tym wariancie
+Inductor	Cewka
+Inner copper {}	Wewnętrzna miedź {}
+Input nothing drives	Wejście, którego nic nie steruje
+Interface	Interfejs
+Interface size	Rozmiar interfejsu
+Invalid value	Nieprawidłowa wartość
+It can still be changed for each board in its Layers panel	Nadal można to zmienić dla każdej płytki w panelu Warstwy
+It was changed after the assistant worked on it, so it stays as it is.	Zmieniono ją po pracy asystenta, więc pozostaje bez zmian.
+Jumper	Zworka
+Junction joins nothing	Węzeł, który niczego nie łączy
+Junctions	Węzły
+Keyboard shortcuts	Skróty klawiaturowe
+KiCad board	Płytka KiCad
+Kind	Rodzaj
+LED	LED
+Label	Etykieta
+Label on several wires	Etykieta na wielu przewodach
+Label touches nothing	Etykieta nie dotyka niczego
+Labels with the same name on a sheet are one net.	Etykiety o tej samej nazwie na arkuszu tworzą jedną sieć.
+Language	Język
+Large	Duży
+Lay the track again round what is in the way	Poprowadź ścieżkę ponownie wokół przeszkody
+Layer	Warstwa
+Layers	Warstwy
+Layers, nets and findings	Warstwy, sieci i wyniki kontroli
+Length	Długość
+Light	Jasny
+Light paper in a dark window, or the other way round	Jasny papier w ciemnym oknie lub odwrotnie
+Light weight	Cienka linia
+Light, dark or the desktop's own	Jasny, ciemny lub systemowy
+Like the window	Jak okno
+Limits	Granice
+Line weight	Grubość linii
+Line {}: {}	Wiersz {}: {}
+Lines	Linie
+Lines at the marks of both axes	Linie przy znacznikach obu osi
+Look	Wygląd
+Look at the screen	Spójrz na ekran
+Look through the parts and footprints	Przeglądaj części i obudowy
+Looks for a new release in the background	Szuka nowej wersji w tle
+Lower the rule to {} mm	Obniż regułę do {} mm
+Main menu	Menu główne
+Make the board	Utwórz płytkę
+Make the board of this circuit with a ground pour and route it	Utwórz płytkę tego obwodu z wylewką masy i poprowadź ścieżki
+Manufacturing	Produkcja
+Margin	Margines
+Mask bridge too thin	Most maski za cienki
+Mask sliver	Odprysk maski
+Maximize	Maksymalizuj
+Measured	Zmierzone
+Medium	Średni
+Minimize	Minimalizuj
+Minimum annular ring	Minimalny pierścień pierścieniowy
+Minimum drill	Minimalne wiertło
+Minimum mask web	Minimalny most maski
+Minimum silkscreen width	Minimalna szerokość nadruku
+Minimum track width	Minimalna szerokość ścieżki
+Minimum via diameter	Minimalna średnica przelotki
+Minimum via drill	Minimalne wiertło przelotki
+Mirror	Lustro
+Mirror left to right	Odbicie lewo-prawo
+Mirror top to bottom	Odbicie góra-dół
+Model	Model
+Modules	Moduły
+Mouse wheel	Kółko myszy
+Move tracks in the way aside	Odsuń ścieżki, które przeszkadzają
+Movement	Ruch
+Moves other tracks	Przesuwa inne ścieżki
+N-channel MOSFET	Tranzystor MOSFET z kanałem N
+NPN transistor	Tranzystor NPN
+Name	Nazwa
+Navigator	Nawigator
+Net	Sieć
+Net label	Etykieta sieci
+Net tie	Zwarcie sieci
+Net tie, two pads	Zwarcie sieci, dwa pady
+Net with a single pin	Sieć z jednym pinem
+Net with two names	Sieć z dwiema nazwami
+Net {}	Sieć {}
+Netlist	Lista połączeń
+Nets	Sieci
+New board	Nowa płytka
+New circuit	Nowy obwód
+New net	Nowa sieć
+New variant name	Nowa nazwa wariantu
+New versions of Circuito.	Nowe wersje Circuito.
+Next	Dalej
+Next circuit	Następny obwód
+Next finding	Następny wynik kontroli
+No	Nie
+No DC path to ground	Brak drogi DC do masy
+No board outline	Brak konturu płytki
+No circuit	Brak obwodu
+No circuit is open.	Żaden obwód nie jest otwarty.
+No command matches.	Żadne polecenie nie pasuje.
+No findings. The design rules check passed.	Brak wyników. Kontrola reguł projektowych zakończyła się powodzeniem.
+No findings. The rules check passed.	Brak wyników. Kontrola reguł zakończyła się powodzeniem.
+No footprint matches.	Żaden footprint nie pasuje.
+No ground reference	Brak odniesienia do masy
+No net matches.	Żadna sieć nie pasuje.
+No part matches.	Żaden element nie pasuje.
+No poles or zeros.	Brak biegunów i zer.
+No setting matches	Żadne ustawienie nie pasuje
+No-connect	Niepodłączone
+No-connect flag not on a pin	Znacznik braku połączenia nie na pinie
+Noise	Szum
+Noise current	Prąd szumu
+Noise voltage	Napięcie szumu
+Normal	Normalny
+Not run yet. Press Run (F5).	Jeszcze nie uruchomiono. Naciśnij Uruchom (F5).
+Note	Uwaga
+Nothing to plot: every signal is hidden.	Nic do narysowania: wszystkie sygnały są ukryte.
+Nothing to redo.	Nie ma czego ponowić.
+Nothing to undo.	Nie ma czego cofnąć.
+Notices	Komunikaty
+Of references, values and net names	Oznaczeń, wartości i nazw sieci
+Of the curves of voltages and currents	Krzywych napięć i prądów
+Of the wires and of the symbols	Przewodów i symboli
+Off, Circuito starts with a new circuit	Wyłączone: Circuito uruchamia się z nowym obwodem
+Only drawn circuits can be saved here.	Tutaj można zapisać tylko narysowane obwody.
+Op-amp	Wzmacniacz operacyjny
+Op-amp with supply pins	Wzmacniacz operacyjny z pinami zasilania
+Open	Otwórz
+Open a SPICE deck	Otwórz plik SPICE
+Open a board to export its manufacturing files.	Otwórz płytkę, aby wyeksportować jej pliki produkcyjne.
+Open a circuit	Otwórz obwód
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Otwórz i sprawdź schematy, a następnie je zasymuluj: punkt pracy, AC, stan przejściowy i przemiatanie DC.
+Open on Home	Otwieraj na ekranie głównym
+Open the results when an analysis runs	Pokaż wyniki po uruchomieniu analizy
+Open…	Otwórz…
+Operating point	Punkt pracy
+Operating point and sweep	Punkt pracy i przemiatanie
+Outside the board	Poza płytką
+P-channel MOSFET	Tranzystor MOSFET z kanałem P
+PCB layout	Układ PCB
+PNP transistor	Tranzystor PNP
+Package	Obudowa
+Pad	Pad
+Pad in a keep-out	Pad w strefie wykluczenia
+Pad nets	Sieci padów
+Pad ring too thin	Pierścień pada za cienki
+Pad to pad	Pad do padu
+Pad to via	Pad do przelotki
+Pad too close to a via	Pad za blisko przelotki
+Pad {}	Pad {}
+Pads	Pady
+Pads too close	Pady za blisko siebie
+Panels	Panele
+Paper	Papier
+Part left out of the netlist	Element pominięty w liście połączeń
+Part of Nodalia · Engineering	Część Nodalia · Engineering
+Part without a value	Element bez wartości
+Parts	Elementy
+Parts and sheets	Części i arkusze
+Parts and tracks	Części i ścieżki
+Passive	Bierny
+Paste	Wklej
+Phase	Faza
+Pick a footprint to turn first.	Najpierw wybierz footprint do obrócenia.
+Pick something to delete first.	Najpierw wybierz coś do usunięcia.
+Pictures of the recent files	Podglądy ostatnich plików
+Pin `{}` of {} is given twice	Pin `{}` elementu {} podano dwa razy
+Pin connected to nothing	Pin niepodłączony do niczego
+Pin header 1x2 (2.54 mm)	Listwa pinowa 1x2 (2,54 mm)
+Pin header 1x4 (2.54 mm)	Listwa pinowa 1x4 (2,54 mm)
+Pin marked no-connect is connected	Pin oznaczony jako brak połączenia jest podłączony
+Pin types that conflict	Typy pinów, które są w konflikcie
+Pins	Piny
+Place	Umieść
+Place a footprint	Umieść footprint
+Place a ground or supply	Umieść masę lub zasilanie
+Place a net label	Umieść etykietę sieci
+Place a no-connect flag	Umieść znacznik braku połączenia
+Plots	Wykresy
+Plots and checks	Wykresy i kontrole
+Polarised capacitor	Kondensator spolaryzowany
+Pole {}	Biegun {}
+Poles and zeros	Bieguny i zera
+Position	Położenie
+Potentiometer	Potencjometr
+Pour in a keep-out	Wypełnienie w strefie wykluczenia
+Pour not filled	Wypełnienie nie zostało wypełnione
+Pour to copper	Wypełnienie do miedzi
+Pours	Wypełnienia
+Pours are refilled once the board has been edited, never when it opens	Wypełnienia są uzupełniane po edycji płytki, nigdy po jej otwarciu
+Pours filled.	Wypełnienia wypełnione.
+Power and ground	Zasilanie i masa
+Power input nothing drives	Wejście zasilania, którego nic nie steruje
+Power port	Port zasilania
+Power port touches nothing	Port zasilania niczego nie dotyka
+Preferences	Preferencje
+Previous	Poprzedni
+Previous circuit	Poprzedni obwód
+Previous finding	Poprzedni wynik kontroli
+Program	Program
+Properties	Właściwości
+Purple	Fioletowy
+Push aside	Odsuń na bok
+Quit	Zakończ
+Quit with unsaved changes?	Zakończyć z niezapisanymi zmianami?
+Quit without saving	Zakończ bez zapisywania
+RC filter, AC and transient	Filtr RC, AC i stan przejściowy
+RC low-pass filter	Dolnoprzepustowy filtr RC
+Reaches	Osiąga
+Read and run a netlist	Odczytaj i uruchom listę połączeń
+Read what is open	Odczytaj, co jest otwarte
+Reading…	Odczytywanie…
+Ready	Gotowe
+Realistic	Realistyczny
+Recent	Ostatnie
+Recent files	Ostatnie pliki
+Recent files kept	Przechowywane ostatnie pliki
+Rectangle	Prostokąt
+Red	Czerwony
+Redo	Ponów
+Reference	Odniesienie
+Reference used twice	Odniesienie użyte dwa razy
+References	Oznaczenia
+Reload	Przeładuj
+Reload from disk	Przeładuj z dysku
+Reloaded {}	Ponownie załadowano {}
+Remove	Usuń
+Remove a variant	Usuń wariant
+Remove this variant	Usuń ten wariant
+Report a problem	Zgłoś problem
+Report acute angles	Zgłoś kąty ostre
+Report dangling tracks	Zgłoś zawieszone ścieżki
+Required	Wymagane
+Resistor	Rezystor
+Resistor 0402	Rezystor 0402
+Resistor 0603	Rezystor 0603
+Resistor 0805	Rezystor 0805
+Resistor 1206	Rezystor 1206
+Resistor divider	Dzielnik rezystancyjny
+Resistors	Rezystory
+Restore	Przywróć
+Result ready	Wynik gotowy
+Results	Wyniki
+Rotate	Obróć
+Rotate the other way	Obróć w drugą stronę
+Rotation	Obrót
+Route	Trasa
+Route on	Trasowanie włączone
+Route round obstacles	Trasuj wokół przeszkód
+Route the board	Poprowadź ścieżki na płytce
+Route tracks	Trasuj ścieżki
+Routing	Trasowanie
+Rule	Reguła
+Rules	Reguły
+Rules check	Kontrola reguł
+Rules check passed	Kontrola reguł zakończona powodzeniem
+Rules switched off	Reguły wyłączone
+Run	Uruchom
+Run all	Uruchom wszystko
+Run every analysis	Uruchom każdą analizę
+Run the analyses when a circuit opens or changes	Uruchamiaj analizy po otwarciu lub zmianie obwodu
+Run the analysis	Uruchom analizę
+SPICE deck	Plik SPICE
+Sample board	Przykładowa płytka
+Sample deck	Przykładowy plik SPICE
+Save	Zapisz
+Save as…	Zapisz jako…
+Save the board	Zapisz płytkę
+Save the changes to {}?	Zapisać zmiany w {}?
+Save the circuit	Zapisz obwód
+Saved {}	Zapisano {}
+Saved {}; {} things KiCad's format cannot hold were left out	Zapisano {}; pominięto {} elementów, których format KiCad nie obsługuje
+Scales text and controls of the whole window	Skaluje tekst i kontrolki całego okna
+Schematic	Schemat
+Search commands	Szukaj poleceń
+Search commands…	Szukaj poleceń…
+Search parts	Szukaj elementów
+Search settings	Szukaj ustawień
+Select	Zaznacz
+Select all	Zaznacz wszystko
+Select and move	Zaznacz i przesuń
+Select one thing on the drawing first	Najpierw zaznacz jeden element na rysunku
+Selection	Zaznaczenie
+Semiconductors	Półprzewodniki
+Sensitivity	Czułość
+Series RLC resonator	Rezonator szeregowy RLC
+Several sheets cannot be written as code; save as .circuito.	Kilku arkuszy nie można zapisać jako kod; zapisz jako .circuito.
+Severity	Powaga
+Sheet	Arkusz
+Sheets	Arkusze
+Short circuit	Zwarcie
+Shove	Przesuń
+Show a document	Pokaż dokument
+Show every layer	Pokaż wszystkie warstwy
+Show the AI assistant	Pokaż asystenta AI
+Show the code	Pokaż kod
+Show the grid	Pokaż siatkę
+Show the loading banner	Pokaż baner ładowania
+Show the navigator	Pokaż nawigator
+Show the netlist	Pokaż listę połączeń
+Show the properties	Pokaż właściwości
+Show the results panel	Pokaż panel wyników
+Show the rules check	Pokaż kontrolę reguł
+Show the schematic	Pokaż schemat
+Show the simulation	Pokaż symulację
+Shows the Results panel as soon as you start an analysis	Pokazuj panel Wyniki od razu po uruchomieniu analizy
+Side	Bok
+Signals	Sygnały
+Silkscreen and mask	Nadruk i maska
+Silkscreen over a pad	Nadruk nad padem
+Silkscreen to pad	Nadruk do padu
+Silkscreen too thin	Nadruk za cienki
+Simulate the circuit and measure it	Zasymuluj obwód i zmierz go
+Simulate the controller program	Zasymuluj program regulatora
+Simulating…	Symulowanie…
+Simulation	Symulacja
+Simulation failed	Symulacja nie powiodła się
+Size	Rozmiar
+Small	Mały
+Snap grid	Przyciąganie do siatki
+Solder jumper, bridged	Zworka lutowana, zwarta
+Solder mask	Maska lutownicza
+Solved in {} · {} · Newton iterations: {}	Rozwiązano w {} · {} · iteracje Newtona: {}
+Source code	Kod źródłowy
+Sources	Źródła
+Standard	Standardowe
+Start	Start
+Start a track first; a via joins its two layers.	Najpierw rozpocznij ścieżkę; przelotka łączy jej dwie warstwy.
+Start a track on a pad, a via or a track.	Rozpocznij ścieżkę na padzie, przelotce lub ścieżce.
+Starting…	Uruchamianie…
+Startup	Start
+Still	Spokojnie
+Still finding the way; click again in a moment.	Nadal szukam drogi; kliknij ponownie za chwilę.
+Still turns off animations and the scroll bounce	Tryb spokojny wyłącza animacje i odbicie przewijania
+Stop	Zatrzymaj
+Stop the simulation	Zatrzymaj symulację
+Stopped before it finished.	Zatrzymano przed zakończeniem.
+Straight	Prosto
+Straight there	Prosto tam
+Stronger borders and text for low vision	Mocniejsze obramowania i tekst dla słabowidzących
+Suggested fixes	Sugerowane poprawki
+Switch	Przełącznik
+Symbol not in the library	Symbolu nie ma w bibliotece
+Symbols	Symbole
+System	System
+Text	Tekst
+Text beside the sheet	Tekst obok arkusza
+Text size	Rozmiar tekstu
+That copper belongs to another net.	Ta miedź należy do innej sieci.
+That is not a valid name	To nie jest prawidłowa nazwa
+That point is off the board.	Ten punkt leży poza płytką.
+The assistant is not available here.	Asystent nie jest tutaj dostępny.
+The assistant that draws, simulates and lays out circuits with you.	Asystent, który rysuje, symuluje i rozmieszcza obwody razem z Tobą.
+The board changed while its pours were being filled; fill them again.	Płytka zmieniła się podczas wypełniania; wypełnij ją ponownie.
+The board has no pours to fill.	Płytka nie ma wypełnień do uzupełnienia.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	Płytka jest sprawdzana według tych wartości. Są zapisane w jej pliku; pliki KiCad ich nie zawierają.
+The circuit asks for no analysis.	Obwód nie wymaga analizy.
+The circuit could not be drawn	Nie udało się narysować obwodu
+The circuit has too many parts	Obwód ma za dużo elementów
+The circuits Circuito remembers.	Obwody, które pamięta Circuito.
+The colour of a board in the realistic look	Kolor płytki w widoku realistycznym
+The colours, the size and the movement of the whole window.	Kolory, rozmiar i ruch całego okna.
+The design rules belong to a board.	Reguły projektowe należą do płytki.
+The design rules check could not run on this board.	Kontrola reguł projektowych nie mogła zostać uruchomiona na tej płytce.
+The desktop's	Pulpitu
+The dot where wires are joined	Kropka, w której łączą się przewody
+The grid behind the drawing and what the wheel does. For schematics and boards.	Siatka za rysunkiem i działanie kółka. Dla schematów i płytek.
+The language of menus, messages and findings.	Język menu, komunikatów i wyników.
+The language of the interface	Język interfejsu
+The netlist is longer; only the start is shown.	Lista połączeń jest dłuższa; widoczny jest tylko początek.
+The pours were already filled.	Wypełnienia były już wypełnione.
+The rules check reads schematics. A SPICE deck has no drawing to check.	Kontrola reguł odczytuje schematy. Plik SPICE nie ma rysunku do sprawdzenia.
+The shortest way	Najkrótsza droga
+The simulation engine stopped	Silnik symulacji zatrzymał się
+The simulation engine stopped. Restart Circuito.	Silnik symulacji zatrzymał się. Uruchom Circuito ponownie.
+The simulation failed: {}	Symulacja nie powiodła się: {}
+The standard their symbol follows. The file does not change	Norma, której przestrzega ich symbol. Plik się nie zmienia.
+The text is too long	Tekst jest za długi
+Theme	Motyw
+There are more findings than are listed here.	Jest więcej wyników, niż tu wymieniono.
+There are too many variants	Jest za dużo wariantów
+There is already a part called `{}`	Element o nazwie `{}` już istnieje
+There is no circuit to simulate.	Nie ma obwodu do symulacji.
+There is no drawing to save.	Nie ma rysunku do zapisania.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Nie ma rodzaju modelu `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Brak listy połączeń dla tego obwodu.
+There is no part kind `{}`	Nie ma rodzaju elementu `{}`
+These circuits have changes that are not saved: {}	Te obwody mają niezapisane zmiany: {}
+This board has nothing to draw yet.	Ta płytka nie ma jeszcze nic do narysowania.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Ten obwód nie wymaga analizy (.op, .dc, .ac lub .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Ten obwód nie wymaga analizy. Dodaj wiersz .op, .dc, .ac lub .tran.
+This circuit cannot be simulated: {}	Tego obwodu nie można zasymulować: {}
+This circuit is not a file, so there is nothing to reload.	Ten obwód nie jest plikiem, więc nie ma czego przeładować.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Ten rysunek ma symbole z innego programu, których kod nie potrafi jeszcze opisać. Edytuj go na kanwie.
+This is not a board.	To nie jest płytka.
+This loosens the check on this board; the rules are in Edit, Design rules.	To osłabia kontrolę na tej płytce; reguły są w Edycja, Reguły projektowe.
+This sheet	Ten arkusz
+Title	Tytuł
+Too many layers for the process	Za dużo warstw dla tego procesu
+Top	Góra
+Top adhesive	Górny klej
+Top copper	Górna miedź
+Top courtyards	Górne courtyardy
+Top fabrication	Górna warstwa produkcyjna
+Top paste	Górna pasta lutownicza
+Top silkscreen	Górny nadruk
+Top solder mask	Górna maska lutownicza
+Trace weight	Szerokość ścieżki
+Track	Ścieżka
+Track in a keep-out	Ścieżka w strefie wykluczenia
+Track length	Długość ścieżki
+Track to pad	Ścieżka do padu
+Track to track	Ścieżka do ścieżki
+Track to via	Ścieżka do przelotki
+Track too close to a pad	Ścieżka za blisko padu
+Track too close to a via	Ścieżka za blisko przelotki
+Track too narrow	Ścieżka za wąska
+Tracks	Ścieżki
+Tracks go with the elbow again.	Ścieżki znów podążają za kolankiem.
+Tracks now go round the copper in the way.	Ścieżki teraz omijają miedź, która przeszkadza.
+Tracks of other nets in the way are moved aside when there is no other way.	Ścieżki innych sieci, które przeszkadzają, są odsuwane na bok, gdy nie ma innej drogi.
+Tracks of other nets stay where they are.	Ścieżki innych sieci zostają tam, gdzie są.
+Tracks too close	Ścieżki za blisko siebie
+Transfer function	Funkcja przejścia
+Transformer	Transformator
+Transient	Analiza przejściowa
+Transistor SOT-23	Tranzystor SOT-23
+Turn the track's elbow	Obróć kolanko ścieżki
+Two outputs drive one net	Dwa wyjścia sterują jedną siecią
+Two power outputs on one net	Dwa wyjścia zasilania na jednej sieci
+Type a command	Wpisz polecenie
+Unconnected	Niepodłączone
+Undo	Cofnij
+Unknown model	Nieznany model
+Untitled	Bez tytułu
+Updates	Aktualizacje
+Use the profile's rules	Użyj reguł profilu
+User layer {}	Warstwa użytkownika {}
+Value	Wartość
+Values	Wartości
+Variants	Warianty
+Version {}	Wersja {}
+Via	Przelotka
+Via in a keep-out	Przelotka w strefie wykluczenia
+Via ring too thin	Pierścień przelotki za cienki
+Via to via	Przelotka do przelotki
+Via too small	Przelotka za mała
+Via type the process cannot make	Typ przelotki, którego proces nie potrafi wykonać
+Vias	Przelotki
+Vias and holes	Przelotki i otwory
+Vias too close	Przelotki za blisko siebie
+View	Widok
+Voltage	Napięcie
+Voltage source	Źródło napięcia
+Voltage sources in a loop	Źródła napięcia w oczku
+Voltages	Napięcia
+Walkaround	Objazd
+Walkaround at 45 degrees or any angle	Objazd pod 45 stopniami lub pod dowolnym kątem
+Walkaround goes at 0, 45 and 90 degrees.	Objazd prowadzi pod 0, 45 i 90 stopniami.
+Walkaround now goes at any angle.	Objazd prowadzi teraz pod dowolnym kątem.
+Warning	Ostrzeżenie
+Website	Strona internetowa
+What Circuito does while it opens.	Co Circuito robi podczas otwierania.
+What a new track does with the copper in its way	Co nowa ścieżka robi z miedzią na swojej drodze
+What is around the drawing when a circuit is open.	Co jest wokół rysunku, gdy obwód jest otwarty.
+What is selected	Co jest zaznaczone
+What marks each step	Co oznacza każdy krok
+What turning the wheel away from you does	Co robi obrót kółka od siebie
+When the analyses run and how their plots are drawn.	Kiedy analizy są uruchamiane i jak rysowane są ich wykresy.
+Where to put the manufacturing files	Gdzie umieścić pliki produkcyjne
+Where tracks, vias and footprints land	Gdzie lądują ścieżki, przelotki i obudowy
+Where two wires cross and are not joined	Miejsce, w którym dwa przewody krzyżują się i nie są połączone
+White	Biały
+Widen the track to {} mm	Poszerz ścieżkę do {} mm
+Width	Szerokość
+Window	Okno
+Window buttons	Przyciski okna
+Wire	Przewód
+Wire touches without a junction	Przewód dotyka bez węzła
+Wires	Przewody
+With a hop	Ze skokiem
+Write a model as `model NAME KIND param=value ...`	Zapisz model jako `model NAZWA RODZAJ param=wartość ...`
+Write it as `{}`	Zapisz to jako `{}`
+Write the code again from the drawing	Napisz kod od nowa na podstawie rysunku
+Write the start and stop program of a motor and test it	Napisz program startu i stopu silnika i przetestuj go
+Yes	Tak
+Your changes are lost if you do not save them.	Twoje zmiany przepadną, jeśli ich nie zapiszesz.
+Your own agents over MCP	Własne agenty przez MCP
+Zener diode	Dioda Zenera
+Zero {}	Zero {}
+Zigzag	Zygzak
+Zoom direction	Kierunek powiększania
+Zoom in	Powiększ
+Zoom out	Pomniejsz
+Zoom speed	Szybkość powiększania
+Zooms in	Powiększa
+Zooms out	Pomniejsza
+`{}` is not a number	`{}` nie jest liczbą
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` nie jest nazwą elementu: zacznij od litery, potem litery, cyfry lub _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` nie jest położeniem: zapisz `@x,y` liczbami całkowitymi, opcjonalnie z r90, r180, r270 lub mirror
+and {} more	i {} więcej
+and {} more parts	i {} więcej elementów
+errors	błędy
+no thread to read it	brak wątku do odczytu
+notes	uwagi
+warnings	ostrzeżenia
+{} changes	{} zmian
+{} copper layers · {} footprints	{} warstw miedzi · {} footprintów
+{} does not give one net per pin	{} nie daje jednej sieci na pin
+{} errors	{} błędów
+{} files written to {}	{} plików zapisano w {}
+{} files written to {}; {} notices to read in the board panel	Zapisano {} plików do {}; {} powiadomień do przeczytania w panelu płytki
+{} footprints	{} footprintów
+{} has no pin or field `{}` (pins: {})	{} nie ma pinu ani pola `{}` (piny: {})
+{} has no value	{} nie ma wartości
+{} in the list	{} na liście
+{} is not an analysis	{} nie jest analizą
+{} lines	{} wierszy
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} potrzebuje {} sieci (piny {}) po opcjonalnej wartości, ale wiersz ma {}
+{} on disk; they are made again when needed	{} na dysku; są tworzone ponownie w razie potrzeby
+{} part	{} element
+{} parts	{} elementy
+{} problems	{} problemów
+{} steps	{} kroków
+{} things are selected.	{} rzeczy jest zaznaczonych.
+{} to route	{} do poprowadzenia
+{} warnings	{} ostrzeżeń
+{} · {} · net {}	{} · {} · sieć {}
+{}: `{}` is not a valid value ({})	{}: `{}` nie jest prawidłową wartością ({})

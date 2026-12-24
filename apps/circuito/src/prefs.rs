@@ -361,18 +361,35 @@ fn panels(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
 }
 
 fn language(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
-    let codes = ["auto", "en", "es"];
-    let picked = cx.choice(
+    let shown = match s.language.as_str() {
+        "auto" => tr("System"),
+        code => Lang::from_setting(code).name(),
+    };
+    let mut picked = None;
+    cx.row(
         ui,
         tr("Language"),
         tr("The language of the interface"),
-        &[tr("System"), "English", "Español"],
-        position(&codes, &s.language.as_str()),
+        |ui| {
+            egui::ComboBox::from_id_salt("language")
+                .selected_text(shown)
+                .height(320.0)
+                .show_ui(ui, |ui| {
+                    let languages = std::iter::once(("auto", tr("System")))
+                        .chain(Lang::ALL.iter().map(|l| (l.code(), l.name())));
+                    for (code, name) in languages {
+                        let selected = s.language == code;
+                        if ui.selectable_label(selected, name).clicked() && !selected {
+                            picked = Some(code);
+                        }
+                    }
+                });
+        },
     );
-    let Some(code) = picked.and_then(|i| codes.get(i)) else {
+    let Some(code) = picked else {
         return false;
     };
-    s.language = (*code).to_owned();
+    s.language = code.to_owned();
     i18n::set(Lang::from_setting(code));
     true
 }

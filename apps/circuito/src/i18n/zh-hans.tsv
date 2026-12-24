@@ -1,0 +1,726 @@
+(no net)	（无网络）
+A DC sweep needs a voltage source.	直流扫描需要一个电压源。
+A SPICE deck has no drawing to edit.	SPICE 文件没有可编辑的图纸。
+A coarser grid	更稀疏的网格
+A colour for each	每项一种颜色
+A finer grid	更细密的网格
+A grid behind the schematic and the board	位于原理图和电路板之后的网格
+A name cannot be empty	名称不能为空
+A parenthesis or quote is not closed	括号或引号没有闭合
+A resonance at 5 kHz	5 kHz 处的谐振
+A rule that is switched off reports nothing.	已关闭的规则不会报告任何内容。
+A variant called {} already exists	已存在名为 {} 的变体
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	变体是本电路的另一种配置：它会去掉某些元件或赋予它们其他数值。仿真、规则检查和网表都以所选变体为准。选择一个元件，即可说明变体对它做了什么。
+A wire is one conductor. Its ends join what they touch.	导线是一根导体。它的两端与所接触的部分相连。
+AC sweep	交流扫描
+AI assistant	AI 助手
+AI provider, model and API key	AI 提供商、模型和 API 密钥
+About Circuito	关于 Circuito
+Acute angle	锐角
+Add a DC sweep	添加直流扫描
+Add a footprint	添加封装
+Add a frequency sweep	添加频率扫描
+Add a transient	添加瞬态分析
+Add a variant	添加变体
+Add an analysis	添加分析
+Add an operating point	添加工作点
+An empty sheet	空白工作表
+Analog and switching	模拟与开关
+Analyses	分析
+Analyses run on a worker thread, so the window stays responsive.	分析在工作线程中运行，因此窗口保持响应。
+Animated	动画
+Another part is already called {}	已有另一个元件名为 {}
+Any angle	任意角度
+Appearance	外观
+Application	应用程序
+Apply	应用
+Around	周围
+Arrange	排列
+As drawn	按绘制时的样子
+As it is made	边做边显示
+At 45 degrees	45 度
+Back to circuit	返回电路
+Beside each part	每个元件旁边
+Black	黑色
+Blue	蓝色
+Board	看板
+Board colour	板子颜色
+Board edge	板框
+Boards open as	电路板打开方式
+Bottom	底部
+Bottom adhesive	底部胶层
+Bottom copper	底层铜
+Bottom courtyards	底部元件区
+Bottom fabrication	底部加工层
+Bottom paste	底部钢网
+Bottom silkscreen	底部丝印
+Bottom solder mask	底部阻焊
+Cancel	取消
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	无法确定 `{}` 是哪种元件；请写成 `{}:KIND`，例如 `{}:R`
+Capacitor	电容
+Capacitor 0402	电容 0402
+Capacitor 0603	电容 0603
+Capacitor 0805	电容 0805
+Change a variant	更改变体
+Change layer with a via	通过过孔换层
+Change the board	修改电路板
+Change the circuit	修改电路
+Check for updates when Circuito starts	Circuito 启动时检查更新
+Check for updates…	检查更新…
+Check the rules	检查规则
+Checking…	正在检查…
+Checks	检查
+Circuit	电路
+Circuit as code	以代码形式表示的电路
+Circuito's banner while the window gets ready	窗口准备期间显示的 Circuito 横幅
+Circuits you open appear here.	您打开的电路会显示在这里。
+Circuits, boards, KiCad files and SPICE decks	电路、电路板、KiCad 文件和 SPICE 文件
+Class	类
+Clear	清除
+Clearance	间隙
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	单击某一层可显示或隐藏它。右键单击铜层可只查看该层。
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	单击焊盘、过孔或走线开始；再次单击可布每一段，并在同一网络的铜上单击以完成。/ 转动拐角，Shift+V 切换层，Esc 松开。
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	单击图纸上的元件进行编辑，或从左侧列表选择一个元件并单击以放置。
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	单击铜可高亮其网络，或单击封装将其选中。拖动封装可移动，R 旋转，Delete 删除。拖动空白板面可平移，滚动可缩放。
+Click one to show it or hide it	点击某一项以显示或隐藏它
+Click to place.	单击以放置。
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	单击放下封装；它会对齐网格，下一次单击会放下另一个。在“封装”列表中选择外形，在右侧面板中连接其焊盘，按 Esc 停止。
+Close	关闭
+Close circuit	关闭电路
+Close, minimise and maximise	关闭、最小化和最大化
+Coarse	粗
+Code	代码
+Comments	批注
+Contrast	对比度
+Copper layers	铜层
+Copper pours	覆铜
+Copper to board edge	铜到板框
+Copper too close to a pour	铜与铺铜过近
+Copper too close to the edge	铜与板边过近
+Copy	复制
+Could not export: {}	无法导出：{}
+Could not open the file dialog.	无法打开文件对话框。
+Could not open {}: {}	无法打开 {}：{}
+Could not save {}: {}	无法保存 {}：{}
+Could not start filling the pours.	无法开始填充铺铜。
+Could not start saving.	无法开始保存。
+Could not start the export.	无法开始导出。
+Could not start the search.	无法开始搜索。
+Courtyards must not overlap	禁止区域不得相互重叠
+Courtyards overlap	封装外形重叠
+Crosses	交叉
+Crossings	交叉点
+Current	电流
+Current gain	电流增益
+Current source	电流源
+Current source with no return path	无回路的电流源
+Currents	电流
+Cut	剪切
+DC point	直流工作点
+DC sweep	直流扫描
+Dangling track	悬空走线
+Dark	深色
+Delete	删除
+Delete the saved pictures	删除已保存的图片
+Delete the track	删除走线
+Design	设计
+Design a 5 V supply from a 12 V input with a Zener and a transistor	用齐纳二极管和晶体管从 12 V 输入设计一个 5 V 电源
+Design rules	设计规则
+Design rules check	设计规则检查
+Design rules…	设计规则…
+Diode	二极管
+Discard	放弃
+Dots	点
+Drag a part from the list on the left, or write the circuit in the code pane.	从左侧列表拖入元件，或在代码窗格中编写电路。
+Draw	绘图
+Draw a 1 kHz low-pass filter with an op-amp and check its response	用运算放大器绘制 1 kHz 低通滤波器并检查其响应
+Draw a circuit	绘制电路
+Draw the circuit {}	绘制电路 {}
+Draw wires	绘制导线
+Draw, check and simulate	绘制、检查并仿真
+Drawings	图纸
+Drill	钻头
+Drill drawing	钻孔图
+Drill too small	钻孔太小
+Duplicate	复制
+Edit	编辑
+Elbow	拐角
+Empties the list; the files stay where they are	清空列表；文件保留在原处
+Empty two-layer board	空白双层板
+Engineering notes 1	工程笔记 1
+Engineering notes 2	工程笔记 2
+Enlarge the via to {} mm	将过孔放大到 {} mm
+Error	错误
+Every sheet	每一页
+Export	导出
+Export manufacturing files…	导出生产文件…
+File	文件
+Files	文件
+Fill the pours	填充铺铜
+Fill the pours again when the board is edited	编辑电路板后重新填充铺铜
+Filter commands…	筛选命令…
+Filter footprints	筛选封装
+Filter nets	筛选网络
+Finding	查找结果
+Findings	发现
+Fine	细
+Fit to window	适应窗口
+Fitted	已适配
+Fix the problems in the code first.	请先修正代码中的问题。
+Footprint	封装
+Footprints	封装
+Forget the recent files	清除最近文件
+Frequency and step	频率与步长
+Frequency sweep	频率扫描
+Fuse	保险丝
+Gain	增益
+Go	运行
+Going on on {}	在 {} 上继续
+Green	绿色
+Grid	网格
+Grid and zoom	网格与缩放
+Grid behind the plots	图表背后的网格
+Grid spacing	栅格间距
+Grid style	网格样式
+Ground	地
+Heavy	粗
+Hide the results panel	隐藏结果面板
+High contrast	高对比度
+Hole to hole	孔到孔
+Holes too close	孔距过近
+Home	首页
+Home shows each schematic or board; made in the background and kept on disk	首页显示每个原理图或电路板；在后台生成并保存在磁盘上
+How a board looks and how its tracks are laid. Applies to open boards too.	电路板的外观以及走线方式。也适用于已打开的电路板。
+How a circuit is drawn. The sample above the settings follows them.	电路的绘制方式。设置上方的示例会随之变化。
+How close together its marks are drawn	标记绘制的紧密程度
+How far one step of the wheel goes	滚轮一格移动的距离
+How many circuits Home and File > Open recent list	“首页”和“文件 > 最近打开”列表中的电路数
+IC DIP-8 (7.62 mm)	IC DIP-8 (7.62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1.27 mm)
+Icon: original work.	图标：原创作品。
+In step with the drawing	与图纸同步
+In this variant	在此变体中
+Inductor	电感
+Inner copper {}	内层铜 {}
+Input nothing drives	无驱动的输入
+Interface	界面
+Interface size	界面大小
+Invalid value	无效值
+It can still be changed for each board in its Layers panel	仍可在“图层”面板中为每个电路板单独修改
+It was changed after the assistant worked on it, so it stays as it is.	助手处理之后又被修改，因此保持原样。
+Jumper	跳线
+Junction joins nothing	连接点未连接任何对象
+Junctions	节点
+Keyboard shortcuts	键盘快捷键
+KiCad board	KiCad 板
+Kind	类型
+LED	LED
+Label	标签
+Label on several wires	多根导线上的标签
+Label touches nothing	标签未接触任何对象
+Labels with the same name on a sheet are one net.	同一页上同名的标签属于同一网络。
+Language	语言
+Large	大
+Lay the track again round what is in the way	沿障碍物重新绕线
+Layer	层
+Layers	层
+Layers, nets and findings	层、网络与检查结果
+Length	长度
+Light	浅色
+Light paper in a dark window, or the other way round	深色窗口中的浅色纸张，或反之
+Light weight	细线
+Light, dark or the desktop's own	浅色、深色或跟随桌面
+Like the window	与窗口一致
+Limits	限制
+Line weight	线宽
+Line {}: {}	第 {} 行：{}
+Lines	线条
+Lines at the marks of both axes	两个坐标轴标记处的线条
+Look	外观
+Look at the screen	看看屏幕
+Look through the parts and footprints	浏览元件和封装
+Looks for a new release in the background	在后台检查新版本
+Lower the rule to {} mm	将规则降低到 {} mm
+Main menu	主菜单
+Make the board	制作电路板
+Make the board of this circuit with a ground pour and route it	用接地覆铜制作此电路的电路板并进行布线
+Manufacturing	制造
+Margin	余量
+Mask bridge too thin	阻焊桥过窄
+Mask sliver	阻焊碎片
+Maximize	最大化
+Measured	测量值
+Medium	中
+Minimize	最小化
+Minimum annular ring	最小环宽
+Minimum drill	最小钻孔
+Minimum mask web	最小阻焊桥
+Minimum silkscreen width	最小丝印线宽
+Minimum track width	最小走线宽度
+Minimum via diameter	最小过孔直径
+Minimum via drill	最小过孔钻孔
+Mirror	镜像
+Mirror left to right	左右镜像
+Mirror top to bottom	上下镜像
+Model	模型
+Modules	模块
+Mouse wheel	鼠标滚轮
+Move tracks in the way aside	将挡路的走线移到一边
+Movement	移动
+Moves other tracks	移动其他走线
+N-channel MOSFET	N 沟道 MOSFET
+NPN transistor	NPN 晶体管
+Name	名称
+Navigator	导航器
+Net	网络
+Net label	网络标签
+Net tie	网络连接
+Net tie, two pads	网络连接，两个焊盘
+Net with a single pin	只有一个引脚的网络
+Net with two names	有两个名称的网络
+Net {}	网络 {}
+Netlist	网表
+Nets	网络
+New board	新建电路板
+New circuit	新建电路
+New net	新建网络
+New variant name	新变体名称
+New versions of Circuito.	Circuito 的新版本。
+Next	下一个
+Next circuit	下一个电路
+Next finding	下一个检查结果
+No	否
+No DC path to ground	没有通往地的直流通路
+No board outline	没有板框
+No circuit	没有电路
+No circuit is open.	没有打开的电路。
+No command matches.	没有匹配的命令。
+No findings. The design rules check passed.	没有检查结果。设计规则检查已通过。
+No findings. The rules check passed.	没有检查结果。规则检查已通过。
+No footprint matches.	没有匹配的封装。
+No ground reference	没有地参考
+No net matches.	没有匹配的网络。
+No part matches.	没有匹配的元件。
+No poles or zeros.	没有极点或零点。
+No setting matches	没有匹配的设置
+No-connect	不连接
+No-connect flag not on a pin	不连接标志未放在引脚上
+Noise	噪声
+Noise current	噪声电流
+Noise voltage	噪声电压
+Normal	普通
+Not run yet. Press Run (F5).	尚未运行。请按“运行”（F5）。
+Note	备注
+Nothing to plot: every signal is hidden.	没有可绘制的内容：所有信号都已隐藏。
+Nothing to redo.	没有可重做的内容。
+Nothing to undo.	没有可撤销的内容。
+Notices	通知
+Of references, values and net names	参考标识、数值和网络名称的
+Of the curves of voltages and currents	电压和电流曲线的
+Of the wires and of the symbols	导线和符号的
+Off, Circuito starts with a new circuit	关闭时，Circuito 以新电路启动
+Only drawn circuits can be saved here.	这里只能保存已绘制的电路。
+Op-amp	运算放大器
+Op-amp with supply pins	带电源引脚的运算放大器
+Open	打开
+Open a SPICE deck	打开 SPICE 文件
+Open a board to export its manufacturing files.	打开电路板以导出其生产文件。
+Open a circuit	打开电路
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	打开并检查原理图，然后进行仿真：工作点、交流、瞬态和直流扫描。
+Open on Home	在首页打开
+Open the results when an analysis runs	分析运行时显示结果
+Open…	打开…
+Operating point	工作点
+Operating point and sweep	工作点与扫描
+Outside the board	在板外
+P-channel MOSFET	P 沟道 MOSFET
+PCB layout	板布局
+PNP transistor	PNP 晶体管
+Package	封装
+Pad	焊盘
+Pad in a keep-out	焊盘位于禁止区域内
+Pad nets	焊盘网络
+Pad ring too thin	焊盘环宽过窄
+Pad to pad	焊盘到焊盘
+Pad to via	焊盘到过孔
+Pad too close to a via	焊盘与过孔过近
+Pad {}	焊盘 {}
+Pads	焊盘
+Pads too close	焊盘过近
+Panels	面板
+Paper	纸张
+Part left out of the netlist	元件未列入网表
+Part of Nodalia · Engineering	Nodalia · 工程 的组成部分
+Part without a value	元件没有值
+Parts	元件
+Parts and sheets	元件和图纸
+Parts and tracks	元件和走线
+Passive	无源
+Paste	粘贴
+Phase	相位
+Pick a footprint to turn first.	请先选择要旋转的封装。
+Pick something to delete first.	请先选择要删除的内容。
+Pictures of the recent files	最近文件的图片
+Pin `{}` of {} is given twice	{} 的引脚 `{}` 被重复指定
+Pin connected to nothing	引脚未连接任何对象
+Pin header 1x2 (2.54 mm)	2 针排针（2.54 mm）
+Pin header 1x4 (2.54 mm)	4 针排针（2.54 mm）
+Pin marked no-connect is connected	标记为不连接的引脚已被连接
+Pin types that conflict	冲突的引脚类型
+Pins	引脚
+Place	放置
+Place a footprint	放置封装
+Place a ground or supply	放置地或电源
+Place a net label	放置网络标签
+Place a no-connect flag	放置不连接标志
+Plots	图表
+Plots and checks	图表与检查
+Polarised capacitor	极性电容
+Pole {}	极点 {}
+Poles and zeros	极点和零点
+Position	位置
+Potentiometer	电位器
+Pour in a keep-out	禁止区域内的铺铜
+Pour not filled	铺铜未填充
+Pour to copper	铺铜到铜
+Pours	铺铜
+Pours are refilled once the board has been edited, never when it opens	铺铜在编辑电路板后重新填充，打开文件时从不重新填充
+Pours filled.	铺铜已填充。
+Power and ground	电源与地
+Power input nothing drives	无驱动的电源输入
+Power port	电源端口
+Power port touches nothing	电源端口未接触任何对象
+Preferences	偏好设置
+Previous	上一个
+Previous circuit	上一个电路
+Previous finding	上一个检查结果
+Program	程序
+Properties	属性
+Purple	紫色
+Push aside	推到一边
+Quit	退出
+Quit with unsaved changes?	退出前保存未保存的更改？
+Quit without saving	不保存退出
+RC filter, AC and transient	RC 滤波器，交流与瞬态
+RC low-pass filter	RC 低通滤波器
+Reaches	达到
+Read and run a netlist	读取并运行网表
+Read what is open	读取已打开的内容
+Reading…	正在读取…
+Ready	就绪
+Realistic	写实
+Recent	最近
+Recent files	最近的文件
+Recent files kept	保留的最近文件数
+Rectangle	矩形
+Red	红色
+Redo	恢复
+Reference	参考
+Reference used twice	参考被使用了两次
+References	参考标识
+Reload	重新加载
+Reload from disk	从磁盘重新加载
+Reloaded {}	已重新加载 {}
+Remove	移除
+Remove a variant	删除一个变体
+Remove this variant	删除此变体
+Report a problem	报告问题
+Report acute angles	报告锐角
+Report dangling tracks	报告悬空走线
+Required	必需
+Resistor	电阻
+Resistor 0402	电阻 0402
+Resistor 0603	电阻 0603
+Resistor 0805	电阻 0805
+Resistor 1206	电阻 1206
+Resistor divider	分压器
+Resistors	电阻
+Restore	恢复
+Result ready	结果已就绪
+Results	结果
+Rotate	旋转
+Rotate the other way	向另一方向旋转
+Rotation	旋转
+Route	布线
+Route on	布线已开启
+Route round obstacles	绕过障碍物布线
+Route the board	对电路板进行布线
+Route tracks	布走线
+Routing	布线
+Rule	规则
+Rules	规则
+Rules check	规则检查
+Rules check passed	规则检查已通过
+Rules switched off	规则已关闭
+Run	运行
+Run all	全部运行
+Run every analysis	运行每个分析
+Run the analyses when a circuit opens or changes	电路打开或修改时运行分析
+Run the analysis	运行分析
+SPICE deck	SPICE 文件
+Sample board	示例电路板
+Sample deck	示例 SPICE 文件
+Save	保存
+Save as…	另存为…
+Save the board	保存电路板
+Save the changes to {}?	保存对 {} 的更改？
+Save the circuit	保存电路
+Saved {}	已保存 {}
+Saved {}; {} things KiCad's format cannot hold were left out	已保存 {}；{} 项 KiCad 格式无法容纳的内容已被省略
+Scales text and controls of the whole window	缩放整个窗口的文字和控件
+Schematic	原理图
+Search commands	搜索命令
+Search commands…	搜索命令…
+Search parts	搜索元件
+Search settings	搜索设置
+Select	选择
+Select all	全选
+Select and move	选择并移动
+Select one thing on the drawing first	请先在图上选中一个对象
+Selection	选择
+Semiconductors	半导体
+Sensitivity	灵敏度
+Series RLC resonator	串联 RLC 谐振器
+Several sheets cannot be written as code; save as .circuito.	多个图纸无法写成代码；请另存为 .circuito。
+Severity	严重程度
+Sheet	工作表
+Sheets	图纸
+Short circuit	短路
+Shove	推挤
+Show a document	显示文档
+Show every layer	显示所有层
+Show the AI assistant	显示 AI 助手
+Show the code	显示代码
+Show the grid	显示网格
+Show the loading banner	显示加载横幅
+Show the navigator	显示导航器
+Show the netlist	显示网表
+Show the properties	显示属性
+Show the results panel	显示结果面板
+Show the rules check	显示规则检查
+Show the schematic	显示原理图
+Show the simulation	显示仿真
+Shows the Results panel as soon as you start an analysis	开始分析时显示结果面板
+Side	边
+Signals	信号
+Silkscreen and mask	丝印与阻焊
+Silkscreen over a pad	丝印压在焊盘上
+Silkscreen to pad	丝印到焊盘
+Silkscreen too thin	丝印过细
+Simulate the circuit and measure it	仿真电路并进行测量
+Simulate the controller program	仿真控制器程序
+Simulating…	正在仿真…
+Simulation	仿真
+Simulation failed	仿真失败
+Size	大小
+Small	小
+Snap grid	对齐网格
+Solder jumper, bridged	焊接跳线，已短接
+Solder mask	阻焊层
+Solved in {} · {} · Newton iterations: {}	已在 {} 内求解 · {} · 牛顿迭代次数：{}
+Source code	源代码
+Sources	源
+Standard	标准
+Start	开始
+Start a track first; a via joins its two layers.	请先开始一条走线；过孔会连接其两层。
+Start a track on a pad, a via or a track.	在焊盘、过孔或走线上开始一条走线。
+Starting…	正在启动…
+Startup	启动
+Still	静止
+Still finding the way; click again in a moment.	仍在寻找路径；请稍后再次单击。
+Still turns off animations and the scroll bounce	“静止”会关闭动画和滚动回弹效果
+Stop	停止
+Stop the simulation	停止仿真
+Stopped before it finished.	未完成即已停止。
+Straight	直线
+Straight there	直接到达
+Stronger borders and text for low vision	为弱视用户提供更强的边框与文字
+Suggested fixes	建议的修复
+Switch	切换
+Symbol not in the library	库中没有此符号
+Symbols	符号
+System	系统
+Text	文本
+Text beside the sheet	工作表旁的文本
+Text size	文字大小
+That copper belongs to another net.	该铜属于另一个网络。
+That is not a valid name	这不是有效的名称
+That point is off the board.	该点位于板外。
+The assistant is not available here.	此处无法使用助手。
+The assistant that draws, simulates and lays out circuits with you.	与你一起绘制、仿真和布局电路的助手。
+The board changed while its pours were being filled; fill them again.	铺铜填充期间电路板已被修改；请重新填充。
+The board has no pours to fill.	电路板上没有可填充的铺铜。
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	电路板按这些数值检查。它们保存在其文件中；KiCad 文件不包含这些数值。
+The circuit asks for no analysis.	该电路不需要分析。
+The circuit could not be drawn	无法绘制该电路
+The circuit has too many parts	电路元件过多
+The circuits Circuito remembers.	Circuito 记住的电路。
+The colour of a board in the realistic look	逼真视图中电路板的颜色
+The colours, the size and the movement of the whole window.	整个窗口的颜色、大小和动效。
+The design rules belong to a board.	设计规则属于电路板。
+The design rules check could not run on this board.	无法在此电路板上运行设计规则检查。
+The desktop's	桌面的
+The dot where wires are joined	导线连接处的圆点
+The grid behind the drawing and what the wheel does. For schematics and boards.	图纸背后的网格以及滚轮的作用。适用于原理图和电路板。
+The language of menus, messages and findings.	菜单、消息和发现的语言。
+The language of the interface	界面语言
+The netlist is longer; only the start is shown.	网表较长；仅显示开头部分。
+The pours were already filled.	铺铜已填充。
+The rules check reads schematics. A SPICE deck has no drawing to check.	规则检查读取的是原理图。SPICE 文件没有可检查的图纸。
+The shortest way	最短路径
+The simulation engine stopped	仿真引擎已停止
+The simulation engine stopped. Restart Circuito.	仿真引擎已停止。请重新启动 Circuito。
+The simulation failed: {}	仿真失败：{}
+The standard their symbol follows. The file does not change	其符号遵循的标准。文件不会改变。
+The text is too long	文本太长
+Theme	主题
+There are more findings than are listed here.	结果多于此处列出的数量。
+There are too many variants	变体过多
+There is already a part called `{}`	已存在名为 `{}` 的元件
+There is no circuit to simulate.	没有可仿真的电路。
+There is no drawing to save.	没有可保存的图。
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	没有模型类型 `{}`（D、NPN、PNP、NMOS、PMOS、SW、OPAMP）
+There is no netlist for this circuit.	该电路没有网表。
+There is no part kind `{}`	没有元件类型 `{}`
+These circuits have changes that are not saved: {}	这些电路有未保存的更改：{}
+This board has nothing to draw yet.	该电路板还没有可绘制的内容。
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	该电路不需要分析（.op、.dc、.ac 或 .tran）。
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	该电路不需要分析。请添加一行 .op、.dc、.ac 或 .tran。
+This circuit cannot be simulated: {}	无法仿真该电路：{}
+This circuit is not a file, so there is nothing to reload.	这不是文件，无法重新加载。
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	此图包含其他程序的符号，代码暂时无法描述。请在画布上编辑。
+This is not a board.	这不是电路板。
+This loosens the check on this board; the rules are in Edit, Design rules.	这会放宽此电路板的检查；规则位于“编辑 > 设计规则”中。
+This sheet	本页
+Title	标题
+Too many layers for the process	工艺无法支持这么多层
+Top	顶部
+Top adhesive	顶部胶层
+Top copper	顶层铜
+Top courtyards	顶部元件区
+Top fabrication	顶部加工层
+Top paste	顶部钢网
+Top silkscreen	顶部丝印
+Top solder mask	顶部阻焊
+Trace weight	走线宽度
+Track	走线
+Track in a keep-out	禁止区域内的走线
+Track length	走线长度
+Track to pad	走线到焊盘
+Track to track	走线到走线
+Track to via	走线到过孔
+Track too close to a pad	走线与焊盘过近
+Track too close to a via	走线与过孔过近
+Track too narrow	走线过窄
+Tracks	走线
+Tracks go with the elbow again.	走线重新按拐角走线。
+Tracks now go round the copper in the way.	走线现在会绕过挡路的铜。
+Tracks of other nets in the way are moved aside when there is no other way.	没有其他路径时，挡路的其他网络走线会被移到一边。
+Tracks of other nets stay where they are.	其他网络的走线保持原位。
+Tracks too close	走线过近
+Transfer function	传递函数
+Transformer	变压器
+Transient	瞬态分析
+Transistor SOT-23	SOT-23 晶体管
+Turn the track's elbow	转动走线的拐角
+Two outputs drive one net	两个输出驱动同一网络
+Two power outputs on one net	同一网络上有两个电源输出
+Type a command	输入命令
+Unconnected	未连接
+Undo	撤消
+Unknown model	未知模型
+Untitled	未命名
+Updates	更新
+Use the profile's rules	使用配置文件的规则
+User layer {}	用户层 {}
+Value	值
+Values	值
+Variants	变体
+Version {}	版本 {}
+Via	过孔
+Via in a keep-out	禁止区域内的过孔
+Via ring too thin	过孔环宽过窄
+Via to via	过孔到过孔
+Via too small	过孔过小
+Via type the process cannot make	工艺无法制造的过孔类型
+Vias	过孔
+Vias and holes	过孔与孔
+Vias too close	过孔过近
+View	视图
+Voltage	电压
+Voltage source	电压源
+Voltage sources in a loop	回路中的电压源
+Voltages	电压
+Walkaround	绕行
+Walkaround at 45 degrees or any angle	45 度或任意角度绕行
+Walkaround goes at 0, 45 and 90 degrees.	绕行只走 0、45 和 90 度。
+Walkaround now goes at any angle.	绕行现在可以走任意角度。
+Warning	警告
+Website	网站
+What Circuito does while it opens.	Circuito 在打开时执行的操作。
+What a new track does with the copper in its way	新走线遇到路径上的覆铜时的处理方式
+What is around the drawing when a circuit is open.	电路打开时图纸周围的内容。
+What is selected	当前选中的内容
+What marks each step	标记每个步骤的内容
+What turning the wheel away from you does	将滚轮向远离你的方向转动时的动作
+When the analyses run and how their plots are drawn.	分析何时运行，以及其图表如何绘制。
+Where to put the manufacturing files	生产文件放在哪里
+Where tracks, vias and footprints land	走线、过孔和封装的落点
+Where two wires cross and are not joined	两根导线交叉但未连接的地方
+White	白色
+Widen the track to {} mm	将走线加宽到 {} mm
+Width	宽度
+Window	窗口
+Window buttons	窗口按钮
+Wire	导线
+Wire touches without a junction	导线接触但无连接点
+Wires	导线
+With a hop	带跳线
+Write a model as `model NAME KIND param=value ...`	以 `model NAME KIND param=value ...` 的形式编写模型
+Write it as `{}`	以 `{}` 的形式书写
+Write the code again from the drawing	根据图重新编写代码
+Write the start and stop program of a motor and test it	编写电机的启动和停止程序并进行测试
+Yes	是
+Your changes are lost if you do not save them.	如果不保存，您的更改将丢失。
+Your own agents over MCP	通过 MCP 使用你自己的智能体
+Zener diode	稳压二极管
+Zero {}	零 {}
+Zigzag	锯齿
+Zoom direction	缩放方向
+Zoom in	放大
+Zoom out	缩小
+Zoom speed	缩放速度
+Zooms in	放大
+Zooms out	缩小
+`{}` is not a number	`{}` 不是数字
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` 不是有效的元件名：以字母开头，之后可用字母、数字或 _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` 不是有效位置：请以整数形式写作 `@x,y`，之后可选加上 r90、r180、r270 或 mirror
+and {} more	以及另外 {} 个
+and {} more parts	以及另外 {} 个元件
+errors	错误
+no thread to read it	没有可读取它的线程
+notes	备注
+warnings	警告
+{} changes	{} 处更改
+{} copper layers · {} footprints	{} 个铜层 · {} 个封装
+{} does not give one net per pin	{} 没有为每个引脚提供一个网络
+{} errors	{} 个错误
+{} files written to {}	已将 {} 个文件写入 {}
+{} files written to {}; {} notices to read in the board panel	已将 {} 个文件写入 {}；电路板面板中有 {} 条通知需要查看
+{} footprints	{} 个封装
+{} has no pin or field `{}` (pins: {})	{} 没有引脚或字段 `{}`（引脚：{}）
+{} has no value	{} 没有值
+{} in the list	列表中有 {} 项
+{} is not an analysis	{} 不是分析
+{} lines	{} 行
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} 在可选值之后需要 {} 个网络（引脚 {}），但该行有 {} 个
+{} on disk; they are made again when needed	磁盘上有 {}；需要时会重新生成
+{} part	{} 个元件
+{} parts	{} 个元件
+{} problems	{} 个问题
+{} steps	{} 步
+{} things are selected.	已选中 {} 项。
+{} to route	{} 需要布线
+{} warnings	{} 个警告
+{} · {} · net {}	{} · {} · 网络 {}
+{}: `{}` is not a valid value ({})	{}：`{}` 不是有效值（{}）

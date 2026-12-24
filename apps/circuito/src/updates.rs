@@ -60,10 +60,7 @@ impl Runtime {
     /// Draws the update windows, if one is open.
     /// `idle`: nothing is waiting to be saved, so the app may restart straight away.
     pub fn show(&mut self, ctx: &egui::Context, idle: bool) {
-        let language = match circuito_app::i18n::current() {
-            circuito_app::i18n::Lang::Es => nodalia_update::Language::Spanish,
-            circuito_app::i18n::Lang::En => nodalia_update::Language::English,
-        };
+        let language = nodalia_update::Language::from_code(circuito_app::i18n::current().code());
         let action = self.updater.show(ctx, language, idle);
         act(ctx, action);
     }

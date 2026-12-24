@@ -1,0 +1,726 @@
+(no net)	(ネットなし)
+A DC sweep needs a voltage source.	直流掃引には電圧源が必要です。
+A SPICE deck has no drawing to edit.	SPICE デッキには編集する図面がありません。
+A coarser grid	粗いグリッド
+A colour for each	それぞれに色を一つ
+A finer grid	細かいグリッド
+A grid behind the schematic and the board	回路図と基板の背後に表示されるグリッド
+A name cannot be empty	名前は空にできません
+A parenthesis or quote is not closed	括弧または引用符が閉じられていません
+A resonance at 5 kHz	5 kHz での共振
+A rule that is switched off reports nothing.	無効にされたルールは何も報告しません。
+A variant called {} already exists	{} という名前のバリアントは既に存在します
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	バリアントは、この回路の別の構成です。一部の部品を外したり、値を変えたりできます。シミュレーション、ルールチェック、ネットリストは選択したバリアントに従います。部品を選んで、バリアントがそれにどう影響するか確認してください。
+A wire is one conductor. Its ends join what they touch.	配線は 1 本の導体です。端は触れたものと接続されます。
+AC sweep	交流掃引
+AI assistant	AI アシスタント
+AI provider, model and API key	AI プロバイダー、モデル、API キー
+About Circuito	Circuito について
+Acute angle	鋭角
+Add a DC sweep	直流掃引を追加
+Add a footprint	フットプリントを追加
+Add a frequency sweep	周波数掃引を追加
+Add a transient	過渡解析を追加
+Add a variant	バリアントを追加
+Add an analysis	解析を追加
+Add an operating point	動作点を追加
+An empty sheet	空のシート
+Analog and switching	アナログおよびスイッチング
+Analyses	解析
+Analyses run on a worker thread, so the window stays responsive.	解析はワーカースレッドで実行されるため、ウィンドウは応答を保ちます。
+Animated	アニメーション
+Another part is already called {}	別の部品は既に {} という名前です
+Any angle	任意の角度
+Appearance	外観
+Application	アプリケーション
+Apply	適用
+Around	周囲
+Arrange	配置
+As drawn	描画どおり
+As it is made	製造されたとおり
+At 45 degrees	45 度
+Back to circuit	回路に戻る
+Beside each part	各部品の横
+Black	黒
+Blue	青
+Board	ボード
+Board colour	基板の色
+Board edge	基板の端
+Boards open as	基板を開く形式
+Bottom	下
+Bottom adhesive	下面接着剤
+Bottom copper	下面銅箔
+Bottom courtyards	下面コートヤード
+Bottom fabrication	下面製造層
+Bottom paste	下面ペースト
+Bottom silkscreen	下面シルク
+Bottom solder mask	下面ソルダーマスク
+Cancel	キャンセル
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	`{}` の部品種別を判定できません。`{}:KIND` の形式で書いてください（例: `{}:R`）
+Capacitor	コンデンサ
+Capacitor 0402	コンデンサ 0402
+Capacitor 0603	コンデンサ 0603
+Capacitor 0805	コンデンサ 0805
+Change a variant	バリアントを変更
+Change layer with a via	ビアで層を変更
+Change the board	基板を変更
+Change the circuit	回路を変更
+Check for updates when Circuito starts	Circuito の起動時に更新を確認する
+Check for updates…	アップデートを確認…
+Check the rules	ルールを確認
+Checking…	確認中…
+Checks	チェック
+Circuit	回路
+Circuit as code	コードとしての回路
+Circuito's banner while the window gets ready	ウィンドウの準備中に表示される Circuito のバナー
+Circuits you open appear here.	開いた回路がここに表示されます。
+Circuits, boards, KiCad files and SPICE decks	回路、基板、KiCad ファイル、SPICE デッキ
+Class	クラス
+Clear	消去
+Clearance	クリアランス
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	層をクリックして表示または非表示にします。銅箔の層を右クリックすると、その層だけを表示できます。
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	パッド、ビア、または配線をクリックして開始します。もう一度クリックすると各区間が配置され、同じネットの銅箔上で完了します。/ で曲がり角を変更、Shift+V で層を変更、Esc で離します。
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	図面上の部品をクリックして編集するか、左の一覧から選んでクリックして配置します。
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	銅箔をクリックするとそのネットが強調され、フットプリントをクリックすると選択されます。フットプリントをドラッグして移動、R で回転、Delete で削除します。空の基板をドラッグしてパン、スクロールで拡大縮小します。
+Click one to show it or hide it	クリックすると表示・非表示を切り替えます
+Click to place.	クリックして配置します。
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	クリックしてフットプリントを置きます。グリッドにスナップし、次のクリックでまた別のものを置けます。フットプリント一覧でパッケージを選び、右のパネルでそのパッドを接続します。Esc で終了します。
+Close	閉じる
+Close circuit	回路を閉じる
+Close, minimise and maximise	閉じる、最小化、最大化
+Coarse	粗い
+Code	コード
+Comments	コメント
+Contrast	コントラスト
+Copper layers	銅箔層
+Copper pours	銅箔の塗りつぶし
+Copper to board edge	基板の端までの銅箔
+Copper too close to a pour	銅箔が塗りつぶしに近すぎます
+Copper too close to the edge	銅箔が端に近すぎます
+Copy	コピー
+Could not export: {}	エクスポートできませんでした: {}
+Could not open the file dialog.	ファイル選択ダイアログを開けませんでした。
+Could not open {}: {}	{} を開けませんでした: {}
+Could not save {}: {}	{} を保存できませんでした: {}
+Could not start filling the pours.	塗りつぶしを開始できませんでした。
+Could not start saving.	保存を開始できませんでした。
+Could not start the export.	エクスポートを開始できませんでした。
+Could not start the search.	検索を開始できませんでした。
+Courtyards must not overlap	コートヤード同士が重なってはいけません
+Courtyards overlap	コートヤードが重なっています
+Crosses	十字
+Crossings	交差
+Current	電流
+Current gain	電流ゲイン
+Current source	電流源
+Current source with no return path	戻り経路のない電流源
+Currents	電流
+Cut	切り取り
+DC point	DC 動作点
+DC sweep	DC 掃引
+Dangling track	宙ぶらりんの配線
+Dark	ダーク
+Delete	削除
+Delete the saved pictures	保存された画像を削除
+Delete the track	配線を削除
+Design	デザイン
+Design a 5 V supply from a 12 V input with a Zener and a transistor	12 V の入力から、ツェナーダイオードとトランジスタを使って 5 V の電源を設計する
+Design rules	設計ルール
+Design rules check	設計ルールチェック
+Design rules…	設計ルール…
+Diode	ダイオード
+Discard	破棄
+Dots	ドット
+Drag a part from the list on the left, or write the circuit in the code pane.	左の一覧から部品をドラッグするか、コードペインに回路を書いてください。
+Draw	描画
+Draw a 1 kHz low-pass filter with an op-amp and check its response	オペアンプで 1 kHz のローパスフィルターを描き、その応答を確認する
+Draw a circuit	回路を描く
+Draw the circuit {}	回路 {} を描く
+Draw wires	配線を描く
+Draw, check and simulate	描く、チェック、シミュレーション
+Drawings	図面
+Drill	ドリル
+Drill drawing	ドリル図
+Drill too small	ドリル穴が小さすぎます
+Duplicate	複製
+Edit	編集
+Elbow	エルボ
+Empties the list; the files stay where they are	一覧を空にします。ファイルはそのままの場所に残ります。
+Empty two-layer board	空の 2 層基板
+Engineering notes 1	エンジニアリングメモ 1
+Engineering notes 2	エンジニアリングメモ 2
+Enlarge the via to {} mm	ビアを {} mm に拡大
+Error	エラー
+Every sheet	すべてのシート
+Export	エクスポート
+Export manufacturing files…	製造ファイルをエクスポート…
+File	ファイル
+Files	ファイル
+Fill the pours	塗りつぶしを実行
+Fill the pours again when the board is edited	基板を編集するたびに塗りつぶしを再実行
+Filter commands…	コマンドを絞り込み…
+Filter footprints	フットプリントを絞り込み
+Filter nets	ネットを絞り込み
+Finding	検出項目
+Findings	検出結果
+Fine	細かい
+Fit to window	ウィンドウに合わせる
+Fitted	フィット
+Fix the problems in the code first.	先にコードの問題を修正してください。
+Footprint	フットプリント
+Footprints	フットプリント
+Forget the recent files	最近使ったファイルを忘れる
+Frequency and step	周波数とステップ
+Frequency sweep	周波数掃引
+Fuse	ヒューズ
+Gain	Gain
+Go	実行
+Going on on {}	{} で続行中
+Green	緑
+Grid	グリッド
+Grid and zoom	グリッドとズーム
+Grid behind the plots	プロットの背後にグリッドを表示
+Grid spacing	グリッド間隔
+Grid style	グリッドのスタイル
+Ground	グラウンド
+Heavy	太い
+Hide the results panel	結果パネルを隠す
+High contrast	ハイコントラスト
+Hole to hole	穴から穴へ
+Holes too close	穴が近すぎます
+Home	ホーム
+Home shows each schematic or board; made in the background and kept on disk	ホームには各回路図や基板が表示されます。バックグラウンドで作成され、ディスクに保存されます
+How a board looks and how its tracks are laid. Applies to open boards too.	基板の見た目と配線の仕方。開いている基板にも適用されます。
+How a circuit is drawn. The sample above the settings follows them.	回路の描き方。設定の上にあるサンプルはこれに従います。
+How close together its marks are drawn	マークを描く間隔の詰まり具合
+How far one step of the wheel goes	ホイール 1 目盛りで進む量
+How many circuits Home and File > Open recent list	ホームとファイル > 最近使った項目の一覧にある回路の数
+IC DIP-8 (7.62 mm)	IC DIP-8（7.62 mm）
+IC SOIC-8 (1.27 mm)	IC SOIC-8（1.27 mm）
+Icon: original work.	アイコン: オリジナル作品。
+In step with the drawing	図面に合わせる
+In this variant	このバリアントでは
+Inductor	インダクタ
+Inner copper {}	内層銅箔 {}
+Input nothing drives	どこからも駆動されない入力
+Interface	インターフェース
+Interface size	表示サイズ
+Invalid value	無効な値
+It can still be changed for each board in its Layers panel	各基板のレイヤーパネルで個別に変更できます
+It was changed after the assistant worked on it, so it stays as it is.	アシスタントが作業した後に変更されたため、そのままになります。
+Jumper	ジャンパー
+Junction joins nothing	どこにも接続されていない接合点
+Junctions	接続点
+Keyboard shortcuts	キーボードショートカット
+KiCad board	KiCad 基板
+Kind	種類
+LED	LED
+Label	ラベル
+Label on several wires	複数の配線に付けたラベル
+Label touches nothing	どこにも接続されていないラベル
+Labels with the same name on a sheet are one net.	同じシート内で同じ名前のラベルは 1 つのネットです。
+Language	言語
+Large	大
+Lay the track again round what is in the way	障害物を避けて配線をやり直す
+Layer	層
+Layers	層
+Layers, nets and findings	層、ネット、検出項目
+Length	長さ
+Light	ライト
+Light paper in a dark window, or the other way round	暗いウィンドウの中の明るい用紙、またはその逆
+Light weight	細い線
+Light, dark or the desktop's own	ライト、ダーク、またはデスクトップの設定
+Like the window	ウィンドウと同じ
+Limits	上限・下限
+Line weight	線の太さ
+Line {}: {}	{} 行目: {}
+Lines	線
+Lines at the marks of both axes	両方の軸の目盛りに線
+Look	外観
+Look at the screen	画面を見る
+Look through the parts and footprints	部品とフットプリントを見る
+Looks for a new release in the background	バックグラウンドで新しいリリースを確認
+Lower the rule to {} mm	ルールを {} mm に下げる
+Main menu	メインメニュー
+Make the board	基板を作成
+Make the board of this circuit with a ground pour and route it	この回路の基板をグランド塗りつぶし付きで作成し、配線してください
+Manufacturing	製造
+Margin	マージン
+Mask bridge too thin	マスクブリッジが細すぎます
+Mask sliver	マスクのスリバー
+Maximize	最大化
+Measured	測定値
+Medium	中
+Minimize	最小化
+Minimum annular ring	最小環状リング
+Minimum drill	最小ドリル径
+Minimum mask web	最小マスクウェブ
+Minimum silkscreen width	最小シルク幅
+Minimum track width	最小配線幅
+Minimum via diameter	最小ビア直径
+Minimum via drill	最小ビアドリル径
+Mirror	ミラー
+Mirror left to right	左右反転
+Mirror top to bottom	上下反転
+Model	モデル
+Modules	モジュール
+Mouse wheel	マウスホイール
+Move tracks in the way aside	邪魔な配線を脇へ移動
+Movement	移動
+Moves other tracks	他の配線を動かす
+N-channel MOSFET	Nチャネル MOSFET
+NPN transistor	NPN トランジスタ
+Name	名前
+Navigator	ナビゲーター
+Net	ネット
+Net label	ネットラベル
+Net tie	ネットタイ
+Net tie, two pads	ネットタイ、2 つのパッド
+Net with a single pin	ピンが 1 本だけのネット
+Net with two names	名前が 2 つあるネット
+Net {}	ネット {}
+Netlist	ネットリスト
+Nets	ネット
+New board	新しい基板
+New circuit	新しい回路
+New net	新しいネット
+New variant name	新しいバリアント名
+New versions of Circuito.	Circuito の新しいバージョン。
+Next	次へ
+Next circuit	次の回路
+Next finding	次の検出項目
+No	いいえ
+No DC path to ground	グラウンドへの DC 経路がありません
+No board outline	基板の外形がありません
+No circuit	回路がありません
+No circuit is open.	開いている回路はありません。
+No command matches.	一致するコマンドはありません。
+No findings. The design rules check passed.	検出項目はありません。設計ルールチェックに合格しました。
+No findings. The rules check passed.	検出項目はありません。ルールチェックに合格しました。
+No footprint matches.	一致するフットプリントはありません。
+No ground reference	グラウンドの基準がありません
+No net matches.	一致するネットはありません。
+No part matches.	一致する部品はありません。
+No poles or zeros.	極や零点はありません。
+No setting matches	一致する設定はありません
+No-connect	無接続
+No-connect flag not on a pin	ピンに付いていない無接続フラグ
+Noise	ノイズ
+Noise current	ノイズ電流
+Noise voltage	ノイズ電圧
+Normal	標準
+Not run yet. Press Run (F5).	まだ実行されていません。実行（F5）を押してください。
+Note	メモ
+Nothing to plot: every signal is hidden.	プロットするものがありません。すべての信号が非表示です。
+Nothing to redo.	やり直す操作がありません。
+Nothing to undo.	元に戻す操作がありません。
+Notices	お知らせ
+Of references, values and net names	参照、値、ネット名の
+Of the curves of voltages and currents	電圧と電流の曲線の
+Of the wires and of the symbols	配線と記号の
+Off, Circuito starts with a new circuit	オフの場合、Circuito は新しい回路から始まります
+Only drawn circuits can be saved here.	描画された回路だけをここに保存できます。
+Op-amp	オペアンプ
+Op-amp with supply pins	電源ピン付きのオペアンプ
+Open	開く
+Open a SPICE deck	SPICE ファイルを開く
+Open a board to export its manufacturing files.	製造ファイルをエクスポートするには基板を開いてください。
+Open a circuit	回路を開く
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	回路図を開いて確認し、シミュレーションします。動作点、AC、過渡解析、DC スイープに対応します。
+Open on Home	ホームで開く
+Open the results when an analysis runs	解析の実行時に結果を開く
+Open…	開く…
+Operating point	動作点
+Operating point and sweep	動作点とスイープ
+Outside the board	基板の外
+P-channel MOSFET	Pチャネル MOSFET
+PCB layout	PCB レイアウト
+PNP transistor	PNP トランジスタ
+Package	パッケージ
+Pad	パッド
+Pad in a keep-out	禁止領域内のパッド
+Pad nets	パッドのネット
+Pad ring too thin	パッドのリングが細すぎます
+Pad to pad	パッド同士
+Pad to via	パッドとビア
+Pad too close to a via	パッドがビアに近すぎます
+Pad {}	パッド {}
+Pads	パッド
+Pads too close	パッドが近すぎます
+Panels	パネル
+Paper	用紙
+Part left out of the netlist	ネットリストから除外された部品
+Part of Nodalia · Engineering	Nodalia · Engineering の一部
+Part without a value	値のない部品
+Parts	部品
+Parts and sheets	部品とシート
+Parts and tracks	部品と配線
+Passive	パッシブ
+Paste	貼り付け
+Phase	位相
+Pick a footprint to turn first.	先に回転させるフットプリントを選んでください。
+Pick something to delete first.	先に削除するものを選んでください。
+Pictures of the recent files	最近使ったファイルの画像
+Pin `{}` of {} is given twice	{} のピン `{}` が 2 回指定されています
+Pin connected to nothing	どこにも接続されていないピン
+Pin header 1x2 (2.54 mm)	ピンヘッダー 1x2（2.54 mm）
+Pin header 1x4 (2.54 mm)	ピンヘッダー 1x4（2.54 mm）
+Pin marked no-connect is connected	無接続としてマークされたピンが接続されています
+Pin types that conflict	競合するピンの種類
+Pins	ピン
+Place	配置
+Place a footprint	フットプリントを配置
+Place a ground or supply	グラウンドまたは電源を配置
+Place a net label	ネットラベルを配置
+Place a no-connect flag	無接続フラグを配置
+Plots	プロット
+Plots and checks	プロットと検査
+Polarised capacitor	極性付きコンデンサ
+Pole {}	極 {}
+Poles and zeros	極と零点
+Position	位置
+Potentiometer	ポテンショメーター
+Pour in a keep-out	禁止領域内の塗りつぶし
+Pour not filled	塗りつぶしが未実行
+Pour to copper	銅箔への塗りつぶし
+Pours	塗りつぶし
+Pours are refilled once the board has been edited, never when it opens	塗りつぶしは基板を編集した後に再実行され、開いたときには実行されません
+Pours filled.	塗りつぶしを実行しました。
+Power and ground	電源とグラウンド
+Power input nothing drives	どこからも駆動されない電源入力
+Power port	電源ポート
+Power port touches nothing	電源ポートがどこにも接続されていません
+Preferences	環境設定
+Previous	前へ
+Previous circuit	前の回路
+Previous finding	前の検出項目
+Program	プログラム
+Properties	プロパティ
+Purple	紫
+Push aside	脇へ押しやる
+Quit	終了
+Quit with unsaved changes?	未保存の変更があります。終了しますか？
+Quit without saving	保存せずに終了
+RC filter, AC and transient	RC フィルター、AC と過渡解析
+RC low-pass filter	RC ローパスフィルター
+Reaches	到達
+Read and run a netlist	ネットリストを読み込んで実行
+Read what is open	開いているものを読む
+Reading…	読み込み中…
+Ready	準備完了
+Realistic	リアル
+Recent	最近使ったもの
+Recent files	最近使ったファイル
+Recent files kept	保持する最近使ったファイル
+Rectangle	長方形
+Red	赤
+Redo	やり直し
+Reference	参照
+Reference used twice	参照が 2 回使われています
+References	参照
+Reload	再読み込み
+Reload from disk	ディスクから再読み込み
+Reloaded {}	{} を再読み込みしました
+Remove	削除
+Remove a variant	バリアントを削除
+Remove this variant	このバリアントを削除
+Report a problem	問題を報告
+Report acute angles	鋭角を報告
+Report dangling tracks	宙ぶらりんの配線を報告
+Required	必須
+Resistor	抵抗
+Resistor 0402	抵抗 0402
+Resistor 0603	抵抗 0603
+Resistor 0805	抵抗 0805
+Resistor 1206	抵抗 1206
+Resistor divider	抵抗分圧器
+Resistors	抵抗
+Restore	復元
+Result ready	結果の準備完了
+Results	結果
+Rotate	回転
+Rotate the other way	反対方向に回転
+Rotation	回転
+Route	配線
+Route on	配線を有効化
+Route round obstacles	障害物を避けて配線
+Route the board	基板を配線
+Route tracks	配線を引く
+Routing	配線
+Rule	ルール
+Rules	ルール
+Rules check	ルールチェック
+Rules check passed	ルールチェックに合格しました
+Rules switched off	ルールを無効化
+Run	実行
+Run all	すべて実行
+Run every analysis	すべての解析を実行
+Run the analyses when a circuit opens or changes	回路を開いたとき、または変更されたときに解析を実行
+Run the analysis	解析を実行
+SPICE deck	SPICE デッキ
+Sample board	サンプル基板
+Sample deck	サンプルデッキ
+Save	保存
+Save as…	名前を付けて保存…
+Save the board	基板を保存
+Save the changes to {}?	{} への変更を保存しますか？
+Save the circuit	回路を保存
+Saved {}	{} を保存しました
+Saved {}; {} things KiCad's format cannot hold were left out	{} を保存しました。KiCad の形式に含められない {} 件は除外されました
+Scales text and controls of the whole window	ウィンドウ全体の文字とコントロールを拡大縮小します
+Schematic	回路図
+Search commands	コマンドを検索
+Search commands…	コマンドの検索…
+Search parts	部品を検索
+Search settings	設定を検索
+Select	選択
+Select all	すべて選択
+Select and move	選択して移動
+Select one thing on the drawing first	先に図の中のものを 1 つ選択してください
+Selection	選択範囲
+Semiconductors	半導体
+Sensitivity	感度
+Series RLC resonator	直列 RLC 共振回路
+Several sheets cannot be written as code; save as .circuito.	複数のシートはコードとして書き出せません。.circuito 形式で保存してください。
+Severity	重大度
+Sheet	シート
+Sheets	シート
+Short circuit	短絡
+Shove	押しのけ
+Show a document	ドキュメントを表示
+Show every layer	すべての層を表示
+Show the AI assistant	AI アシスタントを表示
+Show the code	コードを表示
+Show the grid	グリッドを表示
+Show the loading banner	読み込みバナーを表示
+Show the navigator	ナビゲーターを表示
+Show the netlist	ネットリストを表示
+Show the properties	プロパティを表示
+Show the results panel	結果パネルを表示
+Show the rules check	ルールチェックを表示
+Show the schematic	回路図を表示
+Show the simulation	シミュレーションを表示
+Shows the Results panel as soon as you start an analysis	解析を開始すると結果パネルを表示します
+Side	側
+Signals	信号
+Silkscreen and mask	シルクとマスク
+Silkscreen over a pad	パッド上のシルク
+Silkscreen to pad	パッドまでのシルク
+Silkscreen too thin	シルクが細すぎます
+Simulate the circuit and measure it	回路をシミュレーションして測定する
+Simulate the controller program	制御プログラムをシミュレーションする
+Simulating…	シミュレーション中…
+Simulation	シミュレーション
+Simulation failed	シミュレーションに失敗しました
+Size	サイズ
+Small	小
+Snap grid	スナップグリッド
+Solder jumper, bridged	はんだジャンパー、短絡
+Solder mask	ソルダーマスク
+Solved in {} · {} · Newton iterations: {}	{} · {} で解決 · ニュートン反復回数: {}
+Source code	ソースコード
+Sources	ソース
+Standard	標準
+Start	開始
+Start a track first; a via joins its two layers.	先に配線を開始してください。ビアは 2 つの層を接続します。
+Start a track on a pad, a via or a track.	パッド、ビア、または配線上で配線を開始してください。
+Starting…	起動中…
+Startup	起動
+Still	静止
+Still finding the way; click again in a moment.	経路を探索中です。少し待ってからもう一度クリックしてください。
+Still turns off animations and the scroll bounce	「静止」はアニメーションとスクロールの跳ね返りを無効にします
+Stop	停止
+Stop the simulation	シミュレーションを停止
+Stopped before it finished.	完了前に停止しました。
+Straight	直線
+Straight there	まっすぐそこへ
+Stronger borders and text for low vision	弱視向けに境界線と文字を強調
+Suggested fixes	推奨される修正
+Switch	切り替え
+Symbol not in the library	ライブラリにないシンボル
+Symbols	記号
+System	システム
+Text	テキスト
+Text beside the sheet	シートの横のテキスト
+Text size	文字サイズ
+That copper belongs to another net.	その銅箔は別のネットに属しています。
+That is not a valid name	有効な名前ではありません
+That point is off the board.	その点は基板の外にあります。
+The assistant is not available here.	ここではアシスタントを利用できません。
+The assistant that draws, simulates and lays out circuits with you.	あなたと一緒に回路を描き、シミュレーションし、配置するアシスタント。
+The board changed while its pours were being filled; fill them again.	塗りつぶし中に基板が変更されました。塗りつぶしをやり直してください。
+The board has no pours to fill.	基板に塗りつぶすものがありません。
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	基板はこれらの数値に対してチェックされます。数値はファイルに保存されますが、KiCad ファイルには保存されません。
+The circuit asks for no analysis.	この回路には解析の指定がありません。
+The circuit could not be drawn	回路を描画できませんでした
+The circuit has too many parts	回路の部品が多すぎます
+The circuits Circuito remembers.	Circuito が記憶している回路。
+The colour of a board in the realistic look	リアルな表示での基板の色
+The colours, the size and the movement of the whole window.	ウィンドウ全体の色、サイズ、動き。
+The design rules belong to a board.	設計ルールは基板に属します。
+The design rules check could not run on this board.	この基板では設計ルールチェックを実行できませんでした。
+The desktop's	デスクトップの
+The dot where wires are joined	配線がつながる点
+The grid behind the drawing and what the wheel does. For schematics and boards.	図面の背後のグリッドとホイールの動作。回路図と基板向け。
+The language of menus, messages and findings.	メニュー、メッセージ、検出結果の言語。
+The language of the interface	インターフェースの言語
+The netlist is longer; only the start is shown.	ネットリストが長いため、先頭だけを表示しています。
+The pours were already filled.	塗りつぶしは既に実行されています。
+The rules check reads schematics. A SPICE deck has no drawing to check.	ルールチェックは回路図を読み込みます。SPICE デッキには確認する図面がありません。
+The shortest way	最短経路
+The simulation engine stopped	シミュレーションエンジンが停止しました
+The simulation engine stopped. Restart Circuito.	シミュレーションエンジンが停止しました。Circuito を再起動してください。
+The simulation failed: {}	シミュレーションに失敗しました: {}
+The standard their symbol follows. The file does not change	記号が従う規格。ファイルは変わりません
+The text is too long	テキストが長すぎます
+Theme	テーマ
+There are more findings than are listed here.	ここに表示されている以上の検出項目があります。
+There are too many variants	バリアントが多すぎます
+There is already a part called `{}`	`{}` という名前の部品は既に存在します
+There is no circuit to simulate.	シミュレーションする回路がありません。
+There is no drawing to save.	保存する図がありません。
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	モデル種別 `{}` は存在しません（D、NPN、PNP、NMOS、PMOS、SW、OPAMP）
+There is no netlist for this circuit.	この回路のネットリストがありません。
+There is no part kind `{}`	部品種別 `{}` は存在しません
+These circuits have changes that are not saved: {}	保存されていない変更がある回路: {}
+This board has nothing to draw yet.	この基板にはまだ描くものがありません。
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	この回路には解析の指定がありません（.op、.dc、.ac、.tran）。
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	この回路には解析の指定がありません。.op、.dc、.ac、.tran のいずれかの行を追加してください。
+This circuit cannot be simulated: {}	この回路はシミュレーションできません: {}
+This circuit is not a file, so there is nothing to reload.	この回路はファイルではないため、再読み込みするものがありません。
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	この図には他のプログラムのシンボルがあり、コードではまだ記述できません。キャンバスで編集してください。
+This is not a board.	基板ではありません。
+This loosens the check on this board; the rules are in Edit, Design rules.	この操作により、この基板のチェックが緩くなります。ルールは「編集 > 設計ルール」にあります。
+This sheet	このシート
+Title	タイトル
+Too many layers for the process	工程で作成できないほど多くの層があります
+Top	上
+Top adhesive	上面接着剤
+Top copper	上面銅箔
+Top courtyards	上面コートヤード
+Top fabrication	上面製造層
+Top paste	上面ペースト
+Top silkscreen	上面シルク
+Top solder mask	上面ソルダーマスク
+Trace weight	配線の太さ
+Track	配線
+Track in a keep-out	禁止領域内の配線
+Track length	配線長
+Track to pad	パッドへの配線
+Track to track	配線同士
+Track to via	ビアへの配線
+Track too close to a pad	パッドに近すぎる配線
+Track too close to a via	ビアに近すぎる配線
+Track too narrow	配線が細すぎます
+Tracks	配線
+Tracks go with the elbow again.	配線の曲がり角に合わせて配線が戻ります。
+Tracks now go round the copper in the way.	配線は邪魔な銅箔を迂回するようになりました。
+Tracks of other nets in the way are moved aside when there is no other way.	障害となる他のネットの配線は、他に経路がない場合に脇へ移動されます。
+Tracks of other nets stay where they are.	他のネットの配線は現在位置のままです。
+Tracks too close	配線が近すぎます
+Transfer function	伝達関数
+Transformer	変圧器
+Transient	過渡
+Transistor SOT-23	トランジスタ SOT-23
+Turn the track's elbow	配線の曲がり角を回転
+Two outputs drive one net	2 つの出力が 1 つのネットを駆動しています
+Two power outputs on one net	1 つのネット上に 2 つの電源出力があります
+Type a command	コマンドを入力
+Unconnected	未接続
+Undo	元に戻す
+Unknown model	不明なモデル
+Untitled	無題
+Updates	アップデート
+Use the profile's rules	プロファイルのルールを使用
+User layer {}	ユーザー層 {}
+Value	値
+Values	値
+Variants	バリエーション
+Version {}	バージョン {}
+Via	ビア
+Via in a keep-out	禁止領域内のビア
+Via ring too thin	ビアリングが細すぎます
+Via to via	ビア同士
+Via too small	ビアが小さすぎます
+Via type the process cannot make	工程で製造できないビアの種類
+Vias	ビア
+Vias and holes	ビアと穴
+Vias too close	ビアが近すぎます
+View	表示
+Voltage	電圧
+Voltage source	電圧源
+Voltage sources in a loop	ループ内の電圧源
+Voltages	電圧
+Walkaround	迂回
+Walkaround at 45 degrees or any angle	45 度または任意の角度で迂回
+Walkaround goes at 0, 45 and 90 degrees.	迂回は 0 度、45 度、90 度で行われます。
+Walkaround now goes at any angle.	迂回が任意の角度で行われるようになりました。
+Warning	警告
+Website	ウェブサイト
+What Circuito does while it opens.	Circuito が起動中に行うこと。
+What a new track does with the copper in its way	新しい配線が、途中の銅箔をどう扱うか
+What is around the drawing when a circuit is open.	回路を開いているときの図面の周囲の表示。
+What is selected	選択中のもの
+What marks each step	各ステップを示すもの
+What turning the wheel away from you does	ホイールを手前から遠ざけたときの動作
+When the analyses run and how their plots are drawn.	解析の実行タイミングと、そのプロットの描き方。
+Where to put the manufacturing files	製造ファイルの保存先
+Where tracks, vias and footprints land	配線、ビア、フットプリントの配置先
+Where two wires cross and are not joined	2 本の配線が交差しているが接続されていない箇所
+White	白
+Widen the track to {} mm	配線を {} mm に広げる
+Width	幅
+Window	ウィンドウ
+Window buttons	ウィンドウボタン
+Wire	配線
+Wire touches without a junction	接合点のない接触配線
+Wires	配線
+With a hop	ホップ付き
+Write a model as `model NAME KIND param=value ...`	モデルを `model NAME KIND param=value ...` の形式で書く
+Write it as `{}`	`{}` として書く
+Write the code again from the drawing	図面からコードを書き直す
+Write the start and stop program of a motor and test it	モーターの起動・停止プログラムを書いてテストする
+Yes	はい
+Your changes are lost if you do not save them.	保存しないと変更内容は失われます。
+Your own agents over MCP	MCP で接続する独自のエージェント
+Zener diode	ツェナーダイオード
+Zero {}	Zero {}
+Zigzag	ジグザグ
+Zoom direction	ズームの方向
+Zoom in	拡大
+Zoom out	縮小
+Zoom speed	ズームの速度
+Zooms in	拡大します
+Zooms out	縮小します
+`{}` is not a number	`{}` は数値ではありません
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` は部品名として使えません: 文字で始め、その後は文字、数字、_ を使ってください
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` は位置として無効です: `@x,y`（整数）の後に、必要に応じて r90、r180、r270、mirror を続けてください
+and {} more	他 {} 件
+and {} more parts	他 {} 個の部品
+errors	エラー
+no thread to read it	読み取るスレッドがありません
+notes	メモ
+warnings	警告
+{} changes	{} 件の変更
+{} copper layers · {} footprints	{} 層の銅箔 · {} 個のフットプリント
+{} does not give one net per pin	{} はピンごとに 1 つのネットにはなりません
+{} errors	{} 件のエラー
+{} files written to {}	{} 個のファイルを {} に書き出しました
+{} files written to {}; {} notices to read in the board panel	{} 件のファイルを {} に書き込みました。基板パネルで確認する通知が {} 件あります
+{} footprints	{} 個のフットプリント
+{} has no pin or field `{}` (pins: {})	{} にはピンまたはフィールド `{}` がありません（ピン: {}）
+{} has no value	{} には値がありません
+{} in the list	一覧に {}
+{} is not an analysis	{} は解析ではありません
+{} lines	{} 行
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} は省略可能な値の後に {} 個のネット（ピン {}）を必要としますが、この行には {} 個あります
+{} on disk; they are made again when needed	ディスク上に {}。必要に応じて再作成されます
+{} part	{} 個の部品
+{} parts	{} 個の部品
+{} problems	{} 件の問題
+{} steps	{} ステップ
+{} things are selected.	{} 件が選択されています。
+{} to route	{} 本を配線
+{} warnings	{} 件の警告
+{} · {} · net {}	{} · {} · ネット {}
+{}: `{}` is not a valid value ({})	{}: `{}` は有効な値ではありません（{}）

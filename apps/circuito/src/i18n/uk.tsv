@@ -1,0 +1,726 @@
+(no net)	(немає ланцюга)
+A DC sweep needs a voltage source.	Для розгортки за постійним струмом потрібне джерело напруги.
+A SPICE deck has no drawing to edit.	Файл SPICE не має креслення для редагування.
+A coarser grid	Рідша сітка
+A colour for each	Один колір для кожного
+A finer grid	Частіша сітка
+A grid behind the schematic and the board	Сітка за схемою та платою
+A name cannot be empty	Назва не може бути порожньою
+A parenthesis or quote is not closed	Не закрито дужку або лапки
+A resonance at 5 kHz	Резонанс на 5 кГц
+A rule that is switched off reports nothing.	Вимкнене правило нічого не повідомляє.
+A variant called {} already exists	Варіант з назвою {} вже існує
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	Варіант — це інша збірка цієї схеми: вона пропускає деякі компоненти або задає їм інші значення. Симуляція, перевірка правил і список ланцюгів слідують за вибраним варіантом. Виберіть компонент, щоб указати, що варіант робить із ним.
+A wire is one conductor. Its ends join what they touch.	Провід — це один провідник. Його кінці з'єднуються з тим, чого торкаються.
+AC sweep	Розгортка за змінним струмом
+AI assistant	ШІ-асистент
+AI provider, model and API key	Провайдер ШІ, модель і ключ API
+About Circuito	Про Circuito
+Acute angle	Гострий кут
+Add a DC sweep	Додати розгортку за постійним струмом
+Add a footprint	Додати посадкове місце
+Add a frequency sweep	Додати розгортку частоти
+Add a transient	Додати перехідний процес
+Add a variant	Додати варіант
+Add an analysis	Додати аналіз
+Add an operating point	Додати робочу точку
+An empty sheet	Порожній аркуш
+Analog and switching	Аналогові та комутаційні
+Analyses	Аналізи
+Analyses run on a worker thread, so the window stays responsive.	Аналізи виконуються в окремому потоці, тому вікно лишається чутливим.
+Animated	Анімовані
+Another part is already called {}	Інша деталь уже називається {}
+Any angle	Будь-який кут
+Appearance	Оформлення
+Application	Застосунок
+Apply	Застосувати
+Around	Навколо
+Arrange	Упорядкувати
+As drawn	Як намальовано
+As it is made	У міру створення
+At 45 degrees	Під кутом 45 градусів
+Back to circuit	Назад до схеми
+Beside each part	Поруч із кожною деталлю
+Black	Чорний
+Blue	Синій
+Board	Дошка
+Board colour	Колір плати
+Board edge	Контур плати
+Boards open as	Плати відкриваються як
+Bottom	Знизу
+Bottom adhesive	Нижній клей
+Bottom copper	Нижня мідь
+Bottom courtyards	Нижні майданчики корпусів
+Bottom fabrication	Нижнє виготовлення
+Bottom paste	Нижня паста
+Bottom silkscreen	Нижній шовкографія
+Bottom solder mask	Нижня паяльна маска
+Cancel	Скасувати
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	Не вдається визначити тип деталі `{}`; запишіть її як `{}:KIND`, наприклад `{}:R`
+Capacitor	Конденсатор
+Capacitor 0402	Конденсатор 0402
+Capacitor 0603	Конденсатор 0603
+Capacitor 0805	Конденсатор 0805
+Change a variant	Змінити варіант
+Change layer with a via	Змінити шар через перехідний отвір
+Change the board	Змінити плату
+Change the circuit	Змінити схему
+Check for updates when Circuito starts	Перевіряти оновлення під час запуску Circuito
+Check for updates…	Перевірити оновлення…
+Check the rules	Перевірити правила
+Checking…	Перевірка…
+Checks	Перевірки
+Circuit	Схема
+Circuit as code	Схема як код
+Circuito's banner while the window gets ready	Банер Circuito, поки вікно готується
+Circuits you open appear here.	Відкриті схеми з'являються тут.
+Circuits, boards, KiCad files and SPICE decks	Схеми, плати, файли KiCad і файли SPICE
+Class	Клас
+Clear	Очистити
+Clearance	Зазор
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Клацніть шар, щоб показати або сховати його. Клацніть правою кнопкою мідний шар, щоб бачити лише його.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Клацніть контактну площадку, перехідний отвір або доріжку, щоб почати; клацніть ще раз, щоб прокласти кожну ділянку, і на міді того ж ланцюга, щоб завершити. / повертає коліно, Shift+V змінює шар, Esc відпускає.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Клацніть деталь на кресленні, щоб змінити її, або оберіть одну зі списку ліворуч і клацніть, щоб розмістити.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Клацніть мідь, щоб підсвітити її ланцюг, або посадкове місце, щоб вибрати його. Перетягніть посадкове місце, щоб перемістити, R повертає, Delete видаляє. Перетягніть порожню плату, щоб пересувати вигляд, прокрутіть для масштабу.
+Click one to show it or hide it	Клацніть на одну, щоб показати або сховати її
+Click to place.	Клацніть, щоб розмістити.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Клацніть, щоб поставити посадкове місце; воно прив'язується до сітки, і наступне клацання ставить ще одне. Виберіть корпус у списку посадкових місць, під'єднайте його площадки на панелі праворуч, Esc зупиняє.
+Close	Закрити
+Close circuit	Закрити схему
+Close, minimise and maximise	Закрити, згорнути та розгорнути
+Coarse	Груба
+Code	Код
+Comments	Коментарі
+Contrast	Контраст
+Copper layers	Мідні шари
+Copper pours	Мідні заливки
+Copper to board edge	Мідь до краю плати
+Copper too close to a pour	Мідь занадто близько до заливки
+Copper too close to the edge	Мідь занадто близько до краю
+Copy	Копіювати
+Could not export: {}	Не вдалося експортувати: {}
+Could not open the file dialog.	Не вдалося відкрити вікно вибору файлу.
+Could not open {}: {}	Не вдалося відкрити {}: {}
+Could not save {}: {}	Не вдалося зберегти {}: {}
+Could not start filling the pours.	Не вдалося почати заповнення заливок.
+Could not start saving.	Не вдалося почати збереження.
+Could not start the export.	Не вдалося почати експорт.
+Could not start the search.	Не вдалося почати пошук.
+Courtyards must not overlap	Заборонені зони не повинні перекриватися
+Courtyards overlap	Майданчики перекриваються
+Crosses	Перетини
+Crossings	Вузли
+Current	Струм
+Current gain	Підсилення за струмом
+Current source	Джерело струму
+Current source with no return path	Джерело струму без зворотного шляху
+Currents	Струми
+Cut	Вирізати
+DC point	Робоча точка постійного струму
+DC sweep	Розгортка за постійним струмом
+Dangling track	Висяча доріжка
+Dark	Темна
+Delete	Видалити
+Delete the saved pictures	Видалити збережені зображення
+Delete the track	Видалити доріжку
+Design	Дизайн
+Design a 5 V supply from a 12 V input with a Zener and a transistor	Спроєктувати джерело 5 В із входу 12 В зі стабілітроном і транзистором
+Design rules	Правила проєктування
+Design rules check	Перевірка правил проєктування
+Design rules…	Правила проєктування…
+Diode	Діод
+Discard	Відхилити
+Dots	Точки
+Drag a part from the list on the left, or write the circuit in the code pane.	Перетягніть деталь зі списку ліворуч або напишіть схему в панелі коду.
+Draw	Малювання
+Draw a 1 kHz low-pass filter with an op-amp and check its response	Намалювати фільтр нижніх частот 1 кГц з операційним підсилювачем і перевірити його відгук
+Draw a circuit	Намалювати схему
+Draw the circuit {}	Намалювати схему {}
+Draw wires	Малювати проводи
+Draw, check and simulate	Малюйте, перевіряйте та моделюйте
+Drawings	Креслення
+Drill	Свердло
+Drill drawing	Креслення свердління
+Drill too small	Отвір занадто малий
+Duplicate	Дублювати
+Edit	Редагувати
+Elbow	Коліно
+Empties the list; the files stay where they are	Очищає список; файли лишаються на місці
+Empty two-layer board	Порожня двошарова плата
+Engineering notes 1	Інженерні нотатки 1
+Engineering notes 2	Інженерні нотатки 2
+Enlarge the via to {} mm	Збільшити перехідний отвір до {} мм
+Error	Помилка
+Every sheet	Усі аркуші
+Export	Експорт
+Export manufacturing files…	Експортувати виробничі файли…
+File	Файл
+Files	Файли
+Fill the pours	Заповнити заливки
+Fill the pours again when the board is edited	Заповнювати заливки знову, коли плату змінено
+Filter commands…	Фільтрувати команди…
+Filter footprints	Фільтрувати посадкові місця
+Filter nets	Фільтрувати ланцюги
+Finding	Знахідка
+Findings	Результати
+Fine	Дрібна
+Fit to window	За розміром вікна
+Fitted	Розміщено
+Fix the problems in the code first.	Спершу виправте проблеми в коді.
+Footprint	Посадкове місце
+Footprints	Посадкові місця
+Forget the recent files	Забути нещодавні файли
+Frequency and step	Частота і крок
+Frequency sweep	Розгортка частоти
+Fuse	Запобіжник
+Gain	Підсилення
+Go	Пуск
+Going on on {}	Продовжується на {}
+Green	Зелений
+Grid	Сітка
+Grid and zoom	Сітка і масштаб
+Grid behind the plots	Сітка за графіками
+Grid spacing	Крок сітки
+Grid style	Стиль сітки
+Ground	Земля
+Heavy	Важкий
+Hide the results panel	Сховати панель результатів
+High contrast	Висока контрастність
+Hole to hole	Отвір до отвору
+Holes too close	Отвори занадто близько
+Home	Головна
+Home shows each schematic or board; made in the background and kept on disk	На початковому екрані — кожна схема або плата; створюються у фоновому режимі й зберігаються на диску
+How a board looks and how its tracks are laid. Applies to open boards too.	Як виглядає плата і як прокладаються доріжки. Стосується й відкритих плат.
+How a circuit is drawn. The sample above the settings follows them.	Як малюється схема. Приклад над налаштуваннями їм відповідає.
+How close together its marks are drawn	Наскільки щільно малюються позначки
+How far one step of the wheel goes	На скільки кроків просувається один крок колеса
+How many circuits Home and File > Open recent list	Скільки схем показує список «Головна» і «Файл > Нещодавні»
+IC DIP-8 (7.62 mm)	IC DIP-8 (7,62 мм)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1,27 мм)
+Icon: original work.	Піктограма: оригінальна робота.
+In step with the drawing	Синхронно з кресленням
+In this variant	У цьому варіанті
+Inductor	Котушка індуктивності
+Inner copper {}	Внутрішня мідь {}
+Input nothing drives	Вхід, яким ніщо не керує
+Interface	Інтерфейс
+Interface size	Розмір інтерфейсу
+Invalid value	Недійсне значення
+It can still be changed for each board in its Layers panel	Його все ще можна змінити для кожної плати на панелі «Шари»
+It was changed after the assistant worked on it, so it stays as it is.	Його змінили після того, як асистент із ним працював, тому він лишається як є.
+Jumper	Перемичка
+Junction joins nothing	Вузол не з'єднано ні з чим
+Junctions	Вузли з'єднання
+Keyboard shortcuts	Комбінації клавіш
+KiCad board	Плата KiCad
+Kind	Вид
+LED	Світлодіод
+Label	Мітка
+Label on several wires	Мітка на кількох проводах
+Label touches nothing	Мітка ні до чого не доторкається
+Labels with the same name on a sheet are one net.	Мітки з однаковою назвою на аркуші становлять один ланцюг.
+Language	Мова
+Large	Великий
+Lay the track again round what is in the way	Прокласти доріжку знову навколо перешкоди
+Layer	Шар
+Layers	Шари
+Layers, nets and findings	Шари, ланцюги та знахідки
+Length	Довжина
+Light	Світла
+Light paper in a dark window, or the other way round	Світлий папір у темному вікні або навпаки
+Light weight	Тонка лінія
+Light, dark or the desktop's own	Світла, темна або тема системи
+Like the window	Як вікно
+Limits	Межі
+Line weight	Товщина лінії
+Line {}: {}	Рядок {}: {}
+Lines	Лінії
+Lines at the marks of both axes	Лінії на позначках обох осей
+Look	Вигляд
+Look at the screen	Подивіться на екран
+Look through the parts and footprints	Переглядайте деталі та посадкові місця
+Looks for a new release in the background	Шукає нову версію у фоновому режимі
+Lower the rule to {} mm	Понизити правило до {} мм
+Main menu	Головне меню
+Make the board	Створити плату
+Make the board of this circuit with a ground pour and route it	Створити плату цієї схеми із заливкою землі та прокласти трасування
+Manufacturing	Виробництво
+Margin	Поле
+Mask bridge too thin	Занадто тонка перемичка маски
+Mask sliver	Осколок маски
+Maximize	Розгорнути
+Measured	Виміряно
+Medium	Середній
+Minimize	Згорнути
+Minimum annular ring	Мінімальний кільцевий поясок
+Minimum drill	Мінімальне свердло
+Minimum mask web	Мінімальна перемичка маски
+Minimum silkscreen width	Мінімальна ширина шовкографії
+Minimum track width	Мінімальна ширина доріжки
+Minimum via diameter	Мінімальний діаметр перехідного отвору
+Minimum via drill	Мінімальне свердло перехідного отвору
+Mirror	Дзеркало
+Mirror left to right	Дзеркально зліва направо
+Mirror top to bottom	Дзеркально зверху вниз
+Model	Модель
+Modules	Модулі
+Mouse wheel	Коліщатко миші
+Move tracks in the way aside	Зсунути доріжки, що заважають, убік
+Movement	Рух
+Moves other tracks	Переміщує інші доріжки
+N-channel MOSFET	N-канальний MOSFET
+NPN transistor	NPN-транзистор
+Name	Ім'я
+Navigator	Навігатор
+Net	Ланцюг
+Net label	Мітка ланцюга
+Net tie	Перемичка ланцюга
+Net tie, two pads	Перемичка ланцюга, дві площадки
+Net with a single pin	Ланцюг з одним виводом
+Net with two names	Ланцюг із двома назвами
+Net {}	Ланцюг {}
+Netlist	Список ланцюгів
+Nets	Ланцюги
+New board	Нова плата
+New circuit	Нова схема
+New net	Новий ланцюг
+New variant name	Назва нового варіанта
+New versions of Circuito.	Нові версії Circuito.
+Next	Далі
+Next circuit	Наступна схема
+Next finding	Наступна знахідка
+No	Ні
+No DC path to ground	Немає шляху постійного струму до землі
+No board outline	Немає контуру плати
+No circuit	Немає схеми
+No circuit is open.	Жодна схема не відкрита.
+No command matches.	Жодна команда не відповідає.
+No findings. The design rules check passed.	Знахідок немає. Перевірку правил проєктування пройдено.
+No findings. The rules check passed.	Знахідок немає. Перевірку правил пройдено.
+No footprint matches.	Жодне посадкове місце не відповідає.
+No ground reference	Немає опорної землі
+No net matches.	Жоден ланцюг не відповідає.
+No part matches.	Жодна деталь не відповідає.
+No poles or zeros.	Немає полюсів і нулів.
+No setting matches	Жодне налаштування не відповідає
+No-connect	Без з'єднання
+No-connect flag not on a pin	Прапорець «без з'єднання» не на виводі
+Noise	Шум
+Noise current	Шумовий струм
+Noise voltage	Шумова напруга
+Normal	Звичайний
+Not run yet. Press Run (F5).	Ще не запускалося. Натисніть «Запустити» (F5).
+Note	Нотатка
+Nothing to plot: every signal is hidden.	Немає що побудувати: усі сигнали приховано.
+Nothing to redo.	Немає що повторювати.
+Nothing to undo.	Немає що скасовувати.
+Notices	Повідомлення
+Of references, values and net names	Посилань, значень і назв мереж
+Of the curves of voltages and currents	Кривих напруг і струмів
+Of the wires and of the symbols	Дротів і символів
+Off, Circuito starts with a new circuit	Вимкнено: Circuito починає роботу з новою схемою
+Only drawn circuits can be saved here.	Тут можна зберегти лише намальовані схеми.
+Op-amp	Операційний підсилювач
+Op-amp with supply pins	Операційний підсилювач з виводами живлення
+Open	Відкрити
+Open a SPICE deck	Відкрити файл SPICE
+Open a board to export its manufacturing files.	Відкрийте плату, щоб експортувати її виробничі файли.
+Open a circuit	Відкрити схему
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Відкрийте та перевірте схеми, потім змоделюйте їх: робоча точка, змінний струм, перехідний процес і розгортки постійного струму.
+Open on Home	Відкривати на початковому екрані
+Open the results when an analysis runs	Показувати результати, коли запускається аналіз
+Open…	Відкрити…
+Operating point	Робоча точка
+Operating point and sweep	Робоча точка та розгортка
+Outside the board	Поза платою
+P-channel MOSFET	P-канальний MOSFET
+PCB layout	Компоновка плати
+PNP transistor	PNP-транзистор
+Package	Корпус
+Pad	Площадка
+Pad in a keep-out	Площадка в забороненій зоні
+Pad nets	Ланцюги площадок
+Pad ring too thin	Кільцевий поясок площадки занадто тонкий
+Pad to pad	Площадка — площадка
+Pad to via	Площадка — перехідний отвір
+Pad too close to a via	Площадка занадто близько до перехідного отвору
+Pad {}	Площадка {}
+Pads	Площадки
+Pads too close	Площадки занадто близько
+Panels	Панелі
+Paper	Папір
+Part left out of the netlist	Компонент не потрапив у список ланцюгів
+Part of Nodalia · Engineering	Частина Nodalia · Інженерія
+Part without a value	Деталь без значення
+Parts	Деталі
+Parts and sheets	Деталі й аркуші
+Parts and tracks	Деталі й доріжки
+Passive	Пасивний
+Paste	Вставити
+Phase	Фаза
+Pick a footprint to turn first.	Спершу виберіть посадкове місце для повороту.
+Pick something to delete first.	Спершу виберіть, що видалити.
+Pictures of the recent files	Зображення нещодавніх файлів
+Pin `{}` of {} is given twice	Вивід `{}` на {} задано двічі
+Pin connected to nothing	Вивід ні до чого не під'єднано
+Pin header 1x2 (2.54 mm)	Штирьовий роз'єм 1x2 (2,54 мм)
+Pin header 1x4 (2.54 mm)	Штирьовий роз'єм 1x4 (2,54 мм)
+Pin marked no-connect is connected	Вивід, позначений як «без з'єднання», під'єднано
+Pin types that conflict	Конфліктні типи виводів
+Pins	Виводи
+Place	Розмістити
+Place a footprint	Розмістити посадкове місце
+Place a ground or supply	Розмістити землю або живлення
+Place a net label	Розмістити мітку ланцюга
+Place a no-connect flag	Розмістити прапорець «без з'єднання»
+Plots	Графіки
+Plots and checks	Графіки та перевірки
+Polarised capacitor	Полярний конденсатор
+Pole {}	Полюс {}
+Poles and zeros	Полюси й нулі
+Position	Позиція
+Potentiometer	Потенціометр
+Pour in a keep-out	Заливка в забороненій зоні
+Pour not filled	Заливку не виконано
+Pour to copper	Заливка до міді
+Pours	Заливки
+Pours are refilled once the board has been edited, never when it opens	Заливки перераховуються після редагування плати, ніколи під час відкриття
+Pours filled.	Заливки виконано.
+Power and ground	Живлення та земля
+Power input nothing drives	Вхід живлення, яким ніщо не керує
+Power port	Порт живлення
+Power port touches nothing	Порт живлення ні до чого не під'єднано
+Preferences	Налаштування
+Previous	Попередній
+Previous circuit	Попередня схема
+Previous finding	Попередня знахідка
+Program	Програма
+Properties	Властивості
+Purple	Фіолетовий
+Push aside	Відсунути вбік
+Quit	Вихід
+Quit with unsaved changes?	Вийти з незбереженими змінами?
+Quit without saving	Вийти без збереження
+RC filter, AC and transient	RC-фільтр, змінний струм і перехідний процес
+RC low-pass filter	RC-фільтр низьких частот
+Reaches	Досягає
+Read and run a netlist	Прочитати та запустити список ланцюгів
+Read what is open	Прочитати, що відкрито
+Reading…	Читання…
+Ready	Готово
+Realistic	Реалістичний
+Recent	Нещодавні
+Recent files	Нещодавні файли
+Recent files kept	Зберігається нещодавніх файлів
+Rectangle	Прямокутник
+Red	Червоний
+Redo	Повторити
+Reference	Довідник
+Reference used twice	Довідник використано двічі
+References	Посилання
+Reload	Перезавантажити
+Reload from disk	Перезавантажити з диска
+Reloaded {}	Перезавантажено {}
+Remove	Видалити
+Remove a variant	Видалити варіант
+Remove this variant	Видалити цей варіант
+Report a problem	Повідомити про проблему
+Report acute angles	Повідомляти про гострі кути
+Report dangling tracks	Повідомляти про висячі доріжки
+Required	Обов'язково
+Resistor	Резистор
+Resistor 0402	Резистор 0402
+Resistor 0603	Резистор 0603
+Resistor 0805	Резистор 0805
+Resistor 1206	Резистор 1206
+Resistor divider	Дільник напруги
+Resistors	Резистори
+Restore	Відновити
+Result ready	Результат готовий
+Results	Результати
+Rotate	Повернути
+Rotate the other way	Повернути в інший бік
+Rotation	Поворот
+Route	Трасувати
+Route on	Трасування увімкнено
+Route round obstacles	Трасувати в обхід перешкод
+Route the board	Прокласти доріжки на платі
+Route tracks	Прокласти доріжки
+Routing	Трасування
+Rule	Правило
+Rules	Правила
+Rules check	Перевірка правил
+Rules check passed	Перевірку правил пройдено
+Rules switched off	Правила вимкнено
+Run	Запустити
+Run all	Запустити все
+Run every analysis	Запустити кожен аналіз
+Run the analyses when a circuit opens or changes	Запускати аналізи, коли схему відкривають або змінюють
+Run the analysis	Запустити аналіз
+SPICE deck	Файл SPICE
+Sample board	Зразкова плата
+Sample deck	Зразковий файл SPICE
+Save	Зберегти
+Save as…	Зберегти як…
+Save the board	Зберегти плату
+Save the changes to {}?	Зберегти зміни в {}?
+Save the circuit	Зберегти схему
+Saved {}	Збережено {}
+Saved {}; {} things KiCad's format cannot hold were left out	Збережено {}; {} елементів, які формат KiCad не може зберегти, пропущено
+Scales text and controls of the whole window	Масштабує текст і елементи керування всього вікна
+Schematic	Схема
+Search commands	Пошук команд
+Search commands…	Пошук команд…
+Search parts	Пошук деталей
+Search settings	Пошук налаштувань
+Select	Вибрати
+Select all	Вибрати все
+Select and move	Вибрати і перемістити
+Select one thing on the drawing first	Спершу виберіть один об'єкт на кресленні
+Selection	Виділення
+Semiconductors	Напівпровідники
+Sensitivity	Чутливість
+Series RLC resonator	Послідовний RLC-резонатор
+Several sheets cannot be written as code; save as .circuito.	Кілька аркушів не можна записати як код; збережіть як .circuito.
+Severity	Серйозність
+Sheet	Аркуш
+Sheets	Аркуші
+Short circuit	Коротке замикання
+Shove	Зсув
+Show a document	Показати документ
+Show every layer	Показати всі шари
+Show the AI assistant	Показати асистента ШІ
+Show the code	Показати код
+Show the grid	Показати сітку
+Show the loading banner	Показати банер завантаження
+Show the navigator	Показати навігатор
+Show the netlist	Показати список ланцюгів
+Show the properties	Показати властивості
+Show the results panel	Показати панель результатів
+Show the rules check	Показати перевірку правил
+Show the schematic	Показати схему
+Show the simulation	Показати симуляцію
+Shows the Results panel as soon as you start an analysis	Показувати панель результатів, щойно починається аналіз
+Side	Бік
+Signals	Сигнали
+Silkscreen and mask	Шовкографія та маска
+Silkscreen over a pad	Шовкографія поверх площадки
+Silkscreen to pad	Шовкографія до площадки
+Silkscreen too thin	Шовкографія занадто тонка
+Simulate the circuit and measure it	Змоделювати схему та виміряти її
+Simulate the controller program	Змоделювати програму регулятора
+Simulating…	Моделювання…
+Simulation	Моделювання
+Simulation failed	Помилка моделювання
+Size	Розмір
+Small	Малий
+Snap grid	Прив'язка до сітки
+Solder jumper, bridged	Паяльна перемичка, з'єднана
+Solder mask	Маска для паяння
+Solved in {} · {} · Newton iterations: {}	Розв'язано за {} · {} · ітерацій Ньютона: {}
+Source code	Вихідний код
+Sources	Джерела
+Standard	Стандартні
+Start	Початок
+Start a track first; a via joins its two layers.	Спершу почніть доріжку; перехідний отвір з'єднує її два шари.
+Start a track on a pad, a via or a track.	Почніть доріжку на площадці, перехідному отворі або доріжці.
+Starting…	Запускається…
+Startup	Запуск
+Still	Спокійний
+Still finding the way; click again in a moment.	Ще шукає шлях; клацніть ще раз за мить.
+Still turns off animations and the scroll bounce	Спокійний вимикає анімації та відскок прокручування
+Stop	Зупинити
+Stop the simulation	Зупинити симуляцію
+Stopped before it finished.	Зупинено до завершення.
+Straight	Прямі
+Straight there	Прямо туди
+Stronger borders and text for low vision	Сильніші межі та текст для слабозорих
+Suggested fixes	Пропоновані виправлення
+Switch	Перемикач
+Symbol not in the library	Символу немає в бібліотеці
+Symbols	Символи
+System	Система
+Text	Текст
+Text beside the sheet	Текст поруч з аркушем
+Text size	Розмір тексту
+That copper belongs to another net.	Ця мідь належить іншому ланцюгу.
+That is not a valid name	Це недійсна назва
+That point is off the board.	Ця точка поза платою.
+The assistant is not available here.	Асистент тут недоступний.
+The assistant that draws, simulates and lays out circuits with you.	Асистент, який малює, моделює й розміщує схеми разом із вами.
+The board changed while its pours were being filled; fill them again.	Плату змінено, поки заповнювалися її заливки; заповніть їх знову.
+The board has no pours to fill.	На платі немає заливок для заповнення.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	Плату перевіряють за цими значеннями. Вони зберігаються у її файлі; файли KiCad їх не містять.
+The circuit asks for no analysis.	Схема не потребує аналізу.
+The circuit could not be drawn	Схему не вдалося намалювати
+The circuit has too many parts	У схемі забагато деталей
+The circuits Circuito remembers.	Схеми, які пам'ятає Circuito.
+The colour of a board in the realistic look	Колір плати в реалістичному вигляді
+The colours, the size and the movement of the whole window.	Кольори, розмір і рух усього вікна.
+The design rules belong to a board.	Правила проєктування належать платі.
+The design rules check could not run on this board.	Перевірку правил проєктування не вдалося виконати на цій платі.
+The desktop's	Робочого столу
+The dot where wires are joined	Крапка, у якій з'єднуються дроти
+The grid behind the drawing and what the wheel does. For schematics and boards.	Сітка за кресленням і дія колеса. Для схем і плат.
+The language of menus, messages and findings.	Мова меню, повідомлень і результатів.
+The language of the interface	Мова інтерфейсу
+The netlist is longer; only the start is shown.	Список ланцюгів довший; показано лише початок.
+The pours were already filled.	Заливки вже були заповнені.
+The rules check reads schematics. A SPICE deck has no drawing to check.	Перевірка правил працює зі схемами. Файл SPICE не має креслення для перевірки.
+The shortest way	Найкоротший шлях
+The simulation engine stopped	Рушій симуляції зупинився
+The simulation engine stopped. Restart Circuito.	Рушій симуляції зупинився. Перезапустіть Circuito.
+The simulation failed: {}	Симуляція не вдалася: {}
+The standard their symbol follows. The file does not change	Стандарт, якого дотримується їхній символ. Файл не змінюється.
+The text is too long	Текст занадто довгий
+Theme	Тема
+There are more findings than are listed here.	Знахідок більше, ніж показано тут.
+There are too many variants	Забагато варіантів
+There is already a part called `{}`	Деталь із назвою `{}` уже є
+There is no circuit to simulate.	Немає схеми для симуляції.
+There is no drawing to save.	Немає креслення для збереження.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Немає типу моделі `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Для цієї схеми немає списку ланцюгів.
+There is no part kind `{}`	Немає типу деталі `{}`
+These circuits have changes that are not saved: {}	У цих схемах є незбережені зміни: {}
+This board has nothing to draw yet.	На цій платі ще нема чого малювати.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Ця схема не потребує аналізу (.op, .dc, .ac або .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Ця схема не потребує аналізу. Додайте рядок .op, .dc, .ac або .tran.
+This circuit cannot be simulated: {}	Цю схему не можна змоделювати: {}
+This circuit is not a file, so there is nothing to reload.	Це не файл, тому перезавантажувати нічого.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Це креслення містить символи з іншої програми, які код ще не може описати. Редагуйте його на полотні.
+This is not a board.	Це не плата.
+This loosens the check on this board; the rules are in Edit, Design rules.	Це послаблює перевірку для цієї плати; правила в меню «Редагування» > «Правила проєктування».
+This sheet	Цей аркуш
+Title	Заголовок
+Too many layers for the process	Забагато шарів для процесу
+Top	Зверху
+Top adhesive	Верхній клей
+Top copper	Верхня мідь
+Top courtyards	Верхні майданчики корпусів
+Top fabrication	Верхнє виготовлення
+Top paste	Верхня паста
+Top silkscreen	Верхня шовкографія
+Top solder mask	Верхня паяльна маска
+Trace weight	Ширина доріжки
+Track	Доріжка
+Track in a keep-out	Доріжка в забороненій зоні
+Track length	Довжина доріжки
+Track to pad	Доріжка — площадка
+Track to track	Доріжка — доріжка
+Track to via	Доріжка — перехідний отвір
+Track too close to a pad	Доріжка занадто близько до площадки
+Track too close to a via	Доріжка занадто близько до перехідного отвору
+Track too narrow	Доріжка занадто вузька
+Tracks	Доріжки
+Tracks go with the elbow again.	Доріжки знову йдуть із коліном.
+Tracks now go round the copper in the way.	Доріжки тепер обходять мідь, що заважає.
+Tracks of other nets in the way are moved aside when there is no other way.	Доріжки інших ланцюгів, що заважають, зсуваються убік, коли іншого шляху немає.
+Tracks of other nets stay where they are.	Доріжки інших ланцюгів лишаються на місці.
+Tracks too close	Доріжки занадто близько
+Transfer function	Передавальна функція
+Transformer	Трансформатор
+Transient	Перехідний процес
+Transistor SOT-23	Транзистор SOT-23
+Turn the track's elbow	Повернути коліно доріжки
+Two outputs drive one net	Два виходи керують одним ланцюгом
+Two power outputs on one net	Два виходи живлення на одному ланцюгу
+Type a command	Введіть команду
+Unconnected	Не з'єднано
+Undo	Скасувати
+Unknown model	Невідома модель
+Untitled	Без назви
+Updates	Оновлення
+Use the profile's rules	Використовувати правила профілю
+User layer {}	Користувацький шар {}
+Value	Значення
+Values	Значення
+Variants	Варіанти
+Version {}	Версія {}
+Via	Перехідний отвір
+Via in a keep-out	Перехідний отвір у забороненій зоні
+Via ring too thin	Кільцевий поясок перехідного отвору занадто тонкий
+Via to via	Перехідний отвір — перехідний отвір
+Via too small	Перехідний отвір занадто малий
+Via type the process cannot make	Тип перехідного отвору, який процес не може виготовити
+Vias	Перехідні отвори
+Vias and holes	Перехідні отвори та отвори
+Vias too close	Перехідні отвори занадто близько
+View	Вигляд
+Voltage	Напруга
+Voltage source	Джерело напруги
+Voltage sources in a loop	Джерела напруги в контурі
+Voltages	Напруги
+Walkaround	Обхід
+Walkaround at 45 degrees or any angle	Обхід під 45 градусів або під будь-яким кутом
+Walkaround goes at 0, 45 and 90 degrees.	Обхід ходить під 0, 45 і 90 градусів.
+Walkaround now goes at any angle.	Обхід тепер ходить під будь-яким кутом.
+Warning	Попередження
+Website	Сайт
+What Circuito does while it opens.	Що робить Circuito під час відкриття.
+What a new track does with the copper in its way	Що нова доріжка робить із міддю на своєму шляху
+What is around the drawing when a circuit is open.	Що навколо креслення, коли схема відкрита.
+What is selected	Що вибрано
+What marks each step	Що позначає кожен крок
+What turning the wheel away from you does	Що робить обертання колеса від себе
+When the analyses run and how their plots are drawn.	Коли запускаються аналізи і як малюються їхні графіки.
+Where to put the manufacturing files	Куди класти виробничі файли
+Where tracks, vias and footprints land	Куди потрапляють доріжки, перехідні отвори та посадкові місця
+Where two wires cross and are not joined	Де два дроти перетинаються і не з'єднані
+White	Білий
+Widen the track to {} mm	Розширити доріжку до {} мм
+Width	Ширина
+Window	Вікно
+Window buttons	Кнопки вікна
+Wire	Провід
+Wire touches without a junction	Провід торкається без вузла
+Wires	Проводи
+With a hop	Зі стрибком
+Write a model as `model NAME KIND param=value ...`	Запишіть модель як `model NAME KIND param=value ...`
+Write it as `{}`	Запишіть як `{}`
+Write the code again from the drawing	Напишіть код знову за кресленням
+Write the start and stop program of a motor and test it	Написати програму пуску та зупинки двигуна і перевірити її
+Yes	Так
+Your changes are lost if you do not save them.	Ваші зміни буде втрачено, якщо ви їх не збережете.
+Your own agents over MCP	Власні агенти через MCP
+Zener diode	Стабілітрон
+Zero {}	Нуль {}
+Zigzag	Зигзаг
+Zoom direction	Напрямок масштабування
+Zoom in	Збільшити
+Zoom out	Зменшити
+Zoom speed	Швидкість масштабування
+Zooms in	Збільшує
+Zooms out	Зменшує
+`{}` is not a number	`{}` не є числом
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` не є назвою деталі: почніть з літери, далі літери, цифри або _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` не є позицією: запишіть `@x,y` цілими числами, далі за бажанням r90, r180, r270 або mirror
+and {} more	і ще {}
+and {} more parts	і ще {} деталей
+errors	помилки
+no thread to read it	немає нитки, щоб це прочитати
+notes	нотатки
+warnings	попередження
+{} changes	змін: {}
+{} copper layers · {} footprints	{} мідних шарів · {} посадкових місць
+{} does not give one net per pin	{} не дає по одному ланцюгу на кожен вивід
+{} errors	помилок: {}
+{} files written to {}	записано файлів: {} до {}
+{} files written to {}; {} notices to read in the board panel	Записано файлів: {} до {}; сповіщень для перегляду на панелі плати: {}
+{} footprints	посадкових місць: {}
+{} has no pin or field `{}` (pins: {})	у {} немає виводу або поля `{}` (виводи: {})
+{} has no value	у {} немає значення
+{} in the list	{} у списку
+{} is not an analysis	{} не є аналізом
+{} lines	рядків: {}
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} потребує {} ланцюгів (виводи {}) після необов'язкового значення, але в рядку {}
+{} on disk; they are made again when needed	{} на диску; за потреби створюються знову
+{} part	{} деталь
+{} parts	{} деталі
+{} problems	{} проблем
+{} steps	{} кроків
+{} things are selected.	Вибрано об'єктів: {}.
+{} to route	{} для прокладання
+{} warnings	{} попереджень
+{} · {} · net {}	{} · {} · ланцюг {}
+{}: `{}` is not a valid value ({})	{}: `{}` — недійсне значення ({})

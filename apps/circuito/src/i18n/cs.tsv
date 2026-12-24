@@ -1,0 +1,726 @@
+(no net)	(žádná síť)
+A DC sweep needs a voltage source.	Analýza stejnosměrného proudu potřebuje zdroj napětí.
+A SPICE deck has no drawing to edit.	Soubor SPICE nemá žádný výkres k úpravě.
+A coarser grid	Hrubší mřížka
+A colour for each	Barvu pro každý
+A finer grid	Jemnější mřížka
+A grid behind the schematic and the board	Mřížka za schématem a deskou
+A name cannot be empty	Název nesmí být prázdný
+A parenthesis or quote is not closed	Závorka nebo uvozovka není uzavřena
+A resonance at 5 kHz	Rezonance na 5 kHz
+A rule that is switched off reports nothing.	Pravidlo, které je vypnuté, nic nehlásí.
+A variant called {} already exists	Varianta s názvem {} už existuje
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	Varianta je jiná verze tohoto obvodu: některé součástky vynechává nebo jim dává jiné hodnoty. Simulace, kontrola pravidel i seznam sítí se řídí vybranou variantou. Vyberte součástku, abyste určili, co s ní varianta udělá.
+A wire is one conductor. Its ends join what they touch.	Vodič je jeden vodič. Jeho konce se spojí s tím, čeho se dotknou.
+AC sweep	Analýza střídavého proudu
+AI assistant	Asistent AI
+AI provider, model and API key	Poskytovatel AI, model a klíč API
+About Circuito	O aplikaci Circuito
+Acute angle	Ostrý úhel
+Add a DC sweep	Přidat analýzu stejnosměrného proudu
+Add a footprint	Přidat pouzdro
+Add a frequency sweep	Přidat kmitočtovou analýzu
+Add a transient	Přidat přechodový děj
+Add a variant	Přidat variantu
+Add an analysis	Přidat analýzu
+Add an operating point	Přidat pracovní bod
+An empty sheet	Prázdný list
+Analog and switching	Analogové a spínací
+Analyses	Analýzy
+Analyses run on a worker thread, so the window stays responsive.	Analýzy běží ve vlákně na pozadí, takže okno zůstává odezvné.
+Animated	Animované
+Another part is already called {}	Jiná součástka se již jmenuje {}
+Any angle	Libovolný úhel
+Appearance	Vzhled
+Application	Aplikace
+Apply	Použít
+Around	Kolem
+Arrange	Uspořádat
+As drawn	Jak je nakresleno
+As it is made	Jak je vyrobeno
+At 45 degrees	Pod úhlem 45 stupňů
+Back to circuit	Zpět na obvod
+Beside each part	Vedle každé součástky
+Black	Černá
+Blue	Modrá
+Board	Tabule
+Board colour	Barva desky
+Board edge	Okraj desky
+Boards open as	Desky se otevírají jako
+Bottom	Dole
+Bottom adhesive	Spodní lepidlo
+Bottom copper	Spodní měď
+Bottom courtyards	Spodní dvorky
+Bottom fabrication	Spodní výrobní vrstva
+Bottom paste	Spodní pasta
+Bottom silkscreen	Spodní potisk
+Bottom solder mask	Spodní nepájivá maska
+Cancel	Zrušit
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	Nelze určit druh součástky `{}`; zapište ji jako `{}:KIND`, například `{}:R`
+Capacitor	Kondenzátor
+Capacitor 0402	Kondenzátor 0402
+Capacitor 0603	Kondenzátor 0603
+Capacitor 0805	Kondenzátor 0805
+Change a variant	Změnit variantu
+Change layer with a via	Změnit vrstvu průchodkou
+Change the board	Změnit desku
+Change the circuit	Změnit obvod
+Check for updates when Circuito starts	Při spuštění Circuito hledat aktualizace
+Check for updates…	Hledat aktualizace…
+Check the rules	Zkontrolovat pravidla
+Checking…	Kontroluje se…
+Checks	Kontroly
+Circuit	Obvod
+Circuit as code	Obvod jako kód
+Circuito's banner while the window gets ready	Banner Circuita, dokud se okno připravuje
+Circuits you open appear here.	Zde se zobrazí obvody, které otevřete.
+Circuits, boards, KiCad files and SPICE decks	Obvody, desky, soubory KiCad a popisy SPICE
+Class	Třída
+Clear	Vymazat
+Clearance	Vůle
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Kliknutím na vrstvu ji zobrazíte nebo skryjete. Pravým tlačítkem na měděnou vrstvu zobrazíte pouze ji.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Kliknutím na pájecí plošku, průchodku nebo spoj začněte; dalším kliknutím položte každý úsek a na měď stejné sítě dokončete. / otočí koleno, Shift+V mění vrstvu, Esc uvolní.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Kliknutím na součástku ve výkresu ji upravíte, nebo ji vyberte ze seznamu vlevo a kliknutím ji umístěte.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Kliknutím na měď zvýrazníte její síť, nebo na pouzdro vyberete pouzdro. Pouzdro přetáhněte pro přesun, R ho otočí, Delete odstraní. Prázdnou desku táhněte pro posun, kolečkem zoomujete.
+Click one to show it or hide it	Kliknutím na některý jej zobrazíte nebo skryjete
+Click to place.	Kliknutím umístěte.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Kliknutím položte pouzdro; přichytí se k mřížce a další kliknutí položí další. Vyberte pouzdro v seznamu Pouzdra, spojte jeho pájecí plošky v panelu vpravo, Esc ukončí.
+Close	Zavřít
+Close circuit	Zavřít obvod
+Close, minimise and maximise	Zavřít, minimalizovat a maximalizovat
+Coarse	Hrubé
+Code	Kód
+Comments	Komentáře
+Contrast	Kontrast
+Copper layers	Měděné vrstvy
+Copper pours	Měděné plochy
+Copper to board edge	Měď k okraji desky
+Copper too close to a pour	Měď příliš blízko výplně
+Copper too close to the edge	Měď příliš blízko okraje
+Copy	Kopírovat
+Could not export: {}	Nelze exportovat: {}
+Could not open the file dialog.	Nelze otevřít dialog výběru souboru.
+Could not open {}: {}	Nelze otevřít {}: {}
+Could not save {}: {}	Nelze uložit {}: {}
+Could not start filling the pours.	Nelze začít vyplňovat výplně.
+Could not start saving.	Nelze zahájit ukládání.
+Could not start the export.	Nelze zahájit export.
+Could not start the search.	Nelze zahájit hledání.
+Courtyards must not overlap	Dvorky se nesmí překrývat
+Courtyards overlap	Dvorky se překrývají
+Crosses	Křížky
+Crossings	Křížení
+Current	Proud
+Current gain	Proudový zesilovací činitel
+Current source	Proudový zdroj
+Current source with no return path	Proudový zdroj bez zpětné cesty
+Currents	Proudy
+Cut	Vyjmout
+DC point	Bod stejnosměrného proudu
+DC sweep	Analýza stejnosměrného proudu
+Dangling track	Visící spoj
+Dark	Tmavý
+Delete	Smazat
+Delete the saved pictures	Smazat uložené obrázky
+Delete the track	Smazat spoj
+Design	Návrh
+Design a 5 V supply from a 12 V input with a Zener and a transistor	Navrhněte zdroj 5 V ze vstupu 12 V se Zenerovou diodou a tranzistorem
+Design rules	Pravidla návrhu
+Design rules check	Kontrola pravidel návrhu
+Design rules…	Pravidla návrhu…
+Diode	Dioda
+Discard	Zahodit
+Dots	Tečky
+Drag a part from the list on the left, or write the circuit in the code pane.	Přetáhněte součástku ze seznamu vlevo, nebo napište obvod do panelu kódu.
+Draw	Kreslit
+Draw a 1 kHz low-pass filter with an op-amp and check its response	Nakreslete dolní propust 1 kHz s operačním zesilovačem a ověřte její odezvu
+Draw a circuit	Nakreslit obvod
+Draw the circuit {}	Nakreslit obvod {}
+Draw wires	Kreslit vodiče
+Draw, check and simulate	Kreslit, kontrolovat a simulovat
+Drawings	Výkresy
+Drill	Vrtání
+Drill drawing	Výkres vrtání
+Drill too small	Vrták je příliš malý
+Duplicate	Duplikovat
+Edit	Upravit
+Elbow	Koleno
+Empties the list; the files stay where they are	Vyprázdní seznam; soubory zůstanou tam, kde jsou
+Empty two-layer board	Prázdná dvouvrstvá deska
+Engineering notes 1	Inženýrské poznámky 1
+Engineering notes 2	Inženýrské poznámky 2
+Enlarge the via to {} mm	Zvětšit průchodku na {} mm
+Error	Chyba
+Every sheet	Každý list
+Export	Exportovat
+Export manufacturing files…	Exportovat výrobní soubory…
+File	Soubor
+Files	Soubory
+Fill the pours	Vyplnit výplně
+Fill the pours again when the board is edited	Znovu vyplnit výplně, když se deska upraví
+Filter commands…	Filtrovat příkazy…
+Filter footprints	Filtrovat pouzdra
+Filter nets	Filtrovat sítě
+Finding	Nález
+Findings	Nálezy
+Fine	Jemné
+Fit to window	Přizpůsobit oknu
+Fitted	Přizpůsobeno
+Fix the problems in the code first.	Nejdříve opravte problémy v kódu.
+Footprint	Pouzdro
+Footprints	Pouzdra
+Forget the recent files	Zapomenout nedávné soubory
+Frequency and step	Kmitočet a krok
+Frequency sweep	Kmitočtová analýza
+Fuse	Pojistka
+Gain	Zesílení
+Go	Jít
+Going on on {}	Pokračuje se na {}
+Green	Zelená
+Grid	Mřížka
+Grid and zoom	Mřížka a zoom
+Grid behind the plots	Mřížka za grafy
+Grid spacing	Rozteč rastru
+Grid style	Styl mřížky
+Ground	Zem
+Heavy	Silný
+Hide the results panel	Skrýt panel výsledků
+High contrast	Vysoký kontrast
+Hole to hole	Otvor na otvor
+Holes too close	Otvory jsou příliš blízko
+Home	Domů
+Home shows each schematic or board; made in the background and kept on disk	Domů zobrazuje každé schéma nebo desku; vytváří se na pozadí a ukládá na disk
+How a board looks and how its tracks are laid. Applies to open boards too.	Jak deska vypadá a jak jsou vedeny její spoje. Platí i pro otevřené desky.
+How a circuit is drawn. The sample above the settings follows them.	Jak se obvod kreslí. Ukázka nad nastavením se podle nich řídí.
+How close together its marks are drawn	Jak těsně u sebe jsou jeho značky kresleny
+How far one step of the wheel goes	Jak daleko se posune jeden krok kolečka
+How many circuits Home and File > Open recent list	Kolik obvodů je v seznamu Domů a Soubor > Otevřít nedávné
+IC DIP-8 (7.62 mm)	IC DIP-8 (7.62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1.27 mm)
+Icon: original work.	Ikona: původní dílo.
+In step with the drawing	Ve shodě s výkresem
+In this variant	V této variantě
+Inductor	Cívka
+Inner copper {}	Vnitřní měď {}
+Input nothing drives	Vstup, který nic neřídí
+Interface	Rozhraní
+Interface size	Velikost rozhraní
+Invalid value	Neplatná hodnota
+It can still be changed for each board in its Layers panel	Pro každou desku jej lze v jejím panelu Vrstvy změnit
+It was changed after the assistant worked on it, so it stays as it is.	Bylo změněno poté, co na něm asistent pracoval, a proto zůstává beze změny.
+Jumper	Propojka
+Junction joins nothing	Uzel nespojuje nic
+Junctions	Spojovací body
+Keyboard shortcuts	Klávesové zkratky
+KiCad board	Deska KiCad
+Kind	Druh
+LED	LED
+Label	Štítek
+Label on several wires	Štítek na několika vodičích
+Label touches nothing	Štítek se nedotýká ničeho
+Labels with the same name on a sheet are one net.	Štítky se stejným názvem na listu tvoří jednu síť.
+Language	Jazyk
+Large	Velký
+Lay the track again round what is in the way	Znovu vést spoj kolem překážky
+Layer	Vrstva
+Layers	Vrstvy
+Layers, nets and findings	Vrstvy, sítě a nálezy
+Length	Délka
+Light	Světlý
+Light paper in a dark window, or the other way round	Světlý papír v tmavém okně nebo naopak
+Light weight	Lehká čára
+Light, dark or the desktop's own	Světlé, tmavé nebo podle plochy systému
+Like the window	Jako okno
+Limits	Meze
+Line weight	Tloušťka čáry
+Line {}: {}	Řádek {}: {}
+Lines	Čáry
+Lines at the marks of both axes	Čáry u značek obou os
+Look	Vzhled
+Look at the screen	Podívejte se na obrazovku
+Look through the parts and footprints	Prohlížet součástky a pouzdra
+Looks for a new release in the background	Na pozadí hledá novou verzi
+Lower the rule to {} mm	Snížit pravidlo na {} mm
+Main menu	Hlavní nabídka
+Make the board	Vytvořit desku
+Make the board of this circuit with a ground pour and route it	Vytvořte desku tohoto obvodu s uzemňovací plochou a veďte spoje
+Manufacturing	Výroba
+Margin	Okraj
+Mask bridge too thin	Můstek masky je příliš tenký
+Mask sliver	Úzký pruh masky
+Maximize	Maximalizovat
+Measured	Změřeno
+Medium	Střední
+Minimize	Minimalizovat
+Minimum annular ring	Nejmenší mezikruží
+Minimum drill	Nejmenší vrták
+Minimum mask web	Nejmenší můstek masky
+Minimum silkscreen width	Nejmenší šířka potisku
+Minimum track width	Nejmenší šířka spoje
+Minimum via diameter	Nejmenší průměr průchodky
+Minimum via drill	Nejmenší vrták průchodky
+Mirror	Zrcadlo
+Mirror left to right	Zrcadlit zleva doprava
+Mirror top to bottom	Zrcadlit shora dolů
+Model	Model
+Modules	Moduly
+Mouse wheel	Kolečko myši
+Move tracks in the way aside	Odsunout spoje v cestě stranou
+Movement	Pohyb
+Moves other tracks	Posune ostatní spoje
+N-channel MOSFET	N-kanálový MOSFET
+NPN transistor	NPN tranzistor
+Name	Název
+Navigator	Navigátor
+Net	Síť
+Net label	Štítek sítě
+Net tie	Spojka sítí
+Net tie, two pads	Spojka sítí, dvě pájecí plošky
+Net with a single pin	Síť s jedním pinem
+Net with two names	Síť se dvěma názvy
+Net {}	Síť {}
+Netlist	Seznam sítí
+Nets	Sítě
+New board	Nová deska
+New circuit	Nový obvod
+New net	Nová síť
+New variant name	Název nové varianty
+New versions of Circuito.	Nové verze Circuita.
+Next	Další
+Next circuit	Další obvod
+Next finding	Další nález
+No	Ne
+No DC path to ground	Žádná stejnosměrná cesta k zemi
+No board outline	Chybí obrys desky
+No circuit	Žádný obvod
+No circuit is open.	Není otevřen žádný obvod.
+No command matches.	Žádný příkaz neodpovídá.
+No findings. The design rules check passed.	Žádné nálezy. Kontrola pravidel návrhu prošla.
+No findings. The rules check passed.	Žádné nálezy. Kontrola pravidel prošla.
+No footprint matches.	Žádné pouzdro neodpovídá.
+No ground reference	Chybí referenční zem
+No net matches.	Žádná síť neodpovídá.
+No part matches.	Žádná součástka neodpovídá.
+No poles or zeros.	Žádné póly ani nuly.
+No setting matches	Žádné nastavení neodpovídá
+No-connect	Nezapojeno
+No-connect flag not on a pin	Příznak nezapojení není na pinu
+Noise	Šum
+Noise current	Proud šumu
+Noise voltage	Napětí šumu
+Normal	Normální
+Not run yet. Press Run (F5).	Zatím nespuštěno. Stiskněte Spustit (F5).
+Note	Poznámka
+Nothing to plot: every signal is hidden.	Není co vykreslit: všechny signály jsou skryté.
+Nothing to redo.	Není co znovu provést.
+Nothing to undo.	Není co vrátit zpět.
+Notices	Oznámení
+Of references, values and net names	Odkazů, hodnot a názvů sítí
+Of the curves of voltages and currents	Křivek napětí a proudů
+Of the wires and of the symbols	Vodičů a symbolů
+Off, Circuito starts with a new circuit	Je-li vypnuto, Circuito začne novým obvodem
+Only drawn circuits can be saved here.	Sem lze ukládat jen nakreslené obvody.
+Op-amp	Operační zesilovač
+Op-amp with supply pins	Operační zesilovač s napájecími piny
+Open	Otevřít
+Open a SPICE deck	Otevřít soubor SPICE
+Open a board to export its manufacturing files.	Otevřete desku a exportujte její výrobní soubory.
+Open a circuit	Otevřít obvod
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Otevřete a zkontrolujte schémata, pak je simulujte: pracovní bod, střídavý, přechodový a stejnosměrný sweep.
+Open on Home	Otevřít na Domů
+Open the results when an analysis runs	Při spuštění analýzy otevřít výsledky
+Open…	Otevřít…
+Operating point	Pracovní bod
+Operating point and sweep	Pracovní bod a sweep
+Outside the board	Mimo desku
+P-channel MOSFET	P-kanálový MOSFET
+PCB layout	Rozvržení plošného spoje
+PNP transistor	PNP tranzistor
+Package	Pouzdro
+Pad	Pájecí plošku
+Pad in a keep-out	Pájecí ploška v zakázané oblasti
+Pad nets	Sítě pájecích plošek
+Pad ring too thin	Kruh pájecí plošky je příliš tenký
+Pad to pad	Pájecí ploška na pájecí plošku
+Pad to via	Pájecí ploška na průchodku
+Pad too close to a via	Pájecí ploška příliš blízko průchodky
+Pad {}	Pájecí plošku {}
+Pads	Pájecí plošky
+Pads too close	Pájecí plošky jsou příliš blízko
+Panels	Panely
+Paper	Papír
+Part left out of the netlist	Součástka vynechaná ze seznamu sítí
+Part of Nodalia · Engineering	Součást Nodalia · Inženýrství
+Part without a value	Součástka bez hodnoty
+Parts	Součástky
+Parts and sheets	Součástky a listy
+Parts and tracks	Součástky a spoje
+Passive	Pasivní
+Paste	Vložit
+Phase	Fáze
+Pick a footprint to turn first.	Nejdřív vyberte pouzdro k otočení.
+Pick something to delete first.	Nejdřív vyberte, co chcete smazat.
+Pictures of the recent files	Náhledy nedávných souborů
+Pin `{}` of {} is given twice	Pin `{}` z {} je zadán dvakrát
+Pin connected to nothing	Pin nepřipojený k ničemu
+Pin header 1x2 (2.54 mm)	Lišta pinů 1x2 (2.54 mm)
+Pin header 1x4 (2.54 mm)	Lišta pinů 1x4 (2.54 mm)
+Pin marked no-connect is connected	Pin označený jako nezapojený je připojený
+Pin types that conflict	Typy pinů, které si odporují
+Pins	Piny
+Place	Umístit
+Place a footprint	Umístit pouzdro
+Place a ground or supply	Umístit zem nebo napájení
+Place a net label	Umístit štítek sítě
+Place a no-connect flag	Umístit příznak nezapojení
+Plots	Grafy
+Plots and checks	Grafy a kontroly
+Polarised capacitor	Polarizovaný kondenzátor
+Pole {}	Pól {}
+Poles and zeros	Póly a nuly
+Position	Pozice
+Potentiometer	Potenciometr
+Pour in a keep-out	Výplň v zakázané oblasti
+Pour not filled	Výplň nevyplněna
+Pour to copper	Výplň k mědi
+Pours	Výplně
+Pours are refilled once the board has been edited, never when it opens	Výplně se znovu vyplní po úpravě desky, nikdy při otevření
+Pours filled.	Výplně vyplněny.
+Power and ground	Napájení a zem
+Power input nothing drives	Napájecí vstup, který nic neřídí
+Power port	Napájecí port
+Power port touches nothing	Napájecí port se nedotýká ničeho
+Preferences	Předvolby
+Previous	Předchozí
+Previous circuit	Předchozí obvod
+Previous finding	Předchozí nález
+Program	Program
+Properties	Vlastnosti
+Purple	Fialová
+Push aside	Odsunout stranou
+Quit	Ukončit
+Quit with unsaved changes?	Ukončit s neuloženými změnami?
+Quit without saving	Ukončit bez uložení
+RC filter, AC and transient	Filtr RC, střídavý a přechodový děj
+RC low-pass filter	Dolnopropustný filtr RC
+Reaches	Dosahuje
+Read and run a netlist	Přečíst a spustit seznam sítí
+Read what is open	Přečíst, co je otevřeno
+Reading…	Čte se…
+Ready	Připraveno
+Realistic	Realistické
+Recent	Nedávné
+Recent files	Nedávné soubory
+Recent files kept	Počet uchovaných nedávných souborů
+Rectangle	Obdélník
+Red	Červená
+Redo	Znovu
+Reference	Reference
+Reference used twice	Reference použitá dvakrát
+References	Odkazy
+Reload	Znovu načíst
+Reload from disk	Znovu načíst z disku
+Reloaded {}	Znovu načteno: {}
+Remove	Odebrat
+Remove a variant	Odebrat variantu
+Remove this variant	Odebrat tuto variantu
+Report a problem	Nahlásit problém
+Report acute angles	Nahlásit ostré úhly
+Report dangling tracks	Nahlásit visící spoje
+Required	Povinné
+Resistor	Rezistor
+Resistor 0402	Rezistor 0402
+Resistor 0603	Rezistor 0603
+Resistor 0805	Rezistor 0805
+Resistor 1206	Rezistor 1206
+Resistor divider	Dělič napětí
+Resistors	Rezistory
+Restore	Obnovit
+Result ready	Výsledek je připraven
+Results	Výsledky
+Rotate	Otočit
+Rotate the other way	Otočit opačným směrem
+Rotation	Otočení
+Route	Vést
+Route on	Vést na
+Route round obstacles	Vést kolem překážek
+Route the board	Vést desku
+Route tracks	Vést spoje
+Routing	Vedení
+Rule	Pravidlo
+Rules	Pravidla
+Rules check	Kontrola pravidel
+Rules check passed	Kontrola pravidel prošla
+Rules switched off	Pravidla vypnuta
+Run	Spustit
+Run all	Spustit vše
+Run every analysis	Spustit všechny analýzy
+Run the analyses when a circuit opens or changes	Spouštět analýzy při otevření nebo změně obvodu
+Run the analysis	Spustit analýzu
+SPICE deck	Soubor SPICE
+Sample board	Ukázková deska
+Sample deck	Ukázkový soubor
+Save	Uložit
+Save as…	Uložit jako…
+Save the board	Uložit desku
+Save the changes to {}?	Uložit změny v {}?
+Save the circuit	Uložit obvod
+Saved {}	Uloženo: {}
+Saved {}; {} things KiCad's format cannot hold were left out	Uloženo: {}; {} položek, které formát KiCad nedokáže uložit, bylo vynecháno
+Scales text and controls of the whole window	Měří text a ovládací prvky celého okna
+Schematic	Schéma
+Search commands	Hledat příkazy
+Search commands…	Hledat příkazy…
+Search parts	Hledat součástky
+Search settings	Hledat nastavení
+Select	Vybrat
+Select all	Vybrat vše
+Select and move	Vybrat a přesunout
+Select one thing on the drawing first	Nejdřív vyberte jednu položku ve výkresu
+Selection	Výběr
+Semiconductors	Polovodiče
+Sensitivity	Citlivost
+Series RLC resonator	Sériový RLC rezonátor
+Several sheets cannot be written as code; save as .circuito.	Několik listů nelze zapsat jako kód; uložte jako .circuito.
+Severity	Závažnost
+Sheet	List
+Sheets	Listy
+Short circuit	Zkrat
+Shove	Posun
+Show a document	Zobrazit dokument
+Show every layer	Zobrazit všechny vrstvy
+Show the AI assistant	Zobrazit AI asistenta
+Show the code	Zobrazit kód
+Show the grid	Zobrazit mřížku
+Show the loading banner	Zobrazit úvodní banner
+Show the navigator	Zobrazit navigátor
+Show the netlist	Zobrazit seznam sítí
+Show the properties	Zobrazit vlastnosti
+Show the results panel	Zobrazit panel výsledků
+Show the rules check	Zobrazit kontrolu pravidel
+Show the schematic	Zobrazit schéma
+Show the simulation	Zobrazit simulaci
+Shows the Results panel as soon as you start an analysis	Při spuštění analýzy ihned zobrazí panel výsledků
+Side	Strana
+Signals	Signály
+Silkscreen and mask	Potisk a maska
+Silkscreen over a pad	Potisk přes pájecí plošku
+Silkscreen to pad	Potisk k pájecí plošce
+Silkscreen too thin	Potisk je příliš tenký
+Simulate the circuit and measure it	Nasimulujte obvod a změřte jej
+Simulate the controller program	Nasimulujte program řídicí jednotky
+Simulating…	Simuluje se…
+Simulation	Simulace
+Simulation failed	Simulace selhala
+Size	Velikost
+Small	Malý
+Snap grid	Přichytávací mřížka
+Solder jumper, bridged	Pájecí propojka, přemostěná
+Solder mask	Maska pájení
+Solved in {} · {} · Newton iterations: {}	Vyřešeno za {} · {} · Newtonovy iterace: {}
+Source code	Zdrojový kód
+Sources	Zdroje
+Standard	Standardní
+Start	Začátek
+Start a track first; a via joins its two layers.	Nejdřív začněte spoj; průchodka spojuje její dvě vrstvy.
+Start a track on a pad, a via or a track.	Začněte spoj na pájecí plošce, průchodce nebo spoji.
+Starting…	Spouštění…
+Startup	Spuštění
+Still	Nehybné
+Still finding the way; click again in a moment.	Stále hledá cestu; za chvíli klikněte znovu.
+Still turns off animations and the scroll bounce	Nehybné vypíná animace a odskok při posouvání
+Stop	Zastavit
+Stop the simulation	Zastavit simulaci
+Stopped before it finished.	Zastaveno před dokončením.
+Straight	Rovně
+Straight there	Rovnou tam
+Stronger borders and text for low vision	Silnější okraje a text pro slabozraké
+Suggested fixes	Navrhované opravy
+Switch	Přepnout
+Symbol not in the library	Symbol není v knihovně
+Symbols	Symboly
+System	Systém
+Text	Text
+Text beside the sheet	Text vedle listu
+Text size	Velikost textu
+That copper belongs to another net.	Ta měď patří jiné síti.
+That is not a valid name	Toto není platný název
+That point is off the board.	Ten bod je mimo desku.
+The assistant is not available here.	Asistent zde není dostupný.
+The assistant that draws, simulates and lays out circuits with you.	Asistent, který s vámi kreslí, simuluje a navrhuje obvody.
+The board changed while its pours were being filled; fill them again.	Deska se změnila během vyplňování výplní; vyplňte je znovu.
+The board has no pours to fill.	Deska nemá žádné výplně k vyplnění.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	Deska se kontroluje podle těchto čísel. Uchovávají se v jejím souboru; soubory KiCad je neobsahují.
+The circuit asks for no analysis.	Obvod nevyžaduje žádnou analýzu.
+The circuit could not be drawn	Obvod nelze nakreslit
+The circuit has too many parts	Obvod má příliš mnoho součástek
+The circuits Circuito remembers.	Obvody, které si Circuito pamatuje.
+The colour of a board in the realistic look	Barva desky v realistickém vzhledu
+The colours, the size and the movement of the whole window.	Barvy, velikost a pohyb celého okna.
+The design rules belong to a board.	Pravidla návrhu patří k desce.
+The design rules check could not run on this board.	Kontrolu pravidel návrhu nelze na této desce spustit.
+The desktop's	Z plochy
+The dot where wires are joined	Bod, kde se vodiče spojují
+The grid behind the drawing and what the wheel does. For schematics and boards.	Mřížka za kresbou a co dělá kolečko. Pro schémata a desky.
+The language of menus, messages and findings.	Jazyk nabídek, zpráv a nálezů.
+The language of the interface	Jazyk rozhraní
+The netlist is longer; only the start is shown.	Seznam sítí je delší; zobrazen je jen začátek.
+The pours were already filled.	Výplně už byly vyplněny.
+The rules check reads schematics. A SPICE deck has no drawing to check.	Kontrola pravidel čte schémata. Soubor SPICE nemá výkres ke kontrole.
+The shortest way	Nejkratší cesta
+The simulation engine stopped	Simulační jádro se zastavilo
+The simulation engine stopped. Restart Circuito.	Simulační jádro se zastavilo. Restartujte Circuito.
+The simulation failed: {}	Simulace selhala: {}
+The standard their symbol follows. The file does not change	Norma, které jejich symbol odpovídá. Soubor se nemění
+The text is too long	Text je příliš dlouhý
+Theme	Motiv
+There are more findings than are listed here.	Nálezů je víc, než je zde uvedeno.
+There are too many variants	Variant je příliš mnoho
+There is already a part called `{}`	Součástka `{}` už existuje
+There is no circuit to simulate.	Není co simulovat.
+There is no drawing to save.	Není co uložit.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Neexistuje druh modelu `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Pro tento obvod není seznam sítí.
+There is no part kind `{}`	Neexistuje druh součástky `{}`
+These circuits have changes that are not saved: {}	Tyto obvody mají neuložené změny: {}
+This board has nothing to draw yet.	Tato deska zatím nemá nic, co by se dalo nakreslit.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Tento obvod nevyžaduje žádnou analýzu (.op, .dc, .ac nebo .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Tento obvod nevyžaduje žádnou analýzu. Přidejte řádek .op, .dc, .ac nebo .tran.
+This circuit cannot be simulated: {}	Tento obvod nelze simulovat: {}
+This circuit is not a file, so there is nothing to reload.	Tento obvod není soubor, takže není co znovu načíst.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Tento výkres obsahuje značky z jiného programu, které kód zatím nedokáže popsat. Upravte jej na plátně.
+This is not a board.	Toto není deska.
+This loosens the check on this board; the rules are in Edit, Design rules.	Tím se kontrola na této desce uvolňuje; pravidla jsou v Úpravy, Pravidla návrhu.
+This sheet	Tento list
+Title	Nadpis
+Too many layers for the process	Pro tento proces je příliš mnoho vrstev
+Top	Nahoře
+Top adhesive	Horní lepidlo
+Top copper	Horní měď
+Top courtyards	Horní dvorky
+Top fabrication	Horní výrobní vrstva
+Top paste	Horní pasta
+Top silkscreen	Horní potisk
+Top solder mask	Horní nepájivá maska
+Trace weight	Tloušťka spoje
+Track	Spoj
+Track in a keep-out	Spoj v zakázané oblasti
+Track length	Délka spoje
+Track to pad	Spoj na pájecí plošku
+Track to track	Spoj na spoj
+Track to via	Spoj na průchodku
+Track too close to a pad	Spoj příliš blízko pájecí plošky
+Track too close to a via	Spoj příliš blízko průchodky
+Track too narrow	Spoj je příliš úzký
+Tracks	Spoje
+Tracks go with the elbow again.	Spoje opět sledují koleno.
+Tracks now go round the copper in the way.	Spoje nyní obcházejí měď v cestě.
+Tracks of other nets in the way are moved aside when there is no other way.	Spoje jiných sítí v cestě se odsunou stranou, když není jiná cesta.
+Tracks of other nets stay where they are.	Spoje jiných sítí zůstávají tam, kde jsou.
+Tracks too close	Spoje jsou příliš blízko
+Transfer function	Přenosová funkce
+Transformer	Transformátor
+Transient	Přechodový děj
+Transistor SOT-23	Tranzistor SOT-23
+Turn the track's elbow	Otočit koleno spoje
+Two outputs drive one net	Dva výstupy řídí jednu síť
+Two power outputs on one net	Dva napájecí výstupy na jedné síti
+Type a command	Napište příkaz
+Unconnected	Nepřipojeno
+Undo	Zpět
+Unknown model	Neznámý model
+Untitled	Bez názvu
+Updates	Aktualizace
+Use the profile's rules	Používat pravidla profilu
+User layer {}	Uživatelská vrstva {}
+Value	Hodnota
+Values	Hodnoty
+Variants	Varianty
+Version {}	Verze {}
+Via	Průchodka
+Via in a keep-out	Průchodka v zakázané oblasti
+Via ring too thin	Kruh průchodky je příliš tenký
+Via to via	Průchodka na průchodku
+Via too small	Průchodka je příliš malá
+Via type the process cannot make	Typ průchodky, který proces nedokáže vyrobit
+Vias	Průchodky
+Vias and holes	Průchodky a otvory
+Vias too close	Průchodky jsou příliš blízko
+View	Zobrazení
+Voltage	Napětí
+Voltage source	Zdroj napětí
+Voltage sources in a loop	Zdroje napětí v jedné smyčce
+Voltages	Napětí
+Walkaround	Obcházení
+Walkaround at 45 degrees or any angle	Obcházení pod 45 stupňů nebo pod libovolným úhlem
+Walkaround goes at 0, 45 and 90 degrees.	Obcházení vede pod úhly 0, 45 a 90 stupňů.
+Walkaround now goes at any angle.	Obcházení nyní vede pod libovolným úhlem.
+Warning	Upozornění
+Website	Webová stránka
+What Circuito does while it opens.	Co Circuito dělá při spouštění.
+What a new track does with the copper in its way	Co dělá nový spoj s mědí v cestě
+What is around the drawing when a circuit is open.	Co je kolem kresby, když je obvod otevřen.
+What is selected	Co je vybráno
+What marks each step	Co značí každý krok
+What turning the wheel away from you does	Co dělá otáčení kolečkem od sebe
+When the analyses run and how their plots are drawn.	Kdy se analýzy spouštějí a jak se kreslí jejich grafy.
+Where to put the manufacturing files	Kam uložit výrobní soubory
+Where tracks, vias and footprints land	Kam dopadají spoje, průchodky a pouzdra
+Where two wires cross and are not joined	Kde se dva vodiče kříží a nejsou spojeny
+White	Bílá
+Widen the track to {} mm	Rozšířit spoj na {} mm
+Width	Šířka
+Window	Okno
+Window buttons	Tlačítka okna
+Wire	Vodič
+Wire touches without a junction	Vodič se dotýká bez uzlu
+Wires	Vodiče
+With a hop	S přeskokem
+Write a model as `model NAME KIND param=value ...`	Model zapište jako `model NAME KIND param=value ...`
+Write it as `{}`	Zapište jako `{}`
+Write the code again from the drawing	Napište kód znovu z výkresu
+Write the start and stop program of a motor and test it	Napište program startu a zastavení motoru a otestujte jej
+Yes	Ano
+Your changes are lost if you do not save them.	Vaše změny se ztratí, pokud je neuložíte.
+Your own agents over MCP	Vaši vlastní agenti přes MCP
+Zener diode	Zenerova dioda
+Zero {}	Nula {}
+Zigzag	Klikatě
+Zoom direction	Směr zoomu
+Zoom in	Přiblížit
+Zoom out	Oddálit
+Zoom speed	Rychlost zoomu
+Zooms in	Přiblížit
+Zooms out	Oddálit
+`{}` is not a number	`{}` není číslo
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` není název součástky: začněte písmenem, pak písmena, číslice nebo _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` není pozice: zapište `@x,y` celými čísly, případně r90, r180, r270 nebo mirror
+and {} more	a dalších {}
+and {} more parts	a dalších {} součástek
+errors	chyby
+no thread to read it	není vlákno, které by se četlo
+notes	poznámky
+warnings	varování
+{} changes	{} změn
+{} copper layers · {} footprints	{} měděných vrstev · {} pouzder
+{} does not give one net per pin	{} nedává jednu síť na pin
+{} errors	{} chyb
+{} files written to {}	Zapsáno {} souborů do {}
+{} files written to {}; {} notices to read in the board panel	Zapsáno {} souborů do {}; {} upozornění k přečtení v panelu desky
+{} footprints	{} pouzder
+{} has no pin or field `{}` (pins: {})	{} nemá pin nebo pole `{}` (piny: {})
+{} has no value	{} nemá hodnotu
+{} in the list	{} v seznamu
+{} is not an analysis	{} není analýza
+{} lines	{} řádků
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} potřebuje {} sítí (piny {}) za volitelnou hodnotou, ale řádek má {}
+{} on disk; they are made again when needed	{} na disku; při potřebě se vytvoří znovu
+{} part	{} součástka
+{} parts	{} součástky
+{} problems	{} problémů
+{} steps	{} kroků
+{} things are selected.	{} položek je vybráno.
+{} to route	{} k vedení
+{} warnings	{} varování
+{} · {} · net {}	{} · {} · síť {}
+{}: `{}` is not a valid value ({})	{}: `{}` není platná hodnota ({})

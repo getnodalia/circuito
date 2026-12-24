@@ -1,0 +1,726 @@
+(no net)	(fără net)
+A DC sweep needs a voltage source.	Un baleiaj DC are nevoie de o sursă de tensiune.
+A SPICE deck has no drawing to edit.	Un fișier SPICE nu are desen de editat.
+A coarser grid	O grilă mai rară
+A colour for each	O culoare pentru fiecare
+A finer grid	O grilă mai deasă
+A grid behind the schematic and the board	O grilă în spatele schemei și al plăcii
+A name cannot be empty	Un nume nu poate fi gol
+A parenthesis or quote is not closed	O paranteză sau un ghilimea nu este închisă
+A resonance at 5 kHz	O rezonanță la 5 kHz
+A rule that is switched off reports nothing.	O regulă dezactivată nu raportează nimic.
+A variant called {} already exists	Există deja o variantă numită {}
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	O variantă este o altă versiune a acestui circuit: lasă deoparte unele componente sau le dă alte valori. Simularea, verificarea regulilor și netlista urmează varianta aleasă. Alege o componentă pentru a spune ce face varianta cu ea.
+A wire is one conductor. Its ends join what they touch.	Un fir este un singur conductor. Capetele lui se leagă de ceea ce ating.
+AC sweep	Baleiaj AC
+AI assistant	Asistent AI
+AI provider, model and API key	Furnizor AI, model și cheie API
+About Circuito	Despre Circuito
+Acute angle	Unghi ascuțit
+Add a DC sweep	Adaugă un baleiaj DC
+Add a footprint	Adaugă o amprentă
+Add a frequency sweep	Adaugă un baleiaj de frecvență
+Add a transient	Adaugă un regim tranzitoriu
+Add a variant	Adaugă o variantă
+Add an analysis	Adaugă o analiză
+Add an operating point	Adaugă un punct de funcționare
+An empty sheet	O foaie goală
+Analog and switching	Analogic și de comutație
+Analyses	Analize
+Analyses run on a worker thread, so the window stays responsive.	Analizele rulează pe un fir separat, astfel încât fereastra rămâne receptivă.
+Animated	Animat
+Another part is already called {}	Există deja o altă componentă numită {}
+Any angle	Orice unghi
+Appearance	Aspect
+Application	Aplicație
+Apply	Aplică
+Around	În jur
+Arrange	Aranjează
+As drawn	Așa cum e desenat
+As it is made	Pe măsură ce se face
+At 45 degrees	La 45 de grade
+Back to circuit	Înapoi la circuit
+Beside each part	Alături de fiecare piesă
+Black	Negru
+Blue	Albastru
+Board	Tablă
+Board colour	Culoarea plăcii
+Board edge	Marginea plăcii
+Boards open as	Plăcile se deschid ca
+Bottom	Jos
+Bottom adhesive	Adeziv inferior
+Bottom copper	Cupru inferior
+Bottom courtyards	Curți inferioare
+Bottom fabrication	Fabricație inferioară
+Bottom paste	Pastă inferioară
+Bottom silkscreen	Serigrafie inferioară
+Bottom solder mask	Mască de lipire inferioară
+Cancel	Anulează
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	Nu se poate stabili ce fel de componentă este `{}`; scrie-o ca `{}:KIND`, de exemplu `{}:R`
+Capacitor	Condensator
+Capacitor 0402	Condensator 0402
+Capacitor 0603	Condensator 0603
+Capacitor 0805	Condensator 0805
+Change a variant	Schimbă o variantă
+Change layer with a via	Schimbă stratul cu o via
+Change the board	Modifică placa
+Change the circuit	Modifică circuitul
+Check for updates when Circuito starts	Verifică actualizările la pornirea Circuito
+Check for updates…	Verifică actualizările…
+Check the rules	Verifică regulile
+Checking…	Se verifică…
+Checks	Verificări
+Circuit	Circuit
+Circuit as code	Circuitul ca cod
+Circuito's banner while the window gets ready	Bannerul Circuito cât timp fereastra se pregătește
+Circuits you open appear here.	Circuitele deschise apar aici.
+Circuits, boards, KiCad files and SPICE decks	Circuite, plăci, fișiere KiCad și fișiere SPICE
+Class	Clasă
+Clear	Șterge
+Clearance	Distanță de izolare
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Fă clic pe un strat pentru a-l afișa sau ascunde. Fă clic dreapta pe un strat de cupru pentru a vedea doar pe acela.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Fă clic pe un pad, pe o via sau pe un traseu pentru a începe; fă clic din nou pentru a trasa fiecare segment și pe cupru din aceeași net pentru a termina. / întoarce cotul, Shift+V schimbă stratul, Esc renunță.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Fă clic pe o componentă din desen pentru a o edita sau alege una din lista din stânga și fă clic pentru a o plasa.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Fă clic pe cupru pentru a evidenția rețeaua sau pe o amprentă pentru a o selecta. Trage o amprentă pentru a o muta, R o rotește, Delete o șterge. Trage pe placa goală pentru a deplasa vederea, derulează pentru zoom.
+Click one to show it or hide it	Apasă pe unul pentru a-l afișa sau ascunde
+Click to place.	Fă clic pentru a plasa.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Fă clic pentru a plasa amprenta; se aliniază la grilă, iar următorul clic plasează alta. Alege pachetul din lista Amprente, conectează-i padurile în panoul din dreapta, Esc oprește.
+Close	Închide
+Close circuit	Închide circuitul
+Close, minimise and maximise	Închide, micșorează și maximizează
+Coarse	Grosieră
+Code	Cod
+Comments	Comentarii
+Contrast	Contrast
+Copper layers	Straturi de cupru
+Copper pours	Turnări de cupru
+Copper to board edge	Cupru până la marginea plăcii
+Copper too close to a pour	Cupru prea aproape de o umplere
+Copper too close to the edge	Cupru prea aproape de margine
+Copy	Copiază
+Could not export: {}	Nu s-a putut exporta: {}
+Could not open the file dialog.	Nu s-a putut deschide fereastra de fișiere.
+Could not open {}: {}	Nu s-a putut deschide {}: {}
+Could not save {}: {}	Nu s-a putut salva {}: {}
+Could not start filling the pours.	Nu s-a putut începe umplerea zonelor de cupru.
+Could not start saving.	Nu s-a putut începe salvarea.
+Could not start the export.	Nu s-a putut începe exportul.
+Could not start the search.	Nu s-a putut începe căutarea.
+Courtyards must not overlap	Zonele de interdicție nu trebuie să se suprapună
+Courtyards overlap	Zonele de interdicție se suprapun
+Crosses	Încrucișări
+Crossings	Intersecții
+Current	Curent
+Current gain	Câștig de curent
+Current source	Sursă de curent
+Current source with no return path	Sursă de curent fără cale de întoarcere
+Currents	Curenți
+Cut	Taie
+DC point	Punct DC
+DC sweep	Baleiaj DC
+Dangling track	Traseu neconectat
+Dark	Întunecat
+Delete	Șterge
+Delete the saved pictures	Șterge imaginile salvate
+Delete the track	Șterge traseul
+Design	Design
+Design a 5 V supply from a 12 V input with a Zener and a transistor	Proiectează o sursă de 5 V dintr-o intrare de 12 V cu o diodă Zener și un tranzistor
+Design rules	Reguli de proiectare
+Design rules check	Verificarea regulilor de proiectare
+Design rules…	Reguli de proiectare…
+Diode	Diodă
+Discard	Renunță
+Dots	Puncte
+Drag a part from the list on the left, or write the circuit in the code pane.	Trage o componentă din lista din stânga sau scrie circuitul în panoul de cod.
+Draw	Desenare
+Draw a 1 kHz low-pass filter with an op-amp and check its response	Desenează un filtru trece-jos de 1 kHz cu un amplificator operațional și verifică răspunsul
+Draw a circuit	Desenează un circuit
+Draw the circuit {}	Desenează circuitul {}
+Draw wires	Desenează fire
+Draw, check and simulate	Desenează, verifică și simulează
+Drawings	Desene
+Drill	Burghiu
+Drill drawing	Desen de găurire
+Drill too small	Gaură prea mică
+Duplicate	Dublează
+Edit	Editează
+Elbow	Cot
+Empties the list; the files stay where they are	Golește lista; fișierele rămân unde sunt
+Empty two-layer board	Placă goală cu două straturi
+Engineering notes 1	Note de inginerie 1
+Engineering notes 2	Note de inginerie 2
+Enlarge the via to {} mm	Mărește via la {} mm
+Error	Eroare
+Every sheet	Fiecare foaie
+Export	Export
+Export manufacturing files…	Exportă fișierele de fabricație…
+File	Fișier
+Files	Fișiere
+Fill the pours	Umple zonele de cupru
+Fill the pours again when the board is edited	Umple din nou zonele de cupru când placa este editată
+Filter commands…	Filtrează comenzile…
+Filter footprints	Filtrează amprentele
+Filter nets	Filtrează rețelele
+Finding	Găsire
+Findings	Constatări
+Fine	Fină
+Fit to window	Potrivește în fereastră
+Fitted	Potrivit
+Fix the problems in the code first.	Rezolvă mai întâi problemele din cod.
+Footprint	Amprentă
+Footprints	Amprente
+Forget the recent files	Uită fișierele recente
+Frequency and step	Frecvență și pas
+Frequency sweep	Baleiaj de frecvență
+Fuse	Siguranță
+Gain	Câștig
+Go	Start
+Going on on {}	Continuă pe {}
+Green	Verde
+Grid	Grilă
+Grid and zoom	Grilă și zoom
+Grid behind the plots	Grila în spatele graficelor
+Grid spacing	Spațiere grilă
+Grid style	Stilul grilei
+Ground	Masă
+Heavy	Greu
+Hide the results panel	Ascunde panoul de rezultate
+High contrast	Contrast ridicat
+Hole to hole	Gaură la gaură
+Holes too close	Găuri prea apropiate
+Home	Acasă
+Home shows each schematic or board; made in the background and kept on disk	Pagina de start arată fiecare schemă sau placă; sunt create în fundal și păstrate pe disc
+How a board looks and how its tracks are laid. Applies to open boards too.	Cum arată o placă și cum sunt trasate traseele. Se aplică și plăcilor deschise.
+How a circuit is drawn. The sample above the settings follows them.	Cum este desenat un circuit. Exemplul de deasupra setărilor le urmează.
+How close together its marks are drawn	Cât de apropiate sunt desenate marcajele
+How far one step of the wheel goes	Cât parcurge un pas al rotiței
+How many circuits Home and File > Open recent list	Câte circuite arată lista Acasă și Fișier > Deschise recent
+IC DIP-8 (7.62 mm)	IC DIP-8 (7,62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1,27 mm)
+Icon: original work.	Pictogramă: operă originală.
+In step with the drawing	În pas cu desenul
+In this variant	În această variantă
+Inductor	Bobină
+Inner copper {}	Cupru interior {}
+Input nothing drives	Intrare nealimentată de nimic
+Interface	Interfață
+Interface size	Dimensiunea interfeței
+Invalid value	Valoare nevalidă
+It can still be changed for each board in its Layers panel	Poate fi schimbat în continuare pentru fiecare placă, din panoul Straturi
+It was changed after the assistant worked on it, so it stays as it is.	A fost modificat după ce asistentul a lucrat la el, așa că rămâne așa cum este.
+Jumper	Jumper
+Junction joins nothing	Joncțiunea nu leagă nimic
+Junctions	Joncțiuni
+Keyboard shortcuts	Scurtături de tastatură
+KiCad board	Placă KiCad
+Kind	Tip
+LED	LED
+Label	Etichetă
+Label on several wires	Etichetă pe mai multe fire
+Label touches nothing	Eticheta nu atinge nimic
+Labels with the same name on a sheet are one net.	Etichetele cu același nume de pe o foaie formează o singură rețea.
+Language	Limbă
+Large	Mare
+Lay the track again round what is in the way	Trasează din nou traseul în jurul obstacolului
+Layer	Strat
+Layers	Straturi
+Layers, nets and findings	Straturi, rețele și constatări
+Length	Lungime
+Light	Luminos
+Light paper in a dark window, or the other way round	Hârtie deschisă într-o fereastră întunecată, sau invers
+Light weight	Linie subțire
+Light, dark or the desktop's own	Luminos, întunecat sau cel al desktopului
+Like the window	Ca fereastra
+Limits	Limite
+Line weight	Grosimea liniei
+Line {}: {}	Linia {}: {}
+Lines	Linii
+Lines at the marks of both axes	Linii la marcajele ambelor axe
+Look	Aspect
+Look at the screen	Uită-te la ecran
+Look through the parts and footprints	Parcurge piesele și amprentele
+Looks for a new release in the background	Caută în fundal o versiune nouă
+Lower the rule to {} mm	Coboară regula la {} mm
+Main menu	Meniu principal
+Make the board	Creează placa
+Make the board of this circuit with a ground pour and route it	Creează placa acestui circuit cu o turnare de masă și trasează-o
+Manufacturing	Fabricație
+Margin	Margine
+Mask bridge too thin	Pod de mască prea subțire
+Mask sliver	Fâșie de mască
+Maximize	Maximizează
+Measured	Măsurat
+Medium	Mediu
+Minimize	Minimizează
+Minimum annular ring	Inel anular minim
+Minimum drill	Burghiu minim
+Minimum mask web	Pod minim de mască
+Minimum silkscreen width	Lățime minimă a serigrafiei
+Minimum track width	Lățime minimă a traseului
+Minimum via diameter	Diametru minim al via
+Minimum via drill	Burghiu minim pentru via
+Mirror	Oglindă
+Mirror left to right	Oglindește stânga-dreapta
+Mirror top to bottom	Oglindește sus-jos
+Model	Model
+Modules	Module
+Mouse wheel	Rotița mouse-ului
+Move tracks in the way aside	Mută traseele din cale
+Movement	Mișcare
+Moves other tracks	Mută celelalte trasee
+N-channel MOSFET	MOSFET cu canal N
+NPN transistor	Tranzistor NPN
+Name	Nume
+Navigator	Navigator
+Net	Rețea
+Net label	Etichetă de rețea
+Net tie	Legătură de rețea
+Net tie, two pads	Legătură de rețea, două pad-uri
+Net with a single pin	Rețea cu un singur pin
+Net with two names	Rețea cu două nume
+Net {}	Rețea {}
+Netlist	Netlistă
+Nets	Rețele
+New board	Placă nouă
+New circuit	Circuit nou
+New net	Rețea nouă
+New variant name	Nume nou pentru variantă
+New versions of Circuito.	Versiuni noi ale Circuito.
+Next	Următorul
+Next circuit	Circuitul următor
+Next finding	Constatarea următoare
+No	Nu
+No DC path to ground	Nicio cale de c.c. spre masă
+No board outline	Lipsește conturul plăcii
+No circuit	Niciun circuit
+No circuit is open.	Niciun circuit nu este deschis.
+No command matches.	Nicio comandă nu se potrivește.
+No findings. The design rules check passed.	Nicio constatare. Verificarea regulilor de proiectare a trecut.
+No findings. The rules check passed.	Nicio constatare. Verificarea regulilor a trecut.
+No footprint matches.	Nicio amprentă nu se potrivește.
+No ground reference	Lipsește referința de masă
+No net matches.	Nicio rețea nu se potrivește.
+No part matches.	Nicio componentă nu se potrivește.
+No poles or zeros.	Niciun pol sau zero.
+No setting matches	Nicio setare nu se potrivește
+No-connect	Neconectat
+No-connect flag not on a pin	Steag de neconectat pus pe un pin care nu este de neconectat
+Noise	Zgomot
+Noise current	Zgomot de curent
+Noise voltage	Zgomot de tensiune
+Normal	Normal
+Not run yet. Press Run (F5).	Nu a fost rulat încă. Apasă Run (F5).
+Note	Notă
+Nothing to plot: every signal is hidden.	Nimic de reprezentat: toate semnalele sunt ascunse.
+Nothing to redo.	Nimic de refăcut.
+Nothing to undo.	Nimic de anulat.
+Notices	Notificări
+Of references, values and net names	Ale referințelor, valorilor și numelor de net
+Of the curves of voltages and currents	Ale curbelor de tensiuni și curenți
+Of the wires and of the symbols	Ale firelor și simbolurilor
+Off, Circuito starts with a new circuit	Dezactivat, Circuito pornește cu un circuit nou
+Only drawn circuits can be saved here.	Aici pot fi salvate doar circuitele desenate.
+Op-amp	Amplificator operațional
+Op-amp with supply pins	Amplificator operațional cu pini de alimentare
+Open	Deschide
+Open a SPICE deck	Deschide un fișier SPICE
+Open a board to export its manufacturing files.	Deschide o placă pentru a-i exporta fișierele de fabricație.
+Open a circuit	Deschide un circuit
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Deschide și verifică scheme, apoi simulează-le: punct de funcționare, c.a., regim tranzitoriu și baleiaje c.c.
+Open on Home	Deschide la Start
+Open the results when an analysis runs	Deschide rezultatele când rulează o analiză
+Open…	Deschidere…
+Operating point	Punct de funcționare
+Operating point and sweep	Punct de funcționare și baleiaj
+Outside the board	În afara plăcii
+P-channel MOSFET	MOSFET cu canal P
+PCB layout	Dispunerea plăcii
+PNP transistor	Tranzistor PNP
+Package	Pachet
+Pad	Pad
+Pad in a keep-out	Pad într-o zonă de interdicție
+Pad nets	Rețelele pad-urilor
+Pad ring too thin	Inel de pad prea subțire
+Pad to pad	Pad la pad
+Pad to via	Pad la via
+Pad too close to a via	Pad prea aproape de o via
+Pad {}	Pad {}
+Pads	Pad-uri
+Pads too close	Pad-uri prea apropiate
+Panels	Panouri
+Paper	Hârtie
+Part left out of the netlist	Componentă lăsată din netlistă
+Part of Nodalia · Engineering	Parte din Nodalia · Inginerie
+Part without a value	Componentă fără valoare
+Parts	Componente
+Parts and sheets	Piese și foi
+Parts and tracks	Piese și trasee
+Passive	Pasiv
+Paste	Lipește
+Phase	Fază
+Pick a footprint to turn first.	Alege mai întâi o amprentă de rotit.
+Pick something to delete first.	Alege mai întâi ceva de șters.
+Pictures of the recent files	Imagini ale fișierelor recente
+Pin `{}` of {} is given twice	Pinul `{}` din {} este dat de două ori
+Pin connected to nothing	Pin conectat la nimic
+Pin header 1x2 (2.54 mm)	Conector cu pini 1x2 (2,54 mm)
+Pin header 1x4 (2.54 mm)	Conector cu pini 1x4 (2,54 mm)
+Pin marked no-connect is connected	Pin marcat ca neconectat este conectat
+Pin types that conflict	Tipuri de pini care intră în conflict
+Pins	Pini
+Place	Plasare
+Place a footprint	Plasează o amprentă
+Place a ground or supply	Plasează masă sau alimentare
+Place a net label	Plasează o etichetă de rețea
+Place a no-connect flag	Plasează un steag de neconectat
+Plots	Grafice
+Plots and checks	Grafice și verificări
+Polarised capacitor	Condensator polarizat
+Pole {}	Polul {}
+Poles and zeros	Poli și zerouri
+Position	Poziție
+Potentiometer	Potențiometru
+Pour in a keep-out	Umplere într-o zonă de interdicție
+Pour not filled	Umplere neefectuată
+Pour to copper	Umplere până la cupru
+Pours	Umpleri
+Pours are refilled once the board has been edited, never when it opens	Umpluturile se refac după ce placa a fost editată, niciodată la deschidere
+Pours filled.	Umpluturile au fost făcute.
+Power and ground	Putere și masă
+Power input nothing drives	Intrare de putere nealimentată de nimic
+Power port	Port de alimentare
+Power port touches nothing	Portul de alimentare nu atinge nimic
+Preferences	Preferințe
+Previous	Anterior
+Previous circuit	Circuitul anterior
+Previous finding	Constatarea anterioară
+Program	Program
+Properties	Proprietăți
+Purple	Mov
+Push aside	Împinge într-o parte
+Quit	Ieși
+Quit with unsaved changes?	Ieși cu modificări nesalvate?
+Quit without saving	Ieși fără să salvezi
+RC filter, AC and transient	Filtru RC, c.a. și regim tranzitoriu
+RC low-pass filter	Filtru RC trece-jos
+Reaches	Ajunge la
+Read and run a netlist	Citește și rulează o netlistă
+Read what is open	Citește ce este deschis
+Reading…	Se citește…
+Ready	Gata
+Realistic	Realist
+Recent	Recente
+Recent files	Fișiere recente
+Recent files kept	Fișiere recente păstrate
+Rectangle	Dreptunghi
+Red	Roșu
+Redo	Refă
+Reference	Referință
+Reference used twice	Referință folosită de două ori
+References	Referințe
+Reload	Reîncarcă
+Reload from disk	Reîncarcă de pe disc
+Reloaded {}	Reîncărcat {}
+Remove	Elimină
+Remove a variant	Șterge o variantă
+Remove this variant	Șterge această variantă
+Report a problem	Raportează o problemă
+Report acute angles	Raportează unghiurile ascuțite
+Report dangling tracks	Raportează traseele atârnate
+Required	Obligatoriu
+Resistor	Rezistor
+Resistor 0402	Rezistor 0402
+Resistor 0603	Rezistor 0603
+Resistor 0805	Rezistor 0805
+Resistor 1206	Rezistor 1206
+Resistor divider	Divizor rezistiv
+Resistors	Rezistoare
+Restore	Restaurează
+Result ready	Rezultat gata
+Results	Rezultate
+Rotate	Rotire
+Rotate the other way	Rotește în sens invers
+Rotation	Rotație
+Route	Trasează
+Route on	Trasare activată
+Route round obstacles	Trasează ocolind obstacolele
+Route the board	Trasează placa
+Route tracks	Trasează traseele
+Routing	Trasare
+Rule	Linie
+Rules	Reguli
+Rules check	Verificare de reguli
+Rules check passed	Verificarea regulilor a trecut
+Rules switched off	Reguli dezactivate
+Run	Rulează
+Run all	Rulează tot
+Run every analysis	Rulează fiecare analiză
+Run the analyses when a circuit opens or changes	Rulează analizele când se deschide sau se schimbă un circuit
+Run the analysis	Rulează analiza
+SPICE deck	Fișier SPICE
+Sample board	Placă exemplu
+Sample deck	Fișier SPICE exemplu
+Save	Salvează
+Save as…	Salvează ca…
+Save the board	Salvează placa
+Save the changes to {}?	Salvezi modificările din {}?
+Save the circuit	Salvează circuitul
+Saved {}	Salvat {}
+Saved {}; {} things KiCad's format cannot hold were left out	Salvat {}; {} lucruri pe care formatul KiCad nu le poate reține au fost lăsate deoparte
+Scales text and controls of the whole window	Scalează textul și comenzile întregii ferestre
+Schematic	Schemă
+Search commands	Căutare comenzi
+Search commands…	Căutare comenzi…
+Search parts	Caută componente
+Search settings	Caută setări
+Select	Selectează
+Select all	Selectează tot
+Select and move	Selectează și mută
+Select one thing on the drawing first	Selectează mai întâi un lucru pe desen
+Selection	Selecție
+Semiconductors	Semiconductoare
+Sensitivity	Sensibilitate
+Series RLC resonator	Rezonator RLC serie
+Several sheets cannot be written as code; save as .circuito.	Mai multe foi nu pot fi scrise ca cod; salvează ca .circuito.
+Severity	Severitate
+Sheet	Foaie
+Sheets	Foi
+Short circuit	Scurtcircuit
+Shove	Împinge
+Show a document	Afișează un document
+Show every layer	Arată fiecare strat
+Show the AI assistant	Afișează asistentul AI
+Show the code	Arată codul
+Show the grid	Arată grila
+Show the loading banner	Afișează bannerul de încărcare
+Show the navigator	Arată navigatorul
+Show the netlist	Arată netlista
+Show the properties	Arată proprietățile
+Show the results panel	Arată panoul de rezultate
+Show the rules check	Arată verificarea regulilor
+Show the schematic	Arată schema
+Show the simulation	Arată simularea
+Shows the Results panel as soon as you start an analysis	Arată panoul de rezultate imediat ce pornești o analiză
+Side	Lateral
+Signals	Semnale
+Silkscreen and mask	Serigrafie și mască
+Silkscreen over a pad	Serigrafie peste un pad
+Silkscreen to pad	Serigrafie până la pad
+Silkscreen too thin	Serigrafie prea subțire
+Simulate the circuit and measure it	Simulează circuitul și măsoară-l
+Simulate the controller program	Simulează programul regulatorului
+Simulating…	Se simulează…
+Simulation	Simulare
+Simulation failed	Simularea a eșuat
+Size	Dimensiune
+Small	Mic
+Snap grid	Aliniere la grilă
+Solder jumper, bridged	Punte de lipire, legată
+Solder mask	Mască de lipire
+Solved in {} · {} · Newton iterations: {}	Rezolvat în {} · {} · iterații Newton: {}
+Source code	Cod sursă
+Sources	Surse
+Standard	Standard
+Start	Început
+Start a track first; a via joins its two layers.	Pornește mai întâi un traseu; o via leagă cele două straturi ale sale.
+Start a track on a pad, a via or a track.	Pornește un traseu pe un pad, pe o via sau pe un traseu.
+Starting…	Se pornește…
+Startup	Pornire
+Still	Liniștit
+Still finding the way; click again in a moment.	Încă se caută drumul; fă clic din nou peste o clipă.
+Still turns off animations and the scroll bounce	Liniștit dezactivează animațiile și revenirea derulării
+Stop	Oprește
+Stop the simulation	Oprește simularea
+Stopped before it finished.	Oprit înainte de final.
+Straight	Nepremultiplicat
+Straight there	Drept acolo
+Stronger borders and text for low vision	Contururi și text mai puternice pentru vedere slabă
+Suggested fixes	Remedieri sugerate
+Switch	Comutare
+Symbol not in the library	Simbolul nu există în bibliotecă
+Symbols	Simboluri
+System	Sistem
+Text	Text
+Text beside the sheet	Text lângă foaie
+Text size	Dimensiunea textului
+That copper belongs to another net.	Acel cupru aparține altei rețele.
+That is not a valid name	Acesta nu este un nume valid
+That point is off the board.	Punctul acela este în afara plăcii.
+The assistant is not available here.	Asistentul nu este disponibil aici.
+The assistant that draws, simulates and lays out circuits with you.	Asistentul care desenează, simulează și așează circuite împreună cu tine.
+The board changed while its pours were being filled; fill them again.	Placa s-a schimbat în timp ce i se umpleau zonele; umple-le din nou.
+The board has no pours to fill.	Placa nu are zone de umplut.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	Placa este verificată după aceste valori. Ele sunt păstrate în fișierul ei; fișierele KiCad nu le conțin.
+The circuit asks for no analysis.	Circuitul nu cere nicio analiză.
+The circuit could not be drawn	Circuitul nu a putut fi desenat
+The circuit has too many parts	Circuitul are prea multe componente
+The circuits Circuito remembers.	Circuitele pe care le reține Circuito.
+The colour of a board in the realistic look	Culoarea unei plăci în aspectul realist
+The colours, the size and the movement of the whole window.	Culorile, dimensiunea și mișcarea întregii ferestre.
+The design rules belong to a board.	Regulile de proiectare aparțin unei plăci.
+The design rules check could not run on this board.	Verificarea regulilor de proiectare nu a putut rula pe această placă.
+The desktop's	Al desktopului
+The dot where wires are joined	Punctul în care se unesc firele
+The grid behind the drawing and what the wheel does. For schematics and boards.	Grila din spatele desenului și ce face rotița. Pentru scheme și plăci.
+The language of menus, messages and findings.	Limba meniurilor, mesajelor și constatărilor.
+The language of the interface	Limba interfeței
+The netlist is longer; only the start is shown.	Netlista este mai lungă; se arată doar începutul.
+The pours were already filled.	Umpluturile fuseseră deja făcute.
+The rules check reads schematics. A SPICE deck has no drawing to check.	Verificarea regulilor citește scheme. Un fișier SPICE nu are desen de verificat.
+The shortest way	Drumul cel mai scurt
+The simulation engine stopped	Motorul de simulare s-a oprit
+The simulation engine stopped. Restart Circuito.	Motorul de simulare s-a oprit. Repornește Circuito.
+The simulation failed: {}	Simularea a eșuat: {}
+The standard their symbol follows. The file does not change	Standardul pe care îl urmează simbolul lor. Fișierul nu se schimbă.
+The text is too long	Textul este prea lung
+Theme	Temă
+There are more findings than are listed here.	Există mai multe constatări decât cele listate aici.
+There are too many variants	Există prea multe variante
+There is already a part called `{}`	Există deja o componentă numită `{}`
+There is no circuit to simulate.	Nu există niciun circuit de simulat.
+There is no drawing to save.	Nu există niciun desen de salvat.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Nu există tipul de model `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Nu există netlistă pentru acest circuit.
+There is no part kind `{}`	Nu există tipul de componentă `{}`
+These circuits have changes that are not saved: {}	Aceste circuite au modificări nesalvate: {}
+This board has nothing to draw yet.	Această placă nu are încă nimic de desenat.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Acest circuit nu cere nicio analiză (.op, .dc, .ac sau .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Acest circuit nu cere nicio analiză. Adaugă o linie .op, .dc, .ac sau .tran.
+This circuit cannot be simulated: {}	Acest circuit nu poate fi simulat: {}
+This circuit is not a file, so there is nothing to reload.	Acesta nu este un fișier, deci nu are ce să se reîncarce.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Acest desen are simboluri dintr-un alt program, pe care codul nu le poate descrie încă. Editează-l pe pânză.
+This is not a board.	Aceasta nu este o placă.
+This loosens the check on this board; the rules are in Edit, Design rules.	Aceasta slăbește verificarea pentru această placă; regulile sunt în Editare, Reguli de proiectare.
+This sheet	Această foaie
+Title	Titlu
+Too many layers for the process	Prea multe straturi pentru proces
+Top	Sus
+Top adhesive	Adeziv superior
+Top copper	Cupru superior
+Top courtyards	Curți superioare
+Top fabrication	Fabricație superioară
+Top paste	Pastă superioară
+Top silkscreen	Serigrafie superioară
+Top solder mask	Mască de lipire superioară
+Trace weight	Grosimea traseului
+Track	Urmărește
+Track in a keep-out	Traseu într-o zonă de interdicție
+Track length	Lungimea traseului
+Track to pad	Traseu la pad
+Track to track	Traseu la traseu
+Track to via	Traseu la via
+Track too close to a pad	Traseu prea aproape de un pad
+Track too close to a via	Traseu prea aproape de o via
+Track too narrow	Traseu prea îngust
+Tracks	Trasee
+Tracks go with the elbow again.	Traseele merg din nou cu cotul.
+Tracks now go round the copper in the way.	Traseele trec acum ocolind cuprul din cale.
+Tracks of other nets in the way are moved aside when there is no other way.	Traseele altor rețele din cale sunt mutate lateral când nu există altă cale.
+Tracks of other nets stay where they are.	Traseele altor rețele rămân unde sunt.
+Tracks too close	Trasee prea apropiate
+Transfer function	Funcție de transfer
+Transformer	Transformator
+Transient	Regim tranzitoriu
+Transistor SOT-23	Tranzistor SOT-23
+Turn the track's elbow	Întoarce cotul traseului
+Two outputs drive one net	Două ieșiri comandă aceeași rețea
+Two power outputs on one net	Două ieșiri de alimentare pe aceeași rețea
+Type a command	Scrie o comandă
+Unconnected	Neconectat
+Undo	Anulează
+Unknown model	Model necunoscut
+Untitled	Fără titlu
+Updates	Actualizări
+Use the profile's rules	Folosește regulile profilului
+User layer {}	Stratul utilizatorului {}
+Value	Valoare
+Values	Valori
+Variants	Variante
+Version {}	Versiunea {}
+Via	Via
+Via in a keep-out	Via într-o zonă de interdicție
+Via ring too thin	Inel de via prea subțire
+Via to via	Via la via
+Via too small	Via prea mică
+Via type the process cannot make	Tip de via pe care procesul nu îl poate realiza
+Vias	Via-uri
+Vias and holes	Via-uri și găuri
+Vias too close	Via-uri prea apropiate
+View	Vizualizare
+Voltage	Tensiune
+Voltage source	Sursă de tensiune
+Voltage sources in a loop	Surse de tensiune în buclă
+Voltages	Tensiuni
+Walkaround	Ocolire
+Walkaround at 45 degrees or any angle	Ocolire la 45 de grade sau la orice unghi
+Walkaround goes at 0, 45 and 90 degrees.	Ocolirea merge la 0, 45 și 90 de grade.
+Walkaround now goes at any angle.	Ocolirea merge acum la orice unghi.
+Warning	Avertisment
+Website	Site web
+What Circuito does while it opens.	Ce face Circuito cât se deschide.
+What a new track does with the copper in its way	Ce face un traseu nou cu cuprul din cale
+What is around the drawing when a circuit is open.	Ce este în jurul desenului când un circuit este deschis.
+What is selected	Ce este selectat
+What marks each step	Ce marchează fiecare pas
+What turning the wheel away from you does	Ce face rotirea rotiței în direcția opusă ție
+When the analyses run and how their plots are drawn.	Când rulează analizele și cum sunt desenate graficele lor.
+Where to put the manufacturing files	Unde să pui fișierele de fabricație
+Where tracks, vias and footprints land	Unde ajung traseele, via-urile și amprentele
+Where two wires cross and are not joined	Unde două fire se încrucișează și nu sunt legate
+White	Alb
+Widen the track to {} mm	Lărgește traseul la {} mm
+Width	Lățime
+Window	Fereastră
+Window buttons	Butoanele ferestrei
+Wire	Fir
+Wire touches without a junction	Firul atinge fără joncțiune
+Wires	Fire
+With a hop	Cu un salt
+Write a model as `model NAME KIND param=value ...`	Scrie un model ca `model NAME KIND param=value ...`
+Write it as `{}`	Scrie-l ca `{}`
+Write the code again from the drawing	Scrie din nou codul din desen
+Write the start and stop program of a motor and test it	Scrie programul de pornire și oprire al unui motor și testează-l
+Yes	Da
+Your changes are lost if you do not save them.	Modificările tale se pierd dacă nu le salvezi.
+Your own agents over MCP	Propriii tăi agenți prin MCP
+Zener diode	Diodă Zener
+Zero {}	Zero {}
+Zigzag	Zigzag
+Zoom direction	Direcția zoomului
+Zoom in	Mărește
+Zoom out	Micșorează
+Zoom speed	Viteza zoomului
+Zooms in	Mărește
+Zooms out	Micșorează
+`{}` is not a number	`{}` nu este un număr
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` nu este un nume de componentă: începe cu o literă, apoi litere, cifre sau _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` nu este o poziție: scrie `@x,y` cu numere întregi, apoi opțional r90, r180, r270 sau mirror
+and {} more	și încă {}
+and {} more parts	și încă {} componente
+errors	erori
+no thread to read it	nimic nu citește asta
+notes	note
+warnings	avertismente
+{} changes	{} modificări
+{} copper layers · {} footprints	{} straturi de cupru · {} amprente
+{} does not give one net per pin	{} nu dă câte o rețea pentru fiecare pin
+{} errors	{} erori
+{} files written to {}	{} fișiere scrise în {}
+{} files written to {}; {} notices to read in the board panel	{} fișiere scrise în {}; {} notificări de citit în panoul plăcii
+{} footprints	{} amprente
+{} has no pin or field `{}` (pins: {})	{} nu are pinul sau câmpul `{}` (pini: {})
+{} has no value	{} nu are valoare
+{} in the list	{} în listă
+{} is not an analysis	{} nu este o analiză
+{} lines	{} linii
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} are nevoie de {} rețele (pini {}) după o valoare opțională, dar linia are {}
+{} on disk; they are made again when needed	{} pe disc; sunt create din nou când este nevoie
+{} part	{} componentă
+{} parts	{} componente
+{} problems	{} probleme
+{} steps	{} pași
+{} things are selected.	{} lucruri sunt selectate.
+{} to route	{} de trasat
+{} warnings	{} avertismente
+{} · {} · net {}	{} · {} · rețeaua {}
+{}: `{}` is not a valid value ({})	{}: `{}` nu este o valoare validă ({})

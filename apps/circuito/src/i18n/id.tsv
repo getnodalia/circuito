@@ -1,0 +1,726 @@
+(no net)	(tanpa net)
+A DC sweep needs a voltage source.	Sapuan DC memerlukan sumber tegangan.
+A SPICE deck has no drawing to edit.	Dek SPICE tidak memiliki gambar untuk diedit.
+A coarser grid	Kisi yang lebih renggang
+A colour for each	Satu warna untuk setiap
+A finer grid	Kisi yang lebih rapat
+A grid behind the schematic and the board	Kisi di belakang skematik dan papan
+A name cannot be empty	Nama tidak boleh kosong
+A parenthesis or quote is not closed	Tanda kurung atau tanda kutip belum ditutup
+A resonance at 5 kHz	Resonansi pada 5 kHz
+A rule that is switched off reports nothing.	Aturan yang dimatikan tidak melaporkan apa pun.
+A variant called {} already exists	Varian bernama {} sudah ada
+A variant is another build of this circuit: it leaves parts off or gives them other values. The simulation, the rules check and the netlist follow the one picked. Pick a part to say what a variant does to it.	Varian adalah versi lain dari sirkuit ini: ia menghilangkan beberapa komponen atau memberinya nilai lain. Simulasi, pemeriksaan aturan, dan netlist mengikuti varian yang dipilih. Pilih komponen untuk melihat apa yang dilakukan varian padanya.
+A wire is one conductor. Its ends join what they touch.	Kawat adalah satu konduktor. Ujungnya tersambung ke apa pun yang disentuhnya.
+AC sweep	Sapuan AC
+AI assistant	Asisten AI
+AI provider, model and API key	Penyedia AI, model, dan kunci API
+About Circuito	Tentang Circuito
+Acute angle	Sudut lancip
+Add a DC sweep	Tambah sapuan DC
+Add a footprint	Tambahkan footprint
+Add a frequency sweep	Tambah sapuan frekuensi
+Add a transient	Tambah transien
+Add a variant	Tambahkan varian
+Add an analysis	Tambah analisis
+Add an operating point	Tambah titik operasi
+An empty sheet	Lembar kosong
+Analog and switching	Analog dan pensaklaran
+Analyses	Analisis
+Analyses run on a worker thread, so the window stays responsive.	Analisis berjalan di thread pekerja, sehingga jendela tetap responsif.
+Animated	Beranimasi
+Another part is already called {}	Bagian lain sudah bernama {}
+Any angle	Sudut berapa pun
+Appearance	Tampilan
+Application	Aplikasi
+Apply	Terapkan
+Around	Sekeliling
+Arrange	Atur Susunan
+As drawn	Sesuai gambar
+As it is made	Seperti saat dibuat
+At 45 degrees	Pada 45 derajat
+Back to circuit	Kembali ke sirkuit
+Beside each part	Di samping setiap komponen
+Black	Hitam
+Blue	Biru
+Board	Papan
+Board colour	Warna papan
+Board edge	Tepi papan
+Boards open as	Papan dibuka sebagai
+Bottom	Bawah
+Bottom adhesive	Perekat bawah
+Bottom copper	Tembaga bawah
+Bottom courtyards	Courtyard bawah
+Bottom fabrication	Fabrikasi bawah
+Bottom paste	Pasta solder bawah
+Bottom silkscreen	Sablon bawah
+Bottom solder mask	Topeng solder bawah
+Cancel	Batal
+Cannot tell what kind of part `{}` is; write it as `{}:KIND`, for example `{}:R`	Tidak dapat menentukan jenis komponen `{}`; tulis sebagai `{}:KIND`, misalnya `{}:R`
+Capacitor	Kapasitor
+Capacitor 0402	Kapasitor 0402
+Capacitor 0603	Kapasitor 0603
+Capacitor 0805	Kapasitor 0805
+Change a variant	Ubah varian
+Change layer with a via	Ubah lapisan dengan via
+Change the board	Ubah papan
+Change the circuit	Ubah sirkuit
+Check for updates when Circuito starts	Periksa pembaruan saat Circuito dimulai
+Check for updates…	Periksa pembaruan…
+Check the rules	Periksa aturan
+Checking…	Memeriksa…
+Checks	Pemeriksaan
+Circuit	Sirkuit
+Circuit as code	Sirkuit sebagai kode
+Circuito's banner while the window gets ready	Spanduk Circuito saat jendela disiapkan
+Circuits you open appear here.	Sirkuit yang Anda buka muncul di sini.
+Circuits, boards, KiCad files and SPICE decks	Sirkuit, papan, berkas KiCad, dan dek SPICE
+Class	Kelas
+Clear	Hapus
+Clearance	Jarak bebas
+Click a layer to show or hide it. Right-click a copper layer to see only that one.	Klik lapisan untuk menampilkan atau menyembunyikannya. Klik kanan lapisan tembaga untuk melihat hanya lapisan itu.
+Click a pad, a via or a track to start; click again to lay each leg and on copper of the same net to finish. / turns the elbow, Shift+V changes layer, Esc lets go.	Klik pad, via, atau jalur untuk memulai; klik lagi untuk membuat setiap kaki, dan pada tembaga net yang sama untuk menyelesaikan. / memutar siku, Shift+V mengganti lapisan, Esc melepas.
+Click a part on the drawing to edit it, or pick one from the list on the left and click to place it.	Klik komponen di gambar untuk mengeditnya, atau pilih dari daftar di kiri lalu klik untuk menempatkan.
+Click copper to light up its net, or a footprint to pick it. Drag a footprint to move it, R turns it, Delete removes it. Drag the empty board to pan, scroll to zoom.	Klik tembaga untuk menyorot net-nya, atau footprint untuk memilihnya. Seret footprint untuk memindahkannya, R memutarnya, Delete menghapusnya. Seret papan kosong untuk menggeser, gulir untuk memperbesar.
+Click one to show it or hide it	Klik salah satu untuk menampilkan atau menyembunyikannya
+Click to place.	Klik untuk menempatkan.
+Click to put the footprint down; it snaps to the grid and the next click puts another. Pick the package in the Footprints list, connect its pads in the panel on the right, Esc stops.	Klik untuk meletakkan footprint; ia menempel ke kisi dan klik berikutnya meletakkan yang lain. Pilih paket di daftar Footprints, hubungkan pad-nya di panel kanan, Esc untuk berhenti.
+Close	Tutup
+Close circuit	Tutup sirkuit
+Close, minimise and maximise	Tutup, perkecil, dan perbesar
+Coarse	Kasar
+Code	Kode
+Comments	Komentar
+Contrast	Kontras
+Copper layers	Lapisan tembaga
+Copper pours	Area tembaga
+Copper to board edge	Tembaga ke tepi papan
+Copper too close to a pour	Tembaga terlalu dekat dengan pengisian
+Copper too close to the edge	Tembaga terlalu dekat dengan tepi
+Copy	Salin
+Could not export: {}	Tidak dapat mengekspor: {}
+Could not open the file dialog.	Dialog berkas tidak dapat dibuka.
+Could not open {}: {}	Tidak dapat membuka {}: {}
+Could not save {}: {}	Tidak dapat menyimpan {}: {}
+Could not start filling the pours.	Pengisian tembaga tidak dapat dimulai.
+Could not start saving.	Penyimpanan tidak dapat dimulai.
+Could not start the export.	Ekspor tidak dapat dimulai.
+Could not start the search.	Pencarian tidak dapat dimulai.
+Courtyards must not overlap	Courtyard tidak boleh tumpang tindih
+Courtyards overlap	Courtyard tumpang tindih
+Crosses	Silang
+Crossings	Persilangan
+Current	Arus
+Current gain	Penguatan arus
+Current source	Sumber arus
+Current source with no return path	Sumber arus tanpa jalur balik
+Currents	Arus
+Cut	Potong
+DC point	Titik DC
+DC sweep	Sapuan DC
+Dangling track	Jalur menggantung
+Dark	Gelap
+Delete	Hapus
+Delete the saved pictures	Hapus gambar yang tersimpan
+Delete the track	Hapus jalur
+Design	Desain
+Design a 5 V supply from a 12 V input with a Zener and a transistor	Rancang catu daya 5 V dari masukan 12 V dengan dioda Zener dan transistor
+Design rules	Aturan desain
+Design rules check	Pemeriksaan aturan desain
+Design rules…	Aturan desain…
+Diode	Dioda
+Discard	Buang
+Dots	Titik
+Drag a part from the list on the left, or write the circuit in the code pane.	Seret komponen dari daftar di kiri, atau tulis sirkuit di panel kode.
+Draw	Gambar
+Draw a 1 kHz low-pass filter with an op-amp and check its response	Gambar filter lolos-rendah 1 kHz dengan penguat operasional dan periksa responsnya
+Draw a circuit	Gambar sirkuit
+Draw the circuit {}	Gambar sirkuit {}
+Draw wires	Gambar kawat
+Draw, check and simulate	Gambar, periksa, dan simulasikan
+Drawings	Gambar
+Drill	Bor
+Drill drawing	Gambar bor
+Drill too small	Bor terlalu kecil
+Duplicate	Duplikat
+Edit	Edit
+Elbow	Siku
+Empties the list; the files stay where they are	Mengosongkan daftar; berkas tetap di tempatnya
+Empty two-layer board	Papan dua lapisan kosong
+Engineering notes 1	Catatan teknik 1
+Engineering notes 2	Catatan teknik 2
+Enlarge the via to {} mm	Perbesar via menjadi {} mm
+Error	Kesalahan
+Every sheet	Setiap lembar
+Export	Ekspor
+Export manufacturing files…	Ekspor berkas manufaktur…
+File	Berkas
+Files	File
+Fill the pours	Isi pengisian tembaga
+Fill the pours again when the board is edited	Isi ulang pengisian tembaga saat papan diedit
+Filter commands…	Filter perintah…
+Filter footprints	Filter footprint
+Filter nets	Filter net
+Finding	Temuan
+Findings	Temuan
+Fine	Halus
+Fit to window	Sesuaikan ke jendela
+Fitted	Pas
+Fix the problems in the code first.	Perbaiki dulu masalah pada kode.
+Footprint	Footprint
+Footprints	Footprint
+Forget the recent files	Lupakan berkas terbaru
+Frequency and step	Frekuensi dan langkah
+Frequency sweep	Sapuan frekuensi
+Fuse	Sekring
+Gain	Gain
+Go	Lanjut
+Going on on {}	Berlanjut pada {}
+Green	Hijau
+Grid	Kisi
+Grid and zoom	Kisi dan zum
+Grid behind the plots	Kisi di belakang plot
+Grid spacing	Jarak kisi
+Grid style	Gaya kisi
+Ground	Ground
+Heavy	Tebal
+Hide the results panel	Sembunyikan panel hasil
+High contrast	Kontras tinggi
+Hole to hole	Lubang ke lubang
+Holes too close	Lubang terlalu dekat
+Home	Beranda
+Home shows each schematic or board; made in the background and kept on disk	Beranda menampilkan setiap skematik atau papan; dibuat di latar belakang dan disimpan di disk
+How a board looks and how its tracks are laid. Applies to open boards too.	Tampilan papan dan cara jalurnya dibuat. Berlaku juga untuk papan yang terbuka.
+How a circuit is drawn. The sample above the settings follows them.	Cara sirkuit digambar. Contoh di atas pengaturan mengikutinya.
+How close together its marks are drawn	Seberapa rapat tandanya digambar
+How far one step of the wheel goes	Seberapa jauh satu langkah roda mouse
+How many circuits Home and File > Open recent list	Berapa banyak sirkuit di daftar Beranda dan Berkas > Buka terbaru
+IC DIP-8 (7.62 mm)	IC DIP-8 (7,62 mm)
+IC SOIC-8 (1.27 mm)	IC SOIC-8 (1,27 mm)
+Icon: original work.	Ikon: karya asli.
+In step with the drawing	Selaras dengan gambar
+In this variant	Dalam varian ini
+Inductor	Induktor
+Inner copper {}	Tembaga dalam {}
+Input nothing drives	Masukan yang tidak digerakkan apa pun
+Interface	Antarmuka
+Interface size	Ukuran antarmuka
+Invalid value	Nilai tidak valid
+It can still be changed for each board in its Layers panel	Masih dapat diubah untuk setiap papan di panel Lapisannya
+It was changed after the assistant worked on it, so it stays as it is.	Diubah setelah asisten bekerja padanya, jadi tetap seperti itu.
+Jumper	Jumper
+Junction joins nothing	Simpul tidak menghubungkan apa pun
+Junctions	Persimpangan
+Keyboard shortcuts	Pintasan keyboard
+KiCad board	Papan KiCad
+Kind	Jenis
+LED	LED
+Label	Label
+Label on several wires	Label pada beberapa kawat
+Label touches nothing	Label tidak menyentuh apa pun
+Labels with the same name on a sheet are one net.	Label dengan nama yang sama pada satu lembar adalah satu net.
+Language	Bahasa
+Large	Besar
+Lay the track again round what is in the way	Tata ulang jalur di sekitar rintangan
+Layer	Lapisan
+Layers	Lapisan
+Layers, nets and findings	Lapisan, net, dan temuan
+Length	Panjang
+Light	Terang
+Light paper in a dark window, or the other way round	Kertas terang di jendela gelap, atau sebaliknya
+Light weight	Garis tipis
+Light, dark or the desktop's own	Terang, gelap, atau milik desktop
+Like the window	Seperti jendela
+Limits	Batas
+Line weight	Ketebalan garis
+Line {}: {}	Baris {}: {}
+Lines	Garis
+Lines at the marks of both axes	Garis pada tanda kedua sumbu
+Look	Tampilan
+Look at the screen	Lihat layar
+Look through the parts and footprints	Telusuri komponen dan footprint
+Looks for a new release in the background	Mencari rilis baru di latar belakang
+Lower the rule to {} mm	Turunkan aturan menjadi {} mm
+Main menu	Menu utama
+Make the board	Buat papan
+Make the board of this circuit with a ground pour and route it	Buat papan sirkuit ini dengan area tanah dan rutekan
+Manufacturing	Manufaktur
+Margin	Margin
+Mask bridge too thin	Jembatan topeng terlalu tipis
+Mask sliver	Serpihan topeng
+Maximize	Maksimalkan
+Measured	Terukur
+Medium	Sedang
+Minimize	Perkecil
+Minimum annular ring	Cincin annular minimum
+Minimum drill	Bor minimum
+Minimum mask web	Jaring topeng minimum
+Minimum silkscreen width	Lebar sablon minimum
+Minimum track width	Lebar jalur minimum
+Minimum via diameter	Diameter via minimum
+Minimum via drill	Bor via minimum
+Mirror	Cermin
+Mirror left to right	Cerminkan kiri ke kanan
+Mirror top to bottom	Cerminkan atas ke bawah
+Model	Model
+Modules	Modul
+Mouse wheel	Roda mouse
+Move tracks in the way aside	Geser jalur yang menghalangi
+Movement	Gerakan
+Moves other tracks	Memindahkan jalur lain
+N-channel MOSFET	MOSFET kanal-N
+NPN transistor	Transistor NPN
+Name	Nama
+Navigator	Navigator
+Net	Net
+Net label	Label net
+Net tie	Pengikat net
+Net tie, two pads	Pengikat net, dua pad
+Net with a single pin	Net dengan satu pin
+Net with two names	Net dengan dua nama
+Net {}	Net {}
+Netlist	Netlist
+Nets	Net
+New board	Papan baru
+New circuit	Sirkuit baru
+New net	Net baru
+New variant name	Nama varian baru
+New versions of Circuito.	Versi baru Circuito.
+Next	Berikutnya
+Next circuit	Sirkuit berikutnya
+Next finding	Temuan berikutnya
+No	Tidak
+No DC path to ground	Tidak ada jalur DC ke ground
+No board outline	Tidak ada kontur papan
+No circuit	Tidak ada sirkuit
+No circuit is open.	Tidak ada sirkuit yang terbuka.
+No command matches.	Tidak ada perintah yang cocok.
+No findings. The design rules check passed.	Tidak ada temuan. Pemeriksaan aturan desain lolos.
+No findings. The rules check passed.	Tidak ada temuan. Pemeriksaan aturan lolos.
+No footprint matches.	Tidak ada footprint yang cocok.
+No ground reference	Tidak ada referensi ground
+No net matches.	Tidak ada net yang cocok.
+No part matches.	Tidak ada komponen yang cocok.
+No poles or zeros.	Tidak ada kutub atau nol.
+No setting matches	Tidak ada pengaturan yang cocok
+No-connect	Tanpa sambungan
+No-connect flag not on a pin	Bendera tanpa sambungan tidak berada pada pin
+Noise	Noise
+Noise current	Arus derau
+Noise voltage	Tegangan derau
+Normal	Normal
+Not run yet. Press Run (F5).	Belum dijalankan. Tekan Jalankan (F5).
+Note	Catatan
+Nothing to plot: every signal is hidden.	Tidak ada yang bisa diplot: semua sinyal disembunyikan.
+Nothing to redo.	Tidak ada yang bisa diulang.
+Nothing to undo.	Tidak ada yang bisa dibatalkan.
+Notices	Pemberitahuan
+Of references, values and net names	Dari referensi, nilai, dan nama net
+Of the curves of voltages and currents	Dari kurva tegangan dan arus
+Of the wires and of the symbols	Dari kabel dan simbol
+Off, Circuito starts with a new circuit	Jika mati, Circuito memulai dengan sirkuit baru
+Only drawn circuits can be saved here.	Hanya sirkuit yang digambar yang bisa disimpan di sini.
+Op-amp	Op-amp
+Op-amp with supply pins	Op-amp dengan pin catu daya
+Open	Buka
+Open a SPICE deck	Buka berkas SPICE
+Open a board to export its manufacturing files.	Buka papan untuk mengekspor berkas manufakturnya.
+Open a circuit	Buka sirkuit
+Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Buka dan periksa skematik, lalu simulasikan: titik operasi, AC, transien, dan sapuan DC.
+Open on Home	Buka di Beranda
+Open the results when an analysis runs	Buka hasil saat analisis berjalan
+Open…	Buka…
+Operating point	Titik operasi
+Operating point and sweep	Titik operasi dan sapuan
+Outside the board	Di luar papan
+P-channel MOSFET	MOSFET kanal-P
+PCB layout	Tata letak PCB
+PNP transistor	Transistor PNP
+Package	Paket
+Pad	Pad
+Pad in a keep-out	Pad di area terlarang
+Pad nets	Net pad
+Pad ring too thin	Cincin pad terlalu tipis
+Pad to pad	Pad ke pad
+Pad to via	Pad ke via
+Pad too close to a via	Pad terlalu dekat dengan via
+Pad {}	Pad {}
+Pads	Pad
+Pads too close	Pad terlalu dekat
+Panels	Panel
+Paper	Kertas
+Part left out of the netlist	Komponen dikeluarkan dari netlist
+Part of Nodalia · Engineering	Bagian dari Nodalia · Engineering
+Part without a value	Komponen tanpa nilai
+Parts	Komponen
+Parts and sheets	Komponen dan lembar
+Parts and tracks	Komponen dan jalur
+Passive	Pasif
+Paste	Tempel
+Phase	Fase
+Pick a footprint to turn first.	Pilih footprint untuk diputar terlebih dahulu.
+Pick something to delete first.	Pilih sesuatu untuk dihapus terlebih dahulu.
+Pictures of the recent files	Gambar berkas terbaru
+Pin `{}` of {} is given twice	Pin `{}` dari {} diberikan dua kali
+Pin connected to nothing	Pin tidak tersambung ke apa pun
+Pin header 1x2 (2.54 mm)	Header pin 1x2 (2,54 mm)
+Pin header 1x4 (2.54 mm)	Header pin 1x4 (2,54 mm)
+Pin marked no-connect is connected	Pin yang ditandai tanpa sambungan ternyata tersambung
+Pin types that conflict	Jenis pin yang bertentangan
+Pins	Pin
+Place	Tempatkan
+Place a footprint	Tempatkan footprint
+Place a ground or supply	Tempatkan ground atau catu daya
+Place a net label	Tempatkan label net
+Place a no-connect flag	Tempatkan bendera tanpa sambungan
+Plots	Plot
+Plots and checks	Plot dan pemeriksaan
+Polarised capacitor	Kapasitor terpolarisasi
+Pole {}	Kutub {}
+Poles and zeros	Kutub dan nol
+Position	Posisi
+Potentiometer	Potensiometer
+Pour in a keep-out	Pengisian di area terlarang
+Pour not filled	Pengisian belum terisi
+Pour to copper	Pengisian ke tembaga
+Pours	Pengisian
+Pours are refilled once the board has been edited, never when it opens	Pengisian diisi ulang setelah papan diedit, tidak pernah saat dibuka
+Pours filled.	Pengisian sudah terisi.
+Power and ground	Daya dan ground
+Power input nothing drives	Masukan daya yang tidak digerakkan apa pun
+Power port	Port daya
+Power port touches nothing	Port daya tidak menyentuh apa pun
+Preferences	Preferensi
+Previous	Sebelumnya
+Previous circuit	Sirkuit sebelumnya
+Previous finding	Temuan sebelumnya
+Program	Program
+Properties	Properti
+Purple	Ungu
+Push aside	Dorong ke samping
+Quit	Keluar
+Quit with unsaved changes?	Keluar dengan perubahan yang belum disimpan?
+Quit without saving	Keluar tanpa menyimpan
+RC filter, AC and transient	Filter RC, AC, dan transien
+RC low-pass filter	Filter lolos-rendah RC
+Reaches	Mencapai
+Read and run a netlist	Baca dan jalankan netlist
+Read what is open	Baca apa yang terbuka
+Reading…	Membaca…
+Ready	Siap
+Realistic	Realistis
+Recent	Terbaru
+Recent files	Berkas terbaru
+Recent files kept	Berkas terbaru yang disimpan
+Rectangle	Persegi Panjang
+Red	Merah
+Redo	Ulangi
+Reference	Referensi
+Reference used twice	Referensi digunakan dua kali
+References	Referensi
+Reload	Muat ulang
+Reload from disk	Muat ulang dari disk
+Reloaded {}	{} dimuat ulang
+Remove	Hapus
+Remove a variant	Hapus varian
+Remove this variant	Hapus varian ini
+Report a problem	Laporkan masalah
+Report acute angles	Laporkan sudut lancip
+Report dangling tracks	Laporkan jalur menggantung
+Required	Wajib
+Resistor	Resistor
+Resistor 0402	Resistor 0402
+Resistor 0603	Resistor 0603
+Resistor 0805	Resistor 0805
+Resistor 1206	Resistor 1206
+Resistor divider	Pembagi resistor
+Resistors	Resistor
+Restore	Pulihkan
+Result ready	Hasil siap
+Results	Hasil
+Rotate	Putar
+Rotate the other way	Putar ke arah sebaliknya
+Rotation	Rotasi
+Route	Rute
+Route on	Rutekan
+Route round obstacles	Rutekan melewati rintangan
+Route the board	Rutekan papan
+Route tracks	Rutekan jalur
+Routing	Perutean
+Rule	Garis
+Rules	Aturan
+Rules check	Pemeriksaan aturan
+Rules check passed	Pemeriksaan aturan lolos
+Rules switched off	Aturan dimatikan
+Run	Jalankan
+Run all	Jalankan semua
+Run every analysis	Jalankan setiap analisis
+Run the analyses when a circuit opens or changes	Jalankan analisis saat sirkuit dibuka atau berubah
+Run the analysis	Jalankan analisis
+SPICE deck	Dek SPICE
+Sample board	Papan contoh
+Sample deck	Dek contoh
+Save	Simpan
+Save as…	Simpan sebagai…
+Save the board	Simpan papan
+Save the changes to {}?	Simpan perubahan ke {}?
+Save the circuit	Simpan sirkuit
+Saved {}	Tersimpan {}
+Saved {}; {} things KiCad's format cannot hold were left out	{} disimpan; {} hal yang tidak dapat ditampung format KiCad dilewati
+Scales text and controls of the whole window	Menskalakan teks dan kontrol seluruh jendela
+Schematic	Skematik
+Search commands	Cari perintah
+Search commands…	Cari perintah…
+Search parts	Cari komponen
+Search settings	Cari pengaturan
+Select	Pilih
+Select all	Pilih semua
+Select and move	Pilih dan pindahkan
+Select one thing on the drawing first	Pilih satu hal di gambar terlebih dahulu
+Selection	Pilihan
+Semiconductors	Semikonduktor
+Sensitivity	Sensitivitas
+Series RLC resonator	Resonator RLC seri
+Several sheets cannot be written as code; save as .circuito.	Beberapa lembar tidak dapat ditulis sebagai kode; simpan sebagai .circuito.
+Severity	Tingkat keparahan
+Sheet	Lembar
+Sheets	Lembar
+Short circuit	Hubung singkat
+Shove	Dorong
+Show a document	Tampilkan dokumen
+Show every layer	Tampilkan setiap lapisan
+Show the AI assistant	Tampilkan asisten AI
+Show the code	Tampilkan kode
+Show the grid	Tampilkan kisi
+Show the loading banner	Tampilkan spanduk pemuatan
+Show the navigator	Tampilkan navigator
+Show the netlist	Tampilkan netlist
+Show the properties	Tampilkan properti
+Show the results panel	Tampilkan panel hasil
+Show the rules check	Tampilkan pemeriksaan aturan
+Show the schematic	Tampilkan skematik
+Show the simulation	Tampilkan simulasi
+Shows the Results panel as soon as you start an analysis	Menampilkan panel Hasil segera setelah analisis dimulai
+Side	Samping
+Signals	Sinyal
+Silkscreen and mask	Sablon dan topeng
+Silkscreen over a pad	Sablon di atas pad
+Silkscreen to pad	Sablon ke pad
+Silkscreen too thin	Sablon terlalu tipis
+Simulate the circuit and measure it	Simulasikan sirkuit dan ukur
+Simulate the controller program	Simulasikan program pengendali
+Simulating…	Mensimulasikan…
+Simulation	Simulasi
+Simulation failed	Simulasi gagal
+Size	Ukuran
+Small	Kecil
+Snap grid	Kisi tangkap
+Solder jumper, bridged	Jumper solder, terhubung
+Solder mask	Masker solder
+Solved in {} · {} · Newton iterations: {}	Diselesaikan dalam {} · {} · iterasi Newton: {}
+Source code	Kode sumber
+Sources	Sumber
+Standard	Standar
+Start	Mulai
+Start a track first; a via joins its two layers.	Mulai jalur terlebih dahulu; via menghubungkan kedua lapisannya.
+Start a track on a pad, a via or a track.	Mulai jalur pada pad, via, atau jalur.
+Starting…	Memulai…
+Startup	Mulai
+Still	Diam
+Still finding the way; click again in a moment.	Masih mencari jalan; klik lagi sebentar lagi.
+Still turns off animations and the scroll bounce	Diam mematikan animasi dan pantulan gulir
+Stop	Berhenti
+Stop the simulation	Hentikan simulasi
+Stopped before it finished.	Dihentikan sebelum selesai.
+Straight	Lurus
+Straight there	Lurus ke sana
+Stronger borders and text for low vision	Batas dan teks lebih tebal untuk penglihatan rendah
+Suggested fixes	Perbaikan yang disarankan
+Switch	Ganti
+Symbol not in the library	Simbol tidak ada di pustaka
+Symbols	Simbol
+System	Sistem
+Text	Teks
+Text beside the sheet	Teks di samping lembar
+Text size	Ukuran teks
+That copper belongs to another net.	Tembaga itu milik net lain.
+That is not a valid name	Itu bukan nama yang valid
+That point is off the board.	Titik itu berada di luar papan.
+The assistant is not available here.	Asisten tidak tersedia di sini.
+The assistant that draws, simulates and lays out circuits with you.	Asisten yang menggambar, menyimulasikan, dan menata sirkuit bersama Anda.
+The board changed while its pours were being filled; fill them again.	Papan berubah saat pengisiannya sedang dilakukan; isi ulang.
+The board has no pours to fill.	Papan tidak memiliki pengisian untuk diisi.
+The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	Papan diperiksa terhadap angka-angka ini. Angka disimpan di berkasnya; berkas KiCad tidak menyimpannya.
+The circuit asks for no analysis.	Sirkuit ini tidak memerlukan analisis.
+The circuit could not be drawn	Sirkuit tidak dapat digambar
+The circuit has too many parts	Sirkuit memiliki terlalu banyak komponen
+The circuits Circuito remembers.	Sirkuit yang diingat Circuito.
+The colour of a board in the realistic look	Warna papan dalam tampilan realistis
+The colours, the size and the movement of the whole window.	Warna, ukuran, dan gerakan seluruh jendela.
+The design rules belong to a board.	Aturan desain termasuk pada papan.
+The design rules check could not run on this board.	Pemeriksaan aturan desain tidak dapat dijalankan pada papan ini.
+The desktop's	Milik desktop
+The dot where wires are joined	Titik tempat kabel disambung
+The grid behind the drawing and what the wheel does. For schematics and boards.	Kisi di belakang gambar dan apa yang dilakukan roda mouse. Untuk skematik dan papan.
+The language of menus, messages and findings.	Bahasa menu, pesan, dan temuan.
+The language of the interface	Bahasa antarmuka
+The netlist is longer; only the start is shown.	Netlist lebih panjang; hanya bagian awal yang ditampilkan.
+The pours were already filled.	Pengisian sudah terisi.
+The rules check reads schematics. A SPICE deck has no drawing to check.	Pemeriksaan aturan membaca skematik. Dek SPICE tidak memiliki gambar untuk diperiksa.
+The shortest way	Jalur terpendek
+The simulation engine stopped	Mesin simulasi berhenti
+The simulation engine stopped. Restart Circuito.	Mesin simulasi berhenti. Mulai ulang Circuito.
+The simulation failed: {}	Simulasi gagal: {}
+The standard their symbol follows. The file does not change	Standar yang diikuti simbolnya. Berkas tidak berubah
+The text is too long	Teks terlalu panjang
+Theme	Tema
+There are more findings than are listed here.	Ada lebih banyak temuan daripada yang tercantum di sini.
+There are too many variants	Terlalu banyak varian
+There is already a part called `{}`	Sudah ada komponen bernama `{}`
+There is no circuit to simulate.	Tidak ada sirkuit untuk disimulasikan.
+There is no drawing to save.	Tidak ada gambar untuk disimpan.
+There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Tidak ada jenis model `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no netlist for this circuit.	Tidak ada netlist untuk sirkuit ini.
+There is no part kind `{}`	Tidak ada jenis komponen `{}`
+These circuits have changes that are not saved: {}	Sirkuit-sirkuit ini memiliki perubahan yang belum disimpan: {}
+This board has nothing to draw yet.	Papan ini belum memiliki apa pun untuk digambar.
+This circuit asks for no analysis (.op, .dc, .ac or .tran).	Sirkuit ini tidak memerlukan analisis (.op, .dc, .ac, atau .tran).
+This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Sirkuit ini tidak memerlukan analisis. Tambahkan baris .op, .dc, .ac, atau .tran.
+This circuit cannot be simulated: {}	Sirkuit ini tidak dapat disimulasikan: {}
+This circuit is not a file, so there is nothing to reload.	Sirkuit ini bukan berkas, jadi tidak ada yang bisa dimuat ulang.
+This drawing has symbols from another program, which the code cannot describe yet. Edit it on the canvas.	Gambar ini memiliki simbol dari program lain yang belum bisa dibaca oleh kode. Edit di kanvas.
+This is not a board.	Ini bukan papan.
+This loosens the check on this board; the rules are in Edit, Design rules.	Ini melonggarkan pemeriksaan pada papan ini; aturannya ada di Edit, Aturan desain.
+This sheet	Lembar ini
+Title	Judul
+Too many layers for the process	Terlalu banyak lapisan untuk proses ini
+Top	Atas
+Top adhesive	Perekat atas
+Top copper	Tembaga atas
+Top courtyards	Courtyard atas
+Top fabrication	Fabrikasi atas
+Top paste	Pasta solder atas
+Top silkscreen	Sablon atas
+Top solder mask	Topeng solder atas
+Trace weight	Ketebalan jalur
+Track	Lacak
+Track in a keep-out	Jalur di area terlarang
+Track length	Panjang jalur
+Track to pad	Jalur ke pad
+Track to track	Jalur ke jalur
+Track to via	Jalur ke via
+Track too close to a pad	Jalur terlalu dekat dengan pad
+Track too close to a via	Jalur terlalu dekat dengan via
+Track too narrow	Jalur terlalu sempit
+Tracks	Jalur
+Tracks go with the elbow again.	Jalur kembali mengikuti siku.
+Tracks now go round the copper in the way.	Jalur sekarang melewati tembaga yang menghalangi.
+Tracks of other nets in the way are moved aside when there is no other way.	Jalur net lain yang menghalangi digeser ke samping jika tidak ada jalan lain.
+Tracks of other nets stay where they are.	Jalur net lain tetap di tempatnya.
+Tracks too close	Jalur terlalu berdekatan
+Transfer function	Fungsi alih
+Transformer	Transformator
+Transient	Transien
+Transistor SOT-23	Transistor SOT-23
+Turn the track's elbow	Putar siku jalur
+Two outputs drive one net	Dua keluaran menggerakkan satu net
+Two power outputs on one net	Dua keluaran daya pada satu net
+Type a command	Ketik perintah
+Unconnected	Tidak tersambung
+Undo	Urungkan
+Unknown model	Model tidak dikenal
+Untitled	Tanpa judul
+Updates	Pembaruan
+Use the profile's rules	Gunakan aturan profil
+User layer {}	Lapisan pengguna {}
+Value	Nilai
+Values	Nilai
+Variants	Varian
+Version {}	Versi {}
+Via	Via
+Via in a keep-out	Via di area terlarang
+Via ring too thin	Cincin via terlalu tipis
+Via to via	Via ke via
+Via too small	Via terlalu kecil
+Via type the process cannot make	Jenis via yang tidak dapat dibuat oleh proses ini
+Vias	Via
+Vias and holes	Via dan lubang
+Vias too close	Via terlalu berdekatan
+View	Tampilan
+Voltage	Tegangan
+Voltage source	Sumber tegangan
+Voltage sources in a loop	Sumber tegangan dalam satu loop
+Voltages	Tegangan
+Walkaround	Walkaround
+Walkaround at 45 degrees or any angle	Walkaround pada 45 derajat atau sudut apa pun
+Walkaround goes at 0, 45 and 90 degrees.	Walkaround berjalan pada 0, 45, dan 90 derajat.
+Walkaround now goes at any angle.	Walkaround sekarang berjalan pada sudut apa pun.
+Warning	Peringatan
+Website	Situs web
+What Circuito does while it opens.	Apa yang dilakukan Circuito saat dibuka.
+What a new track does with the copper in its way	Apa yang dilakukan jalur baru terhadap tembaga di jalurnya
+What is around the drawing when a circuit is open.	Apa yang ada di sekitar gambar ketika sirkuit terbuka.
+What is selected	Apa yang dipilih
+What marks each step	Apa yang menandai setiap langkah
+What turning the wheel away from you does	Apa yang dilakukan memutar roda menjauhi Anda
+When the analyses run and how their plots are drawn.	Kapan analisis dijalankan dan bagaimana plotnya digambar.
+Where to put the manufacturing files	Tempat menyimpan berkas manufaktur
+Where tracks, vias and footprints land	Di mana jalur, via, dan footprint diletakkan
+Where two wires cross and are not joined	Tempat dua kabel bersilangan dan tidak tersambung
+White	Putih
+Widen the track to {} mm	Lebarkan jalur menjadi {} mm
+Width	Lebar
+Window	Jendela
+Window buttons	Tombol jendela
+Wire	Kawat
+Wire touches without a junction	Kawat bersentuhan tanpa simpul
+Wires	Kawat
+With a hop	Dengan lompatan
+Write a model as `model NAME KIND param=value ...`	Tulis model sebagai `model NAMA JENIS param=nilai ...`
+Write it as `{}`	Tulis sebagai `{}`
+Write the code again from the drawing	Tulis ulang kode dari gambar
+Write the start and stop program of a motor and test it	Tulis program mulai dan henti motor dan uji
+Yes	Ya
+Your changes are lost if you do not save them.	Perubahan Anda akan hilang jika tidak disimpan.
+Your own agents over MCP	Agen Anda sendiri melalui MCP
+Zener diode	Dioda Zener
+Zero {}	Nol {}
+Zigzag	Zigzag
+Zoom direction	Arah zum
+Zoom in	Perbesar
+Zoom out	Perkecil
+Zoom speed	Kecepatan zum
+Zooms in	Memperbesar
+Zooms out	Memperkecil
+`{}` is not a number	`{}` bukan angka
+`{}` is not a part name: start with a letter, then letters, digits or _	`{}` bukan nama komponen: awali dengan huruf, lalu huruf, angka, atau _
+`{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` bukan posisi: tulis `@x,y` dengan bilangan bulat, lalu opsional r90, r180, r270, atau mirror
+and {} more	dan {} lainnya
+and {} more parts	dan {} komponen lainnya
+errors	kesalahan
+no thread to read it	tidak ada utas untuk membacanya
+notes	catatan
+warnings	peringatan
+{} changes	{} perubahan
+{} copper layers · {} footprints	{} lapisan tembaga · {} footprint
+{} does not give one net per pin	{} tidak memberikan satu net per pin
+{} errors	{} kesalahan
+{} files written to {}	{} berkas ditulis ke {}
+{} files written to {}; {} notices to read in the board panel	{} berkas ditulis ke {}; {} pemberitahuan untuk dibaca di panel papan
+{} footprints	{} footprint
+{} has no pin or field `{}` (pins: {})	{} tidak memiliki pin atau bidang `{}` (pin: {})
+{} has no value	{} tidak memiliki nilai
+{} in the list	{} dalam daftar
+{} is not an analysis	{} bukan analisis
+{} lines	{} baris
+{} needs {} nets (pins {}) after an optional value, but the line has {}	{} memerlukan {} net (pin {}) setelah nilai opsional, tetapi baris ini memiliki {}
+{} on disk; they are made again when needed	{} di disk; dibuat ulang jika diperlukan
+{} part	{} komponen
+{} parts	{} komponen
+{} problems	{} masalah
+{} steps	{} langkah
+{} things are selected.	{} hal dipilih.
+{} to route	{} untuk dirutekan
+{} warnings	{} peringatan
+{} · {} · net {}	{} · {} · net {}
+{}: `{}` is not a valid value ({})	{}: `{}` bukan nilai yang valid ({})

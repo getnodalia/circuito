@@ -52,7 +52,7 @@ drawing and the code changes, edit the code and the drawing changes.
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/circuito-editor-light-es.png" alt="The same amplifier in the light theme, with the interface in Spanish" width="100%"><p align="center"><sub><b>Light theme, in Spanish.</b> English and Spanish, light and dark.</sub></p></td>
+<td width="50%" valign="top"><img src="docs/images/circuito-editor-light-es.png" alt="The same amplifier in the light theme, with the interface in Spanish" width="100%"><p align="center"><sub><b>Light theme, in Spanish.</b> 30 interface languages, light and dark.</sub></p></td>
 <td width="50%" valign="top"><img src="docs/images/circuito-context-menu-es.png" alt="The schematic's context menu with cut, copy, paste, duplicate, delete, rotate, mirror, select all and fit to window" width="100%"><p align="center"><sub><b>The editor.</b> Select, move, rotate, mirror, copy and paste, with unlimited undo and redo.</sub></p></td>
 </tr>
 <tr>
