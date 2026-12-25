@@ -123,7 +123,7 @@ pub fn analysis_row(
     if let Some(glyph) = icons::get(icon) {
         let at =
             Rect::from_center_size(pos2(rect.left() + 24.0, rect.center().y), vec2(20.0, 20.0));
-        icons::paint(&painter, at, glyph, icons::Style::regular(ink));
+        icons::suite::paint_color_tool(&painter, at, glyph, ink, color(p.accent_default));
     }
     let left = rect.left() + 46.0;
     let mark = pos2(rect.right() - 10.0 - MARK / 2.0, rect.center().y);

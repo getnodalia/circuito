@@ -260,11 +260,12 @@ pub fn rules(ui: &mut Ui, look: &Look, ws: &mut Workspace, cmds: &mut Vec<Cmd>) 
                 let icon_rect =
                     Rect::from_center_size(rect.left_center() + vec2(18.0, 0.0), vec2(18.0, 18.0));
                 if let Some(glyph) = nodalia_theme::icons::get(icon) {
-                    nodalia_theme::icons::paint(
+                    nodalia_theme::icons::suite::paint_tool(
                         ui.painter(),
                         icon_rect,
                         glyph,
-                        nodalia_theme::icons::Style::bold(ink),
+                        ink,
+                        ink,
                     );
                 }
                 let clip = ui.painter().with_clip_rect(rect.shrink2(vec2(0.0, 0.0)));
