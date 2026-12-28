@@ -19,6 +19,7 @@ name = "circuito-app"
 path = "src/main.rs"
 
 [dependencies]
+nodalia-arco = { git = "https://github.com/getnodalia/foundation", rev = "230b07dc968cd1d6dcfa50edc93f8310b3ea815a" }
 circuito-core = { path = "../../crates/circuito-core" }
 circuito-erc = { path = "../../crates/circuito-erc" }
 circuito-kicad = { path = "../../crates/circuito-kicad" }
