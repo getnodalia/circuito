@@ -187,7 +187,10 @@ impl App {
         ctx.options_mut(|o| o.decimal_separator = decimal);
         let wake = ctx.clone();
         opener.set_wake(move || wake.request_repaint());
-        eng::install_fonts(&ctx);
+        let mut fonts = eng::font_definitions();
+        nodalia_arco::install!(egui, fonts, TECHNICAL);
+        ctx.set_fonts(fonts);
+        eng::apply_text_styles(&ctx);
         let (tx, rx) = channel();
         let wake = ctx.clone();
         let runner = Runner::spawn(move || crate::assistant::paint_soon(&wake)).ok();
