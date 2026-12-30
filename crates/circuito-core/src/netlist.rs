@@ -2121,7 +2121,7 @@ fn write_element(out: &mut String, e: &Element, nodes: &NodeTable) {
             };
             // An E, F, G or H name only reads back through the VALUE form.
             let first = name.chars().next().map(|c| c.to_ascii_uppercase());
-            if matches!(first, Some('E' | 'F' | 'G' | 'H')) {
+            if matches!(first, Some('E'..='H')) {
                 write!(out, "{name} {} {} VALUE={{{text}}}", n(p), n(nn))
             } else {
                 write!(out, "{name} {} {} {kind}={{{text}}}", n(p), n(nn))

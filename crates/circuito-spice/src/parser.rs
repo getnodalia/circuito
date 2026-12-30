@@ -907,7 +907,7 @@ impl Reader {
         let words: Vec<&str> = t.split_whitespace().collect();
         let is_signal = match first {
             'b' => true,
-            'e' | 'f' | 'g' | 'h' => words.get(3).is_some_and(|w| {
+            'e'..='h' => words.get(3).is_some_and(|w| {
                 let w = w.to_ascii_lowercase();
                 ["value", "vol", "cur", "table"]
                     .iter()
@@ -1224,7 +1224,7 @@ impl Reader {
                             let source = controls
                                 .get(i)
                                 .map_or_else(String::new, |s| s.to_uppercase());
-                            signal(&mut vars, VarRef::Current(source)).map_err(&fail)?
+                            signal(&mut vars, VarRef::Current(source)).map_err(fail)?
                         };
                         if let Some(slot) = signals.get_mut(i) {
                             *slot = Some(e.clone());
@@ -1376,7 +1376,7 @@ impl Reader {
                 kv_unknown(self, &["AREA"]);
                 self.add(line, Element::Diode { name, anode: an, cathode: ca, model, area })
             }
-            'E' | 'F' | 'G' | 'H' if toks.get(3).is_some_and(|t| t.eq_ignore_ascii_case("POLY")) => {
+            'E'..='H' if toks.get(3).is_some_and(|t| t.eq_ignore_ascii_case("POLY")) => {
                 self.polynomial(line, letter, &name, toks)
             }
             'E' | 'G' => {
