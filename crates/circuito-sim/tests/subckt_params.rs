@@ -101,11 +101,12 @@ fn bad_parameters_are_errors_with_the_line_that_names_them() {
 }
 
 #[test]
-fn an_instance_of_a_parametrised_definition_inside_another_definition_is_refused() {
-    let e = parse_err(&format!(
+fn an_instance_of_a_parametrised_definition_inside_another_definition_takes_its_values() {
+    // Bottom resistor is 2*RB = 2k under RT = 1k.
+    let net = format!(
         "x\nV1 a 0 10\n{DIV}.subckt OUTER p q\nX9 p q 0 DIV RB=1k\n.ends\nX1 a o OUTER\n.op\n"
-    ));
-    assert!(e.message.contains("inside another .subckt"), "{e}");
+    );
+    assert_close(v(&net, "V(o)"), 10.0 * 2.0 / 3.0, 1e-9, 1e-12, "V(o)");
 }
 
 #[test]

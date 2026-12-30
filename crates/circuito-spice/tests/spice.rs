@@ -681,12 +681,25 @@ mod scopes {
         assert_eq!(p.netlist.subckts.len(), 2);
     }
 
+    /// As in ngspice, a `.subckt`'s own model wins inside it and leaves the outer one alone,
+    /// whichever of the two comes first in the file.
     #[test]
-    fn a_model_given_again_with_other_values_in_a_subckt_is_an_error() {
-        let e = parse("t\n.model DX D(IS=1e-12)\n.subckt S a b\n.model DX D(IS=2e-12)\nD1 a b DX\n.ends\n.op\n")
-            .unwrap_err()
-            .to_string();
-        assert!(e.contains("already defined"), "{e}");
+    fn a_model_given_again_with_other_values_in_a_subckt_is_local_to_it() {
+        let outer = ".model DX D(IS=1e-12)\n";
+        let inner = ".subckt S a b\n.model DX D(IS=2e-12)\nD1 a b DX\n.ends\n";
+        for text in [
+            format!("t\n{outer}{inner}V1 n 0 1\nX1 n 0 S\nD2 n 0 DX\n.op\n"),
+            format!("t\n{inner}{outer}V1 n 0 1\nX1 n 0 S\nD2 n 0 DX\n.op\n"),
+        ] {
+            let p = parse(&text).unwrap();
+            let flat = p.netlist.flatten().unwrap();
+            let is = |element: &str| match flat.element(element) {
+                Some(Element::Diode { model, .. }) => p.netlist.models[model].params["IS"],
+                other => panic!("{element}: {other:?}"),
+            };
+            assert_eq!(is("D1.X1"), 2e-12);
+            assert_eq!(is("D2"), 1e-12);
+        }
     }
 
     #[test]
@@ -766,4 +779,14 @@ fn a_single_quoted_expression_means_the_braced_one_and_method_gear_is_named_not_
 fn a_bsim_model_is_refused_for_its_level_not_for_its_version_string() {
     let e = fail("t\n.model N1 NMOS (LEVEL=14 VERSION=4.3.0 TNOM=27)\n.op\n");
     assert!(e.contains("level 1") && e.contains("LEVEL=14"), "{e}");
+}
+
+/// A script that only picks ngspice's matrix solver changes nothing here; one that sets a
+/// tolerance does, and stays refused.
+#[test]
+fn a_control_script_may_pick_the_matrix_solver() {
+    let text = "t\nV1 a 0 1\nR1 a 0 1k\n.control\noption sparse ; KLU will fail\nop\n.endc\n";
+    assert_eq!(parse(text).unwrap().netlist.analyses.len(), 1);
+    let e = parse("t\nV1 a 0 1\nR1 a 0 1k\n.control\noption reltol=0.1\nop\n.endc\n").unwrap_err();
+    assert!(e.message.contains("option"), "{}", e.message);
 }
