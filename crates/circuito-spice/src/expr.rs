@@ -49,6 +49,7 @@ pub fn evaluate(text: &str, params: &BTreeMap<String, f64>, sites: &Sites) -> Re
         params,
         sites,
         depth: 0,
+        dead: false,
         src: text,
     };
     let v = p.expr()?;
@@ -75,6 +76,9 @@ struct Parser<'a> {
     params: &'a BTreeMap<String, f64>,
     sites: &'a Sites,
     depth: usize,
+    /// Reading a branch that `IF`, `&` or `|` does not take: it must parse, but a division by
+    /// zero or a domain error in it is not one.
+    dead: bool,
     src: &'a str,
 }
 
@@ -104,8 +108,84 @@ impl Parser<'_> {
         }
     }
 
+    /// Eat `op` if it is next.
+    fn eat(&mut self, op: &str) -> bool {
+        self.ws();
+        let found = self
+            .s
+            .get(self.pos..)
+            .is_some_and(|r| r.starts_with(op.as_bytes()));
+        if found {
+            self.pos += op.len();
+        }
+        found
+    }
+
+    /// Read with `read`, as a branch not taken when `dead`.
+    fn branch(
+        &mut self,
+        dead: bool,
+        read: fn(&mut Self) -> Result<f64, String>,
+    ) -> Result<f64, String> {
+        let outer = self.dead;
+        self.dead |= dead;
+        let v = read(self);
+        self.dead = outer;
+        v
+    }
+
     fn expr(&mut self) -> Result<f64, String> {
         self.enter()?;
+        let mut v = self.and()?;
+        while self.eat("||") || self.eat("|") {
+            let r = self.branch(v != 0.0, Self::and)?;
+            v = flag(v != 0.0 || r != 0.0);
+        }
+        self.depth -= 1;
+        Ok(v)
+    }
+
+    fn and(&mut self) -> Result<f64, String> {
+        let mut v = self.equality()?;
+        while self.eat("&&") || self.eat("&") {
+            let r = self.branch(v == 0.0, Self::equality)?;
+            v = flag(v != 0.0 && r != 0.0);
+        }
+        Ok(v)
+    }
+
+    fn equality(&mut self) -> Result<f64, String> {
+        let mut v = self.relation()?;
+        loop {
+            if self.eat("==") {
+                v = flag(v == self.relation()?);
+            } else if self.eat("!=") || self.eat("<>") {
+                v = flag(v != self.relation()?);
+            } else {
+                return Ok(v);
+            }
+        }
+    }
+
+    fn relation(&mut self) -> Result<f64, String> {
+        let mut v = self.sum()?;
+        loop {
+            if self.eat("<=") {
+                v = flag(v <= self.sum()?);
+            } else if self.eat(">=") {
+                v = flag(v >= self.sum()?);
+            } else if !self.s.get(self.pos..).is_some_and(|r| r.starts_with(b"<>")) && self.eat("<")
+            {
+                v = flag(v < self.sum()?);
+            } else if self.eat(">") {
+                v = flag(v > self.sum()?);
+            } else {
+                return Ok(v);
+            }
+        }
+    }
+
+    fn sum(&mut self) -> Result<f64, String> {
         let mut v = self.term()?;
         loop {
             self.ws();
@@ -121,7 +201,6 @@ impl Parser<'_> {
                 _ => break,
             }
         }
-        self.depth -= 1;
         Ok(v)
     }
 
@@ -137,7 +216,7 @@ impl Parser<'_> {
                 Some(b'/') => {
                     self.pos += 1;
                     let d = self.unary()?;
-                    if d == 0.0 {
+                    if d == 0.0 && !self.dead {
                         return Err("division by zero in expression".to_string());
                     }
                     v /= d;
@@ -335,6 +414,24 @@ impl Parser<'_> {
         }
     }
 
+    /// `IF(condition, then, else)`, after its `(`.
+    fn choose(&mut self) -> Result<f64, String> {
+        let wrong = || "if takes 3 argument(s): condition, then, else".to_string();
+        let c = self.expr()? != 0.0;
+        if !self.eat(",") {
+            return Err(wrong());
+        }
+        let a = self.branch(!c, Self::expr)?;
+        if !self.eat(",") {
+            return Err(wrong());
+        }
+        let b = self.branch(c, Self::expr)?;
+        if !self.eat(")") {
+            return Err(wrong());
+        }
+        Ok(if c { a } else { b })
+    }
+
     fn name(&mut self) -> Result<f64, String> {
         let start = self.pos;
         while self
@@ -347,6 +444,9 @@ impl Parser<'_> {
         self.ws();
         if self.peek() == Some(b'(') {
             self.pos += 1;
+            if name == "IF" {
+                return self.choose();
+            }
             let mut args = Vec::new();
             self.ws();
             if self.peek() == Some(b')') {
@@ -376,7 +476,10 @@ impl Parser<'_> {
             if matches!(name.as_str(), "FLAT" | "GAUSS" | "MC" | "WC") {
                 return self.random(&name, &args);
             }
-            return call(&name, &args);
+            return match call(&name, &args) {
+                Err(_) if self.dead => Ok(0.0),
+                v => v,
+            };
         }
         if let Some(v) = self.params.get(&name) {
             return Ok(*v);
@@ -389,6 +492,11 @@ impl Parser<'_> {
             name.to_lowercase()
         ))
     }
+}
+
+/// 1 for true, 0 for false, as behavioural sources have it.
+fn flag(b: bool) -> f64 {
+    f64::from(u8::from(b))
 }
 
 /// SplitMix64: a well-mixed 64-bit hash of its input.

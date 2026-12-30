@@ -21,7 +21,7 @@ use circuito_core::netlist::{
 };
 use circuito_core::source::Source;
 use circuito_core::value::parse_value;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use thiserror::Error;
 
 /// Largest input accepted, in bytes.
@@ -274,6 +274,120 @@ struct SubcktDef {
     used: bool,
 }
 
+/// Where the parameters of a `.subckt` header begin; its length when it has none.
+fn params_start(toks: &[String]) -> usize {
+    toks.iter()
+        .skip(2)
+        .position(|t| t.contains('=') || t.eq_ignore_ascii_case("params:"))
+        .map_or(toks.len(), |i| i + 2)
+}
+
+fn first_word_is(text: &str, word: &str) -> bool {
+    text.split_whitespace()
+        .next()
+        .is_some_and(|w| w.eq_ignore_ascii_case(word))
+}
+
+/// The names of the `.model` cards that are not inside a `.subckt`.
+fn global_model_names(lines: &[Logical]) -> HashSet<String> {
+    let mut inside = false;
+    let mut names = HashSet::new();
+    for l in lines {
+        if first_word_is(&l.text, ".subckt") {
+            inside = true;
+        } else if first_word_is(&l.text, ".ends") {
+            inside = false;
+        } else if !inside && first_word_is(&l.text, ".model") {
+            if let Some(name) = tokens(&l.text).get(1) {
+                names.insert(name.to_uppercase());
+            }
+        }
+    }
+    names
+}
+
+/// The one temperature of the netlist in °C, for the predefined `VT`; `None` when it is swept
+/// or written as an expression, and `VT` is then not defined.
+fn fixed_temperature(lines: &[Logical]) -> Option<f64> {
+    let mut t = Some(27.0);
+    for l in lines {
+        let toks = tokens(&l.text);
+        let Some((card, args)) = toks.split_first() else {
+            continue;
+        };
+        let card = card.to_ascii_lowercase();
+        match card.as_str() {
+            ".temp" => t = args.first().and_then(|x| parse_value(x).ok()),
+            ".options" | ".option" | ".opt" => {
+                if let Some((_, v)) = args
+                    .iter()
+                    .filter_map(|a| split_kv(a))
+                    .find(|(k, _)| k == "TEMP")
+                {
+                    t = parse_value(v).ok();
+                }
+            }
+            ".step" | ".dc" if args.iter().any(|a| a.eq_ignore_ascii_case("temp")) => return None,
+            _ => {}
+        }
+    }
+    t
+}
+
+/// The complete parametrised `.subckt`s of the text, the first of each name.
+fn parametrised_definitions(lines: &[Logical]) -> HashMap<String, (usize, Vec<Logical>)> {
+    let mut found = HashMap::new();
+    let mut open: Option<(String, usize)> = None;
+    for (i, l) in lines.iter().enumerate() {
+        if first_word_is(&l.text, ".subckt") {
+            let toks = tokens(&l.text);
+            open = toks
+                .get(1)
+                .filter(|_| params_start(&toks) < toks.len())
+                .map(|n| (n.to_uppercase(), i));
+        } else if first_word_is(&l.text, ".ends") {
+            if let Some((name, at)) = open.take() {
+                let matches = l
+                    .text
+                    .split_whitespace()
+                    .nth(1)
+                    .is_none_or(|n| n.eq_ignore_ascii_case(&name));
+                if let (true, Some(body)) = (matches, lines.get(at..i)) {
+                    found.entry(name).or_insert((at, body.to_vec()));
+                }
+            }
+        }
+    }
+    found
+}
+
+/// The name a subcircuit port called `GND` takes inside it.
+const GND_PORT: &str = "GND_PORT";
+
+/// A subcircuit port as it is named inside: `GND` there is that port, not ground.
+fn port_name(port: &str) -> &str {
+    if port.eq_ignore_ascii_case("gnd") {
+        GND_PORT
+    } else {
+        port
+    }
+}
+
+/// The older SPICE names of some model parameters, as PSpice still writes them.
+fn canonical_param(kind: ModelKind, key: String) -> String {
+    let new = match (kind, key.as_str()) {
+        (ModelKind::Npn | ModelKind::Pnp, "VA") => "VAF",
+        (ModelKind::Npn | ModelKind::Pnp, "VB") => "VAR",
+        (ModelKind::Npn | ModelKind::Pnp, "PE") => "VJE",
+        (ModelKind::Npn | ModelKind::Pnp, "ME") => "MJE",
+        (ModelKind::Npn | ModelKind::Pnp, "PC") => "VJC",
+        (ModelKind::Npn | ModelKind::Pnp, "MC") => "MJC",
+        (ModelKind::D, "CJ0") => "CJO",
+        _ => return key,
+    };
+    new.to_string()
+}
+
 /// Where the brace that opens `text` closes, if `text` opens with one.
 fn closing_brace(text: &str) -> Option<usize> {
     if !text.starts_with('{') {
@@ -312,6 +426,12 @@ fn signal(vars: &mut Vec<VarRef>, v: VarRef) -> Result<Expr, String> {
 
 /// Most parameters one `.subckt` may take, and most circuits made from parametrised ones.
 const MAX_SUBCKT_PARAMS: usize = 64;
+/// How many times `.param`s that use later ones are tried again.
+const PARAM_PASSES: usize = 8;
+/// Boltzmann's constant over the elementary charge (both exact in the SI), in V/K.
+const K_OVER_Q: f64 = 1.380_649e-23 / 1.602_176_634e-19;
+/// The deepest that parametrised instances may sit inside each other.
+const MAX_SUBCKT_NESTING: usize = 32;
 const MAX_SPECIALISED: usize = 1024;
 
 struct Reader {
@@ -320,6 +440,13 @@ struct Reader {
     defs: HashMap<String, SubcktDef>,
     /// The parametrised `.subckt` being collected, up to its `.ends`.
     capture: Option<(String, SubcktDef)>,
+    /// Parametrised `.subckt`s of the text by name, for instances above them: the index of the
+    /// header line, and the header with its body.
+    later: HashMap<String, (usize, Vec<Logical>)>,
+    /// Header lines of definitions already read that way.
+    early: HashSet<usize>,
+    /// How many parametrised instances are being expanded inside each other.
+    depth: usize,
     /// Which random call of the text is being evaluated (see `expr`).
     sites: expr::Sites,
     /// Circuits already made from a definition: name and parameter values to the new name.
@@ -336,6 +463,13 @@ struct Reader {
     /// The resistors whose model changes with temperature or sets their own: line, name, model.
     res_temperature: Vec<(usize, String, ResModel)>,
     current: Option<(Subckt, usize)>,
+    /// The `.model` cards of the open `.subckt`, named when it closes.
+    local_models: Vec<(usize, Model)>,
+    /// The names of the `.model` cards outside every `.subckt`, wherever they are.
+    global_models: HashSet<String>,
+    /// Whether the open `.subckt` has a port called `GND`, which inside it is that port and not
+    /// ground, as PSpice has it.
+    gnd_port: bool,
     /// The parameters as they were before the first `.param` of the open `.subckt`: those
     /// definitions are local to it and are put back at `.ends`.
     scope_saved: Option<BTreeMap<String, f64>>,
@@ -406,6 +540,11 @@ impl Reader {
         line: usize,
         tok: &str,
     ) -> Result<circuito_core::netlist::NodeId, ParseError> {
+        let tok = if self.current.is_some() && self.gnd_port && tok.eq_ignore_ascii_case("gnd") {
+            GND_PORT
+        } else {
+            tok
+        };
         let r = match &mut self.current {
             Some((s, _)) => s.nodes.intern(tok),
             None => self.nl.node(tok),
@@ -414,6 +553,71 @@ impl Reader {
             line,
             message: e.to_string(),
         })
+    }
+
+    /// Start collecting the body of a subcircuit.
+    fn open_subckt(&mut self, line: usize, name: &str, ports: &[&str]) -> Result<(), ParseError> {
+        self.gnd_port = ports.iter().any(|p| p.eq_ignore_ascii_case("gnd"));
+        let ports: Vec<&str> = ports.iter().map(|p| port_name(p)).collect();
+        let s = Subckt::new(name, &ports).map_err(|e| ParseError {
+            line,
+            message: e.to_string(),
+        })?;
+        self.current = Some((s, line));
+        Ok(())
+    }
+
+    /// Add a collected subcircuit with its models. A model is visible to the whole netlist by
+    /// its own name; when that name already means something else, the subcircuit's takes
+    /// `NAME__SUBCKT` and its elements follow.
+    fn close_subckt(&mut self, mut s: Subckt, line: usize) -> Result<(), ParseError> {
+        self.gnd_port = false;
+        for (at, mut m) in std::mem::take(&mut self.local_models) {
+            let old = self.nl.models.get(&m.name);
+            match old {
+                Some(old) if *old == m => continue,
+                _ if old.is_some() || self.global_models.contains(&m.name) => {
+                    let name = format!("{}__{}", m.name, s.name);
+                    for e in &mut s.elements {
+                        match e {
+                            Element::Diode { model, .. }
+                            | Element::Bjt { model, .. }
+                            | Element::Mosfet { model, .. }
+                            | Element::Switch { model, .. }
+                            | Element::OpAmp { model, .. }
+                                if model.eq_ignore_ascii_case(&m.name) =>
+                            {
+                                model.clone_from(&name);
+                            }
+                            _ => {}
+                        }
+                    }
+                    m.name = name;
+                }
+                _ => {}
+            }
+            // The same subcircuit read again for other parameters brings the same models.
+            if self.nl.models.get(&m.name) == Some(&m) {
+                continue;
+            }
+            self.nl.add_model(m).map_err(|e| ParseError {
+                line: at,
+                message: e.to_string(),
+            })?;
+        }
+        self.nl.add_subckt(s).map_err(|e| ParseError {
+            line,
+            message: e.to_string(),
+        })
+    }
+
+    /// The model called `name` as seen from here.
+    fn find_model(&self, name: &str) -> Option<&Model> {
+        self.local_models
+            .iter()
+            .map(|(_, m)| m)
+            .find(|m| m.name == name)
+            .or_else(|| self.nl.models.get(name))
     }
 
     /// Resistor models are only exact at 27 degrees: refuse a temperature coefficient anywhere
@@ -508,7 +712,7 @@ impl Reader {
         }
         let ports: Vec<String> = toks[2..split].to_vec();
         // Check the ports now, as an ordinary definition would.
-        let refs: Vec<&str> = ports.iter().map(String::as_str).collect();
+        let refs: Vec<&str> = ports.iter().map(|p| port_name(p)).collect();
         Subckt::new(&name, &refs).map_err(|e| ParseError {
             line,
             message: e.to_string(),
@@ -537,10 +741,10 @@ impl Reader {
         given: &[(String, &str)],
     ) -> Result<String, ParseError> {
         let up = sub.to_uppercase();
-        if self.current.is_some() {
+        if self.depth >= MAX_SUBCKT_NESTING {
             return err(
                 line,
-                format!("{inst}: an instance of `{sub}`, which takes parameters, is not supported inside another .subckt"),
+                format!("{inst}: subcircuits are nested more than {MAX_SUBCKT_NESTING} deep (does `{sub}` contain itself?)"),
             );
         }
         let Some(def) = self.defs.get(&up).cloned() else {
@@ -584,22 +788,53 @@ impl Reader {
             }
             n += 1;
         };
-        let ports: Vec<&str> = def.ports.iter().map(String::as_str).collect();
-        let s = Subckt::new(&name, &ports).map_err(|e| ParseError {
-            line,
-            message: e.to_string(),
-        })?;
-        self.current = Some((s, line));
+        // Instances may sit inside another `.subckt`: put that one aside while this is read.
         let outer = self.params.clone();
-        let mut scope = outer.clone();
+        let parent = self.current.take();
+        let parent_models = std::mem::take(&mut self.local_models);
+        let parent_gnd = self.gnd_port;
+        let parent_saved = self.scope_saved.take();
+        let mut scope = parent_saved.clone().unwrap_or_else(|| outer.clone());
         for (k, v) in &values {
             scope.insert(k.clone(), *v);
         }
+        self.depth += 1;
+        self.expand(line, inst, &name, &up, &def, scope)?;
+        self.depth -= 1;
+        self.params = outer;
+        self.current = parent;
+        self.local_models = parent_models;
+        self.gnd_port = parent_gnd;
+        self.scope_saved = parent_saved;
+        self.specialised.insert(key, name.clone());
+        Ok(name)
+    }
+
+    /// Read the body of a parametrised definition into a subcircuit called `name`, with `scope`
+    /// as its parameters.
+    fn expand(
+        &mut self,
+        line: usize,
+        inst: &str,
+        name: &str,
+        up: &str,
+        def: &SubcktDef,
+        scope: BTreeMap<String, f64>,
+    ) -> Result<(), ParseError> {
+        let ports: Vec<&str> = def.ports.iter().map(String::as_str).collect();
+        self.open_subckt(line, name, &ports)?;
+        self.scope_saved = Some(scope.clone());
         self.params = scope;
-        self.scope_saved = Some(outer);
-        if let Some(d) = self.defs.get_mut(&up) {
+        if let Some(d) = self.defs.get_mut(up) {
             d.used = true;
         }
+        // A body's `.param`s may use later ones of the same body.
+        let local: Vec<&Logical> = def
+            .body
+            .iter()
+            .filter(|l| first_word_is(&l.text, ".param") || first_word_is(&l.text, ".params"))
+            .collect();
+        self.seed(local);
         for l in &def.body {
             if self.signal_card(l.line, &l.text)? {
                 continue;
@@ -621,21 +856,36 @@ impl Reader {
                 self.element(l.line, &toks)?;
             }
         }
-        if let Some(saved) = self.scope_saved.take() {
-            self.params = saved;
-        }
         let Some((s, _)) = self.current.take() else {
             return err(
                 line,
-                format!("{inst}: the body of `{sub}` closed the subcircuit early"),
+                format!("{inst}: the body of `{up}` closed the subcircuit early"),
             );
         };
-        self.nl.add_subckt(s).map_err(|e| ParseError {
-            line,
-            message: e.to_string(),
-        })?;
-        self.specialised.insert(key, name.clone());
-        Ok(name)
+        self.close_subckt(s, line)
+    }
+
+    /// Read a definition that an instance names before the main pass has reached it.
+    fn define_ahead(&mut self, up: &str) -> Result<(), ParseError> {
+        if self.defs.contains_key(up) {
+            return Ok(());
+        }
+        let Some((at, lines)) = self.later.remove(up) else {
+            return Ok(());
+        };
+        let Some((head, body)) = lines.split_first() else {
+            return Ok(());
+        };
+        let globals = self.scope_saved.as_ref().unwrap_or(&self.params);
+        let text = substitute(head.line, &head.text, globals, &self.sites)?;
+        let toks = tokens(&text);
+        self.subckt_with_params(head.line, &toks, params_start(&toks))?;
+        if let Some((name, mut def)) = self.capture.take() {
+            def.body = body.to_vec();
+            self.defs.insert(name, def);
+        }
+        self.early.insert(at);
+        Ok(())
     }
 
     /// Cards whose expressions read signals (`V(node)`, `I(source)`): `B` sources, `E`/`G` with
@@ -657,7 +907,7 @@ impl Reader {
         let words: Vec<&str> = t.split_whitespace().collect();
         let is_signal = match first {
             'b' => true,
-            'e' | 'f' | 'g' | 'h' => words.get(3).is_some_and(|w| {
+            'e'..='h' => words.get(3).is_some_and(|w| {
                 let w = w.to_ascii_lowercase();
                 ["value", "vol", "cur", "table"]
                     .iter()
@@ -974,7 +1224,7 @@ impl Reader {
                             let source = controls
                                 .get(i)
                                 .map_or_else(String::new, |s| s.to_uppercase());
-                            signal(&mut vars, VarRef::Current(source)).map_err(&fail)?
+                            signal(&mut vars, VarRef::Current(source)).map_err(fail)?
                         };
                         if let Some(slot) = signals.get_mut(i) {
                             *slot = Some(e.clone());
@@ -1126,7 +1376,7 @@ impl Reader {
                 kv_unknown(self, &["AREA"]);
                 self.add(line, Element::Diode { name, anode: an, cathode: ca, model, area })
             }
-            'E' | 'F' | 'G' | 'H' if toks.get(3).is_some_and(|t| t.eq_ignore_ascii_case("POLY")) => {
+            'E'..='H' if toks.get(3).is_some_and(|t| t.eq_ignore_ascii_case("POLY")) => {
                 self.polynomial(line, letter, &name, toks)
             }
             'E' | 'G' => {
@@ -1210,14 +1460,20 @@ impl Reader {
                 self.add(line, Element::OpAmp { name, inp: n[0], inn: n[1], out: n[2], model: toks[4].clone() })
             }
             'X' => {
+                // PSpice announces the parameters of an instance with `PARAMS:`.
+                let positional: Vec<&String> = positional
+                    .into_iter()
+                    .filter(|t| !t.eq_ignore_ascii_case("params:"))
+                    .collect();
                 if positional.len() < 2 {
                     return err(line, format!("{name}: expected `Xname node... subcktname`"));
                 }
                 let mut sub = positional[positional.len() - 1].clone();
+                self.define_ahead(&sub.to_uppercase())?;
                 if self.defs.contains_key(&sub.to_uppercase()) {
                     sub = self.specialise(line, &name, &sub, &kvs)?;
                 } else if let Some((k, _)) = kvs.first() {
-                    return err(line, format!("{name}: `{sub}` has no parameters, so {k}= has nothing to set (a parametrised `.subckt` must be defined before its instances)"));
+                    return err(line, format!("{name}: `{sub}` has no parameters, so {k}= has nothing to set"));
                 }
                 let mut nodes = Vec::new();
                 for t in &positional[..positional.len() - 1] {
@@ -1241,20 +1497,54 @@ impl Reader {
         if toks[2].eq_ignore_ascii_case("RES") {
             return Ok(());
         }
-        let kind = ModelKind::from_keyword(&toks[2]).ok_or_else(|| ParseError {
+        // PSpice's `AKO:base` ("a kind of") starts from the parameters of another model.
+        let (base, at) = match toks[2].split_once(':') {
+            Some((word, rest)) if word.eq_ignore_ascii_case("ako") => {
+                if rest.is_empty() {
+                    (toks.get(3).map(String::as_str), 4)
+                } else {
+                    (Some(rest), 3)
+                }
+            }
+            _ => (None, 2),
+        };
+        let base = match base {
+            Some(b) => {
+                let b = b.to_uppercase();
+                let Some(found) = self.find_model(&b) else {
+                    return err(
+                        line,
+                        format!(".model {name}: AKO:{b} is not defined above it"),
+                    );
+                };
+                Some(found.clone())
+            }
+            None => None,
+        };
+        let Some(word) = toks.get(at) else {
+            return err(line, format!(".model {name} needs a type after `AKO:`"));
+        };
+        let kind = ModelKind::from_keyword(word).ok_or_else(|| ParseError {
             line,
             message: format!(
                 ".model {name}: unsupported type `{}` (supported: D NPN PNP NMOS PMOS SW VSWITCH OPAMP)",
-                toks[2]
+                word
             ),
         })?;
+        if base.as_ref().is_some_and(|b| b.kind != kind) {
+            return err(
+                line,
+                format!(".model {name}: its AKO: base is a model of another kind"),
+            );
+        }
+        let params = toks.get(at + 1..).unwrap_or_default();
         // A model of another level is refused for what it is, before its other parameters (a
         // BSIM `VERSION=4.3.0`, say) are read as numbers and fail for a worse reason.
         if matches!(
             kind,
             ModelKind::Nmos | ModelKind::Pmos | ModelKind::Npn | ModelKind::Pnp | ModelKind::D
         ) {
-            for t in &toks[3..] {
+            for t in params {
                 if let Some((k, v)) = split_kv(t) {
                     if k == "LEVEL" {
                         if let Ok(level) = parse_value(v) {
@@ -1271,18 +1561,24 @@ impl Reader {
             }
         }
         let mut m = Model::new(&name, kind);
-        for t in &toks[3..] {
+        let mut given = BTreeMap::new();
+        for t in params {
             let Some((k, v)) = split_kv(t) else {
                 return err(
                     line,
                     format!(".model {name}: expected `param=value`, found `{t}`"),
                 );
             };
+            let k = canonical_param(kind, k);
             let val = self.value(line, &format!(".model {name}"), &k, v)?;
-            if m.params.insert(k.clone(), val).is_some() {
+            if given.insert(k.clone(), val).is_some() {
                 return err(line, format!(".model {name}: parameter {k} is given twice"));
             }
         }
+        if let Some(b) = base {
+            m.params = b.params;
+        }
+        m.params.extend(given);
         // A model of another level (VBIC, HICUM, MEXTRAM, BSIM, ...) is a different set of
         // equations: simulating it with level 1 would give a plausible but wrong answer.
         if matches!(
@@ -1305,24 +1601,62 @@ impl Reader {
                 format!(".model {name}: parameter {k} is not used by the simulator"),
             );
         }
-        // A model inside a `.subckt` is global, as in ngspice; a circuit made again from a
-        // parametrised definition meets its own model a second time, which is the same card.
         if self.current.is_some() {
-            if let Some(old) = self.nl.models.get(&name) {
-                return if *old == m {
+            return match self.local_models.iter().find(|(_, o)| o.name == m.name) {
+                Some((_, old)) if *old == m => Ok(()),
+                Some(_) => err(
+                    line,
+                    format!(".model {name} is defined twice in one .subckt, differently"),
+                ),
+                None => {
+                    self.local_models.push((line, m));
                     Ok(())
-                } else {
-                    err(
-                        line,
-                        format!(".model {name} inside .subckt is already defined with other values; models are global, give it another name"),
-                    )
-                };
-            }
+                }
+            };
         }
         self.nl.add_model(m).map_err(|e| ParseError {
             line,
             message: e.to_string(),
         })
+    }
+
+    /// Read these `.param`s ahead of their place, trying again those that use a later one.
+    /// Failures are left for the pass that reads them in place.
+    fn seed(&mut self, mut todo: Vec<&Logical>) {
+        // Random calls are numbered in reading order: leave the count to that pass.
+        let sites = std::mem::take(&mut self.sites);
+        for _ in 0..PARAM_PASSES {
+            let before = todo.len();
+            todo.retain(|l| self.param(l.line, &l.text).is_err());
+            if todo.is_empty() || todo.len() == before {
+                break;
+            }
+        }
+        self.sites = sites;
+    }
+
+    /// Global parameters hold wherever they are written, as in ngspice and PSpice, so that a
+    /// card may use one defined further down. This reads the top-level `.param`s ahead of the
+    /// main pass, which then reads them again in their place and reports what is wrong.
+    fn seed_parameters(&mut self, lines: &[Logical]) {
+        let mut inside = false;
+        let mut todo: Vec<&Logical> = Vec::new();
+        for l in lines {
+            if first_word_is(&l.text, ".subckt") {
+                inside = true;
+            } else if first_word_is(&l.text, ".ends") {
+                inside = false;
+            } else if !inside
+                && (first_word_is(&l.text, ".param") || first_word_is(&l.text, ".params"))
+            {
+                todo.push(l);
+            }
+        }
+        if let Some(t) = fixed_temperature(lines) {
+            self.params.insert("VT".into(), K_OVER_Q * (t + 273.15));
+        }
+        self.seed(todo);
+        self.nl.params.clear();
     }
 
     /// `.param name=value ...` where a value is `{expr}` or a run without spaces. Handled on the
@@ -1861,7 +2195,14 @@ impl Reader {
             let ctoks = tokens(&card);
             return self.dot(line, &card, &ctoks);
         }
-        if CONTROL_IGNORED.contains(&word.as_str()) {
+        // ngspice's choice of matrix solver (`sparse`, `klu`): no effect on what is solved.
+        let picks_solver = word == "option"
+            && toks.len() > 1
+            && toks
+                .iter()
+                .skip(1)
+                .all(|t| t.eq_ignore_ascii_case("sparse") || t.eq_ignore_ascii_case("klu"));
+        if picks_solver || CONTROL_IGNORED.contains(&word.as_str()) {
             if let Some(c) = self.control.as_mut() {
                 c.ignored.push(word);
             }
@@ -1904,17 +2245,12 @@ impl Reader {
                 if toks.len() < 2 {
                     return err(line, ".subckt needs a name and its ports: `.subckt NAME port1 port2 ...`");
                 }
-                let split = toks[2..]
-                    .iter()
-                    .position(|t| t.contains('=') || t.eq_ignore_ascii_case("params:"))
-                    .map_or(toks.len(), |i| i + 2);
+                let split = params_start(toks);
                 if split < toks.len() {
                     return self.subckt_with_params(line, toks, split);
                 }
                 let ports: Vec<&str> = toks[2..].iter().map(String::as_str).collect();
-                let s = Subckt::new(&toks[1], &ports).map_err(|e| ParseError { line, message: e.to_string() })?;
-                self.current = Some((s, line));
-                Ok(())
+                self.open_subckt(line, &toks[1], &ports)
             }
             ".ends" => match self.current.take() {
                 Some((s, start)) => {
@@ -1926,7 +2262,7 @@ impl Reader {
                             return err(line, format!(".ends {n} does not match the open .subckt {}", s.name));
                         }
                     }
-                    self.nl.add_subckt(s).map_err(|e| ParseError { line: start, message: e.to_string() })
+                    self.close_subckt(s, start)
                 }
                 None => err(line, ".ends without a matching .subckt"),
             },
@@ -2335,6 +2671,9 @@ fn read(
         nl: Netlist::new(&title),
         defs: HashMap::new(),
         capture: None,
+        later: parametrised_definitions(&lines),
+        early: HashSet::new(),
+        depth: 0,
         sites: expr::Sites::default(),
         specialised: HashMap::new(),
         warnings: Vec::new(),
@@ -2345,6 +2684,9 @@ fn read(
         res_models: HashMap::new(),
         res_temperature: Vec::new(),
         current: None,
+        local_models: Vec::new(),
+        global_models: global_model_names(&lines),
+        gnd_port: false,
         scope_saved: None,
         ended: false,
         overrides: overrides.clone(),
@@ -2379,7 +2721,21 @@ fn read(
         }
         let t: Vec<&str> = l.text.split_whitespace().collect();
         if t.len() >= 3 && t[0].eq_ignore_ascii_case(".model") {
-            let ty: String = t[2]
+            // `.model X AKO:base TYPE(..)`: the type follows the base.
+            let at = match t[2].split_once(':') {
+                Some((word, rest)) if word.eq_ignore_ascii_case("ako") => {
+                    if rest.is_empty() {
+                        4
+                    } else {
+                        3
+                    }
+                }
+                _ => 2,
+            };
+            let ty: String = t
+                .get(at)
+                .copied()
+                .unwrap_or("")
                 .chars()
                 .take_while(|c| c.is_ascii_alphabetic())
                 .collect();
@@ -2388,9 +2744,19 @@ fn read(
             }
         }
     }
-    for l in &lines {
+    r.seed_parameters(&lines);
+    let mut skipping = false;
+    for (i, l) in lines.iter().enumerate() {
         if r.ended {
             break;
+        }
+        if skipping {
+            skipping = !first_word_is(&l.text, ".ends");
+            continue;
+        }
+        if r.early.contains(&i) {
+            skipping = true;
+            continue;
         }
         if let Some((name, def)) = r.capture.as_mut() {
             let mut words = l.text.split_whitespace();
