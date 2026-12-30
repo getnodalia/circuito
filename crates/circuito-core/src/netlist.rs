@@ -276,7 +276,7 @@ impl ModelKind {
             ],
             ModelKind::Nmos | ModelKind::Pmos => &[
                 "LEVEL", "VTO", "KP", "GAMMA", "PHI", "LAMBDA", "RD", "RS", "CGSO", "CGDO", "CGBO",
-                "CBD", "CBS", "W", "L",
+                "CBD", "CBS", "W", "L", "IS",
             ],
             ModelKind::Sw => &["VT", "VH", "RON", "ROFF"],
             ModelKind::OpAmp => &["GAIN", "VMAX", "VMIN", "ROUT", "IDEAL"],

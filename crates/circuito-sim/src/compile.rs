@@ -140,6 +140,10 @@ pub(crate) enum Dev {
         b: usize,
         rd_g: f64,
         rs_g: f64,
+        /// Saturation current, thermal voltage and critical voltage of the bulk junctions.
+        isat: f64,
+        vt: f64,
+        vcrit: f64,
         p: MosP,
         pol: f64,
         caps: Vec<(usize, usize, f64, usize)>,
@@ -759,6 +763,9 @@ impl Circuit {
                     };
                     let rd = param(m, "RD", 0.0, |v| v >= 0.0, "not negative")?;
                     let rs = param(m, "RS", 0.0, |v| v >= 0.0, "not negative")?;
+                    // The bulk junctions: the body diode of a part with its bulk on its source.
+                    let isat = param(m, "IS", 1e-14, |v| v >= 0.0, "not negative")?;
+                    let isat = is_at_temp(isat, 1.0, 0.0, opts.temp);
                     let (d0, g0, s0, b0) = (nix(*d), nix(*g), nix(*s), nix(*bulk));
                     let dx = if rd > 0.0 {
                         b.internal(format!("the internal drain of {name}"))
@@ -796,6 +803,9 @@ impl Circuit {
                         b: b0,
                         rd_g: if rd > 0.0 { 1.0 / rd } else { 0.0 },
                         rs_g: if rs > 0.0 { 1.0 / rs } else { 0.0 },
+                        isat,
+                        vt,
+                        vcrit: vcrit(vt, isat),
                         p,
                         pol,
                         caps,
