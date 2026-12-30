@@ -24,7 +24,8 @@ use std::collections::BTreeMap;
 /// Most distinct signals one expression may read.
 pub const MAX_VARS: usize = 16;
 const MAX_DEPTH: usize = 64;
-const MAX_LEN: usize = 8192;
+/// The longest expression text [`parse`] reads.
+pub const MAX_LEN: usize = 8192;
 const MAX_NODES: usize = 4000;
 const MAX_TABLE: usize = 4096;
 
@@ -718,7 +719,8 @@ impl P<'_> {
 
     fn or(&mut self) -> Result<Expr, String> {
         let mut l = self.and()?;
-        while self.eat("||") {
+        // PSpice writes `|` and `&` for the boolean operators too.
+        while self.eat("||") || self.eat("|") {
             let r = self.and()?;
             l = Expr::Bin(Op::Or, Box::new(l), Box::new(r));
         }
@@ -727,7 +729,7 @@ impl P<'_> {
 
     fn and(&mut self) -> Result<Expr, String> {
         let mut l = self.equality()?;
-        while self.eat("&&") {
+        while self.eat("&&") || self.eat("&") {
             let r = self.equality()?;
             l = Expr::Bin(Op::And, Box::new(l), Box::new(r));
         }
@@ -981,6 +983,15 @@ impl P<'_> {
         }
         if call && lower == "table" {
             return self.table();
+        }
+        if call && lower == "if" {
+            let mut args = self.args()?.into_iter();
+            let (Some(c), Some(a), Some(b), None) =
+                (args.next(), args.next(), args.next(), args.next())
+            else {
+                return Err("if takes 3 argument(s): condition, then, else".to_string());
+            };
+            return Ok(Expr::Cond(Box::new(c), Box::new(a), Box::new(b)));
         }
         if call {
             // A user function expands in place with its arguments bound.

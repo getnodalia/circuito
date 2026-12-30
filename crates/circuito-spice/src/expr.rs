@@ -480,6 +480,13 @@ fn call(name: &str, a: &[f64]) -> Result<f64, String> {
         "ATANH" => one(f64::atanh),
         "ATAN2" => two(f64::atan2),
         "POW" => two(f64::powf),
+        "PWR" => two(|x, y| x.abs().powf(y)),
+        "PWRS" => two(|x, y| x.abs().powf(y).copysign(x)),
+        "LIMIT" => match a {
+            [x, lo, hi] if lo <= hi => Ok(x.max(*lo).min(*hi)),
+            [_, lo, hi] => Err(format!("limit: {lo} is above {hi}")),
+            _ => Err(format!("limit takes 3 arguments, got {}", a.len())),
+        },
         "MIN" => two(f64::min),
         "MAX" => two(f64::max),
         _ => Err(format!("unknown function `{}`", name.to_lowercase())),

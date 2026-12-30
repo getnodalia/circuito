@@ -12,7 +12,10 @@
 //! open a file.
 
 use crate::expr;
-use circuito_core::behav::{self, BKind, Behavior};
+use circuito_core::behav::{self, BKind, Behavior, Expr, Op, VarRef};
+
+use crate::poly;
+use crate::res::{self, ResModel};
 use circuito_core::netlist::{
     Analysis, Element, Model, ModelKind, Netlist, NetlistError, Step, Subckt, Sweep,
 };
@@ -271,6 +274,42 @@ struct SubcktDef {
     used: bool,
 }
 
+/// Where the brace that opens `text` closes, if `text` opens with one.
+fn closing_brace(text: &str) -> Option<usize> {
+    if !text.starts_with('{') {
+        return None;
+    }
+    let mut depth = 0usize;
+    for (i, c) in text.char_indices() {
+        match c {
+            '{' => depth += 1,
+            '}' => {
+                depth = depth.saturating_sub(1);
+                if depth == 0 {
+                    return Some(i);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// The variable for `v`, adding it if the expression does not read it yet.
+fn signal(vars: &mut Vec<VarRef>, v: VarRef) -> Result<Expr, String> {
+    if let Some(i) = vars.iter().position(|x| *x == v) {
+        return Ok(Expr::Var(i));
+    }
+    if vars.len() >= behav::MAX_VARS {
+        return Err(format!(
+            "a polynomial may read at most {} different signals",
+            behav::MAX_VARS
+        ));
+    }
+    vars.push(v);
+    Ok(Expr::Var(vars.len() - 1))
+}
+
 /// Most parameters one `.subckt` may take, and most circuits made from parametrised ones.
 const MAX_SUBCKT_PARAMS: usize = 64;
 const MAX_SPECIALISED: usize = 1024;
@@ -291,6 +330,11 @@ struct Reader {
     funcs: BTreeMap<String, (Vec<String>, String)>,
     models: HashMap<String, ModelKind>,
     element_lines: HashMap<String, usize>,
+    /// PSpice resistor models, by upper-case name. Read before anything else, because vendors
+    /// use them above their `.model` card.
+    res_models: HashMap<String, ResModel>,
+    /// The resistors whose model changes with temperature or sets their own: line, name, model.
+    res_temperature: Vec<(usize, String, ResModel)>,
     current: Option<(Subckt, usize)>,
     /// The parameters as they were before the first `.param` of the open `.subckt`: those
     /// definitions are local to it and are put back at `.ends`.
@@ -370,6 +414,38 @@ impl Reader {
             line,
             message: e.to_string(),
         })
+    }
+
+    /// Resistor models are only exact at 27 degrees: refuse a temperature coefficient anywhere
+    /// else, and say what else is not simulated.
+    fn resistor_temperatures(&mut self) -> Result<(), ParseError> {
+        let elsewhere = self.nl.options.get("TEMP").is_some_and(|t| *t != 27.0)
+            || self
+                .nl
+                .step
+                .as_ref()
+                .is_some_and(|s| s.target == "TEMP" && s.values.iter().any(|t| *t != 27.0));
+        for (line, name, m) in std::mem::take(&mut self.res_temperature) {
+            if m.varies && elsewhere {
+                return err(
+                    line,
+                    format!("{name}: its model has a temperature coefficient, which is only simulated at 27 degrees"),
+                );
+            }
+            if m.varies {
+                self.warn(
+                    line,
+                    format!("{name}: the temperature coefficient of its model is not applied; the value is the one at 27 degrees"),
+                );
+            }
+            if m.own_temperature {
+                self.warn(
+                    line,
+                    format!("{name}: its model gives it a temperature of its own; noise analysis uses the circuit's"),
+                );
+            }
+        }
+        Ok(())
     }
 
     fn add(&mut self, line: usize, e: Element) -> Result<(), ParseError> {
@@ -581,7 +657,7 @@ impl Reader {
         let words: Vec<&str> = t.split_whitespace().collect();
         let is_signal = match first {
             'b' => true,
-            'e' | 'g' => words.get(3).is_some_and(|w| {
+            'e' | 'f' | 'g' | 'h' => words.get(3).is_some_and(|w| {
                 let w = w.to_ascii_lowercase();
                 ["value", "vol", "cur", "table"]
                     .iter()
@@ -708,7 +784,8 @@ impl Reader {
                 (k, expr.trim().to_string(), false)
             }
             _ => {
-                let kind = if letter == 'e' {
+                // `F` and `H` only come here as the writer prints a polynomial one.
+                let kind = if letter == 'e' || letter == 'h' {
                     BKind::Voltage
                 } else {
                     BKind::Current
@@ -720,7 +797,11 @@ impl Reader {
                         .find(|c: char| c == '=' || c.is_whitespace())
                         .unwrap_or(lower.len());
                     let after = rest.get(word_end..).unwrap_or("").trim_start();
-                    let Some(expr) = after.strip_prefix('=') else {
+                    // PSpice also writes `VALUE {expression}`, with no `=`.
+                    let Some(expr) = after
+                        .strip_prefix('=')
+                        .or_else(|| after.starts_with('{').then_some(after))
+                    else {
                         return err(line, format!("{name}: expected `VALUE=expression`"));
                     };
                     (kind, expr.trim().to_string(), false)
@@ -758,16 +839,27 @@ impl Reader {
         )
     }
 
-    /// `expr = (x1, y1) (x2, y2) ...` after `TABLE`.
+    /// `expr = (x1, y1) (x2, y2) ...` after `TABLE`; PSpice also writes `{expr} ((x1, y1) ...)`
+    /// with no `=`.
     fn table_card(&mut self, body: &str) -> Result<(behav::Expr, Vec<behav::VarRef>), String> {
-        let Some(eq) = body.rfind('=') else {
-            return Err("TABLE needs `expression = (x1, y1) (x2, y2) ...`".to_string());
+        let (head, points) = match closing_brace(body) {
+            Some(end) => {
+                let points = body.get(end + 1..).unwrap_or("").trim_start();
+                (
+                    body.get(..=end).unwrap_or(""),
+                    points.strip_prefix('=').unwrap_or(points),
+                )
+            }
+            None => {
+                let Some(eq) = body.rfind('=') else {
+                    return Err("TABLE needs `expression = (x1, y1) (x2, y2) ...`".to_string());
+                };
+                let (head, points) = body.split_at(eq);
+                (head, points.get(1..).unwrap_or(""))
+            }
         };
-        let (head, points) = body.split_at(eq);
         let mut nums = Vec::new();
         for w in points
-            .get(1..)
-            .unwrap_or("")
             .split(|c: char| c == '(' || c == ')' || c == ',' || c.is_whitespace())
             .filter(|w| !w.is_empty())
         {
@@ -783,6 +875,161 @@ impl Reader {
         let mut scope = RScope { r: self, line: 0 };
         let (x, vars) = behav::parse(head, &mut scope)?;
         Ok((behav::table(x, pts)?, vars))
+    }
+
+    /// `E|G name n+ n- POLY(n) nc+ nc- ... coefficients` and
+    /// `F|H name n+ n- POLY(n) Vcontrol ... coefficients` (`toks` has lost the parentheses).
+    fn polynomial(
+        &mut self,
+        line: usize,
+        letter: char,
+        name: &str,
+        toks: &[String],
+    ) -> Result<(), ParseError> {
+        let fail = |message: String| ParseError {
+            line,
+            message: format!("{name}: {message}"),
+        };
+        let by_voltage = matches!(letter, 'E' | 'G');
+        let dimensions = toks
+            .get(4)
+            .and_then(|t| t.parse::<usize>().ok())
+            .filter(|d| (1..=poly::MAX_DIMENSIONS).contains(d))
+            .ok_or_else(|| {
+                fail(format!(
+                    "POLY needs its number of controlling signals, 1 to {}",
+                    poly::MAX_DIMENSIONS
+                ))
+            })?;
+        let per_signal = if by_voltage { 2 } else { 1 };
+        let first_coefficient = 5 + dimensions * per_signal;
+        let controls = toks.get(5..first_coefficient).ok_or_else(|| {
+            fail(format!(
+                "POLY({dimensions}) needs {} {} before the coefficients",
+                dimensions * per_signal,
+                if by_voltage {
+                    "control nodes"
+                } else {
+                    "controlling sources"
+                }
+            ))
+        })?;
+        let mut coefficients = Vec::new();
+        for t in toks.get(first_coefficient..).unwrap_or(&[]) {
+            if let Some((k, _)) = split_kv(t) {
+                self.warn(line, format!("{name}: parameter {k} is ignored"));
+                continue;
+            }
+            if coefficients.len() == poly::MAX_COEFFICIENTS {
+                return Err(fail(format!(
+                    "more than {} coefficients",
+                    poly::MAX_COEFFICIENTS
+                )));
+            }
+            let c = self.value(line, name, "coefficient", t)?;
+            if !c.is_finite() {
+                return Err(fail(format!("the coefficient `{t}` is not finite")));
+            }
+            coefficients.push(c);
+        }
+        if coefficients.is_empty() {
+            return Err(fail("POLY needs at least one coefficient".to_string()));
+        }
+        // SPICE2: one dimension and one coefficient is a plain gain.
+        if dimensions == 1 && coefficients.len() == 1 {
+            self.warn(line, format!("{name}: the only coefficient of POLY(1) is read as the gain, as SPICE2 does; ngspice reads it as a constant"));
+            coefficients.insert(0, 0.0);
+        }
+
+        let n = |i: usize| toks.get(i).map(String::as_str).unwrap_or("");
+        let (p, q) = (self.node(line, n(1))?, self.node(line, n(2))?);
+        let mut vars: Vec<VarRef> = Vec::new();
+        let mut signals: Vec<Option<Expr>> = vec![None; dimensions];
+        let mut terms = Vec::new();
+        let constant = coefficients.first().copied().unwrap_or(0.0);
+        if constant != 0.0 {
+            terms.push(poly::number(constant));
+        }
+        let rest = coefficients.get(1..).unwrap_or(&[]);
+        for (c, monomial) in rest.iter().zip(poly::monomials(dimensions, rest.len())) {
+            if *c == 0.0 {
+                continue;
+            }
+            let mut factors = Vec::with_capacity(monomial.len() + 1);
+            if *c != 1.0 {
+                factors.push(poly::number(*c));
+            }
+            // Signals are read on their first use, in the order they appear, which is the order
+            // reading the written expression back meets them.
+            for i in monomial {
+                let known = signals.get(i).and_then(Clone::clone);
+                let expr = match known {
+                    Some(e) => e,
+                    None => {
+                        let e = if by_voltage {
+                            let plus = controls.get(2 * i).map(String::as_str).unwrap_or("");
+                            let minus = controls.get(2 * i + 1).map(String::as_str).unwrap_or("");
+                            self.voltage_between(line, &mut vars, plus, minus)?
+                        } else {
+                            let source = controls
+                                .get(i)
+                                .map_or_else(String::new, |s| s.to_uppercase());
+                            signal(&mut vars, VarRef::Current(source)).map_err(&fail)?
+                        };
+                        if let Some(slot) = signals.get_mut(i) {
+                            *slot = Some(e.clone());
+                        }
+                        e
+                    }
+                };
+                factors.push(expr);
+            }
+            terms.push(poly::balanced(factors, Op::Mul));
+        }
+        let expr = poly::balanced(terms, Op::Add);
+        let kind = if matches!(letter, 'E' | 'H') {
+            BKind::Voltage
+        } else {
+            BKind::Current
+        };
+        // The line it is written back as must be one the expression reader takes.
+        let text = expr.to_text(&|_| "V(a_node_name)".to_string());
+        if text.len() > behav::MAX_LEN {
+            return Err(fail("the polynomial is too long".to_string()));
+        }
+        self.add(
+            line,
+            Element::Behavioral {
+                name: name.to_string(),
+                p,
+                n: q,
+                behavior: Behavior { kind, expr, vars },
+            },
+        )
+    }
+
+    /// `V(plus) - V(minus)` as the expression reader builds it: a grounded node is zero.
+    fn voltage_between(
+        &mut self,
+        line: usize,
+        vars: &mut Vec<VarRef>,
+        plus: &str,
+        minus: &str,
+    ) -> Result<Expr, ParseError> {
+        let mut read = |me: &mut Reader, node: &str| -> Result<Expr, ParseError> {
+            let id = me.node(line, node)?;
+            if id.is_ground() {
+                return Ok(Expr::Num(0.0));
+            }
+            signal(vars, VarRef::Node(id)).map_err(|message| ParseError { line, message })
+        };
+        let a = read(self, plus)?;
+        let minus_is_ground = self.node(line, minus)?.is_ground();
+        if minus_is_ground {
+            return Ok(a);
+        }
+        let b = read(self, minus)?;
+        Ok(Expr::Bin(Op::Sub, Box::new(a), Box::new(b)))
     }
 
     fn element(&mut self, line: usize, toks: &[String]) -> Result<(), ParseError> {
@@ -813,7 +1060,18 @@ impl Reader {
             'R' => {
                 need(4, "Rname n1 n2 value")?;
                 let (a, b) = (self.node(line, &toks[1])?, self.node(line, &toks[2])?);
-                let value = self.value(line, &name, "resistance", &toks[3])?;
+                // `Rname n1 n2 MODEL value` takes its scale from a resistor model.
+                let model = (toks.len() > 4)
+                    .then(|| self.res_models.get(&toks[3].to_uppercase()).copied())
+                    .flatten();
+                let at = if model.is_some() { 4 } else { 3 };
+                let mut value = self.value(line, &name, "resistance", &toks[at])?;
+                if let Some(m) = model {
+                    value *= m.r;
+                    if m.varies || m.own_temperature {
+                        self.res_temperature.push((line, name.clone(), m));
+                    }
+                }
                 kv_unknown(self, &[]);
                 self.add(line, Element::Resistor { name, a, b, value })
             }
@@ -868,11 +1126,11 @@ impl Reader {
                 kv_unknown(self, &["AREA"]);
                 self.add(line, Element::Diode { name, anode: an, cathode: ca, model, area })
             }
+            'E' | 'F' | 'G' | 'H' if toks.get(3).is_some_and(|t| t.eq_ignore_ascii_case("POLY")) => {
+                self.polynomial(line, letter, &name, toks)
+            }
             'E' | 'G' => {
                 need(6, "name n+ n- nc+ nc- value")?;
-                if toks[5].to_uppercase().starts_with("VALUE") || toks[5].to_uppercase().starts_with("POLY") {
-                    return err(line, format!("{name}: behavioural/polynomial sources are not supported; give a constant gain"));
-                }
                 let n = [self.node(line, &toks[1])?, self.node(line, &toks[2])?, self.node(line, &toks[3])?, self.node(line, &toks[4])?];
                 let v = self.value(line, &name, "gain", &toks[5])?;
                 if letter == 'E' {
@@ -979,10 +1237,14 @@ impl Reader {
             );
         }
         let name = toks[1].to_uppercase();
+        // Read before the first pass; resistors carry what they take from it.
+        if toks[2].eq_ignore_ascii_case("RES") {
+            return Ok(());
+        }
         let kind = ModelKind::from_keyword(&toks[2]).ok_or_else(|| ParseError {
             line,
             message: format!(
-                ".model {name}: unsupported type `{}` (supported: D NPN PNP NMOS PMOS SW OPAMP)",
+                ".model {name}: unsupported type `{}` (supported: D NPN PNP NMOS PMOS SW VSWITCH OPAMP)",
                 toks[2]
             ),
         })?;
@@ -2080,6 +2342,8 @@ fn read(
         funcs: BTreeMap::new(),
         models: HashMap::new(),
         element_lines: HashMap::new(),
+        res_models: HashMap::new(),
+        res_temperature: Vec::new(),
         current: None,
         scope_saved: None,
         ended: false,
@@ -2088,8 +2352,31 @@ fn read(
         param_step: None,
         control: None,
     };
-    // Pre-scan: model kinds (for the optional substrate field of Q cards).
+    // Pre-scan: model kinds (for the optional substrate field of Q cards) and resistor models.
     for l in &lines {
+        let card = tokens(&l.text);
+        if card.len() >= 3
+            && card[0].eq_ignore_ascii_case(".model")
+            && card[2].eq_ignore_ascii_case("RES")
+        {
+            let name = card[1].to_uppercase();
+            let (m, unused) = res::read(&card[3..]).map_err(|e| ParseError {
+                line: l.line,
+                message: format!(".model {name}: {e}"),
+            })?;
+            for k in unused {
+                r.warn(
+                    l.line,
+                    format!(".model {name}: parameter {k} is not used by the simulator"),
+                );
+            }
+            if r.res_models.insert(name.clone(), m).is_some_and(|o| o != m) {
+                return err(
+                    l.line,
+                    format!(".model {name} is defined twice, differently"),
+                );
+            }
+        }
         let t: Vec<&str> = l.text.split_whitespace().collect();
         if t.len() >= 3 && t[0].eq_ignore_ascii_case(".model") {
             let ty: String = t[2]
@@ -2177,6 +2464,7 @@ fn read(
             format!(".subckt {} is never closed with .ends", s.name),
         );
     }
+    r.resistor_temperatures()?;
     if let Err(e) = r.nl.validate() {
         let line = element_of(&e)
             .and_then(|n| r.element_lines.get(&n.to_uppercase()))
