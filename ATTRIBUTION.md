@@ -18,5 +18,7 @@ Every asset in this repository, with its author, source and licence. Code is `MI
 
 No other asset files are committed. Interface icons, colours and the window controls are drawn by
 `nodalia-theme`, from [nodalia-design](https://github.com/getnodalia/nodalia-design) (MIT).
-Interface text uses egui's default fonts (Ubuntu Light, Hack, Noto Emoji and emoji-icon-font,
-under their own open licences, inside the `epaint` crate).
+Interface text uses Nodalia Arco Técnica, and values Nodalia Arco Mono, both by Nodalia contributors
+([OFL-1.1](https://openfontlicense.org), inside `nodalia-theme`), with egui's default fonts behind
+them (Ubuntu Light, Hack, Noto Emoji and emoji-icon-font, under their own open licences, inside the
+`epaint` crate).
