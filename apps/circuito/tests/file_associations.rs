@@ -6,8 +6,8 @@
 use std::path::Path;
 
 use circuito_app::document::{
-    BOARD_EXTENSIONS, KICAD_BOARD_EXTENSIONS, KICAD_EXTENSIONS, SCHEMATIC_EXTENSIONS,
-    SCRIPT_EXTENSIONS, SPICE_EXTENSIONS,
+    Circuit, Drawing, Module, BOARD_EXTENSIONS, KICAD_BOARD_EXTENSIONS, KICAD_EXTENSIONS,
+    SCHEMATIC_EXTENSIONS, SCRIPT_EXTENSIONS, SPICE_EXTENSIONS,
 };
 
 fn packaging(path: &str) -> String {
@@ -64,4 +64,26 @@ fn the_desktop_entry_lists_every_declared_mime_type() {
         let name = part.split('"').next().unwrap_or_default();
         assert!(line.split(';').any(|m| m == name), "{name}");
     }
+}
+
+/// `.cir` is both Circuito's schematic and a SPICE deck: the content decides which.
+#[test]
+fn a_cir_file_is_told_apart_by_its_content() {
+    let dir = std::env::temp_dir().join(format!("circuito-cir-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let schematic = dir.join("drawn.cir");
+    std::fs::write(
+        &schematic,
+        include_str!("../../../examples/divider.circuito"),
+    )
+    .unwrap();
+    let deck = dir.join("deck.cir");
+    std::fs::write(&deck, "divider\nV1 in 0 1\nR1 in 0 1k\n.op\n.end\n").unwrap();
+    assert_eq!(Module::of_path(&schematic), Module::Schematic);
+    assert_eq!(Module::of_path(&deck), Module::Spice);
+    assert!(Circuit::open(&schematic).unwrap().schematic.is_some());
+    assert!(Circuit::open(&deck).unwrap().schematic.is_none());
+    assert!(Drawing::read(&schematic).is_ok());
+    assert!(Drawing::read(&deck).is_err());
+    let _ = std::fs::remove_dir_all(&dir);
 }

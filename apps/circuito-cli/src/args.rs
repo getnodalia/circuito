@@ -265,9 +265,8 @@ fn parse_erc(args: &[String]) -> Result<Command, UsageError> {
             _ => set_once(&mut file, "the input file", a.to_string())?,
         }
     }
-    let file = file.ok_or_else(|| {
-        UsageError("`erc` needs a .circuito or .circ file (or `-` for stdin)".into())
-    })?;
+    let file = file
+        .ok_or_else(|| UsageError("`erc` needs a .cir or .circ file (or `-` for stdin)".into()))?;
     Ok(Command::Erc {
         file,
         json,
@@ -297,7 +296,7 @@ fn parse_netlist(args: &[String]) -> Result<Command, UsageError> {
         }
     }
     let file = file.ok_or_else(|| {
-        UsageError("`netlist` needs a .circuito or .circ file (or `-` for stdin)".into())
+        UsageError("`netlist` needs a .cir or .circ file (or `-` for stdin)".into())
     })?;
     Ok(Command::Netlist {
         file,
@@ -538,7 +537,7 @@ fn parse_import_kicad(args: &[String]) -> Result<Command, UsageError> {
         UsageError("`import-kicad` needs a .kicad_pcb or .kicad_sch file (or `-` for stdin)".into())
     })?;
     let output = output.ok_or_else(|| {
-        UsageError("`import-kicad` needs --out <file> for the converted board (.circuito-pcb) or schematic (.circuito)".into())
+        UsageError("`import-kicad` needs --out <file> for the converted board (.circuito-pcb) or schematic (.cir)".into())
     })?;
     Ok(Command::ImportKicad { file, output })
 }

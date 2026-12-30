@@ -70,7 +70,7 @@ cards as in a SPICE deck, without the dot.
 
 ## From the command line
 
-`circuito sim`, `erc` and `netlist` accept a `.circ` file wherever they accept a `.circuito`
+`circuito sim`, `erc` and `netlist` accept a `.circ` file wherever they accept a `.cir`
 schematic; a mistake in the text is reported with its line.
 
 ```console

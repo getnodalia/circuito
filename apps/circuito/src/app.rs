@@ -527,7 +527,7 @@ impl App {
                         .add_filter(text, &document::KICAD_BOARD_EXTENSIONS)
                 } else {
                     dialog
-                        .set_file_name(format!("{name}.circuito"))
+                        .set_file_name(format!("{name}.{}", document::SCHEMATIC_EXTENSION))
                         .add_filter(drawn, &document::SCHEMATIC_EXTENSIONS)
                         .add_filter(text, &document::SCRIPT_EXTENSIONS)
                 };

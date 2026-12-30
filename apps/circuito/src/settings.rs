@@ -339,6 +339,8 @@ impl Settings {
 
     /// Put `path` first in the recent files.
     pub fn remember(&mut self, path: &Path) {
+        // What kind of file it is may have changed since the start page last looked.
+        crate::document::forget_sniffed(path);
         self.recent.retain(|p| p != path);
         self.recent.insert(0, path.to_path_buf());
         self.sanitize();

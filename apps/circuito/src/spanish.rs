@@ -485,7 +485,7 @@ pub const SPANISH: &[(&str, &str)] = &[
     ("Semiconductors", "Semiconductores"),
     ("Sensitivity", "Sensibilidad"),
     ("Series RLC resonator", "Resonador RLC serie"),
-    ("Several sheets cannot be written as code; save as .circuito.", "Varias hojas no se pueden escribir como código; guarda como .circuito."),
+    ("Several sheets cannot be written as code; save as .cir.", "Varias hojas no se pueden escribir como código; guarda como .cir."),
     ("Severity", "Gravedad"),
     ("Sheet", "Hoja"),
     ("Sheets", "Hojas"),

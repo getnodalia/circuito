@@ -8,7 +8,12 @@
     <comment xml:lang="es">Esquema de Circuito</comment>
     <sub-class-of type="application/json"/>
     <icon name="dev.danielmiguelt.Circuito"/>
+    <!-- .cir is also a SPICE deck: the schematic is the one whose JSON opens with format_version. -->
+    <glob pattern="*.cir"/>
     <glob pattern="*.circuito"/>
+    <magic priority="60">
+      <match type="string" offset="0:64" value="&quot;format_version&quot;"/>
+    </magic>
   </mime-type>
   <mime-type type="application/x-circuito-script">
     <comment>Circuito circuit script</comment>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Reading input files: SPICE netlists and `.circuito` schematics.
+//! Reading input files: SPICE netlists and `.cir` schematics (told apart by content).
 
 use circuito_core::netlist::Netlist;
 use circuito_core::schematic::Schematic;
@@ -36,12 +36,13 @@ fn is_script(path: &str) -> bool {
     path.to_ascii_lowercase().ends_with(".circ")
 }
 
-/// Is this text a schematic (`.circuito` JSON or `.circ` code) rather than a SPICE deck?
+/// Is this text a schematic (JSON, saved as `.cir` or the older `.circuito`, or `.circ` code)
+/// rather than a SPICE deck?
 fn is_schematic(path: &str, text: &str) -> bool {
     is_script(path) || path.ends_with(".circuito") || text.trim_start().starts_with('{')
 }
 
-/// Read a schematic written as JSON (`.circuito`) or as code (`.circ`).
+/// Read a schematic written as JSON (`.cir`) or as code (`.circ`).
 ///
 /// # Errors
 /// A message naming the file and, for code, the line.
@@ -84,7 +85,7 @@ pub fn load_netlist(
     } else {
         if let Some(v) = variant {
             return Err(format!(
-                "{path} is a SPICE netlist; --variant `{v}` applies to .circuito and .circ schematics"
+                "{path} is a SPICE netlist; --variant `{v}` applies to .cir and .circ schematics"
             ));
         }
         let parsed = circuito_spice::parse_with(&text, &mut include_loader(path, include_root))
