@@ -16,7 +16,8 @@ use circuito_core::source::Source;
 
 use crate::compile::{Circuit, Dev, NONE};
 use crate::devices::{
-    bjt_eval, bjt_q_bc, bjt_q_be, diode_iv, diode_q, fet_limit, mos_eval, opamp_transfer, pnj_limit,
+    bjt_eval, bjt_q_bc, bjt_q_be, diode_iv, diode_q, exp_lim, fet_limit, mos_eval, opamp_transfer,
+    pnj_limit,
 };
 use crate::error::SimError;
 use crate::options::{Control, Options};
@@ -553,6 +554,9 @@ impl Circuit {
                     b,
                     rd_g,
                     rs_g,
+                    isat,
+                    vt,
+                    vcrit,
                     p,
                     pol,
                     caps,
@@ -578,9 +582,37 @@ impl Circuit {
                         (vds, false)
                     };
                     limited |= c1 | c2;
+                    // The junction that is forward biased if either is: bulk-source when the
+                    // channel runs forwards, bulk-drain when it runs backwards.
+                    let forwards = vds_l >= 0.0;
+                    let (vbj, c3) = {
+                        let vbj = if forwards { vbs } else { vbs - vds_l };
+                        if ctx.limit && *isat > 0.0 {
+                            pnj_limit(vbj, old[2], *vt, *vcrit)
+                        } else {
+                            (vbj, false)
+                        }
+                    };
+                    limited |= c3;
+                    let (vbs, vbd) = if forwards {
+                        (vbj, vbj - vds_l)
+                    } else {
+                        (vbj + vds_l, vbj)
+                    };
                     if let Some(l) = lim.get_mut(di) {
                         l[0] = vgs_l;
                         l[1] = vds_l;
+                        l[2] = vbj;
+                    }
+                    if *isat > 0.0 {
+                        for (to, v0) in [(*sx, vbs), (*dx, vbd)] {
+                            let (e, de) = exp_lim(v0 / vt);
+                            let i = isat * (e - 1.0) + ctx.gmin * v0;
+                            let g = isat * de / vt + ctx.gmin;
+                            let ieq = pol * (i - g * v0);
+                            asm.row(*b, &[(*b, g), (to, -g)], ieq);
+                            asm.row(to, &[(*b, -g), (to, g)], -ieq);
+                        }
                     }
                     let (id, gm, gds, gmbs) = mos_eval(p, vgs_l, vds_l, vbs);
                     let id_eq = pol * (id - gm * vgs_l - gds * vds_l - gmbs * vbs);
