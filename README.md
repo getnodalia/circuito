@@ -27,7 +27,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/circuito-editor-dark.png" width="100%" alt="Circuito in the dark theme with a common-emitter amplifier open: the navigator with its parts and analyses on the left, the schematic beside its circuit code, the properties of the selected transistor on the right and the operating point at the bottom">
+  <img src="docs/images/circuito-editor-dark.png" width="100%" alt="Circuito in the dark theme with an RLC filter open: the components on the left, the schematic with its two probes in the middle and, on the right, the oscilloscope and the frequency response">
 </p>
 
 ---
@@ -52,7 +52,7 @@ drawing and the code changes, edit the code and the drawing changes.
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/circuito-editor-light-es.png" alt="The same amplifier in the light theme, with the interface in Spanish" width="100%"><p align="center"><sub><b>Light theme, in Spanish.</b> 30 interface languages, light and dark.</sub></p></td>
+<td width="50%" valign="top"><img src="docs/images/circuito-editor-light-es.png" alt="The same filter in the light theme, with the interface in Spanish" width="100%"><p align="center"><sub><b>Light theme, in Spanish.</b> 30 interface languages, light and dark.</sub></p></td>
 <td width="50%" valign="top"><img src="docs/images/circuito-context-menu-es.png" alt="The schematic's context menu with cut, copy, paste, duplicate, delete, rotate, mirror, select all and fit to window" width="100%"><p align="center"><sub><b>The editor.</b> Select, move, rotate, mirror, copy and paste, with unlimited undo and redo.</sub></p></td>
 </tr>
 <tr>
@@ -61,7 +61,7 @@ drawing and the code changes, edit the code and the drawing changes.
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/images/circuito-board-dark.png" alt="A two-layer board with one net lit up, the layers panel on the left and the net's properties on the right" width="100%"><p align="center"><sub><b>The board view.</b> Click copper to light up its net.</sub></p></td>
-<td width="50%" valign="top"><img src="docs/images/circuito-board-route-dark.png" alt="A board with a track being routed from a pad, the preview leg following the pointer and the design rules check listed below it" width="100%"><p align="center"><sub><b>The board editor.</b> Drag footprints, route tracks and vias; the rules check runs as you edit.</sub></p></td>
+<td width="50%" valign="top"><img src="docs/images/circuito-board-route-dark.png" alt="A board with a track being routed from a pad, the preview leg following the pointer and the design rules check on the right" width="100%"><p align="center"><sub><b>The board editor.</b> Drag footprints, route tracks and vias; the rules check runs as you edit.</sub></p></td>
 </tr>
 </table>
 
