@@ -277,7 +277,8 @@ impl ModelKind {
             ModelKind::D => &["IS", "RS", "N", "TT", "CJO", "VJ", "M", "FC", "BV", "IBV"],
             ModelKind::Npn | ModelKind::Pnp => &[
                 "IS", "BF", "BR", "NF", "NR", "VAF", "VAR", "RB", "RC", "RE", "CJE", "VJE", "MJE",
-                "CJC", "VJC", "MJC", "FC", "TF", "TR",
+                "CJC", "VJC", "MJC", "FC", "TF", "TR", "IKF", "IKR", "NKF", "ISE", "NE", "ISC",
+                "NC", "XTB", "XTI", "EG", "RBM", "IRB", "XTF", "VTF", "ITF", "XCJC",
             ],
             ModelKind::Nmos | ModelKind::Pmos => &[
                 "LEVEL", "VTO", "KP", "GAMMA", "PHI", "LAMBDA", "RD", "RS", "CGSO", "CGDO", "CGBO",

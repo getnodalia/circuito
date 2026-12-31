@@ -403,6 +403,8 @@ fn canonical_param(kind: ModelKind, key: String) -> String {
         (ModelKind::Npn | ModelKind::Pnp, "ME") => "MJE",
         (ModelKind::Npn | ModelKind::Pnp, "PC") => "VJC",
         (ModelKind::Npn | ModelKind::Pnp, "MC") => "MJC",
+        (ModelKind::Npn | ModelKind::Pnp, "IK") => "IKF",
+        (ModelKind::Npn | ModelKind::Pnp, "NK") => "NKF",
         (ModelKind::D, "CJ0") => "CJO",
         _ => return key,
     };

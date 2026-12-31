@@ -16,8 +16,8 @@ use circuito_core::source::Source;
 
 use crate::compile::{Circuit, Dev, NONE};
 use crate::devices::{
-    bjt_eval, bjt_q_bc, bjt_q_be, depletion, diode_iv, diode_q, exp_lim, fet_limit, mos_eval,
-    opamp_transfer, pnj_limit,
+    bjt_eval, bjt_q_bc, bjt_q_be, bjt_rbb, depletion, diode_iv, diode_q, exp_lim, fet_limit,
+    mos_eval, opamp_transfer, pnj_limit,
 };
 use crate::error::SimError;
 use crate::options::{Control, Options};
@@ -182,6 +182,33 @@ impl Asm {
             self.ga(r, c, d);
         }
         self.ba(r, -ieq);
+    }
+    /// Like [`Asm::store2`], for a charge that also depends on the voltage `v1` from `c` to `d`
+    /// with `dq/dv1 = cross`.
+    fn store_cross(
+        &mut self,
+        ctx: &Ctx,
+        k: usize,
+        (a, b): (usize, usize),
+        (q0, cap, v0): (f64, f64, f64),
+        (c, d): (usize, usize),
+        (cross, v1): (f64, f64),
+    ) {
+        if k == NONE {
+            return;
+        }
+        if let Some(slot) = self.q.get_mut(k) {
+            *slot = q0;
+        }
+        for (row, sign) in [(a, 1.0), (b, -1.0)] {
+            self.ca(row, a, sign * cap);
+            self.ca(row, b, -sign * cap);
+            self.ca(row, c, sign * cross);
+            self.ca(row, d, -sign * cross);
+        }
+        let adj = ctx.alpha * (q0 - cap * v0 - cross * v1) + ctx.beta_of(k);
+        self.ba(a, -adj);
+        self.ba(b, adj);
     }
     /// A two-terminal storage element between `a` and `b` holding charge `q0` at voltage `v0`
     /// with incremental capacitance `cap`.
@@ -468,20 +495,17 @@ impl Circuit {
                     b,
                     e,
                     rc_g,
-                    rb_g,
                     re_g,
                     p,
                     pol,
                     kbe,
                     kbc,
+                    kbx,
                     vcrit_f,
                     vcrit_r,
                 } => {
                     if *rc_g > 0.0 {
                         asm.cond(*c, *cx, *rc_g);
-                    }
-                    if *rb_g > 0.0 {
-                        asm.cond(*b, *bx, *rb_g);
                     }
                     if *re_g > 0.0 {
                         asm.cond(*e, *ex, *re_g);
@@ -505,6 +529,11 @@ impl Circuit {
                         l[1] = vbc_l;
                     }
                     let ev = bjt_eval(p, vbe_l, vbc_l);
+                    // Evaluated at the point being linearised, as SPICE does: its derivative is
+                    // left out of the matrix.
+                    if p.rb > 0.0 {
+                        asm.cond(*b, *bx, 1.0 / bjt_rbb(p, &ev));
+                    }
                     let ic_eq = pol * (ev.ic - ev.gc_be * vbe_l - ev.gc_bc * vbc_l);
                     let ib_eq = pol * (ev.ib - ev.gb_be * vbe_l - ev.gb_bc * vbc_l);
                     asm.row(
@@ -537,12 +566,25 @@ impl Circuit {
                     asm.cond(*bx, *ex, ctx.gmin);
                     asm.cond(*bx, *cx, ctx.gmin);
                     if *kbe != NONE {
-                        let (q, cap) = bjt_q_be(p, vbe_l);
-                        asm.store2(ctx, *kbe, (*bx, *ex), (pol * q, cap, pol * vbe_l));
+                        let (q, cap, cross) = bjt_q_be(p, vbe_l, vbc_l, &ev);
+                        asm.store_cross(
+                            ctx,
+                            *kbe,
+                            (*bx, *ex),
+                            (pol * q, cap, pol * vbe_l),
+                            (*bx, *cx),
+                            (cross, pol * vbc_l),
+                        );
                     }
                     if *kbc != NONE {
-                        let (q, cap) = bjt_q_bc(p, vbc_l);
+                        let (q, cap) = bjt_q_bc(p, vbc_l, &ev);
                         asm.store2(ctx, *kbc, (*bx, *cx), (pol * q, cap, pol * vbc_l));
+                    }
+                    if *kbx != NONE {
+                        let vbx = v(x, *b) - v(x, *cx);
+                        let share = p.cjc * (1.0 - p.xcjc);
+                        let (q, cap) = depletion(pol * vbx, share, p.vjc, p.mjc, p.fc);
+                        asm.store2(ctx, *kbx, (*b, *cx), (pol * q, cap, vbx));
                     }
                 }
                 Dev::M {

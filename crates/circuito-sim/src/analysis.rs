@@ -7,7 +7,7 @@ use circuito_core::netlist::{Analysis, Netlist, Sweep};
 use circuito_core::value::format_value;
 
 use crate::compile::{Circuit, Dev, Sig, NONE};
-use crate::devices::diode_iv;
+use crate::devices::{bjt_eval, bjt_rbb, diode_iv};
 use crate::engine::{v, Ctx, Mode, Solver, State, Stats};
 use crate::error::SimError;
 use crate::options::{Control, Integration, Options};
@@ -414,12 +414,18 @@ fn noise_sources(ckt: &Circuit, x: &[f64], temp_c: f64) -> (Vec<NoiseSource>, Ve
                 e,
                 ex,
                 rc_g,
-                rb_g,
                 re_g,
+                p,
+                pol,
                 ..
             } => {
                 thermal(&mut out, *c, *cx, *rc_g, name);
-                thermal(&mut out, *b, *bx, *rb_g, name);
+                if p.rb > 0.0 {
+                    // The base resistance at this operating point.
+                    let at = |i: &usize| x.get(*i).copied().unwrap_or(0.0);
+                    let ev = bjt_eval(p, pol * (at(bx) - at(ex)), pol * (at(bx) - at(cx)));
+                    thermal(&mut out, *b, *bx, 1.0 / bjt_rbb(p, &ev), name);
+                }
                 thermal(&mut out, *e, *ex, *re_g, name);
                 left_out.push(name.to_string());
             }

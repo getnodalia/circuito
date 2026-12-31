@@ -122,12 +122,13 @@ pub(crate) enum Dev {
         b: usize,
         e: usize,
         rc_g: f64,
-        rb_g: f64,
         re_g: f64,
         p: BjtP,
         pol: f64,
         kbe: usize,
         kbc: usize,
+        /// The part of the collector capacitance on the external base.
+        kbx: usize,
         vcrit_f: f64,
         vcrit_r: f64,
     },
@@ -736,10 +737,32 @@ impl Circuit {
                     let vaf = nonneg("VAF", 0.0)?;
                     let var = nonneg("VAR", 0.0)?;
                     let fc = param(m, "FC", 0.5, |v| (0.0..1.0).contains(&v), "in [0, 1)")?;
+                    // How the saturation currents and the betas move with temperature.
+                    let ratio = (opts.temp + 273.15) / TNOM_K;
+                    let xtb = param(m, "XTB", 0.0, f64::is_finite, "finite")?;
+                    let xti = param(m, "XTI", 3.0, f64::is_finite, "finite")?;
+                    let gap = pos("EG", 1.11)?;
+                    let factlog = (ratio - 1.0) * gap / vt + xti * ratio.ln();
+                    let beta_factor = ratio.powf(xtb);
+                    let leak = |key: &str, n: f64| -> Result<f64, SimError> {
+                        Ok(nonneg(key, 0.0)? * (factlog / n).exp() / beta_factor * area)
+                    };
+                    let ne = pos("NE", 1.5)?;
+                    let nc = pos("NC", 2.0)?;
+                    let knee = |key: &str| -> Result<f64, SimError> {
+                        let i = nonneg(key, 0.0)? * area;
+                        Ok(if i > 0.0 { 1.0 / i } else { 0.0 })
+                    };
+                    let rb = nonneg("RB", 0.0)? / area;
+                    let rbm = match m.params.get("RBM") {
+                        Some(_) if rb > 0.0 => nonneg("RBM", 0.0)? / area,
+                        _ => rb,
+                    };
+                    let vtf = nonneg("VTF", 0.0)?;
                     let p = BjtP {
-                        is: is_at_temp(is, 1.0, 3.0, opts.temp) * area,
-                        bf: pos("BF", 100.0)?,
-                        br: pos("BR", 1.0)?,
+                        is: is * factlog.exp() * area,
+                        bf: pos("BF", 100.0)? * beta_factor,
+                        br: pos("BR", 1.0)? * beta_factor,
                         nf,
                         nr,
                         inv_vaf: if vaf > 0.0 { 1.0 / vaf } else { 0.0 },
@@ -754,9 +777,28 @@ impl Circuit {
                         fc,
                         tf: nonneg("TF", 0.0)?,
                         tr: nonneg("TR", 0.0)?,
+                        inv_ikf: knee("IKF")?,
+                        inv_ikr: knee("IKR")?,
+                        nkf: param(m, "NKF", 0.5, |v| v > 0.0 && v <= 1.0, "in (0, 1]")?,
+                        ise: leak("ISE", ne)?,
+                        ne,
+                        isc: leak("ISC", nc)?,
+                        nc,
+                        rb,
+                        rbm,
+                        irb: nonneg("IRB", 0.0)? * area,
+                        xtf: nonneg("XTF", 0.0)?,
+                        itf: nonneg("ITF", 0.0)? * area,
+                        inv_vtf: if vtf > 0.0 { 1.0 / (1.44 * vtf) } else { 0.0 },
+                        xcjc: param(m, "XCJC", 1.0, |v| (0.0..=1.0).contains(&v), "in [0, 1]")?,
                     };
+                    if ![p.is, p.bf, p.br, p.ise, p.isc]
+                        .iter()
+                        .all(|v| v.is_finite())
+                    {
+                        return Err(bad(m, format!("its currents overflow at {} C", opts.temp)));
+                    }
                     let rc = nonneg("RC", 0.0)? / area;
-                    let rb = nonneg("RB", 0.0)? / area;
                     let re = nonneg("RE", 0.0)? / area;
                     let (c0, b0, e0) = (nix(*c), nix(*bb), nix(*ee));
                     let cx = if rc > 0.0 {
@@ -779,7 +821,12 @@ impl Circuit {
                     } else {
                         NONE
                     };
-                    let kbc = if p.cjc > 0.0 || p.tr > 0.0 {
+                    let kbc = if p.cjc * p.xcjc > 0.0 || p.tr > 0.0 {
+                        b.store()
+                    } else {
+                        NONE
+                    };
+                    let kbx = if p.cjc * (1.0 - p.xcjc) > 0.0 {
                         b.store()
                     } else {
                         NONE
@@ -792,7 +839,6 @@ impl Circuit {
                         b: b0,
                         e: e0,
                         rc_g: if rc > 0.0 { 1.0 / rc } else { 0.0 },
-                        rb_g: if rb > 0.0 { 1.0 / rb } else { 0.0 },
                         re_g: if re > 0.0 { 1.0 / re } else { 0.0 },
                         vcrit_f: vcrit(nf * vt, p.is),
                         vcrit_r: vcrit(nr * vt, p.is),
@@ -800,6 +846,7 @@ impl Circuit {
                         pol,
                         kbe,
                         kbc,
+                        kbx,
                     }
                 }
                 Element::Mosfet {

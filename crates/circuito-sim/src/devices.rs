@@ -193,6 +193,35 @@ pub struct BjtP {
     pub tf: f64,
     /// Reverse transit time.
     pub tr: f64,
+    /// 1/IKF, the forward high-injection knee; 0 for none.
+    pub inv_ikf: f64,
+    /// 1/IKR, the reverse knee; 0 for none.
+    pub inv_ikr: f64,
+    /// High-injection roll-off exponent.
+    pub nkf: f64,
+    /// Base-emitter leakage saturation current.
+    pub ise: f64,
+    /// Base-emitter leakage emission coefficient.
+    pub ne: f64,
+    /// Base-collector leakage saturation current.
+    pub isc: f64,
+    /// Base-collector leakage emission coefficient.
+    pub nc: f64,
+    /// Base resistance at low current (ohm).
+    pub rb: f64,
+    /// Base resistance at high current (ohm).
+    pub rbm: f64,
+    /// Base current where the resistance is halfway from `rb` to `rbm`; 0 to follow the base
+    /// charge instead.
+    pub irb: f64,
+    /// How much the transit time grows with bias.
+    pub xtf: f64,
+    /// Collector current of that growth; 0 for none.
+    pub itf: f64,
+    /// 1/(1.44 VTF), how `vbc` changes the growth; 0 for no dependence.
+    pub inv_vtf: f64,
+    /// Fraction of `cjc` that sits on the internal base.
+    pub xcjc: f64,
 }
 
 /// Terminal currents and their partial derivatives for an NPN at junction voltages
@@ -215,19 +244,33 @@ pub struct BjtEval {
     pub i_f: f64,
     /// Reverse diode current `Ir`.
     pub i_r: f64,
+    /// d `If` / d vbe.
+    pub g_f: f64,
+    /// d `Ir` / d vbc.
+    pub g_r: f64,
+    /// Base charge, normalised to its value without bias.
+    pub qb: f64,
+    /// d qb / d vbe.
+    pub dqb_be: f64,
+    /// d qb / d vbc.
+    pub dqb_bc: f64,
 }
 
-/// Ebers-Moll transport model with Early effect (the Gummel-Poon core without high-injection
-/// and leakage terms): `ic = (If - Ir) * K - Ir/BR`, `ib = If/BF + Ir/BR` with
-/// `K = 1 - vbc/VAF - vbe/VAR` (the inverse base-charge factor).
+/// The Gummel-Poon transistor: `ic = (If - Ir)/qb - Ir/BR - Ilc` and
+/// `ib = If/BF + Ile + Ir/BR + Ilc`, where `Ile`, `Ilc` are the leakage diodes and the base charge
+/// `qb = q1 (1 + (1 + 4 q2)^NKF) / 2` carries the Early effect (`q1`) and high injection (`q2`).
 #[must_use]
 pub fn bjt_eval(p: &BjtP, vbe: f64, vbc: f64) -> BjtEval {
-    let (ef, def) = exp_lim(vbe / (p.nf * p.vt));
-    let (er, der) = exp_lim(vbc / (p.nr * p.vt));
-    let i_f = p.is * (ef - 1.0);
-    let i_r = p.is * (er - 1.0);
-    let gf = p.is * def / (p.nf * p.vt);
-    let gr = p.is * der / (p.nr * p.vt);
+    // A diode: current and conductance for a saturation current and an emission coefficient.
+    let diode = |v: f64, is: f64, n: f64| {
+        let (e, de) = exp_lim(v / (n * p.vt));
+        (is * (e - 1.0), is * de / (n * p.vt))
+    };
+    let (i_f, g_f) = diode(vbe, p.is, p.nf);
+    let (i_r, g_r) = diode(vbc, p.is, p.nr);
+    let (i_le, g_le) = diode(vbe, p.ise, p.ne);
+    let (i_lc, g_lc) = diode(vbc, p.isc, p.nc);
+    // `k` is 1/q1.
     let mut k = 1.0 - vbc * p.inv_vaf - vbe * p.inv_var;
     let (mut dk_be, mut dk_bc) = (-p.inv_var, -p.inv_vaf);
     if k < 1e-3 {
@@ -235,42 +278,94 @@ pub fn bjt_eval(p: &BjtP, vbe: f64, vbc: f64) -> BjtEval {
         dk_be = 0.0;
         dk_bc = 0.0;
     }
-    let itr = i_f - i_r;
+    let q1 = 1.0 / k;
+    let (dq1_be, dq1_bc) = (-dk_be * q1 * q1, -dk_bc * q1 * q1);
+    let q2 = i_f * p.inv_ikf + i_r * p.inv_ikr;
+    // The knee factor `(1 + 4 q2)^NKF` and its slope; 1 and 0 without a knee.
+    let (knee, dknee) = if p.inv_ikf > 0.0 || p.inv_ikr > 0.0 {
+        let arg = (1.0 + 4.0 * q2).max(1e-6);
+        let knee = arg.powf(p.nkf);
+        (knee, 4.0 * p.nkf * knee / arg)
+    } else {
+        (1.0, 0.0)
+    };
+    let qb = 0.5 * q1 * (1.0 + knee);
+    let dqb_be = 0.5 * (dq1_be * (1.0 + knee) + q1 * dknee * g_f * p.inv_ikf);
+    let dqb_bc = 0.5 * (dq1_bc * (1.0 + knee) + q1 * dknee * g_r * p.inv_ikr);
+    let ict = (i_f - i_r) / qb;
     BjtEval {
-        ic: itr * k - i_r / p.br,
-        ib: i_f / p.bf + i_r / p.br,
-        gc_be: gf * k + itr * dk_be,
-        gc_bc: -gr * k + itr * dk_bc - gr / p.br,
-        gb_be: gf / p.bf,
-        gb_bc: gr / p.br,
+        ic: ict - i_r / p.br - i_lc,
+        ib: i_f / p.bf + i_le + i_r / p.br + i_lc,
+        gc_be: (g_f - ict * dqb_be) / qb,
+        gc_bc: (-g_r - ict * dqb_bc) / qb - g_r / p.br - g_lc,
+        gb_be: g_f / p.bf + g_le,
+        gb_bc: g_r / p.br + g_lc,
         i_f,
         i_r,
+        g_f,
+        g_r,
+        qb,
+        dqb_be,
+        dqb_bc,
     }
 }
 
-/// Base-emitter junction charge and capacitance.
+/// The base resistance at an operating point: it falls from `RB` to `RBM` as the base charge
+/// grows or, when `IRB` is given, as the base current crowds to the edge of the emitter.
 #[must_use]
-pub fn bjt_q_be(p: &BjtP, vbe: f64) -> (f64, f64) {
+pub fn bjt_rbb(p: &BjtP, e: &BjtEval) -> f64 {
+    let range = p.rb - p.rbm;
+    let r = if p.irb > 0.0 {
+        let ratio = (e.ib / p.irb).max(1e-9);
+        let pi2 = std::f64::consts::PI * std::f64::consts::PI;
+        let x = (-1.0 + (1.0 + 144.0 / pi2 * ratio).sqrt()) / (24.0 / pi2 * ratio.sqrt());
+        let t = x.tan();
+        p.rbm + 3.0 * range * (t - x) / (x * t * t)
+    } else {
+        p.rbm + range / e.qb
+    };
+    r.max(1e-6)
+}
+
+/// Base-emitter charge: the depletion charge and the forward diffusion charge `TF If / qb`, the
+/// transit time growing with current and `vbc` when `XTF` is given. Returns the charge and its
+/// derivatives with respect to `vbe` and `vbc`.
+#[must_use]
+pub fn bjt_q_be(p: &BjtP, vbe: f64, vbc: f64, e: &BjtEval) -> (f64, f64, f64) {
     let (q, c) = depletion(vbe, p.cje, p.vje, p.mje, p.fc);
-    let (e, de) = exp_lim(vbe / (p.nf * p.vt));
-    let i_f = p.is * (e - 1.0);
-    let g_f = p.is * de / (p.nf * p.vt);
+    if p.tf == 0.0 || e.i_f <= 0.0 {
+        return (q, c, 0.0);
+    }
+    let (extra, part) = if p.xtf > 0.0 {
+        let part = if p.itf > 0.0 {
+            e.i_f / (e.i_f + p.itf)
+        } else {
+            1.0
+        };
+        let (bias, _) = exp_lim(vbc * p.inv_vtf);
+        (p.xtf * part * part * bias, part)
+    } else {
+        (0.0, 1.0)
+    };
+    let w = e.i_f * (1.0 + extra);
+    let dw_be = e.g_f * (1.0 + extra * (3.0 - 2.0 * part));
+    let dw_bc = e.i_f * extra * p.inv_vtf;
+    let qd = w / e.qb;
     (
-        q + p.tf * i_f.max(0.0),
-        c + p.tf * if i_f > 0.0 { g_f } else { 0.0 },
+        q + p.tf * qd,
+        c + p.tf * (dw_be - qd * e.dqb_be) / e.qb,
+        p.tf * (dw_bc - qd * e.dqb_bc) / e.qb,
     )
 }
 
-/// Base-collector junction charge and capacitance.
+/// Base-collector charge at the internal base: its share of the depletion charge and the reverse
+/// diffusion charge `TR Ir`.
 #[must_use]
-pub fn bjt_q_bc(p: &BjtP, vbc: f64) -> (f64, f64) {
-    let (q, c) = depletion(vbc, p.cjc, p.vjc, p.mjc, p.fc);
-    let (e, de) = exp_lim(vbc / (p.nr * p.vt));
-    let i_r = p.is * (e - 1.0);
-    let g_r = p.is * de / (p.nr * p.vt);
+pub fn bjt_q_bc(p: &BjtP, vbc: f64, e: &BjtEval) -> (f64, f64) {
+    let (q, c) = depletion(vbc, p.cjc * p.xcjc, p.vjc, p.mjc, p.fc);
     (
-        q + p.tr * i_r.max(0.0),
-        c + p.tr * if i_r > 0.0 { g_r } else { 0.0 },
+        q + p.tr * e.i_r.max(0.0),
+        c + p.tr * if e.i_r > 0.0 { e.g_r } else { 0.0 },
     )
 }
 
@@ -555,19 +650,52 @@ mod tests {
             fc: 0.5,
             tf: 0.0,
             tr: 0.0,
+            inv_ikf: 0.0,
+            inv_ikr: 0.0,
+            nkf: 0.5,
+            ise: 0.0,
+            ne: 1.5,
+            isc: 0.0,
+            nc: 2.0,
+            rb: 0.0,
+            rbm: 0.0,
+            irb: 0.0,
+            xtf: 0.0,
+            itf: 0.0,
+            inv_vtf: 0.0,
+            xcjc: 1.0,
+        }
+    }
+
+    /// Every Gummel-Poon term switched on.
+    fn gp() -> BjtP {
+        BjtP {
+            inv_var: 1.0 / 20.0,
+            inv_ikf: 1.0 / 2e-3,
+            inv_ikr: 1.0 / 5e-3,
+            nkf: 0.6,
+            ise: 3e-13,
+            isc: 1e-12,
+            tf: 1e-9,
+            xtf: 4.0,
+            itf: 1e-2,
+            inv_vtf: 1.0 / (1.44 * 3.0),
+            ..bp()
         }
     }
 
     #[test]
     fn bjt_derivatives_match_numeric() {
-        let p = bp();
-        for (vbe, vbc) in [
-            (0.65, -3.0),
-            (0.7, 0.4),
-            (0.0, -1.0),
-            (-0.3, -0.3),
-            (0.72, 0.68),
-        ] {
+        for (p, (vbe, vbc)) in [bp(), gp()].into_iter().flat_map(|p| {
+            [
+                (0.65, -3.0),
+                (0.7, 0.4),
+                (0.0, -1.0),
+                (-0.3, -0.3),
+                (0.72, 0.68),
+            ]
+            .map(|v| (p, v))
+        }) {
             let e = bjt_eval(&p, vbe, vbc);
             let nb = |f: &dyn Fn(f64, f64) -> f64, wrt: usize| {
                 let h = 1e-6;
@@ -579,6 +707,17 @@ mod tests {
             };
             let ic = |a: f64, b: f64| bjt_eval(&p, a, b).ic;
             let ib = |a: f64, b: f64| bjt_eval(&p, a, b).ib;
+            let q = |a: f64, b: f64| bjt_q_be(&p, a, b, &bjt_eval(&p, a, b)).0;
+            let (_, cap, cross) = bjt_q_be(&p, vbe, vbc, &e);
+            // Away from `vbe = 0`, where the diffusion charge starts.
+            if vbe != 0.0 {
+                for (got, want) in [(cap, nb(&q, 0)), (cross, nb(&q, 1))] {
+                    assert!(
+                        (got - want).abs() <= 1e-5 * want.abs() + 1e-18,
+                        "{vbe},{vbc}: {got} vs {want}"
+                    );
+                }
+            }
             for (got, want) in [
                 (e.gc_be, nb(&ic, 0)),
                 (e.gc_bc, nb(&ic, 1)),
