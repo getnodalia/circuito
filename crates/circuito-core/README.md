@@ -16,7 +16,7 @@ checks; no I/O, no solver.
   `flatten()` (subcircuit expansion, recursion refused) and a deterministic `Display` in SPICE
   syntax.
 - `schematic::Schematic`: sheets of parts, wires, junctions, labels, power ports and no-connects,
-  plus the models and analyses that go with it. `.circuito` is its JSON text
+  plus the models and analyses that go with it. `.cir` is its JSON text
   (`to_json`/`from_json`, `format_version` 1, other versions refused with a hint).
   `schematic::nets` resolves connectivity (wire ends, pins on wire interiors need a junction,
   crossing wires do not connect, labels by name per sheet, global power ports, ground aliases).

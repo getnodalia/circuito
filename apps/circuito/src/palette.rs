@@ -133,6 +133,26 @@ fn tiles<T>(ui: &mut Ui, entries: &[T], mut add: impl FnMut(&mut Ui, Vec2, &T)) 
     });
 }
 
+/// The caption face, a little smaller when a word of `label` is wider than `width`: a long name
+/// wraps between its words, never inside one.
+fn name_font(ui: &Ui, label: &str, width: f32) -> egui::FontId {
+    let mut font = eng::caption();
+    let widest = ui.fonts_mut(|f| {
+        label
+            .split_whitespace()
+            .map(|word| {
+                f.layout_no_wrap(word.to_owned(), font.clone(), Color32::WHITE)
+                    .size()
+                    .x
+            })
+            .fold(0.0, f32::max)
+    });
+    if widest > width {
+        font.size *= (width / widest * 0.99).max(0.8);
+    }
+    font
+}
+
 /// One entry: its symbol over its name, highlighted when it is the tool in hand.
 fn tile(
     ui: &mut Ui,
@@ -167,7 +187,7 @@ fn tile(
     // The name takes up to two lines and is centred; what does not fit is in the tooltip.
     let mut job = LayoutJob::simple(
         label.to_owned(),
-        eng::caption(),
+        name_font(ui, label, rect.width() - 4.0),
         color(if active {
             p.accent_text
         } else {
@@ -184,4 +204,33 @@ fn tile(
     response
         .on_hover_cursor(egui::CursorIcon::Grab)
         .on_hover_text(label)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// "Potenciómetro" is wider than a tile at the caption size: it was drawn "Potenciómetr" and,
+    /// under it, "o".
+    #[test]
+    fn a_long_word_is_drawn_smaller_instead_of_broken() {
+        let ctx = egui::Context::default();
+        eng::install_fonts(&ctx);
+        // The fonts are there from the second pass on.
+        for _ in 0..2 {
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                assert_eq!(name_font(ui, "LED", 71.0), eng::caption());
+                for word in ["Potenciómetro", "Transformador"] {
+                    let font = name_font(ui, word, 68.0);
+                    let width = ui.fonts_mut(|f| {
+                        f.layout_no_wrap(word.to_owned(), font, Color32::WHITE)
+                            .size()
+                            .x
+                    });
+                    assert!(width <= 68.0, "{word}: {width}");
+                }
+            });
+            out.textures_delta.clear();
+        }
+    }
 }

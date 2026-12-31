@@ -231,6 +231,9 @@ pub enum ModelKind {
     Pmos,
     /// Voltage-controlled switch with hysteresis.
     Sw,
+    /// PSpice voltage-controlled switch: the resistance moves smoothly from `ROFF` at `VOFF` to
+    /// `RON` at `VON`.
+    VSwitch,
     /// Op-amp macro-model (a Circuito extension, element letter `U`).
     OpAmp,
 }
@@ -246,6 +249,7 @@ impl ModelKind {
             ModelKind::Nmos => "NMOS",
             ModelKind::Pmos => "PMOS",
             ModelKind::Sw => "SW",
+            ModelKind::VSwitch => "VSWITCH",
             ModelKind::OpAmp => "OPAMP",
         }
     }
@@ -260,6 +264,7 @@ impl ModelKind {
             "NMOS" => ModelKind::Nmos,
             "PMOS" => ModelKind::Pmos,
             "SW" => ModelKind::Sw,
+            "VSWITCH" => ModelKind::VSwitch,
             "OPAMP" => ModelKind::OpAmp,
             _ => return None,
         })
@@ -279,6 +284,7 @@ impl ModelKind {
                 "CBD", "CBS", "W", "L", "IS",
             ],
             ModelKind::Sw => &["VT", "VH", "RON", "ROFF"],
+            ModelKind::VSwitch => &["VON", "VOFF", "RON", "ROFF"],
             ModelKind::OpAmp => &["GAIN", "VMAX", "VMIN", "ROUT", "IDEAL"],
         }
     }
@@ -1937,7 +1943,9 @@ fn validate_elements(
                     }
                 }
             }
-            Element::Switch { model, .. } => check_model(models, name, model, &[ModelKind::Sw])?,
+            Element::Switch { model, .. } => {
+                check_model(models, name, model, &[ModelKind::Sw, ModelKind::VSwitch])?
+            }
             Element::Bjt { model, area, .. } => {
                 check_model(models, name, model, &[ModelKind::Npn, ModelKind::Pnp])?;
                 if !area.is_finite() || *area <= 0.0 {
@@ -2111,9 +2119,9 @@ fn write_element(out: &mut String, e: &Element, nodes: &NodeTable) {
                 crate::behav::BKind::Voltage => 'V',
                 crate::behav::BKind::Current => 'I',
             };
-            // An E or G name only reads back through the VALUE form.
+            // An E, F, G or H name only reads back through the VALUE form.
             let first = name.chars().next().map(|c| c.to_ascii_uppercase());
-            if matches!(first, Some('E' | 'G')) {
+            if matches!(first, Some('E'..='H')) {
                 write!(out, "{name} {} {} VALUE={{{text}}}", n(p), n(nn))
             } else {
                 write!(out, "{name} {} {} {kind}={{{text}}}", n(p), n(nn))

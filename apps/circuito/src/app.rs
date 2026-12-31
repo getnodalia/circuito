@@ -188,7 +188,9 @@ impl App {
         let wake = ctx.clone();
         opener.set_wake(move || wake.request_repaint());
         let mut fonts = eng::font_definitions();
-        nodalia_arco::install!(egui, fonts, TECHNICAL);
+        // The theme already puts Arco in front, at its current version and with its
+        // scripts; this only adds Nodalia's colour emoji behind the text faces.
+        nodalia_arco::install_emoji(&mut fonts);
         ctx.set_fonts(fonts);
         eng::apply_text_styles(&ctx);
         let (tx, rx) = channel();
@@ -525,7 +527,7 @@ impl App {
                         .add_filter(text, &document::KICAD_BOARD_EXTENSIONS)
                 } else {
                     dialog
-                        .set_file_name(format!("{name}.circuito"))
+                        .set_file_name(format!("{name}.{}", document::SCHEMATIC_EXTENSION))
                         .add_filter(drawn, &document::SCHEMATIC_EXTENSIONS)
                         .add_filter(text, &document::SCRIPT_EXTENSIONS)
                 };

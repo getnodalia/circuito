@@ -376,6 +376,21 @@ fn noise_sources(ckt: &Circuit, x: &[f64], temp_c: f64) -> (Vec<NoiseSource>, Ve
         let name = ckt.dev_names.get(i).map_or("", String::as_str);
         match d {
             Dev::R { a, b, g } => thermal(&mut out, *a, *b, *g, name),
+            // A PSpice switch is a resistance: its conductance is how its current moves with
+            // the voltage across it.
+            Dev::B {
+                p,
+                n,
+                expr,
+                cols,
+                temp,
+                ..
+            } if ckt.resistive.contains(&i) => {
+                let at: Vec<f64> = cols.iter().map(|c| v(x, *c)).collect();
+                if let Ok(d) = expr.eval(&at, 0.0, *temp) {
+                    thermal(&mut out, *p, *n, d.g.first().copied().unwrap_or(0.0), name);
+                }
+            }
             Dev::D {
                 a, ai, c, rs_g, p, ..
             } => {

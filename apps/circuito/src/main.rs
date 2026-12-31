@@ -68,7 +68,7 @@ fn main() -> ExitCode {
             }
             "--help" | "-h" => {
                 println!(
-                    "Usage: circuito-app [FILE.circuito | FILE.circ | FILE.kicad_sch | FILE.cir]...\n\nCIRCUITO_CONFIG_DIR=<folder> keeps the preferences in <folder>.\n--mcp connects an AI agent to the open window; allow it in Preferences, AI assistant."
+                    "Usage: circuito-app [FILE.cir | FILE.circ | FILE.kicad_sch]...\n\nCIRCUITO_CONFIG_DIR=<folder> keeps the preferences in <folder>.\n--mcp connects an AI agent to the open window; allow it in Preferences, AI assistant."
                 );
                 return ExitCode::SUCCESS;
             }

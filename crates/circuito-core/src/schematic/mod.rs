@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The schematic model: parts with typed pins, wires on an integer grid, junctions, net labels,
-//! power ports, no-connect flags and sheets, plus the `.circuito` JSON file format.
+//! power ports, no-connect flags and sheets, plus the `.cir` JSON file format.
 //!
 //! Coordinates are integers in grid units; one unit is 1.27 mm (50 mil) in a printed schematic.
 //! Nothing here depends on how the schematic is drawn.
 //!
 //! # File format
-//! A `.circuito` file is pretty-printed JSON with `format_version: 1`. Reading is bounded (see the
+//! A `.cir` file is pretty-printed JSON with `format_version: 1`. Reading is bounded (see the
 //! `MAX_*` constants), refuses any other format version with a message that says which version was
 //! found, and never panics on malformed input.
 
@@ -27,7 +27,7 @@ use thiserror::Error;
 
 /// The only file format version this build reads and writes.
 pub const FORMAT_VERSION: u32 = 1;
-/// Largest `.circuito` file accepted, in bytes.
+/// Largest `.cir` file accepted, in bytes.
 pub const MAX_FILE_BYTES: usize = 64 * 1024 * 1024;
 /// Most sheets in one schematic.
 pub const MAX_SHEETS: usize = 256;
@@ -52,7 +52,7 @@ pub const MAX_COORD: i32 = 10_000_000;
 #[derive(Debug, Clone, PartialEq, Error)]
 pub enum SchematicError {
     /// The text is not valid JSON or does not match the file format.
-    #[error("not a valid .circuito file: {0}")]
+    #[error("not a valid .cir file: {0}")]
     Json(String),
     /// The file is too large.
     #[error("the file is {0} bytes; the limit is {MAX_FILE_BYTES}")]
@@ -333,7 +333,7 @@ impl Schematic {
         }
     }
 
-    /// Serialize to the `.circuito` JSON text (pretty-printed, stable field order).
+    /// Serialize to the `.cir` JSON text (pretty-printed, stable field order).
     ///
     /// # Errors
     /// Only if a number cannot be represented, which a valid schematic never has.
@@ -341,7 +341,7 @@ impl Schematic {
         serde_json::to_string_pretty(self).map_err(|e| SchematicError::Json(e.to_string()))
     }
 
-    /// Read a `.circuito` file's text. The size, counts, lengths and coordinates are bounded.
+    /// Read a `.cir` file's text. The size, counts, lengths and coordinates are bounded.
     ///
     /// # Errors
     /// For malformed JSON, a different `format_version`, or a limit that is exceeded.

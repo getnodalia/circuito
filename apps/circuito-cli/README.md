@@ -4,12 +4,12 @@ The headless `circuito` command. Pure Rust, no display needed.
 
 ```text
 circuito sim <file> [--format table|csv|json] [-o <out>] [-a <n>]
-circuito erc <file.circuito> [--json] [--deny-warnings]
-circuito netlist <file.circuito> [-o <out>]
+circuito erc <file.cir> [--json] [--deny-warnings]
+circuito netlist <file.cir> [-o <out>]
 ```
 
-- `sim` runs the analysis cards (`.op .dc .ac .tran`) of a SPICE netlist or a `.circuito`
-  schematic (chosen by the `.circuito` extension or a leading `{`). `table` prints aligned columns
+- `sim` runs the analysis cards (`.op .dc .ac .tran`) of a SPICE netlist or a `.cir`
+  schematic (chosen by the `.cir` extension or a leading `{`). `table` prints aligned columns
   (`.op` one signal per line), `csv` and `json` are for scripts; AC results print magnitude, dB and
   phase per signal. Numbers have nine significant digits. `-a N` runs only the N-th card; one
   failing card does not hide the others (they are printed, the failure goes to standard error, the

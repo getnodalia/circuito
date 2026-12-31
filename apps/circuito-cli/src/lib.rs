@@ -30,8 +30,8 @@ circuito: simulate circuits, check schematics and boards, export netlists and Ge
 USAGE
   circuito sim <file> [--format table|csv|json] [-o <out>] [-a <n>] [--summary] [--variant <name>]
   circuito plc run <program.st> [--cycle <10ms>] [--scans <n>] [--inputs <table.csv>] [--format table|csv|json] [-o <out>]
-  circuito erc <file.circuito|file.circ> [--json] [--deny-warnings] [--variant <name>]
-  circuito netlist <file.circuito|file.circ> [-o <out>] [--variant <name>]
+  circuito erc <file.cir|file.circ> [--json] [--deny-warnings] [--variant <name>]
+  circuito netlist <file.cir|file.circ> [-o <out>] [--variant <name>]
   circuito drc <board.circuito-pcb> [--profile <name>] [--json] [--deny-warnings]
   circuito fill <board.circuito-pcb> --out <board.circuito-pcb> [--profile <name>] [--keep-islands]
   circuito fix <board.circuito-pcb> --out <board.circuito-pcb> [--code <rule.code>] [--relax]
@@ -39,13 +39,13 @@ USAGE
   circuito gerber <board.circuito-pcb> --out <dir> [--schematic <file> [--variant <name>]]
   circuito bom <board.circuito-pcb> [-o <out>] [--schematic <file> [--variant <name>]]
   circuito import-kicad <board.kicad_pcb> --out <board.circuito-pcb>
-  circuito import-kicad <schematic.kicad_sch> --out <schematic.circuito>
+  circuito import-kicad <schematic.kicad_sch> --out <schematic.cir>
   circuito import-kicad <footprint.kicad_mod> --out <board.circuito-pcb>
   circuito export-kicad <board.circuito-pcb> --out <board.kicad_pcb>
   circuito --help | --version
 
 COMMANDS
-  sim      Run the analysis cards (.op .dc .ac .tran .noise .tf) of a SPICE netlist or a .circuito
+  sim      Run the analysis cards (.op .dc .ac .tran .noise .tf) of a SPICE netlist or a .cir
            schematic, then the .meas and .four cards on each result (exit 1 if one cannot be taken).
            --csv and --json are shorthands for --format. -a N runs only the N-th
            card (1-based). Without -o the results go to standard output. A `.step param run`
@@ -91,7 +91,7 @@ COMMANDS
            not have is reported as a warning.
 
   import-kicad  Convert a KiCad board (.kicad_pcb, KiCad 7 and 8) into a .circuito-pcb board, or
-           a KiCad schematic (.kicad_sch, KiCad 6 to 9) into a .circuito schematic, or a library
+           a KiCad schematic (.kicad_sch, KiCad 6 to 9) into a .cir schematic, or a library
            footprint (.kicad_mod) into a board holding just that footprint; the kind is read
            from the file. A schematic's sub-sheets are read from the folder of the file.
            Whatever is not imported exactly is listed on standard error. The importers are

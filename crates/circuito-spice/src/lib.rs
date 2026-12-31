@@ -9,6 +9,8 @@
 pub mod expr;
 mod include;
 mod parser;
+mod poly;
+mod res;
 mod writer;
 
 pub use include::{parse_with, Loader, MAX_DEPTH, MAX_INCLUDES};

@@ -159,7 +159,7 @@
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
-        <array><string>circuito</string></array>
+        <array><string>cir</string><string>circuito</string></array>
         <key>public.mime-type</key>
         <array><string>application/x-circuito</string></array>
       </dict>

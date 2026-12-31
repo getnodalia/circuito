@@ -41,12 +41,14 @@
         <!-- A ProgId icon must be a File: the package icon is installed beside the exe for it. -->
         <File Id="CircuitoIconFile" Name="circuito.ico" Source="$(var.IconPath)" />
 
-        <!-- .circuito: Circuito's own schematic format; Circuito is its default app. The icon is the
+        <!-- .cir (.circuito before): Circuito's own schematic format; Circuito is its default app. .cir
+             is also a SPICE deck's extension, which Circuito reads too. The icon is the
              .ico of the package: circuito-app.exe carries no icon resource of its own yet. -->
         <ProgId Id="Circuito.Document" Description="Circuito Schematic" Icon="CircuitoIconFile" IconIndex="0">
-          <Extension Id="circuito" ContentType="application/x-circuito">
+          <Extension Id="cir" ContentType="application/x-circuito">
             <Verb Id="open" Command="Open" TargetFile="CircuitoExe" Argument="&quot;%1&quot;" />
           </Extension>
+          <Extension Id="circuito" />
         </ProgId>
         <!-- .circ (a circuit written as text) and .circuito-pcb (a board): also Circuito's own. -->
         <ProgId Id="Circuito.Script" Description="Circuito Circuit Script" Icon="CircuitoIconFile" IconIndex="0">

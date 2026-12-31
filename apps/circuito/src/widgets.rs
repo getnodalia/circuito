@@ -15,11 +15,13 @@ pub fn creator(look: &Look) -> nodalia_theme::creator::Look {
         .medium_family(egui::FontFamily::Name(MEDIUM.into()))
 }
 
-/// Paint an NDL icon in a square of `size` points.
+/// Paint an NDL icon in a square of `size` points: its suite drawing with the node in the accent,
+/// like the title bar's.
 pub fn icon(ui: &mut Ui, name: &str, size: f32, ink: Color32) -> Response {
     let (rect, response) = ui.allocate_exact_size(vec2(size, size), Sense::hover());
     if let Some(i) = icons::get(name) {
-        icons::paint(ui.painter(), rect, i, icons::Style::bold(ink));
+        let accent = ui.visuals().selection.stroke.color;
+        icons::suite::paint_tool(ui.painter(), rect, i, ink, accent);
     }
     response
 }

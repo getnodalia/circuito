@@ -19,7 +19,7 @@ every part of the library is offered and every entry exists.
 
 ## Symbols a schematic carries itself
 
-A schematic can hold symbols of its own (`Schematic::symbols`, saved in the `.circuito` file under
+A schematic can hold symbols of its own (`Schematic::symbols`, saved in the `.cir` file under
 `symbols`) for parts the built-in list does not have. `Schematic::library()` is the built-in list
 plus those, and every consumer that resolves connectivity (`resolve_nets`, the netlist extractor,
 the rules check) uses it. A symbol id may not repeat a built-in id or another symbol's id; pins,

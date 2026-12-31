@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! A circuit the person opened: a `.circuito` schematic or a SPICE deck, with what the engines say
+//! A circuit the person opened: a `.cir` schematic or a SPICE deck, with what the engines say
 //! about it (the extracted netlist, the electrical rules check, the analyses it asks for).
 //!
 //! Everything here is plain data and runs without a window. Reading a file is bounded, and a
 //! file that is not valid is an error with a message, never a panic.
 
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -19,8 +21,13 @@ use circuito_pcb::drc::{self, CapabilityProfile, DrcReport};
 use crate::i18n::tr;
 use crate::pcbview::Scene;
 
-/// The extension of a schematic.
-pub const SCHEMATIC_EXTENSIONS: [&str; 1] = ["circuito"];
+/// The extensions of a schematic: the one Circuito saves with, then the older one. `.cir` is
+/// also a SPICE deck's extension, so the content tells the two apart ([`is_schematic_file`]).
+pub const SCHEMATIC_EXTENSIONS: [&str; 2] = [SCHEMATIC_EXTENSION, OLDER_SCHEMATIC_EXTENSION];
+/// The extension Circuito saves a schematic with.
+pub const SCHEMATIC_EXTENSION: &str = "cir";
+/// The extension schematics were saved with before; they still open.
+pub const OLDER_SCHEMATIC_EXTENSION: &str = "circuito";
 /// The extension of a circuit written in Circuito's text form.
 pub const SCRIPT_EXTENSIONS: [&str; 1] = ["circ"];
 /// The extension of a KiCad schematic, which Circuito reads but does not write.
@@ -33,6 +40,8 @@ pub const KICAD_BOARD_EXTENSIONS: [&str; 1] = ["kicad_pcb"];
 pub const SPICE_EXTENSIONS: [&str; 5] = ["cir", "sp", "spice", "net", "ckt"];
 /// The most lines of a netlist the Netlist tab keeps (a longer one is cut, and says so).
 pub const MAX_NETLIST_LINES: usize = 100_000;
+/// How much of a `.cir` file is read to tell a schematic from a deck.
+const SNIFF_BYTES: u64 = 4096;
 
 /// What the file is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -70,7 +79,7 @@ impl Module {
             || KICAD_BOARD_EXTENSIONS.contains(&extension.as_str())
         {
             Module::Board
-        } else if SPICE_EXTENSIONS.contains(&extension.as_str()) {
+        } else if SPICE_EXTENSIONS.contains(&extension.as_str()) && !is_schematic_file(path) {
             Module::Spice
         } else {
             Module::Schematic
@@ -323,10 +332,8 @@ impl Circuit {
         let script = by_extension
             .as_deref()
             .is_some_and(|e| SCRIPT_EXTENSIONS.contains(&e));
-        let schematic = by_extension
-            .as_deref()
-            .is_some_and(|e| SCHEMATIC_EXTENSIONS.contains(&e))
-            || (!script && text.trim_start().starts_with('{'));
+        let schematic = by_extension.as_deref() == Some(OLDER_SCHEMATIC_EXTENSION)
+            || (!script && is_json(text));
         if script {
             let s = circuito_script::compile(text).map_err(|e| e.to_string())?;
             let mut circuit = Circuit::from_schematic(s);
@@ -466,6 +473,43 @@ impl Circuit {
 }
 
 /// The extension of `path` in lower case and its text, read up to the limit of its format.
+fn is_json(text: &str) -> bool {
+    text.trim_start_matches('\u{feff}')
+        .trim_start()
+        .starts_with('{')
+}
+
+thread_local! {
+    /// What [`is_schematic_file`] found: the start page asks on every frame.
+    static SNIFFED: RefCell<HashMap<PathBuf, bool>> = RefCell::new(HashMap::new());
+}
+
+/// Whether the `.cir` or `.circuito` file at `path` holds a drawn schematic rather than a SPICE
+/// deck: a schematic is a JSON object. A file that cannot be read counts as a deck for `.cir`.
+pub fn is_schematic_file(path: &Path) -> bool {
+    let extension = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase);
+    match extension.as_deref() {
+        Some(OLDER_SCHEMATIC_EXTENSION) => true,
+        Some(SCHEMATIC_EXTENSION) => SNIFFED.with_borrow_mut(|seen| {
+            *seen.entry(path.to_path_buf()).or_insert_with(|| {
+                let mut head = Vec::new();
+                let read = std::fs::File::open(path)
+                    .and_then(|f| f.take(SNIFF_BYTES).read_to_end(&mut head));
+                read.is_ok() && is_json(&String::from_utf8_lossy(&head))
+            })
+        }),
+        _ => false,
+    }
+}
+
+/// Look at `path` again: it was just opened or written.
+pub fn forget_sniffed(path: &Path) {
+    SNIFFED.with_borrow_mut(|seen| seen.remove(path));
+}
+
 fn read_text(path: &Path) -> Result<(String, String), String> {
     let extension = path
         .extension()
@@ -540,7 +584,9 @@ impl Drawing {
         } else if has(&SCRIPT_EXTENSIONS) {
             let s = circuito_script::compile(&text).map_err(|e| e.to_string())?;
             Ok(Drawing::Schematic(Box::new(s)))
-        } else if has(&SCHEMATIC_EXTENSIONS) {
+        } else if extension == OLDER_SCHEMATIC_EXTENSION
+            || (extension == SCHEMATIC_EXTENSION && is_json(&text))
+        {
             let s = Schematic::from_json(&text).map_err(|e| e.to_string())?;
             Ok(Drawing::Schematic(Box::new(s)))
         } else {
@@ -680,13 +726,14 @@ pub fn is_writable_extension(path: &Path) -> bool {
         })
 }
 
-/// `path` as the person named it, with `.circuito` added when it has no extension of ours.
+/// `path` as the person named it, with `.cir` added when it has no extension of ours.
 pub fn with_extension_if_missing(path: &Path) -> PathBuf {
     if is_writable_extension(path) {
         path.to_path_buf()
     } else {
         let mut name = path.as_os_str().to_owned();
-        name.push(".circuito");
+        name.push(".");
+        name.push(SCHEMATIC_EXTENSION);
         PathBuf::from(name)
     }
 }
@@ -774,9 +821,7 @@ pub fn serialise(schematic: &Schematic, path: &Path) -> Result<String, String> {
         .is_some_and(|e| SCRIPT_EXTENSIONS.contains(&e.as_str()));
     if script {
         if schematic.sheets.len() != 1 {
-            return Err(
-                tr("Several sheets cannot be written as code; save as .circuito.").to_owned(),
-            );
+            return Err(tr("Several sheets cannot be written as code; save as .cir.").to_owned());
         }
         let options = circuito_script::PrintOptions { layout: true };
         Ok(circuito_script::print(

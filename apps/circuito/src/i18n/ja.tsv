@@ -481,7 +481,7 @@ Selection	選択範囲
 Semiconductors	半導体
 Sensitivity	感度
 Series RLC resonator	直列 RLC 共振回路
-Several sheets cannot be written as code; save as .circuito.	複数のシートはコードとして書き出せません。.circuito 形式で保存してください。
+Several sheets cannot be written as code; save as .cir.	複数のシートはコードとして書き出せません。.cir 形式で保存してください。
 Severity	重大度
 Sheet	シート
 Sheets	シート

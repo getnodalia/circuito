@@ -42,7 +42,7 @@ None.
   Windows, Wayland.
 - Packaging follow-ups: `circuito-app.exe` has no icon resource embedded (the Start menu shortcut and
   file type use the `.ico` shipped in the MSI, Explorer shows a generic icon for the exe itself); the
-  macOS app does not handle the Finder open-file event yet, so a double-click on a `.circuito` file
+  macOS app does not handle the Finder open-file event yet, so a double-click on a `.cir` file
   starts the app without opening it; the DMG's picture lives in `packaging/macos/dmg/draw_background.py`
   until nodalia-design has a Circuito entry in its DMG background table; there is no Flatpak,
   Arch or FreeBSD package and no `packaging-lint` workflow yet.

@@ -5,7 +5,7 @@
 
 use std::collections::{HashMap, VecDeque};
 
-use circuito_core::behav::{BKind, VarRef};
+use circuito_core::behav::{BKind, Expr, Func, Op, VarRef};
 use circuito_core::netlist::{Element, Model, ModelKind, Netlist, NodeId};
 use circuito_core::source::Source;
 
@@ -202,6 +202,8 @@ pub(crate) struct Circuit {
     pub has_switch: bool,
     /// Element names by device index.
     pub dev_names: Vec<String>,
+    /// Behavioural devices that are resistances (PSpice switches), which make thermal noise.
+    pub resistive: Vec<usize>,
     /// `.ic` node voltages: held by a branch unknown while the initial point is solved, idle
     /// (pinned to zero) afterwards.
     pub pins: Vec<Pin>,
@@ -246,6 +248,46 @@ fn param(
     } else {
         Err(bad(m, format!("{key} must be {what}, got {v}")))
     }
+}
+
+/// The current of a PSpice `VSWITCH` from its terminals `Var(0)`, `Var(1)` and its control
+/// terminals `Var(2)`, `Var(3)`: `(v0 - v1) / R`, with `R` going from `roff` to `ron` as the
+/// control goes from `voff` to `von` along the cubic in `ln R` of the PSpice reference.
+fn vswitch_current(ron: f64, roff: f64, von: f64, voff: f64) -> Expr {
+    let bin = |op, a, b| Expr::Bin(op, Box::new(a), Box::new(b));
+    let across = |a, b| bin(Op::Sub, Expr::Var(a), Expr::Var(b));
+    // -0.5 at `voff`, 0.5 at `von`.
+    let x = bin(
+        Op::Div,
+        bin(Op::Sub, across(2, 3), Expr::Num(0.5 * (von + voff))),
+        Expr::Num(von - voff),
+    );
+    let mean = 0.5 * (ron.ln() + roff.ln());
+    let ratio = ron.ln() - roff.ln();
+    let ln_r = bin(
+        Op::Sub,
+        bin(
+            Op::Add,
+            Expr::Num(mean),
+            bin(Op::Mul, Expr::Num(1.5 * ratio), x.clone()),
+        ),
+        bin(
+            Op::Mul,
+            Expr::Num(2.0 * ratio),
+            bin(Op::Pow, x.clone(), Expr::Num(3.0)),
+        ),
+    );
+    let between = Expr::Cond(
+        Box::new(bin(Op::Le, x.clone(), Expr::Num(-0.5))),
+        Box::new(Expr::Num(roff)),
+        Box::new(Expr::Call(Func::Exp, vec![ln_r])),
+    );
+    let r = Expr::Cond(
+        Box::new(bin(Op::Ge, x, Expr::Num(0.5))),
+        Box::new(Expr::Num(ron)),
+        Box::new(between),
+    );
+    bin(Op::Div, across(0, 1), r)
 }
 
 fn find_model<'a>(
@@ -354,6 +396,7 @@ impl Circuit {
         let mut sources = HashMap::new();
         let mut l_dev: HashMap<String, usize> = HashMap::new();
         let mut mutuals: Vec<(String, String, f64, String)> = Vec::new();
+        let mut resistive = Vec::new();
         let vt = thermal_voltage(opts.temp);
         let finite_nonzero = |v: f64, what: &str, name: &str| {
             if v.is_finite() && v != 0.0 {
@@ -559,23 +602,47 @@ impl Circuit {
                     cn,
                     model,
                 } => {
-                    let m = find_model(&flat, model, &[ModelKind::Sw], name)?;
+                    let m = find_model(&flat, model, &[ModelKind::Sw, ModelKind::VSwitch], name)?;
                     let ron = param(m, "RON", 1.0, |v| v > 0.0, "positive")?;
-                    let roff = param(m, "ROFF", 1e12, |v| v > 0.0, "positive")?;
+                    // PSpice's VSWITCH is 1 meg when off unless the model says otherwise.
+                    let off = if m.kind == ModelKind::VSwitch {
+                        1e6
+                    } else {
+                        1e12
+                    };
+                    let roff = param(m, "ROFF", off, |v| v > 0.0, "positive")?;
                     if roff <= ron {
                         return Err(bad(m, format!("ROFF ({roff}) must exceed RON ({ron})")));
                     }
-                    let vh = param(m, "VH", 0.0, |v| v >= 0.0, "not negative")?;
-                    let vth = param(m, "VT", 0.0, |_| true, "finite")?;
-                    Dev::S {
-                        p: nix(*p),
-                        n: nix(*n),
-                        cp: nix(*cp),
-                        cn: nix(*cn),
-                        vt: vth,
-                        vh,
-                        ron,
-                        roff,
+                    if m.kind == ModelKind::VSwitch {
+                        let von = param(m, "VON", 1.0, |_| true, "finite")?;
+                        let voff = param(m, "VOFF", 0.0, |_| true, "finite")?;
+                        if von == voff {
+                            return Err(bad(m, format!("VON and VOFF are both {von}")));
+                        }
+                        resistive.push(devs.len());
+                        Dev::B {
+                            p: nix(*p),
+                            n: nix(*n),
+                            br: NONE,
+                            voltage: false,
+                            expr: vswitch_current(ron, roff, von, voff),
+                            cols: vec![nix(*p), nix(*n), nix(*cp), nix(*cn)],
+                            temp: opts.temp,
+                        }
+                    } else {
+                        let vh = param(m, "VH", 0.0, |v| v >= 0.0, "not negative")?;
+                        let vth = param(m, "VT", 0.0, |_| true, "finite")?;
+                        Dev::S {
+                            p: nix(*p),
+                            n: nix(*n),
+                            cp: nix(*cp),
+                            cn: nix(*cn),
+                            vt: vth,
+                            vh,
+                            ron,
+                            roff,
+                        }
                     }
                 }
                 Element::Diode {
@@ -802,10 +869,10 @@ impl Circuit {
                         s: s0,
                         b: b0,
                         rd_g: if rd > 0.0 { 1.0 / rd } else { 0.0 },
-                        rs_g: if rs > 0.0 { 1.0 / rs } else { 0.0 },
                         isat,
                         vt,
                         vcrit: vcrit(vt, isat),
+                        rs_g: if rs > 0.0 { 1.0 / rs } else { 0.0 },
                         p,
                         pol,
                         caps,
@@ -960,6 +1027,7 @@ impl Circuit {
             sigs.push((format!("I({name})"), Unit::Ampere, s));
         }
         Ok(Circuit {
+            resistive,
             n,
             n_store: b.n_store,
             names: b.names,
