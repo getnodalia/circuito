@@ -185,6 +185,7 @@ Ranked by how many engineers each unblocks:
 | 40 | 2026-12-23 | Release 0.25.0: autorouter from Planned to Partial, new row for automatic placement (Partial), new row for the AI assistant and MCP (Partial) |
 | 41 | 2026-12-30 | Release 0.26.1: MOSFET bulk junctions (body diode), which were missing |
 | 42 | 2026-12-30 | On `next`: SPICE2 `POLY`, PSpice `VSWITCH`, resistor models, `TABLE`/`VALUE` without `=`, `IF`, `\|`, `&`, `PWR`/`PWRS`/`LIMIT` in `.param`, `AKO:` models, models local to their subcircuit, `GND` ports, nested and forward parametrised subcircuits, `VT`; TI OPA171, Microchip MCP6041 and ADI AD22057N models checked against ngspice 42 |
+| 42.1 | 2026-12-31 | Release 0.27.1: `.temp` lists ran only their first value; MOSFET threshold and junction capacitances did not move with temperature; `limit` with reversed bounds was wrong |
 | 43 | 2026-12-31 | On `next`: MOSFET level 3 (no short-channel terms), `M`, `LD`, diffusion resistance and capacitance, `LIMIT` bounds in either order, `if $?batchmode`; TI's TLC555 compared with ngspice 42 |
 | 44 | 2026-12-31 | On `next`: Gummel-Poon high injection, leakage, temperature, base resistance, transit time and `XCJC`; the bipolar 555 of ngspice's examples gives ngspice's period to 0.001 % (it was 0.7 % off) |
 | 45 | 2026-12-31 | On `next`: negative capacitances, Gear integration, `.temp` lists (only the first temperature used to run), equilibrated and patient second attempt, own sparse LU; new row for convergence on hard circuits |

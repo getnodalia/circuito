@@ -18,10 +18,7 @@ Notes gathered on `next`; they move into `vX.Y.Z.md` when a version is cut.
 
 ### Correcciones
 
-- `LIMIT` admite sus límites en cualquier orden. Antes, en una fuente de comportamiento, con los límites al revés daba un valor erróneo sin avisar.
 - Los MOSFET con `M=` se simulaban como uno solo (con un aviso).
-- `.temp` con varias temperaturas simulaba solo la primera sin avisar. Ahora ejecuta cada análisis a cada temperatura.
-- A temperaturas distintas de 27 °C, la tensión umbral de los MOSFET y las capacidades de unión no cambiaban. Ahora siguen las leyes de SPICE.
 
 ## English
 
@@ -39,7 +36,4 @@ Notes gathered on `next`; they move into `vX.Y.Z.md` when a version is cut.
 
 ### Fixes
 
-- `LIMIT` takes its bounds in either order. Before, in a behavioural source, reversed bounds gave a wrong value without warning.
 - MOSFETs with `M=` were simulated as a single one (with a warning).
-- `.temp` with several temperatures simulated only the first one, without saying so. Every analysis now runs at each temperature.
-- Away from 27 °C, the MOSFET threshold voltage and the junction capacitances did not change. They now follow SPICE's laws.
