@@ -48,7 +48,7 @@
           <Extension Id="cir" ContentType="application/x-circuito">
             <Verb Id="open" Command="Open" TargetFile="CircuitoExe" Argument="&quot;%1&quot;" />
           </Extension>
-          <Extension Id="circuito" ContentType="application/x-circuito">
+          <Extension Id="circuito">
             <Verb Id="open" Command="Open" TargetFile="CircuitoExe" Argument="&quot;%1&quot;" />
           </Extension>
         </ProgId>
