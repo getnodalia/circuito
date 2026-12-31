@@ -12,9 +12,9 @@ use egui::{
 };
 use nodalia_theme::engineering::{self as eng_ui, layout, Look};
 use nodalia_theme::for_egui::color;
-use nodalia_theme::icons;
 
 use crate::canvas;
+use crate::widgets::paint_icon;
 
 const PART_ROW: f32 = 32.0;
 const ANALYSIS_ROW: f32 = 46.0;
@@ -78,7 +78,7 @@ pub fn part_row(
         vec2(SYMBOL, SYMBOL),
     );
     let painter = ui.painter_at(rect);
-    canvas::symbol(&painter, symbol, lib, &part.lib_id, ink, zigzag);
+    canvas::symbol(&painter, look, symbol, lib, part, zigzag);
     let left = rect.left() + 46.0;
     let name = painter.text(
         pos2(left, rect.center().y),
@@ -120,16 +120,13 @@ pub fn analysis_row(
     let (rect, response, ink) = row(ui, look, ANALYSIS_ROW, selected);
     let (icon, name) = analysis_kind(analysis);
     let painter = ui.painter_at(rect);
-    if let Some(glyph) = icons::get(icon) {
-        let at =
-            Rect::from_center_size(pos2(rect.left() + 24.0, rect.center().y), vec2(20.0, 20.0));
-        icons::suite::paint_color_tool(&painter, at, glyph, ink, color(p.accent_default));
-    }
+    let at = Rect::from_center_size(pos2(rect.left() + 24.0, rect.center().y), vec2(20.0, 20.0));
+    paint_icon(&painter, look, at, icon, ink, color(p.accent_default));
     let left = rect.left() + 46.0;
     let mark = pos2(rect.right() - 10.0 - MARK / 2.0, rect.center().y);
     let room = mark.x - MARK - left;
     let title = cut(&painter, name, eng_ui::label(), ink, room);
-    painter.galley(pos2(left, rect.top() + 6.0), title, ink);
+    painter.galley(pos2(left, rect.top() + 5.0), title, ink);
     let faint = color(p.text_secondary);
     let line = cut(
         &painter,
@@ -138,7 +135,7 @@ pub fn analysis_row(
         faint,
         room,
     );
-    painter.galley(pos2(left, rect.top() + 24.0), line, faint);
+    painter.galley(pos2(left, rect.top() + 22.0), line, faint);
     run_mark(&painter, look, mark, run, progress);
     response.widget_info(|| {
         egui::WidgetInfo::selected(

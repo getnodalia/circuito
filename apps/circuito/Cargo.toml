@@ -36,9 +36,11 @@ nodalia-open.workspace = true
 nodalia-region.workspace = true
 nodalia-app-icon.workspace = true
 nodalia-splash.workspace = true
+nodalia-suite = { git = "https://github.com/getnodalia/nodalia-design", rev = "f0431215bd8ea3ace9938afd428bcc792b1fa703" }
 nodalia-theme.workspace = true
 nodalia-update.workspace = true
 image = { version = "0.25", default-features = false, features = ["png"] }
+chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
 serde.workspace = true
 serde_json.workspace = true
 directories = "6"

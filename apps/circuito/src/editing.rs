@@ -33,6 +33,8 @@ pub enum Tool {
     Label,
     /// Place a no-connect flag.
     NoConnect,
+    /// Put a probe of the oscilloscope on a net.
+    Probe,
 }
 
 /// What the pointer is in the middle of on the drawing.

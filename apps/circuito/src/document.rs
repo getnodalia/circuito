@@ -13,7 +13,9 @@ use std::sync::Arc;
 
 use circuito_core::netlist::{Analysis, Netlist, Sweep};
 use circuito_core::schematic::builder::{Builder, PartId};
-use circuito_core::schematic::{PinRef, Point, Rotation, Schematic, MAX_FILE_BYTES};
+use circuito_core::schematic::{
+    Junction, LabelScope, PinRef, Point, Rotation, Schematic, MAX_FILE_BYTES,
+};
 use circuito_erc::{ErcReport, ExtractIssue, Extraction};
 use circuito_pcb::board::Board;
 use circuito_pcb::drc::{self, CapabilityProfile, DrcReport};
@@ -90,8 +92,8 @@ impl Module {
     pub fn label(self) -> &'static str {
         match self {
             Module::Schematic => "Schematic",
-            Module::Board => "PCB layout",
-            Module::Spice => "SPICE deck",
+            Module::Board => "Board",
+            Module::Spice => "Netlist",
         }
     }
 
@@ -104,12 +106,21 @@ impl Module {
         }
     }
 
+    /// The same in a sentence, for its page.
+    pub fn about(self) -> &'static str {
+        match self {
+            Module::Schematic => "Draw a circuit, check it and see what it does as you change it.",
+            Module::Board => "Place the parts, route the tracks and export what the factory needs.",
+            Module::Spice => "Reads SPICE netlists from other programs and runs what they ask for.",
+        }
+    }
+
     /// The icon of the shared set that stands for it.
     pub fn icon(self) -> &'static str {
         match self {
-            Module::Schematic => "schematic",
-            Module::Board => "pcb-board",
-            Module::Spice => "spice-deck",
+            Module::Schematic => "module-schematic",
+            Module::Board => "module-board",
+            Module::Spice => "module-spice",
         }
     }
 }
@@ -117,17 +128,24 @@ impl Module {
 /// The circuits that come with the app.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sample {
+    Amplifier,
     RcLowPass,
     SeriesRlc,
     Divider,
 }
 
 impl Sample {
-    pub const ALL: [Sample; 3] = [Sample::RcLowPass, Sample::SeriesRlc, Sample::Divider];
+    pub const ALL: [Sample; 4] = [
+        Sample::Amplifier,
+        Sample::RcLowPass,
+        Sample::SeriesRlc,
+        Sample::Divider,
+    ];
 
     /// The English name (translated where it is drawn).
     pub fn label(self) -> &'static str {
         match self {
+            Sample::Amplifier => "Common emitter",
             Sample::RcLowPass => "RC low-pass filter",
             Sample::SeriesRlc => "Series RLC resonator",
             Sample::Divider => "Resistor divider",
@@ -137,6 +155,7 @@ impl Sample {
     /// One line on what it shows.
     pub fn detail(self) -> &'static str {
         match self {
+            Sample::Amplifier => "Gain and phase",
             Sample::RcLowPass => "Frequency and step",
             Sample::SeriesRlc => "A resonance at 5 kHz",
             Sample::Divider => "Operating point and sweep",
@@ -146,6 +165,7 @@ impl Sample {
     /// The schematic.
     pub fn schematic(self) -> Schematic {
         match self {
+            Sample::Amplifier => amplifier(),
             Sample::RcLowPass => rc_low_pass(),
             Sample::SeriesRlc => series_rlc(),
             Sample::Divider => divider(),
@@ -627,6 +647,66 @@ fn pt(b: &Builder, part: PartId, pin: &str) -> Point {
     // The pins of the library parts used below always exist; a missing one lands at the origin
     // and the rules check says so.
     b.pin(part, pin).unwrap_or(Point::new(0, 0))
+}
+
+fn amplifier() -> Schematic {
+    let mut b = Builder::new("Common-emitter amplifier, gain close to -RC / RE");
+    let v1 = b.place("V", "V1", "12", 0, 0);
+    let vin = b.place("V", "Vin", "SIN(0 100m 1k) AC 1", 10, 7);
+    let c1 = b.place("C", "C1", "10u", 17, 0);
+    b.rotate(c1, Rotation::R90);
+    let r1 = b.place("R", "R1", "47k", 24, -8);
+    let r2 = b.place("R", "R2", "10k", 24, 7);
+    let q1 = b.place("NPN", "Q1", "NPN", 34, 0);
+    let rc = b.place("R", "RC", "2.2k", 37, -10);
+    let re = b.place("R", "RE", "470", 37, 10);
+    let p = Point::new;
+    // The supply over the parts and the ground under them, each in runs from part to part.
+    b.wire(&[pt(&b, v1, "1"), p(0, -14), p(24, -14)]);
+    b.wire(&[p(24, -14), pt(&b, rc, "1")]);
+    b.wire(&[p(24, -14), pt(&b, r1, "1")]);
+    b.wire(&[pt(&b, v1, "2"), p(0, 14), p(10, 14)]);
+    b.wire(&[p(10, 14), p(17, 14)]);
+    b.wire(&[p(17, 14), p(24, 14)]);
+    b.wire(&[p(24, 14), pt(&b, re, "2")]);
+    b.wire(&[pt(&b, vin, "2"), p(10, 14)]);
+    b.wire(&[pt(&b, r2, "2"), p(24, 14)]);
+    // The signal, the base and the output.
+    b.wire(&[pt(&b, vin, "1"), p(10, 0), pt(&b, c1, "1")]);
+    b.wire(&[pt(&b, c1, "2"), p(24, 0)]);
+    b.wire(&[p(24, 0), pt(&b, q1, "B")]);
+    b.wire(&[pt(&b, r1, "2"), p(24, 0)]);
+    b.wire(&[p(24, 0), pt(&b, r2, "1")]);
+    b.wire(&[pt(&b, rc, "2"), p(37, -5)]);
+    b.wire(&[p(37, -5), pt(&b, q1, "C")]);
+    b.wire(&[p(37, -5), p(43, -5)]);
+    b.wire(&[pt(&b, q1, "E"), pt(&b, re, "1")]);
+    b.label(p(10, 0), "in", LabelScope::Local);
+    b.label(p(43, -5), "out", LabelScope::Local);
+    b.power(p(17, 14), "GND");
+    if let Some(sheet) = b.schematic.sheets.first_mut() {
+        let meet = [(24, -14), (10, 14), (17, 14), (24, 14), (24, 0), (37, -5)];
+        sheet
+            .junctions
+            .extend(meet.map(|(x, y)| Junction { position: p(x, y) }));
+    }
+    b.schematic.analyses = vec![
+        Analysis::Tran {
+            tstep: 5e-6,
+            tstop: 3e-3,
+            tstart: 0.0,
+            tmax: None,
+            uic: false,
+        },
+        Analysis::Ac {
+            sweep: Sweep::Dec,
+            points: 20,
+            fstart: 0.1,
+            fstop: 100e3,
+        },
+        Analysis::Op,
+    ];
+    b.build()
 }
 
 fn rc_low_pass() -> Schematic {

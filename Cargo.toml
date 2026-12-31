@@ -20,7 +20,7 @@ eframe = { version = "0.37", default-features = false, features = ["accesskit", 
 egui = "0.37"
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "72971eb707c52d8ee30e0658f11269bb4a4eeef3", features = ["egui"] }
 # The AI assistant: the chat, the providers and the MCP door, shared by the suite.
-nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "9b0cbafc101ee15a931d1e24282c58ba44459e0b", features = ["egui"] }
+nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "f0431215bd8ea3ace9938afd428bcc792b1fa703", features = ["egui"] }
 # Files opened from the file manager: the command line, the macOS open-documents Apple event and
 # the hand-over to the Circuito already running.
 nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "e862fd8e6151bde3903a45d0f659fd0087652011" }
@@ -30,7 +30,7 @@ nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "
 # The loading banner and the eframe wrapper that shows it while the app gets ready.
 nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "39bd314b7a2cb09b6634251e7f200e9ddbad7ec3", features = ["egui"] }
 nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "b015b4a21a26275705ae4d8d24bdbe20ecb3936d", features = ["glow", "jpeg"] }
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "9b0cbafc101ee15a931d1e24282c58ba44459e0b", features = ["egui", "engineering", "creator"] }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "f0431215bd8ea3ace9938afd428bcc792b1fa703", features = ["egui", "engineering", "creator"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -53,15 +53,15 @@ opt-level = 1
 lto = "thin"
 codegen-units = 4
 
-# The interface engine is Nodalia UI (https://github.com/getnodalia/nodalia-ui, 0.4.0), winit included.
+# The interface engine is Nodui (https://github.com/getnodalia/nodui), winit included.
 [patch.crates-io]
-ecolor = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
-emath = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
-epaint = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
-epaint_default_fonts = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
-egui = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
-egui-winit = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
-egui-wgpu = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
-egui_glow = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
-eframe = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
-winit = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
+ecolor = { git = "https://github.com/getnodalia/nodui", rev = "aa923882c7b46098fffedd0abc2c779efc62d962" }
+emath = { git = "https://github.com/getnodalia/nodui", rev = "aa923882c7b46098fffedd0abc2c779efc62d962" }
+epaint = { git = "https://github.com/getnodalia/nodui", rev = "aa923882c7b46098fffedd0abc2c779efc62d962" }
+epaint_default_fonts = { git = "https://github.com/getnodalia/nodui", rev = "aa923882c7b46098fffedd0abc2c779efc62d962" }
+egui = { git = "https://github.com/getnodalia/nodui", rev = "aa923882c7b46098fffedd0abc2c779efc62d962" }
+egui-winit = { git = "https://github.com/getnodalia/nodui", rev = "aa923882c7b46098fffedd0abc2c779efc62d962" }
+egui-wgpu = { git = "https://github.com/getnodalia/nodui", rev = "aa923882c7b46098fffedd0abc2c779efc62d962" }
+egui_glow = { git = "https://github.com/getnodalia/nodui", rev = "aa923882c7b46098fffedd0abc2c779efc62d962" }
+eframe = { git = "https://github.com/getnodalia/nodui", rev = "aa923882c7b46098fffedd0abc2c779efc62d962" }
+winit = { git = "https://github.com/getnodalia/nodui", rev = "aa923882c7b46098fffedd0abc2c779efc62d962" }

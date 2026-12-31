@@ -180,30 +180,22 @@ fn search(ctx: &egui::Context, app: &mut App, look: &Look, mut query: String) ->
 // --- Preferences --------------------------------------------------------------------------------
 
 fn preferences(ctx: &egui::Context, app: &mut App, look: &Look) -> Shown {
-    let mut closed = false;
-    let mut changed = false;
-    // One size for every page: only a small window makes it smaller.
-    let room = ctx.content_rect().size();
-    let width = (room.x - 80.0).clamp(560.0, 940.0);
-    let height = (room.y - 150.0).clamp(280.0, 620.0);
-    let dismissed = modal(ctx, look, "circuito-preferences", width, false, |ui| {
-        closed = heading(ui, look, tr("Preferences"), "prefs");
-        ui.add_space(6.0);
-        ui.allocate_ui(vec2(width, height), |ui| {
-            changed = crate::prefs::show(
-                ui,
-                look,
-                &mut app.settings,
-                &mut app.thumbs,
-                &mut app.ai.assistant,
-            );
-        });
+    let frame = eng::preferences::frame(look);
+    let modal = egui::Modal::new(Id::unique("circuito-preferences")).frame(frame);
+    let response = modal.show(ctx, |ui| {
+        crate::prefs::show(
+            ui,
+            look,
+            &mut app.settings,
+            &mut app.thumbs,
+            &mut app.ai.assistant,
+        )
     });
-    if changed {
+    if response.inner.changed {
         app.ws.set_board_defaults(app.settings.board);
         app.save_settings();
     }
-    if closed || dismissed {
+    if response.inner.closed || response.should_close() {
         (Overlay::None, true)
     } else {
         (Overlay::Preferences, false)

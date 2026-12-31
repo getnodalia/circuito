@@ -93,7 +93,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: Option<&Open>) -> Asked {
     }
     egui::ScrollArea::vertical()
         .id_salt("properties-scroll")
-        .auto_shrink([false, false])
+        .auto_shrink([false, true])
         .show(ui, |ui| {
             let sheet = doc.current_sheet();
             let one = match doc.items.iter().collect::<Vec<_>>().as_slice() {

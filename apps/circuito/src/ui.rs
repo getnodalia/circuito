@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! The window: title bar, ribbon, navigator, drawing, properties, results panel and status bar.
+//! The window: the title bar, and under it the sheet from edge to edge with everything else
+//! floating over it: the workspace and its tools, the components, the instruments, the state.
 //! Everything here only draws and collects what the person did; the app carries it out after the
 //! frame, so no widget holds a borrow of the state it changes.
 
 use circuito_app::commands::Cmd;
+use circuito_app::editing::Tool;
+use circuito_app::geometry::Insets;
 use circuito_app::i18n::tr;
 use circuito_app::settings::ResistorSymbol;
 use circuito_app::workspace::{Bottom, Side, Tab};
@@ -17,19 +20,20 @@ use nodalia_theme::Mode;
 use crate::app::{App, Overlay};
 use crate::home::HomeAction;
 use crate::widgets::icon_button;
-use crate::{canvas, chrome, codepane, home, inspector, overlays, palette, panels, ribbon};
+use crate::{
+    bench, canvas, chrome, codepane, frame, home, inspector, overlays, palette, panels, quick,
+    tools,
+};
 
-const RIBBON_H: f32 = 84.0 + layout::RIBBON_TABS + 4.0;
-const MIN_CENTER: f32 = 440.0;
-/// The results panel: how high it starts, the least it can be and how much of the column it leaves
-/// to the drawing.
-const RESULTS_H: f32 = 250.0;
-/// The same with plots in it: a gain and a phase, one over the other.
-const PLOTS_H: f32 = 340.0;
-const RESULTS_MIN: f32 = 160.0;
+const MIN_CENTER: f32 = 420.0;
+/// The column of instruments.
+const COLUMN_W: std::ops::RangeInclusive<f32> = 320.0..=400.0;
+/// The left panel while it holds the circuit's text.
+const CODE_W: f32 = 380.0;
+/// The wide panel: how high it starts, the least it can be and what it leaves to the drawing.
+const WIDE_H: f32 = 360.0;
+const WIDE_MIN: f32 = 200.0;
 const DRAWING_MIN: f32 = 180.0;
-/// The code pane beside the drawing.
-const CODE_WIDTH: std::ops::RangeInclusive<f32> = 260.0..=380.0;
 
 fn file_menu_id() -> Id {
     Id::unique("circuito-file-menu")
@@ -70,105 +74,51 @@ pub fn show(ui: &mut Ui, app: &mut App) {
         return;
     }
 
-    let ribbon = Rect::from_min_max(
+    let row = Rect::from_min_max(
         pos2(full.left() + gap, title.bottom()),
-        pos2(full.right() - gap, title.bottom() + RIBBON_H),
+        pos2(full.right() - gap, title.bottom() + frame::TOP),
     );
-    island(ui, &look, ribbon, "ribbon", |ui| {
-        ribbon::show(ui, &look, app, &mut cmds);
-    });
-
     let status = Rect::from_min_max(
-        pos2(full.left() + gap, full.bottom() - layout::STATUS_BAR),
-        pos2(full.right() - gap, full.bottom()),
+        pos2(full.left() + gap, full.bottom() - gap - layout::STATUS_BAR),
+        pos2(full.right() - gap, full.bottom() - gap),
     );
+    let sheet = Rect::from_min_max(pos2(full.left(), title.bottom()), full.max);
     let body = Rect::from_min_max(
-        pos2(full.left() + gap, ribbon.bottom() + gap),
-        pos2(full.right() - gap, status.top()),
+        pos2(row.left(), row.bottom() + gap),
+        pos2(row.right(), status.top() - gap),
     );
+    let place = place(app, body);
 
-    let has_doc = !app.home && app.ws.active().is_some();
-    // Side panels give way before the drawing does.
-    let mut left = app.settings.show_navigator && has_doc;
-    let mut right = app.settings.show_properties && has_doc;
-    let room = |l: bool, r: bool| {
-        body.width()
-            - if l { layout::BROWSER_WIDTH + gap } else { 0.0 }
-            - if r {
-                layout::PROPERTIES_WIDTH + gap
-            } else {
-                0.0
-            }
-    };
-    if room(left, right) < MIN_CENTER {
-        right = false;
-    }
-    if room(left, right) < MIN_CENTER {
-        left = false;
-    }
-    let mut x0 = body.left();
-    let mut x1 = body.right();
-    if left {
-        let r = Rect::from_min_max(
-            body.min,
-            pos2(body.left() + layout::BROWSER_WIDTH, body.bottom()),
-        );
-        island(ui, &look, r, "navigator", |ui| left_panel(ui, &look, app));
-        x0 = r.right() + gap;
-    }
-    if right {
-        let r = Rect::from_min_max(
-            pos2(body.right() - layout::PROPERTIES_WIDTH, body.top()),
-            body.max,
-        );
-        let mut asked = inspector::Asked::default();
-        island(ui, &look, r, "properties", |ui| {
-            asked = inspector::show(ui, &look, app.ws.active());
-        });
-        cmds.extend(asked.commands);
-        for action in asked.actions {
-            app.apply(action);
-        }
-        for action in asked.board {
-            app.apply_board(action);
-        }
-        x1 = r.left() - gap;
-    }
-    let column = Rect::from_min_max(pos2(x0, body.top()), pos2(x1, body.bottom()));
-    let show_results = app.settings.show_results && has_doc;
-    let plots = app.ws.bottom == Bottom::Simulation
-        && app
-            .ws
-            .active()
-            .and_then(|d| d.result())
-            .is_some_and(|r| r.table.axis.len() > 1);
-    let start = if plots { PLOTS_H } else { RESULTS_H };
-    let centre = if show_results {
-        let (above, below) = split_results(ui, &look, column, start);
-        island(ui, &look, below, "results", |ui| {
-            results(ui, &look, app, &mut cmds)
-        });
-        above
-    } else {
-        column
-    };
-    centre_content(ui, &look, app, centre, &ctx, &mut cmds);
+    // The sheet goes first and fills the window; everything else floats over it.
+    sheet_content(ui, &look, app, sheet, body, &place, &ctx, &mut cmds);
 
-    ui.scope_builder(UiBuilder::new().max_rect(status), |ui| {
-        let busy = app.ws.busy();
-        let lost = app.ws.runner_lost();
-        panels::status(
-            ui,
-            &look,
-            app.ws.active(),
-            &app.settings,
-            panels::StatusInfo {
-                busy,
-                lost,
-                hover: app.hover,
-            },
-            &mut cmds,
-        );
+    cover(ui, row, "row");
+    let mut bar = frame::Asked::default();
+    tools::show(ui, &look, app, row, &mut bar);
+    cmds.append(&mut bar.cmds);
+    if let Some(i) = bar.analysis {
+        app.ws.choose_analysis(i);
+        cmds.push(Cmd::Run);
+    }
+    if let Some(r) = place.left {
+        left_panel(ui, &look, app, r);
+    }
+    if let Some(r) = place.right {
+        right_column(ui, &look, app, r, &mut cmds);
+    }
+    if let Some(r) = place.wide {
+        wide_panel(ui, &look, app, r, &mut cmds);
+    }
+
+    cover(ui, status, "status-cover");
+    let info = panels::StatusInfo {
+        busy: app.ws.busy(),
+        lost: app.ws.runner_lost(),
+        hover: app.hover,
+        code: app.ws.active().is_some_and(|d| d.script_available()),
+    };
+    frame::status(ui, &look, status, |ui| {
+        panels::status(ui, &look, app.ws.active(), &app.settings, info, &mut cmds);
     });
 
     overlays::show(&ctx, app, &look);
@@ -179,6 +129,82 @@ pub fn show(ui: &mut Ui, app: &mut App) {
     for cmd in cmds {
         app.run(cmd);
     }
+}
+
+/// Where each panel floats, and what they cover of the sheet between them.
+#[derive(Clone, Copy, Debug, Default)]
+struct Place {
+    left: Option<Rect>,
+    right: Option<Rect>,
+    /// The wide panel: every signal of an analysis, under the drawing.
+    wide: Option<Rect>,
+}
+
+/// Decide where the panels go in `body`. The side panels give way before the drawing does.
+fn place(app: &App, body: Rect) -> Place {
+    let gap = layout::GAP;
+    let s = &app.settings;
+    let coded = s.show_script && app.ws.active().is_some_and(|d| d.script_available());
+    let left_w = if coded { CODE_W } else { layout::BROWSER_WIDTH };
+    let right_w = (body.width() * 0.28).clamp(*COLUMN_W.start(), *COLUMN_W.end());
+    let wide = app.ws.wide && !app.ws.active().is_some_and(|d| d.is_board());
+    let mut left = s.show_navigator;
+    let mut right = (s.show_results || s.show_properties) && !wide;
+    let room = |l: bool, r: bool| {
+        body.width() - if l { left_w + gap } else { 0.0 } - if r { right_w + gap } else { 0.0 }
+    };
+    if room(left, right) < MIN_CENTER {
+        left = false;
+    }
+    if room(left, right) < MIN_CENTER {
+        right = false;
+    }
+    let left = left.then(|| body.with_max_x(body.left() + left_w));
+    let x0 = left.map_or(body.left(), |r| r.right() + gap);
+    Place {
+        left,
+        right: right.then(|| body.with_min_x(body.right() - right_w)),
+        wide: wide.then(|| Rect::from_min_max(pos2(x0, body.top()), body.max)),
+    }
+}
+
+/// Keep what is under `rect` from getting the pointer.
+fn cover(ui: &Ui, rect: Rect, id: &str) {
+    ui.interact(
+        rect,
+        Id::unique(("circuito-cover", id)),
+        Sense::click_and_drag(),
+    )
+    .on_hover_cursor(egui::CursorIcon::Default);
+}
+
+/// A panel over the sheet, as tall as what it holds and never taller than `room`.
+fn floating(ui: &mut Ui, look: &Look, room: Rect, id: &str, add: impl FnOnce(&mut Ui)) -> Rect {
+    let frame = eng::island(look);
+    let key = Id::unique(("circuito-floating", id));
+    let before: f32 = ui.data(|d| d.get_temp(key)).unwrap_or(0.0);
+    let used = |h: f32| room.with_max_y((room.top() + h).min(room.bottom()));
+    cover(ui, used(before), id);
+    let back = ui.painter().add(egui::Shape::Noop);
+    let inner = room - frame.inner_margin;
+    let bottom = ui
+        .scope_builder(UiBuilder::new().max_rect(inner).id_salt(id), |ui| {
+            ui.shrink_clip_rect(room);
+            add(ui);
+            ui.min_rect().bottom()
+        })
+        .inner;
+    let height = (bottom + f32::from(frame.inner_margin.bottom) - room.top()).max(0.0);
+    let rect = used(height);
+    ui.painter().set(
+        back,
+        egui::Shape::rect_filled(rect, frame.corner_radius, frame.fill),
+    );
+    if (height - before).abs() > 0.5 {
+        ui.data_mut(|d| d.insert_temp(key, height));
+        ui.ctx().request_repaint();
+    }
+    rect
 }
 
 /// Home: the whole window under the title bar, with no ribbon or status bar (there is nothing
@@ -192,22 +218,24 @@ fn home_screen(
     cmds: &mut Vec<Cmd>,
 ) {
     let area = Rect::from_min_max(pos2(full.left(), title.bottom()), full.max);
-    let icon = App::icon(ui.ctx(), 52.0);
-    let has_doc = app.ws.active().is_some();
+    let back = app.ws.active().is_some();
+    let rows = app.settings.recent_rows;
     let asked = ui
         .scope_builder(UiBuilder::new().max_rect(area).id_salt("home"), |ui| {
-            app.thumbs.set_enabled(app.settings.recent_thumbnails);
-            home::show(
+            home::home(
                 ui,
                 look,
-                icon,
-                &app.settings,
+                &mut app.start,
+                &mut app.settings,
                 &mut app.thumbs,
                 app.home_page,
-                has_doc,
+                back,
             )
         })
         .inner;
+    if rows != app.settings.recent_rows {
+        app.save_settings();
+    }
     match asked {
         Some(HomeAction::New) => cmds.push(Cmd::New),
         Some(HomeAction::Sample(s)) => app.open_sample(s),
@@ -218,28 +246,29 @@ fn home_screen(
         Some(HomeAction::Recent(path)) => app.open_path(path),
         Some(HomeAction::Page(page)) => app.home_page = page,
         Some(HomeAction::Back) => app.home = false,
-        Some(HomeAction::Preferences) => cmds.push(Cmd::Preferences),
+        Some(HomeAction::Show(cmd)) => cmds.push(cmd),
+        Some(HomeAction::Failed(text)) => app.toast(text),
         None => {}
     }
 }
 
-/// Share `column` between the drawing and the results below it. The gap between them is dragged to
-/// give one or the other more room; a double click puts it back.
-fn split_results(ui: &mut Ui, look: &Look, column: Rect, start: f32) -> (Rect, Rect) {
+/// How much of `room` the wide panel takes. Its top edge is dragged to give it more or less; a
+/// double click puts it back.
+fn wide_rect(ui: &mut Ui, look: &Look, room: Rect) -> Rect {
     let id = Id::unique("circuito-results-height");
     let gap = layout::GAP;
-    let most = (column.height() - DRAWING_MIN - gap).max(RESULTS_MIN);
-    let wanted: f32 = ui.data(|d| d.get_temp(id)).unwrap_or(start);
-    let height = wanted.clamp(RESULTS_MIN, most);
-    let top = column.bottom() - height;
-    let bar = Rect::from_min_max(pos2(column.left(), top - gap), pos2(column.right(), top));
+    let most = (room.height() - DRAWING_MIN - gap).max(WIDE_MIN);
+    let wanted: f32 = ui.data(|d| d.get_temp(id)).unwrap_or(WIDE_H);
+    let height = wanted.clamp(WIDE_MIN, most);
+    let top = room.bottom() - height;
+    let bar = Rect::from_min_max(pos2(room.left(), top - gap), pos2(room.right(), top));
     let response = ui
         .interact(bar, id, Sense::click_and_drag())
         .on_hover_cursor(egui::CursorIcon::ResizeVertical);
     if response.double_clicked() {
         ui.data_mut(|d| d.remove::<f32>(id));
     } else if response.dragged() {
-        let next = (height - response.drag_delta().y).clamp(RESULTS_MIN, most);
+        let next = (height - response.drag_delta().y).clamp(WIDE_MIN, most);
         ui.data_mut(|d| d.insert_temp(id, next));
     }
     if response.hovered() || response.dragged() {
@@ -247,10 +276,7 @@ fn split_results(ui: &mut Ui, look: &Look, column: Rect, start: f32) -> (Rect, R
         ui.painter()
             .rect_filled(grip, 2.0, color(look.palette.accent_default));
     }
-    (
-        Rect::from_min_max(column.min, pos2(column.right(), bar.top())),
-        Rect::from_min_max(pos2(column.left(), top), column.max),
-    )
+    room.with_min_y(top)
 }
 
 /// A rounded panel surface filling `rect` exactly: what does not fit is cut off at its edge, so
@@ -266,55 +292,248 @@ fn island(ui: &mut Ui, look: &Look, rect: Rect, id: &str, add: impl FnOnce(&mut 
     });
 }
 
-/// The left panel: the parts to draw with, or the sheets and analyses of the circuit.
-fn left_panel(ui: &mut Ui, look: &Look, app: &mut App) {
+/// The left panel: the parts to draw with, what the circuit has, or its text; the layers, nets and
+/// footprints of a board.
+fn left_panel(ui: &mut Ui, look: &Look, app: &mut App, room: Rect) {
     if let Some(doc) = app.ws.active_mut().filter(|d| d.circuit.board.is_some()) {
-        let said = crate::boardpanels::side(ui, look, doc);
+        let mut said = None;
+        floating(ui, look, room, "board-side", |ui| {
+            said = crate::boardpanels::side(ui, look, doc);
+        });
         if let Some(text) = said {
             app.toast(text);
         }
         return;
     }
     let drawable = app.ws.active().is_some_and(|d| d.editable());
-    let side = if drawable {
-        app.ws.side
-    } else {
-        Side::Navigator
-    };
-    if drawable {
+    let coded = app.ws.active().is_some_and(|d| d.script_available());
+    let zigzag = app.settings.resistor == ResistorSymbol::Zigzag;
+    if !drawable {
+        floating(ui, look, room, "circuit", |ui| {
+            panels::navigator(ui, look, &mut app.ws, zigzag);
+        });
+        return;
+    }
+    let code = app.settings.show_script && coded;
+    let side = app.ws.side;
+    let mut code_asked = code;
+    floating(ui, look, room, "side", |ui| {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
-            if eng::ribbon_tab(ui, look, tr("Parts"), side == Side::Parts).clicked() {
-                app.ws.side = Side::Parts;
+            for (page, name) in [
+                (Side::Parts, tr("Components")),
+                (Side::Navigator, tr("Circuit")),
+            ] {
+                if eng::ribbon_tab(ui, look, name, !code && side == page).clicked() {
+                    app.ws.side = page;
+                    code_asked = false;
+                }
             }
-            if eng::ribbon_tab(ui, look, tr("Navigator"), side == Side::Navigator).clicked() {
-                app.ws.side = Side::Navigator;
+            if coded && eng::ribbon_tab(ui, look, tr("Code"), code).clicked() {
+                code_asked = true;
             }
         });
-        ui.add_space(4.0);
-    }
-    let zigzag = app.settings.resistor == ResistorSymbol::Zigzag;
-    match side {
-        Side::Parts => {
-            palette::show(ui, look, &mut app.ws, &mut app.part_filter, zigzag);
+        ui.add_space(6.0);
+        match side {
+            _ if code => {
+                let now = ui.input(|i| i.time);
+                if let Some(doc) = app.ws.active_mut() {
+                    codepane::show(ui, look, doc, now);
+                }
+            }
+            Side::Parts => palette::show(ui, look, &mut app.ws, &mut app.part_filter, zigzag),
+            Side::Navigator => panels::navigator(ui, look, &mut app.ws, zigzag),
         }
-        Side::Navigator => panels::navigator(ui, look, &mut app.ws, zigzag),
+    });
+    if code_asked != code {
+        app.run(Cmd::ToggleScript);
     }
 }
 
-/// The middle of the window: the drawing on the whole of `rect` with the code beside it, the board,
-/// or the netlist.
-fn centre_content(
+/// The right column: the instruments; or the properties, or what the rules check found.
+fn right_column(ui: &mut Ui, look: &Look, app: &mut App, room: Rect, cmds: &mut Vec<Cmd>) {
+    let board = app.ws.active().is_some_and(|d| d.is_board());
+    if board {
+        // The findings take half of the column only when there are some.
+        let found = app
+            .ws
+            .active()
+            .and_then(|d| d.circuit.drc.as_ref())
+            .is_some_and(|r| !r.violations.is_empty());
+        let below = if found { room.height() * 0.5 } else { 160.0 };
+        let half = room.with_max_y(room.bottom() - below);
+        let above = properties(ui, look, app, half, false, cmds);
+        let below = room.with_min_y(above.bottom() + layout::GAP);
+        floating(ui, look, below, "findings", |ui| {
+            eng::panel_header(ui, look, tr("Design rules check"), |_| {});
+            crate::boardpanels::rules(ui, look, &mut app.ws, cmds);
+        });
+        return;
+    }
+    if app.settings.show_properties {
+        properties(ui, look, app, room, true, cmds);
+        return;
+    }
+    if app.ws.bottom == Bottom::Rules
+        && app
+            .ws
+            .active()
+            .is_some_and(|d| d.circuit.schematic.is_some())
+    {
+        floating(ui, look, room, "findings", |ui| {
+            eng::panel_header(ui, look, tr("Rules check"), |ui| {
+                if icon_button(
+                    ui,
+                    look,
+                    "close",
+                    tr("Back to the instruments"),
+                    26.0,
+                    false,
+                )
+                .clicked()
+                {
+                    cmds.push(Cmd::ShowSimulation);
+                }
+            });
+            panels::rules(ui, look, &mut app.ws, cmds);
+        });
+        return;
+    }
+    // Each instrument is an island of its own, one under another.
+    let key = Id::unique("circuito-bench-height");
+    let before: f32 = ui.data(|d| d.get_temp(key)).unwrap_or(0.0);
+    cover(
+        ui,
+        room.with_max_y((room.top() + before).min(room.bottom())),
+        "bench",
+    );
+    let (asked, height) = ui
+        .scope_builder(UiBuilder::new().max_rect(room).id_salt("bench"), |ui| {
+            ui.shrink_clip_rect(room);
+            let asked = bench::show(ui, look, &mut app.bench, &app.ws, &app.settings);
+            (asked, ui.min_rect().height())
+        })
+        .inner;
+    if (height - before).abs() > 0.5 {
+        ui.data_mut(|d| d.insert_temp(key, height));
+        ui.ctx().request_repaint();
+    }
+    cmds.extend(asked.cmds);
+    if let Some((channel, net)) = asked.probe {
+        if let Some(doc) = app.ws.active_mut() {
+            doc.put_probe(channel, &net);
+        }
+    }
+    if let Some(i) = asked.open {
+        app.ws.choose_analysis(i);
+        app.ws.wide = true;
+    }
+}
+
+/// What is selected, with everything about it that can be changed.
+fn properties(
     ui: &mut Ui,
     look: &Look,
     app: &mut App,
-    rect: Rect,
+    room: Rect,
+    closes: bool,
+    cmds: &mut Vec<Cmd>,
+) -> Rect {
+    let mut asked = inspector::Asked::default();
+    let rect = floating(ui, look, room, "properties", |ui| {
+        asked = inspector::show(ui, look, app.ws.active());
+    });
+    if closes {
+        let at = Rect::from_min_size(
+            pos2(rect.right() - 36.0, rect.top() + 6.0),
+            vec2(26.0, 26.0),
+        );
+        ui.scope_builder(UiBuilder::new().max_rect(at).id_salt("close"), |ui| {
+            if icon_button(
+                ui,
+                look,
+                "close",
+                tr("Back to the instruments"),
+                26.0,
+                false,
+            )
+            .clicked()
+            {
+                cmds.push(Cmd::ToggleProperties);
+            }
+        });
+    }
+    cmds.extend(asked.commands);
+    for action in asked.actions {
+        app.apply(action);
+    }
+    for action in asked.board {
+        app.apply_board(action);
+    }
+    rect
+}
+
+/// Every signal of an analysis, under the drawing and as wide as there is room for.
+fn wide_panel(ui: &mut Ui, look: &Look, app: &mut App, room: Rect, cmds: &mut Vec<Cmd>) {
+    let rect = wide_rect(ui, look, room);
+    cover(ui, rect, "wide");
+    let mut close = false;
+    island(ui, look, rect, "results", |ui| {
+        eng::panel_header(ui, look, tr("Simulation"), |ui| {
+            close = icon_button(
+                ui,
+                look,
+                "close",
+                tr("Back to the instruments"),
+                26.0,
+                false,
+            )
+            .clicked();
+        });
+        panels::simulation(ui, look, &mut app.ws, &app.settings, cmds);
+    });
+    if close {
+        app.ws.wide = false;
+    }
+}
+
+/// What fills the window under the panels: the drawing, the board, or the netlist on a page of its
+/// own.
+#[allow(clippy::too_many_arguments)]
+fn sheet_content(
+    ui: &mut Ui,
+    look: &Look,
+    app: &mut App,
+    sheet: Rect,
+    body: Rect,
+    place: &Place,
     ctx: &egui::Context,
     cmds: &mut Vec<Cmd>,
 ) {
+    let gap = layout::GAP;
+    let free = Rect::from_min_max(
+        pos2(
+            place.left.map_or(body.left(), |r| r.right() + gap),
+            body.top(),
+        ),
+        pos2(
+            place.right.map_or(body.right(), |r| r.left() - gap),
+            if place.wide.is_some() {
+                body.bottom() - WIDE_H - gap
+            } else {
+                body.bottom()
+            },
+        ),
+    );
+    let clear = Insets {
+        left: free.left() - sheet.left(),
+        right: sheet.right() - free.right(),
+        top: free.top() - sheet.top(),
+        bottom: sheet.bottom() - free.bottom(),
+    };
     match app.ws.tab() {
-        Tab::Schematic => schematic_content(ui, look, app, rect, ctx, cmds),
-        Tab::Netlist => island(ui, look, rect, "document", |ui| {
+        Tab::Schematic => schematic(ui, look, app, sheet, clear, ctx, cmds),
+        Tab::Netlist => island(ui, look, free, "document", |ui| {
             if let Some(doc) = app.ws.active() {
                 panels::netlist(ui, look, doc);
             }
@@ -324,8 +543,8 @@ fn centre_content(
                 return;
             };
             let out = ui
-                .scope_builder(UiBuilder::new().max_rect(rect).id_salt("document"), |ui| {
-                    crate::boardcanvas::show(ui, look, doc, &app.settings)
+                .scope_builder(UiBuilder::new().max_rect(sheet).id_salt("document"), |ui| {
+                    crate::boardcanvas::show(ui, look, doc, &app.settings, clear)
                 })
                 .inner;
             app.hover = out.hover;
@@ -337,11 +556,12 @@ fn centre_content(
     }
 }
 
-fn schematic_content(
+fn schematic(
     ui: &mut Ui,
     look: &Look,
     app: &mut App,
-    rect: Rect,
+    sheet: Rect,
+    clear: Insets,
     ctx: &egui::Context,
     cmds: &mut Vec<Cmd>,
 ) {
@@ -350,22 +570,12 @@ fn schematic_content(
         tool: &tool,
         ghost: app.ws.ghost,
         keys: app.overlay == Overlay::None && !ctx.egui_wants_keyboard_input(),
-        voltages: app.settings.show_results && app.ws.bottom == Bottom::Simulation,
+        clear,
+        voltages: app.ws.bottom == Bottom::Simulation,
     };
     let Some(doc) = app.ws.active_mut() else {
         return;
     };
-    let show_code = app.settings.show_script && doc.script_available() && rect.width() > 640.0;
-    let mut sheet = rect;
-    if show_code {
-        let width = (rect.width() * 0.32).clamp(*CODE_WIDTH.start(), *CODE_WIDTH.end());
-        let code = rect.with_min_x(rect.right() - width);
-        sheet.set_right(code.left() - layout::GAP);
-        let now = ctx.input(|i| i.time);
-        island(ui, look, code, "code", |ui| {
-            codepane::show(ui, look, doc, now)
-        });
-    }
     let out = ui
         .scope_builder(UiBuilder::new().max_rect(sheet).id_salt("document"), |ui| {
             canvas::show(ui, look, doc, &app.settings, &pen)
@@ -376,54 +586,23 @@ fn schematic_content(
     if let Some(tool) = out.tool {
         app.ws.tool = tool;
     }
-}
-
-fn results(ui: &mut Ui, look: &Look, app: &mut App, cmds: &mut Vec<Cmd>) {
-    let board = app.ws.active().is_some_and(|d| d.circuit.board.is_some());
-    let (errors, warnings, _) = app.ws.active().map_or((0, 0, 0), |d| d.counts());
-    let findings = errors + warnings;
-    let deck = app.ws.tab() == Tab::Netlist
-        && app
-            .ws
-            .active()
-            .is_some_and(|d| d.circuit.schematic.is_none());
-    let bottom = if deck {
-        Bottom::Simulation
-    } else {
-        app.ws.bottom
-    };
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 2.0;
-        let title = if board {
-            tr("Design rules check")
-        } else {
-            tr("Rules check")
-        };
-        let rules = if findings > 0 {
-            format!("{title} ({findings})")
-        } else {
-            title.to_owned()
-        };
-        // A SPICE deck has no drawing for the rules check to read.
-        if !deck && eng::ribbon_tab(ui, look, &rules, board || bottom == Bottom::Rules).clicked() {
-            cmds.push(Cmd::ShowProblems);
-        }
-        if !board
-            && eng::ribbon_tab(ui, look, tr("Simulation"), bottom == Bottom::Simulation).clicked()
-        {
-            cmds.push(Cmd::ShowSimulation);
-        }
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if icon_button(ui, look, "close", tr("Hide the results panel"), 26.0, false).clicked() {
-                cmds.push(Cmd::ToggleBottomPanel);
-            }
-        });
-    });
-    ui.add_space(4.0);
-    match bottom {
-        _ if board => crate::boardpanels::rules(ui, look, &mut app.ws, cmds),
-        Bottom::Rules => panels::rules(ui, look, &mut app.ws, cmds),
-        Bottom::Simulation => panels::simulation(ui, look, &mut app.ws, &app.settings, cmds),
+    if out.no_net {
+        app.toast(tr(
+            "There is no net there to measure. Put the probe on a wire or a pin.",
+        ));
+    }
+    // With every property open there is nothing more to offer over the part.
+    if app.settings.show_properties || app.ws.tool != Tool::Select {
+        return;
+    }
+    let asked = app
+        .ws
+        .active()
+        .map(|doc| quick::show(ui, look, doc, sheet, clear))
+        .unwrap_or_default();
+    cmds.extend(asked.cmds);
+    for action in asked.actions {
+        app.apply(action);
     }
 }
 
@@ -623,7 +802,7 @@ fn title_menus(ui: &mut Ui, look: &Look, cmds: &mut Vec<Cmd>) {
 fn toasts(ui: &mut Ui, app: &App, look: &Look) {
     let p = &look.palette;
     let full = ui.max_rect();
-    let mut y = full.bottom() - layout::STATUS_BAR - 12.0;
+    let mut y = full.bottom() - layout::STATUS_BAR - layout::GAP - 12.0;
     for toast in app.toasts.iter().rev() {
         let galley = ui.painter().layout(
             toast.text.clone(),

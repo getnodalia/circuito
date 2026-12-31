@@ -7,21 +7,25 @@
 
 use circuito_app::commands::Cmd;
 use circuito_app::editing::{Gesture, Ghost, Tool};
-use circuito_app::geometry::{self, Selection, View};
+use circuito_app::format::with_unit;
+use circuito_app::geometry::{self, Insets, Selection, View};
 use circuito_app::hit;
 use circuito_app::i18n::tr;
 use circuito_app::parts::Payload;
+use circuito_app::probes::{self, Channel};
 use circuito_app::settings::{ResistorSymbol, Settings};
 use circuito_app::workspace::{NodeVoltage, Open};
 use circuito_core::edit::{self, Item, Items};
 use circuito_core::library::{Device, Library, PartDef, Shape};
 use circuito_core::schematic::hops::{self, Hop};
-use circuito_core::schematic::{LabelScope, Part, Point, PowerStyle, Schematic, Sheet, Wire};
+use circuito_core::schematic::{
+    LabelScope, Part, Point, PowerStyle, Rotation, Schematic, Sheet, Wire,
+};
 use egui::{
     pos2, vec2, Align2, Color32, FontFamily, FontId, Key, PointerButton, Pos2, Rect, Sense, Stroke,
-    Ui, UiBuilder,
+    Ui,
 };
-use nodalia_theme::engineering::{self as eng, layout, menu, Look, ViewItem};
+use nodalia_theme::engineering::{self as eng, menu, Look};
 use nodalia_theme::for_egui::color;
 
 use crate::drawing;
@@ -34,6 +38,8 @@ pub struct Out {
     pub commands: Vec<Cmd>,
     /// The tool to go back to (Escape or a right click ends the current one).
     pub tool: Option<Tool>,
+    /// A probe was put where there is no net.
+    pub no_net: bool,
 }
 
 /// What the drawing needs to know about the pen: the tool, how a part would be turned and whether
@@ -42,6 +48,8 @@ pub struct Pen<'a> {
     pub tool: &'a Tool,
     pub ghost: Ghost,
     pub keys: bool,
+    /// What the islands over the sheet cover of it.
+    pub clear: Insets,
     /// Write the operating point's voltages on their nets.
     pub voltages: bool,
 }
@@ -51,9 +59,15 @@ const HOP_WIRE_LIMIT: usize = 5_000;
 /// How far a hop reaches to each side of the crossing, in grid units.
 const HOP_RADIUS: f32 = 0.45;
 
+#[derive(Clone, Copy)]
 struct Ink {
     part: Color32,
+    /// What closed bodies are filled with.
+    body: Color32,
     wire: Color32,
+    /// The ends of a selected part.
+    pin: Color32,
+    chosen: Color32,
     label: Color32,
     power: Color32,
     refdes: Color32,
@@ -66,10 +80,13 @@ impl Ink {
         let p = &look.palette;
         Ink {
             part: color(p.text_primary),
-            wire: color(p.status_success_fg),
-            label: color(p.status_info_fg),
-            power: color(p.status_warning_fg),
-            refdes: color(p.accent_text),
+            body: Color32::TRANSPARENT,
+            wire: color(p.text_primary),
+            pin: color(p.status_info_fg),
+            chosen: color(p.accent_default),
+            label: color(p.text_primary),
+            power: color(p.text_primary),
+            refdes: color(p.text_primary),
             value: color(p.text_secondary),
             mark: color(p.status_danger_fg),
         }
@@ -79,7 +96,10 @@ impl Ink {
     fn plain(ink: Color32) -> Ink {
         Ink {
             part: ink,
+            body: Color32::TRANSPARENT,
             wire: ink,
+            pin: ink,
+            chosen: ink,
             label: ink,
             power: ink,
             refdes: ink,
@@ -93,7 +113,9 @@ impl Ink {
 /// person wants beside it.
 struct Hand {
     line: f32,
+    /// The face of values and of references.
     font: FontId,
+    strong: FontId,
     names: bool,
     references: bool,
     values: bool,
@@ -106,6 +128,7 @@ impl Hand {
         Hand {
             line: drawing::line_width(s, zoom),
             font: drawing::font(s, zoom),
+            strong: drawing::strong(s, zoom),
             names,
             references: names && s.show_references,
             values: names && s.show_values,
@@ -117,7 +140,8 @@ impl Hand {
     fn thumbnail(zigzag: bool) -> Hand {
         Hand {
             line: 1.4,
-            font: FontId::new(8.0, FontFamily::Monospace),
+            font: FontId::new(8.0, FontFamily::Proportional),
+            strong: FontId::new(8.0, FontFamily::Proportional),
             names: false,
             references: false,
             values: false,
@@ -132,14 +156,33 @@ struct Build<'a> {
     not_fitted: Vec<&'a str>,
     values: std::collections::BTreeMap<&'a str, &'a str>,
     hops: Vec<Hop>,
+    /// The parts that are selected, drawn in the accent.
+    chosen: Vec<usize>,
+    /// The wires a probe is on, in the colour of its trace.
+    probed: std::collections::BTreeMap<usize, Color32>,
 }
 
 impl<'a> Build<'a> {
-    fn of(doc: &'a Open, hops: Vec<Hop>) -> Self {
+    fn of(doc: &'a Open, hops: Vec<Hop>, look: &Look) -> Self {
         let mut b = Build {
             hops,
+            chosen: doc
+                .items
+                .iter()
+                .filter_map(|i| match i {
+                    Item::Part(k) => Some(*k),
+                    _ => None,
+                })
+                .collect(),
             ..Build::default()
         };
+        for channel in Channel::ALL {
+            if let Some(probe) = doc.probes.get(channel) {
+                let ink = probe_ink(look, channel);
+                b.probed
+                    .extend(doc.wires_of_net(&probe.net).into_iter().map(|w| (w, ink)));
+            }
+        }
         if let Some(x) = doc.circuit.extraction.as_deref() {
             b.not_fitted = x.not_fitted.iter().map(String::as_str).collect();
         }
@@ -157,6 +200,14 @@ impl<'a> Build<'a> {
         }
         b
     }
+}
+
+/// The colour of a probe, of its trace and of the wires it is on.
+pub fn probe_ink(look: &Look, channel: Channel) -> Color32 {
+    color(match channel {
+        Channel::A => look.palette.status_info_fg,
+        Channel::B => look.palette.accent_default,
+    })
 }
 
 struct Frame {
@@ -191,6 +242,7 @@ fn place(doc: &mut Open, tool: &Tool, ghost: Ghost, at: Point) -> bool {
         Tool::Power(name) => doc.place_power(name, at),
         Tool::Label => doc.place_label(at),
         Tool::NoConnect => doc.place_no_connect(at),
+        Tool::Probe => doc.probe_at(at),
         Tool::Select | Tool::Wire => false,
     }
 }
@@ -343,12 +395,14 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings, pen: 
     let rect = ui.available_rect_before_wrap();
     let response = ui.allocate_rect(rect, Sense::click_and_drag());
     let painter = ui.painter_at(rect);
-    painter.rect_filled(rect, layout::ISLAND_RADIUS, drawing::sheet(look));
+    painter.rect_filled(rect, 0.0, drawing::sheet(look));
     let size = (rect.width().max(1.0), rect.height().max(1.0));
     if doc.current_sheet().is_none() {
         return out;
     }
-    doc.fit_view(size, |d| geometry::sheet_bounds(&lib, d.current_sheet()?));
+    doc.fit_view(size, pen.clear, |d| {
+        geometry::sheet_bounds(&lib, d.current_sheet()?)
+    });
 
     let (shift, space) = ui.input(|i| (i.modifiers.shift, i.key_down(Key::Space)));
     // Pan and zoom first, so what is drawn is where the pointer now is.
@@ -411,6 +465,7 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings, pen: 
                 match pen.tool {
                     Tool::Select => pick(doc, world, shift),
                     Tool::Wire => wire_click(doc, snapped),
+                    Tool::Probe => out.no_net = !doc.probe_at(snapped),
                     other => {
                         place(doc, other, pen.ghost, snapped);
                     }
@@ -501,16 +556,17 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings, pen: 
     } else {
         Vec::new()
     };
-    let taken = draw_sheet(
+    let mut taken = draw_sheet(
         &painter,
         &lib,
         &frame,
         sheet_data,
         &ink,
-        &Build::of(doc, hops),
+        &Build::of(doc, hops, look),
         settings,
     );
 
+    draw_probes(&painter, &frame, doc, &mut taken, look);
     if pen.voltages {
         draw_voltages(
             &painter,
@@ -524,10 +580,10 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings, pen: 
 
     if geometry::sheet_bounds(&lib, sheet_data).is_none() && doc.gesture == Gesture::Idle {
         painter.text(
-            rect.center(),
+            clear_centre(rect, pen.clear),
             Align2::CENTER_CENTER,
             if *pen.tool == Tool::Select {
-                tr("Drag a part from the list on the left, or write the circuit in the code pane.")
+                tr("Drag a part from the list on the left, or write the circuit as code.")
             } else {
                 tr("Click to place.")
             },
@@ -550,12 +606,25 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings, pen: 
     // What would be placed, drawn faintly where it would land.
     let placing = match (&dragged_in, pen.tool) {
         (Some(payload), _) => Some(payload_tool(payload)),
-        (None, tool @ (Tool::Part(_) | Tool::Power(_) | Tool::Label | Tool::NoConnect)) => {
-            Some(tool.clone())
-        }
+        (
+            None,
+            tool @ (Tool::Part(_) | Tool::Power(_) | Tool::Label | Tool::NoConnect | Tool::Probe),
+        ) => Some(tool.clone()),
         _ => None,
     };
     if let (Some(tool), Some(at), true) = (placing, snapped, hover_world.is_some()) {
+        if tool == Tool::Probe {
+            let next = doc.probes.next;
+            let ink = probe_ink(look, next).gamma_multiply(0.6);
+            draw_probe(
+                &painter,
+                frame.at((at.x as f32, at.y as f32)),
+                PROBE_AT[0],
+                next,
+                ink,
+                look,
+            );
+        }
         draw_ghost(
             &painter, &lib, &frame, &tool, pen.ghost, at, &ink, look, settings,
         );
@@ -586,7 +655,6 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings, pen: 
         );
     }
 
-    view_bar(ui, chrome, rect, &mut out.commands);
     out
 }
 
@@ -677,46 +745,117 @@ fn context_menu(ui: &mut Ui, look: &Look, doc: &Open, commands: &mut Vec<Cmd>) {
     }
 }
 
-/// The view tools float over the drawing.
-pub(crate) fn view_bar(ui: &mut Ui, look: &Look, rect: Rect, commands: &mut Vec<Cmd>) {
-    let bar = Rect::from_min_size(
-        pos2(rect.left() + 12.0, rect.bottom() - 48.0),
-        vec2(110.0, 38.0),
-    );
-    let zoom_out = tr("Zoom out");
-    let fit = tr("Fit to window");
-    let zoom_in = tr("Zoom in");
-    let items = [
-        ViewItem::Tool {
-            icon: "zoom-out",
-            name: zoom_out,
-            active: false,
-        },
-        ViewItem::Tool {
-            icon: "fit",
-            name: fit,
-            active: false,
-        },
-        ViewItem::Tool {
-            icon: "zoom",
-            name: zoom_in,
-            active: false,
-        },
-    ];
-    let picked = ui
-        .scope_builder(UiBuilder::new().max_rect(bar), |ui| {
-            eng::view_bar(ui, look, &items)
-        })
-        .inner;
-    match picked {
-        Some(0) => commands.push(Cmd::ZoomOut),
-        Some(1) => commands.push(Cmd::FitView),
-        Some(2) => commands.push(Cmd::ZoomIn),
-        _ => {}
+/// What is drawn inside the circle of a voltage source, in the part's own units: a wave for one
+/// that swings, steps for one that switches, and its two signs for the others.
+fn wave(value: &str) -> Vec<Vec<(f32, f32)>> {
+    let starts = |word: &str| {
+        value
+            .trim_start()
+            .get(..word.len())
+            .is_some_and(|v| v.eq_ignore_ascii_case(word))
+    };
+    if starts("SIN") {
+        let turn = |i: u8| {
+            let t = f32::from(i) / 24.0;
+            (-1.7 + 3.4 * t, -(t * std::f32::consts::TAU).sin())
+        };
+        return vec![(0..=24).map(turn).collect()];
+    }
+    if starts("PULSE") {
+        return vec![vec![
+            (-1.7, 0.9),
+            (-0.8, 0.9),
+            (-0.8, -0.9),
+            (0.8, -0.9),
+            (0.8, 0.9),
+            (1.7, 0.9),
+        ]];
+    }
+    vec![
+        vec![(-0.7, -1.3), (0.7, -1.3)],
+        vec![(0.0, -2.0), (0.0, -0.6)],
+        vec![(-0.7, 1.4), (0.7, 1.4)],
+    ]
+}
+
+/// The middle of what the islands leave free.
+fn clear_centre(rect: Rect, clear: Insets) -> Pos2 {
+    Rect::from_min_max(
+        rect.min + vec2(clear.left, clear.top),
+        rect.max - vec2(clear.right, clear.bottom),
+    )
+    .center()
+}
+
+/// Where the head of a probe goes from the point it touches, the first that is free.
+const PROBE_AT: [(f32, f32); 6] = [
+    (-14.0, -36.0),
+    (14.0, -36.0),
+    (-36.0, -14.0),
+    (36.0, -14.0),
+    (-14.0, 36.0),
+    (14.0, 36.0),
+];
+const PROBE_R: f32 = 13.0;
+
+/// The probes of the oscilloscope, each on the net it reads and off the parts and words there.
+fn draw_probes(
+    painter: &egui::Painter,
+    frame: &Frame,
+    doc: &Open,
+    taken: &mut Vec<Rect>,
+    look: &Look,
+) {
+    for channel in Channel::ALL {
+        let Some((sheet, point)) = doc.probes.get(channel).and_then(|p| p.at) else {
+            continue;
+        };
+        if sheet != doc.sheet {
+            continue;
+        }
+        let at = frame.at((point.x as f32, point.y as f32));
+        let head = |d: (f32, f32)| {
+            Rect::from_center_size(at + vec2(d.0, d.1), vec2(1.0, 1.0) * PROBE_R * 2.2)
+        };
+        let free = PROBE_AT
+            .into_iter()
+            .find(|d| {
+                let stem = [0.35, 0.5, 0.7]
+                    .map(|f| Rect::from_center_size(at + vec2(d.0, d.1) * f, vec2(8.0, 8.0)));
+                !taken
+                    .iter()
+                    .any(|t| t.intersects(head(*d)) || stem.iter().any(|s| t.intersects(*s)))
+            })
+            .unwrap_or(PROBE_AT[0]);
+        draw_probe(painter, at, free, channel, probe_ink(look, channel), look);
+        taken.push(head(free));
     }
 }
 
-/// The operating point on the drawing: each net's voltage in a small tag beside its wire.
+/// A probe: a dot on the net, and its letter at the end of a stem.
+fn draw_probe(
+    painter: &egui::Painter,
+    at: Pos2,
+    head: (f32, f32),
+    channel: Channel,
+    ink: Color32,
+    look: &Look,
+) {
+    let head = at + vec2(head.0, head.1);
+    painter.line_segment([at, head], Stroke::new(2.4, ink));
+    painter.circle_filled(at, 7.0, drawing::sheet(look));
+    painter.circle_filled(at, 5.0, ink);
+    painter.circle_filled(head, PROBE_R, ink);
+    painter.text(
+        head,
+        Align2::CENTER_CENTER,
+        channel.letter(),
+        FontId::new(13.0, FontFamily::Name(eng::SEMIBOLD.into())),
+        color(look.palette.text_on_accent),
+    );
+}
+
+/// The operating point on the drawing: each net's voltage in small grey figures beside its wire.
 fn draw_voltages(
     painter: &egui::Painter,
     frame: &Frame,
@@ -729,12 +868,12 @@ fn draw_voltages(
         return;
     }
     let p = &look.palette;
-    let mut font = drawing::font(settings, frame.view.zoom);
-    font.size = (font.size * 0.92).max(9.0);
+    let size = drawing::font(settings, frame.view.zoom).size;
+    let font = FontId::new((size * 0.92).max(9.0), FontFamily::Monospace);
     for node in nodes {
         let galley =
-            painter.layout_no_wrap(node.text.clone(), font.clone(), color(p.status_info_fg));
-        let size = galley.size() + vec2(12.0, 5.0);
+            painter.layout_no_wrap(node.text.clone(), font.clone(), color(p.text_tertiary));
+        let size = galley.size() + vec2(4.0, 2.0);
         let runs: Vec<(Pos2, Pos2)> = node
             .runs
             .iter()
@@ -744,8 +883,7 @@ fn draw_voltages(
         let Some(tag) = drawing::beside(&runs, size, &taken) else {
             continue;
         };
-        painter.rect_filled(tag, tag.height() / 2.0, color(p.status_info_bg));
-        painter.galley(tag.min + vec2(6.0, 2.5), galley, color(p.status_info_fg));
+        painter.galley(tag.min + vec2(2.0, 1.0), galley, color(p.text_tertiary));
         taken.push(tag);
     }
 }
@@ -766,7 +904,10 @@ fn draw_ghost(
     let faint = |c: Color32| c.gamma_multiply(0.55);
     let ink = Ink {
         part: faint(ink.part),
+        body: ink.body,
         wire: faint(ink.wire),
+        pin: faint(ink.pin),
+        chosen: faint(ink.chosen),
         label: faint(ink.label),
         power: faint(ink.power),
         refdes: faint(ink.refdes),
@@ -808,7 +949,7 @@ fn draw_ghost(
             painter.line_segment([a + vec2(-d, -d), a + vec2(d, d)], stroke);
             painter.line_segment([a + vec2(-d, d), a + vec2(d, -d)], stroke);
         }
-        Tool::Select | Tool::Wire => {}
+        Tool::Select | Tool::Wire | Tool::Probe => {}
     }
 }
 
@@ -840,24 +981,21 @@ pub fn file_picture(painter: &egui::Painter, look: &Look, rect: Rect, schematic:
     );
 }
 
-/// A part's symbol drawn to fill `rect`, for the palette.
-pub fn thumbnail(painter: &egui::Painter, rect: Rect, lib_id: &str, ink: Color32, zigzag: bool) {
-    symbol(painter, rect, Library::builtin(), lib_id, ink, zigzag);
-}
-
-/// The symbol `lib_id` has in `lib`, drawn to fill `rect`.
+/// The symbol of `part` drawn to fill `rect`, in the accent as in the palette.
 pub fn symbol(
     painter: &egui::Painter,
+    look: &Look,
     rect: Rect,
     lib: &Library,
-    lib_id: &str,
-    ink: Color32,
+    part: &Part,
     zigzag: bool,
 ) {
-    let Some(def) = lib.get(lib_id) else {
+    let Some(def) = lib.get(&part.lib_id) else {
         return;
     };
-    let part = edit::new_part(def, &def.prefix, Point::new(0, 0));
+    let mut part = part.clone();
+    (part.rotation, part.mirror) = (Rotation::R0, false);
+    part.position = Point::new(0, 0);
     let Some(bounds) = geometry::part_bounds(lib, &part) else {
         return;
     };
@@ -865,17 +1003,66 @@ pub fn symbol(
     let frame = Frame {
         origin: rect.min,
         size,
-        view: View::fit(bounds, size, 3.0),
+        view: View::fit(bounds, size, 1.0),
     };
+    let mut ink = Ink::plain(color(look.palette.accent_default));
+    ink.body = color(look.palette.accent_subtle);
     draw_part(
         painter,
         &frame,
         &part,
         &part.value,
         def,
-        &Ink::plain(ink),
+        &ink,
         &Hand::thumbnail(zigzag),
     );
+}
+
+/// A part of the library as the palette shows it: lying down when it has two ends, its body in the
+/// accent and a square where each wire goes.
+pub fn tile(painter: &egui::Painter, look: &Look, rect: Rect, lib_id: &str, zigzag: bool) {
+    let lib = Library::builtin();
+    let Some(def) = lib.get(lib_id) else {
+        return;
+    };
+    let mut part = edit::new_part(def, &def.prefix, Point::new(0, 0));
+    let standing = geometry::part_bounds(lib, &part).is_some_and(|b| b.height() > b.width());
+    let source = matches!(def.device, Device::VSource | Device::ISource);
+    if def.pins.len() == 2 && standing && !source {
+        part.rotation = Rotation::R90;
+    }
+    let Some(bounds) = geometry::part_bounds(lib, &part) else {
+        return;
+    };
+    let size = (rect.width().max(1.0), rect.height().max(1.0));
+    let mut view = View::fit(bounds, size, 3.0);
+    // Parts of any size come out about as big as each other.
+    view.zoom = view.zoom.min(7.0);
+    let frame = Frame {
+        origin: rect.min,
+        size,
+        view,
+    };
+    let p = &look.palette;
+    let mut ink = Ink::plain(color(p.accent_default));
+    ink.body = color(p.accent_subtle);
+    draw_part(
+        painter,
+        &frame,
+        &part,
+        &part.value,
+        def,
+        &ink,
+        &Hand::thumbnail(zigzag),
+    );
+    for q in edit::pin_points(lib, &part) {
+        let at = frame.at((q.x as f32, q.y as f32));
+        painter.rect_filled(
+            Rect::from_center_size(at, egui::Vec2::splat(4.5)),
+            0.5,
+            color(p.status_info_fg),
+        );
+    }
 }
 
 /// A power port's symbol drawn to fill `rect`, for the palette.
@@ -957,7 +1144,12 @@ fn draw_grid(
     // Marks a grid unit apart, thinned out until they are at least `min_px` points apart.
     let mut step = 1.0_f32;
     while step * frame.view.zoom < min_px && step < 1000.0 {
-        step *= if step < 5.0 { 5.0 } else { 2.0 };
+        // 1, 2, 5, 10, 20, 50…
+        step *= if step.log10().fract() > 0.2 && step.log10().fract() < 0.4 {
+            2.5
+        } else {
+            2.0
+        };
     }
     let (w0, w1) = (
         frame.view.to_world((0.0, 0.0), frame.size),
@@ -993,12 +1185,15 @@ fn draw_selection(
     let (stroke, fill) = if from_finding {
         (color(p.status_danger_fg), color(p.status_danger_bg))
     } else {
-        (color(p.accent_default), color(p.selection_bg))
+        (color(p.accent_default), color(p.accent_subtle))
     };
     let boxed = |b: geometry::Bounds| {
         let r = Rect::from_two_pos(frame.at(b.expanded(0.8).min), frame.at(b.expanded(0.8).max));
-        painter.rect_filled(r, 6.0, fill);
-        painter.rect_stroke(r, 6.0, Stroke::new(1.5, stroke), egui::StrokeKind::Inside);
+        painter.rect_filled(r, 8.0, fill);
+        // The part itself is drawn in the accent; only what a finding points at needs a ring.
+        if from_finding {
+            painter.rect_stroke(r, 8.0, Stroke::new(1.5, stroke), egui::StrokeKind::Inside);
+        }
     };
     for item in items {
         if let Item::Wire(i) = item {
@@ -1054,11 +1249,13 @@ fn draw_sheet(
                     .windows(2)
                     .map(|w| Rect::from_two_pos(w[0], w[1]).expand(1.0)),
             );
-            painter.add(egui::Shape::line(points, Stroke::new(line, ink.wire)));
+            let tone = build.probed.get(&wi).copied().unwrap_or(ink.wire);
+            painter.add(egui::Shape::line(points, Stroke::new(line, tone)));
         }
     }
-    for part in &sheet.parts {
+    for (k, part) in sheet.parts.iter().enumerate() {
         if let Some(def) = lib.get(&part.lib_id) {
+            let chosen = build.chosen.contains(&k);
             let value = build
                 .values
                 .get(part.refdes.as_str())
@@ -1067,7 +1264,22 @@ fn draw_sheet(
             if let Some(b) = geometry::def_bounds(def, part) {
                 taken.push(Rect::from_two_pos(frame.at(b.min), frame.at(b.max)));
             }
-            taken.extend(draw_part(painter, frame, part, value, def, ink, &hand));
+            let tone = if chosen {
+                Ink {
+                    part: ink.chosen,
+                    ..*ink
+                }
+            } else {
+                *ink
+            };
+            taken.extend(draw_part(painter, frame, part, value, def, &tone, &hand));
+            if chosen {
+                let side = (zoom * 0.5).clamp(5.0, 9.0);
+                for pin in edit::pin_points(lib, part) {
+                    let end = Rect::from_center_size(pt(pin.x, pin.y), vec2(side, side));
+                    painter.rect_filled(end, 1.0, ink.pin);
+                }
+            }
             if build.not_fitted.contains(&part.refdes.as_str()) {
                 // A part that is not populated wears a cross over its body.
                 if let Some(b) = geometry::def_bounds(def, part) {
@@ -1102,7 +1314,11 @@ fn draw_sheet(
         painter.circle_filled(
             pt(j.position.x, j.position.y),
             drawing::junction_radius(settings, zoom),
-            ink.wire,
+            build
+                .probed
+                .iter()
+                .find(|(w, _)| probes::touches(sheet, **w, j.position))
+                .map_or(ink.wire, |(_, tone)| *tone),
         );
     }
     for n in &sheet.no_connects {
@@ -1204,8 +1420,11 @@ fn draw_part(
     let stroke = Stroke::new(hand.line, ink.part);
     let zigzag = hand.zigzag && matches!(def.device, Device::Resistor | Device::Potentiometer);
     let at = |q: circuito_core::schematic::Point| frame.at(geometry::place(part, q));
+    let source = def.device == Device::VSource;
     for shape in &def.shapes {
         match shape {
+            // The marks inside the circle of a voltage source say what it gives: see `wave`.
+            Shape::Polyline { points, .. } if source && points.iter().all(|q| q.y.abs() <= 2) => {}
             Shape::Polyline {
                 points,
                 closed,
@@ -1218,7 +1437,7 @@ fn draw_part(
                 if *closed && *filled {
                     painter.add(egui::Shape::convex_polygon(pts, ink.part, stroke));
                 } else if *closed {
-                    painter.add(egui::Shape::closed_line(pts, stroke));
+                    painter.add(egui::Shape::convex_polygon(pts, ink.body, stroke));
                 } else {
                     painter.add(egui::Shape::line(pts, stroke));
                 }
@@ -1243,10 +1462,15 @@ fn draw_part(
                     at(*max),
                     at(circuito_core::schematic::Point::new(min.x, max.y)),
                 ];
-                painter.add(egui::Shape::closed_line(corners, stroke));
+                painter.add(egui::Shape::convex_polygon(corners, ink.body, stroke));
             }
             Shape::Circle { center, radius } => {
-                painter.circle_stroke(at(*center), *radius as f32 * frame.view.zoom, stroke);
+                painter.circle(
+                    at(*center),
+                    *radius as f32 * frame.view.zoom,
+                    ink.body,
+                    stroke,
+                );
             }
             Shape::Arc {
                 center,
@@ -1275,6 +1499,15 @@ fn draw_part(
             }
         }
     }
+    if source {
+        for pts in wave(value) {
+            let pts = pts
+                .into_iter()
+                .map(|q| frame.at(geometry::place_f(part, q)))
+                .collect();
+            painter.add(egui::Shape::line(pts, stroke));
+        }
+    }
     let mut words = [Rect::NOTHING; 2];
     if !hand.references && !hand.values {
         return words;
@@ -1299,14 +1532,19 @@ fn draw_part(
         let middle = ((b.max.0 + pad, cy), Align2::LEFT_CENTER);
         (middle, middle)
     };
-    let write = |(at, align), text: &str, ink| {
-        painter.text(frame.at(at), align, text, hand.font.clone(), ink)
+    let write = |(at, align), text: &str, font: &FontId, ink| {
+        painter.text(frame.at(at), align, text, font.clone(), ink)
     };
     if hand.references {
-        words[0] = write(name_at, &part.refdes, ink.refdes);
+        words[0] = write(name_at, &part.refdes, &hand.strong, ink.refdes);
     }
     if hand.values {
-        words[1] = write(value_at, value, ink.value);
+        words[1] = write(
+            value_at,
+            &with_unit(value, def.device),
+            &hand.font,
+            ink.value,
+        );
     }
     words
 }

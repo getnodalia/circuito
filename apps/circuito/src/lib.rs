@@ -17,6 +17,7 @@
 //! * [`geometry`]: the view, hit testing and where a finding points;
 //! * [`pcbview`]: a board turned into what the window draws, and the design rules findings;
 //! * [`sim`]: analyses on a worker thread, with progress and cancellation;
+//! * [`measure`], [`operating`], [`probes`]: what the bench's instruments read, and where;
 //! * [`plot`]: results turned into the traces a plot draws;
 //! * [`workspace`]: the open circuits and what the person selected, with its reducer;
 //! * [`agent`]: what the AI assistant can do with the open documents;
@@ -33,15 +34,18 @@ pub mod format;
 pub mod geometry;
 pub mod hit;
 pub mod i18n;
+pub mod measure;
+pub mod operating;
 pub mod parts;
 pub mod pcbview;
 pub mod plot;
+pub mod probes;
 pub mod region;
+pub mod scope;
 pub mod script;
 pub mod settings;
 pub mod sim;
 mod spanish;
-pub mod tasks;
 pub mod triangulate;
 pub mod workspace;
 

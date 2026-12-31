@@ -1,4 +1,11 @@
 (no net)	(nincs hálózat)
+1 component	1 alkatrész
+1 error	1 hiba
+1 footprint	1 lábnyom
+1 iteration	1 iteráció
+1 line	1 sor
+1 node	1 csomópont
+1 warning	1 figyelmeztetés
 A DC sweep needs a voltage source.	Az egyenáramú elemzéshez feszültségforrás kell.
 A SPICE deck has no drawing to edit.	Egy SPICE-fájlnak nincs szerkeszthető rajza.
 A coarser grid	Durvább rács
@@ -22,12 +29,13 @@ Add a footprint	Lábnyom hozzáadása
 Add a frequency sweep	Frekvenciaelemzés hozzáadása
 Add a transient	Tranziens elemzés hozzáadása
 Add a variant	Változat hozzáadása
-Add an analysis	Elemzés hozzáadása
 Add an operating point	Munkapont hozzáadása
+All its properties	Minden tulajdonsága
 An empty sheet	Üres lap
 Analog and switching	Analóg és kapcsoló
 Analyses	Elemzések
 Analyses run on a worker thread, so the window stays responsive.	Az elemzések háttérszálon futnak, így az ablak reagálni tud.
+Analysis to simulate	Szimulálandó elemzés
 Animated	Animált
 Another part is already called {}	Másik alkatrész már {} néven szerepel
 Any angle	Tetszőleges szög
@@ -35,15 +43,15 @@ Appearance	Megjelenés
 Application	Alkalmazás
 Apply	Alkalmaz
 Around	Körül
-Arrange	Rendezés
 As drawn	Ahogy meg van rajzolva
 As it is made	Ahogy elkészül
 At 45 degrees	45 fokos szögben
-Back to circuit	Vissza az áramkörhöz
+Back	Vissza
+Back to the instruments	Vissza a műszerekhez
 Beside each part	Minden alkatrész mellett
 Black	Fekete
 Blue	Kék
-Board	Tábla
+Board	Nyomtatott áramkör
 Board colour	Lap színe
 Board edge	Lap széle
 Boards open as	A panelek így nyílnak meg:
@@ -65,15 +73,16 @@ Change a variant	Változat módosítása
 Change layer with a via	Rétegváltás átvezetéssel
 Change the board	A panel módosítása
 Change the circuit	Az áramkör módosítása
+Changes apply at once and are kept for next time.	A változások azonnal érvényesek és megmaradnak.
 Check for updates when Circuito starts	Frissítések keresése a Circuito indításakor
 Check for updates…	Frissítések keresése…
 Check the rules	Szabályok ellenőrzése
+Checked	Ellenőrizve
 Checking…	Ellenőrzés…
 Checks	Ellenőrzések
 Circuit	Áramkör
 Circuit as code	Áramkör kódként
 Circuito's banner while the window gets ready	A Circuito üdvözlőcsíkja az ablak előkészítése közben
-Circuits you open appear here.	Az Ön által megnyitott áramkörök itt jelennek meg.
 Circuits, boards, KiCad files and SPICE decks	Áramkörök, lapok, KiCad-fájlok és SPICE-leírások
 Class	Osztály
 Clear	Törlés
@@ -91,6 +100,9 @@ Close, minimise and maximise	Bezárás, kicsinyítés és nagyítás
 Coarse	Durva
 Code	Kód
 Comments	Megjegyzések
+Common emitter	Közös emitter
+Components	Alkatrészek
+Components and circuit	Alkatrészek és áramkör
 Contrast	Kontraszt
 Copper layers	Rézrétegek
 Copper pours	Rézöntések
@@ -131,10 +143,11 @@ Design rules…	Tervezési szabályok…
 Diode	Dióda
 Discard	Elvetés
 Dots	Pontok
-Drag a part from the list on the left, or write the circuit in the code pane.	Húzzon alkatrészt a bal oldali listából, vagy írja meg az áramkört a kódpanelen.
+Drag a part from the list on the left, or write the circuit as code.	Húzzon át egy alkatrészt a bal oldali listából, vagy írja le az áramkört kódként.
 Draw	Rajzolás
 Draw a 1 kHz low-pass filter with an op-amp and check its response	Rajzoljon 1 kHz-es aluláteresztő szűrőt műveleti erősítővel, és ellenőrizze a válaszát
 Draw a circuit	Áramkör rajzolása
+Draw a circuit, check it and see what it does as you change it.	Rajzoljon áramkört, ellenőrizze, és nézze, mit csinál, miközben módosítja.
 Draw the circuit {}	A(z) {} áramkör rajzolása
 Draw wires	Vezetékek rajzolása
 Draw, check and simulate	Rajzolás, ellenőrzés és szimuláció
@@ -152,6 +165,8 @@ Engineering notes 2	Mérnöki jegyzetek 2
 Enlarge the via to {} mm	Az átvezetés méretének növelése {} mm-re
 Error	Hiba
 Every sheet	Minden lap
+Every signal, in a large panel	Minden jel egy nagy panelen
+Examples	Példák
 Export	Exportálás
 Export manufacturing files…	Gyártási fájlok exportálása…
 File	Fájl
@@ -162,7 +177,6 @@ Filter commands…	Parancsok szűrése…
 Filter footprints	Lábnyomok szűrése
 Filter nets	Hálózatok szűrése
 Finding	Megállapítás
-Findings	Megállapítások
 Fine	Finom
 Fit to window	Illesztés az ablakhoz
 Fitted	Illesztve
@@ -170,12 +184,20 @@ Fix the problems in the code first.	Először javítsa a kódban lévő hibákat
 Footprint	Lábnyom
 Footprints	Lábnyomok
 Forget the recent files	A legutóbbi fájlok elfelejtése
+Frequency	Frekvencia
 Frequency and step	Frekvencia és lépés
+Frequency response	Frekvenciamenet
 Frequency sweep	Frekvenciaelemzés
+From the Engineering suite	A Mérnöki csomagból
+From {} to {}	{} → {}
 Fuse	Biztosíték
 Gain	Erősítés
+Gain and phase	Erősítés és fázis
 Go	Mehet
 Going on on {}	Folytatás ezen: {}
+Good afternoon	Jó napot
+Good evening	Jó estét
+Good morning	Jó reggelt
 Green	Zöld
 Grid	Rács
 Grid and zoom	Rács és nagyítás
@@ -184,7 +206,6 @@ Grid spacing	Rácstávolság
 Grid style	Rácsstílus
 Ground	Föld
 Heavy	Vastag
-Hide the results panel	Eredménypanel elrejtése
 High contrast	Magas kontraszt
 Hole to hole	Furat furatig
 Holes too close	A furatok túl közel vannak
@@ -203,6 +224,7 @@ In this variant	Ebben a változatban
 Inductor	Induktivitás
 Inner copper {}	Belső réteg {}
 Input nothing drives	Bemenet, amelyet semmi sem hajt meg
+Instruments	Műszerek
 Interface	Felület
 Interface size	Felület mérete
 Invalid value	Érvénytelen érték
@@ -225,7 +247,9 @@ Lay the track again round what is in the way	Vezesse újra a sávot az akadály 
 Layer	Réteg
 Layers	Rétegek
 Layers, nets and findings	Rétegek, hálózatok és megállapítások
+Left panel	Bal panel
 Length	Hossz
+Level at {}	Szint itt: {}
 Light	Világos
 Light paper in a dark window, or the other way round	Világos papír sötét ablakban, vagy fordítva
 Light weight	Vékony vonal
@@ -236,6 +260,7 @@ Line weight	Vonalvastagság
 Line {}: {}	{}. sor: {}
 Lines	Vonalak
 Lines at the marks of both axes	Vonalak mindkét tengely jelölésénél
+List	Lista
 Look	Megjelenés
 Look at the screen	Nézze a képernyőt
 Look through the parts and footprints	Alkatrészek és lábnyomok böngészése
@@ -244,7 +269,6 @@ Lower the rule to {} mm	A szabály csökkentése {} mm-re
 Main menu	Főmenü
 Make the board	Panel készítése
 Make the board of this circuit with a ground pour and route it	Készítse el ennek az áramkörnek a panelját földelt rézzel, és vezesse a sávokat
-Manufacturing	Gyártás
 Margin	Margó
 Mask bridge too thin	A maszkhíd túl vékony
 Mask sliver	Maszkszilánk
@@ -263,7 +287,7 @@ Mirror	Tükör
 Mirror left to right	Tükrözés balról jobbra
 Mirror top to bottom	Tükrözés felülről lefelé
 Model	Modell
-Modules	Modulok
+More tools	További eszközök
 Mouse wheel	Egérgörgő
 Move tracks in the way aside	Az útban lévő sávok félretolása
 Movement	Mozgás
@@ -271,9 +295,11 @@ Moves other tracks	Mozgatja a többi sávot
 N-channel MOSFET	N-csatornás MOSFET
 NPN transistor	NPN tranzisztor
 Name	Név
+Name or symbol	Név vagy szimbólum
 Navigator	Navigátor
 Net	Hálózat
 Net label	Hálózati címke
+Net of probe {}	A(z) {} szonda hálózata
 Net tie	Hálózati összekötés
 Net tie, two pads	Hálózati összekötés, két pad
 Net with a single pin	Egy kivezetésű hálózat
@@ -281,6 +307,7 @@ Net with two names	Két nevű hálózat
 Net {}	{} hálózat
 Netlist	Hálózati lista
 Nets	Hálózatok
+New	Új
 New board	Új lap
 New circuit	Új áramkör
 New net	Új hálózat
@@ -291,10 +318,11 @@ Next circuit	Következő áramkör
 Next finding	Következő megállapítás
 No	Nem
 No DC path to ground	Nincs egyenáramú út a földig
+No analysis	Nincs elemzés
 No board outline	Nincs lapkontúr
-No circuit	Nincs áramkör
 No circuit is open.	Nincs megnyitott áramkör.
 No command matches.	Nincs találat.
+No errors	Nincsenek hibák
 No findings. The design rules check passed.	Nincsenek megállapítások. A tervezési szabályellenőrzés sikeres volt.
 No findings. The rules check passed.	Nincsenek megállapítások. A szabályellenőrzés sikeres volt.
 No footprint matches.	Nincs egyező lábnyom.
@@ -309,8 +337,10 @@ Noise	Zaj
 Noise current	Zajáram
 Noise voltage	Zajfeszültség
 Normal	Normál
+Not measured yet. Press Simulate (F5).	Még nincs megmérve. Nyomja meg a Szimuláció gombot (F5).
 Not run yet. Press Run (F5).	Még nem futott. Nyomja meg a Futtatás (F5) gombot.
 Note	Megjegyzés
+Nothing is measured on this circuit yet. Choose what to look at.	Ezen az áramkörön még semmi nincs megmérve. Válassza ki, mit szeretne látni.
 Nothing to plot: every signal is hidden.	Nincs mit kirajzolni: minden jel el van rejtve.
 Nothing to redo.	Nincs mit újra végrehajtani.
 Nothing to undo.	Nincs mit visszavonni.
@@ -326,15 +356,15 @@ Open	Megnyitás
 Open a SPICE deck	SPICE-fájl megnyitása
 Open a board to export its manufacturing files.	Nyisson meg egy nyomtatott áramköri lapot a gyártási fájljainak exportálásához.
 Open a circuit	Áramkör megnyitása
+Open a netlist	Hálózati lista megnyitása
 Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Nyisson meg és ellenőrizzen kapcsolási rajzokat, majd szimulálja őket: munkapont, váltakozó áram, tranziens és egyenáramú sweep.
 Open on Home	Megnyitás a Kezdőlapon
-Open the results when an analysis runs	Eredmények megnyitása elemzés futtatásakor
 Open…	Megnyitás…
 Operating point	Munkapont
 Operating point and sweep	Munkapont és sweep
+Oscilloscope	Oszcilloszkóp
 Outside the board	A lapon kívül
 P-channel MOSFET	P-csatornás MOSFET
-PCB layout	Nyomtatott áramköri lap elrendezése
 PNP transistor	PNP tranzisztor
 Package	Tok
 Pad	Pad
@@ -353,10 +383,10 @@ Part left out of the netlist	Az alkatrész kimaradt a hálózati listából
 Part of Nodalia · Engineering	A Nodalia · Engineering része
 Part without a value	Érték nélküli alkatrész
 Parts	Alkatrészek
-Parts and sheets	Alkatrészek és lapok
 Parts and tracks	Alkatrészek és sávok
 Passive	Passzív
 Paste	Beillesztés
+Peak	Csúcs
 Phase	Fázis
 Pick a footprint to turn first.	Először válasszon ki egy lábnyomot a forgatáshoz.
 Pick something to delete first.	Először válasszon ki valamit a törléshez.
@@ -373,8 +403,8 @@ Place a footprint	Lábnyom elhelyezése
 Place a ground or supply	Föld vagy tápfeszültség elhelyezése
 Place a net label	Hálózati címke elhelyezése
 Place a no-connect flag	„Nincs csatlakoztatva” jelölés elhelyezése
+Place the parts, route the tracks and export what the factory needs.	Helyezze el az alkatrészeket, vezesse el a vezetősávokat, és exportálja, amire a gyártónak szüksége van.
 Plots	Ábrák
-Plots and checks	Grafikonok és ellenőrzések
 Polarised capacitor	Polarizált kondenzátor
 Pole {}	{} pólus
 Poles and zeros	Pólusok és nullák
@@ -386,6 +416,7 @@ Pour to copper	Kitöltés a réteghez
 Pours	Kitöltések
 Pours are refilled once the board has been edited, never when it opens	A kitöltések a lap szerkesztése után töltődnek újra, megnyitáskor soha
 Pours filled.	A kitöltések feltöltve.
+Power	Teljesítmény
 Power and ground	Tápfeszültség és föld
 Power input nothing drives	Tápbemenet, amelyet semmi sem hajt meg
 Power port	Tápport
@@ -394,10 +425,12 @@ Preferences	Beállítások
 Previous	Előző
 Previous circuit	Előző áramkör
 Previous finding	Előző megállapítás
+Probe	Szonda
 Program	Program
 Properties	Tulajdonságok
 Purple	Lila
 Push aside	Félretolás
+Put a probe on a net	Szonda elhelyezése egy hálózaton
 Quit	Kilépés
 Quit with unsaved changes?	Kilép mentetlen változtatásokkal?
 Quit without saving	Kilépés mentés nélkül
@@ -407,6 +440,7 @@ Reaches	Elér
 Read and run a netlist	Hálózati lista olvasása és futtatása
 Read what is open	Olvassa el, mi van megnyitva
 Reading…	Olvasás…
+Reads SPICE netlists from other programs and runs what they ask for.	Más programok SPICE hálózati listáit olvassa, és lefuttatja, amit kérnek.
 Ready	Kész
 Realistic	Realisztikus
 Recent	Legutóbbi
@@ -436,8 +470,8 @@ Resistor 1206	Ellenállás 1206
 Resistor divider	Feszültségosztó
 Resistors	Ellenállások
 Restore	Visszaállítás
+Restore this page	Az oldal visszaállítása
 Result ready	Eredmény kész
-Results	Eredmények
 Rotate	Forgatás
 Rotate the other way	Forgatás a másik irányba
 Rotation	Forgatás
@@ -448,9 +482,7 @@ Route the board	Panel vezetése
 Route tracks	Sávok vezetése
 Routing	Vezetés
 Rule	Szabály
-Rules	Szabályok
 Rules check	Szabályellenőrzés
-Rules check passed	Szabályellenőrzés sikeres
 Rules switched off	Kikapcsolt szabályok
 Run	Futtatás
 Run all	Összes futtatása
@@ -459,7 +491,7 @@ Run the analyses when a circuit opens or changes	Elemzések futtatása áramkör
 Run the analysis	Elemzés futtatása
 SPICE deck	SPICE-fájl
 Sample board	Mintalap
-Sample deck	Mintafájl
+Sample netlist	Minta hálózati lista
 Save	Mentés
 Save as…	Mentés másként…
 Save the board	Lap mentése
@@ -471,7 +503,6 @@ Scales text and controls of the whole window	Az egész ablak szövegét és vez�
 Schematic	Kapcsolási rajz
 Search commands	Parancsok keresése
 Search commands…	Parancsok keresése…
-Search parts	Alkatrészek keresése
 Search settings	Beállítások keresése
 Select	Kijelölés
 Select all	Összes kijelölése
@@ -490,8 +521,10 @@ Shove	Tolás
 Show a document	Dokumentum megjelenítése
 Show every layer	Minden réteg megjelenítése
 Show the AI assistant	Az MI-asszisztens megjelenítése
+Show the board	A nyomtatott áramkör megjelenítése
 Show the code	Kód megjelenítése
 Show the grid	Rács megjelenítése
+Show the instruments when an analysis runs	A műszerek megjelenítése elemzés futtatásakor
 Show the loading banner	Betöltési csík megjelenítése
 Show the navigator	Navigátor megjelenítése
 Show the netlist	Hálózati lista megjelenítése
@@ -500,13 +533,13 @@ Show the results panel	Eredménypanel megjelenítése
 Show the rules check	Szabályellenőrzés megjelenítése
 Show the schematic	Kapcsolási rajz megjelenítése
 Show the simulation	Szimuláció megjelenítése
-Shows the Results panel as soon as you start an analysis	Az eredménypanelt megjeleníti, amint elemzést indít
 Side	Oldal
 Signals	Jelek
 Silkscreen and mask	Szitanyomat és maszk
 Silkscreen over a pad	Szitanyomat padon
 Silkscreen to pad	Szitanyomat a padig
 Silkscreen too thin	A szitanyomat túl vékony
+Simulate	Szimuláció
 Simulate the circuit and measure it	Szimulálja az áramkört, és mérje meg
 Simulate the controller program	Szimulálja a vezérlőprogramot
 Simulating…	Szimulálás…
@@ -517,11 +550,13 @@ Small	Kicsi
 Snap grid	Illesztőrács
 Solder jumper, bridged	Forrasztóhíd, áthidalva
 Solder mask	Forrasztómaszk
+Solve the operating point	A munkapont kiszámítása
+Solved	Megoldva
 Solved in {} · {} · Newton iterations: {}	Megoldva ennyi idő alatt: {} · {} · Newton-iterációk: {}
 Source code	Forráskód
 Sources	Források
 Standard	Szabványos
-Start	Indítás
+Start a circuit or pick up where you left off.	Kezdjen új áramkört, vagy folytassa, ahol abbahagyta.
 Start a track first; a via joins its two layers.	Először kezdjen egy sávot; az átvezetés köti össze a két rétegét.
 Start a track on a pad, a via or a track.	Sávot padon, átvezetésen vagy sávon kezdjen.
 Starting…	Indítás…
@@ -536,12 +571,14 @@ Straight	Egyenes
 Straight there	Egyenesen oda
 Stronger borders and text for low vision	Erősebb keretek és szöveg gyengénlátóknak
 Suggested fixes	Javasolt javítások
+Sweep	Pásztázás
+Sweep a source	Forrás pásztázása
+Sweep the frequency	Frekvencia pásztázása
 Switch	Váltás
 Symbol not in the library	A szimbólum nincs a könyvtárban
 Symbols	Szimbólumok
 System	Rendszer
 Text	Szöveg
-Text beside the sheet	A lap melletti szöveg
 Text size	Szövegméret
 That copper belongs to another net.	Ez a réz egy másik hálózaté.
 That is not a valid name	Ez nem érvényes név
@@ -551,6 +588,7 @@ The assistant that draws, simulates and lays out circuits with you.	Az assziszte
 The board changed while its pours were being filled; fill them again.	A lap megváltozott a kitöltései feltöltése közben; töltse fel őket újra.
 The board has no pours to fill.	A lapon nincs feltöltendő kitöltés.
 The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	A lapot ezekkel a számokkal ellenőrzik. A fájljában tárolódnak; a KiCad-fájlok nem tartalmazzák őket.
+The circuit as text	Az áramkör szövegként
 The circuit asks for no analysis.	Az áramkör nem kér elemzést.
 The circuit could not be drawn	Az áramkör nem rajzolható ki
 The circuit has too many parts	Az áramkörben túl sok alkatrész van
@@ -580,9 +618,12 @@ There is already a part called `{}`	Már létezik `{}` nevű alkatrész
 There is no circuit to simulate.	Nincs szimulálható áramkör.
 There is no drawing to save.	Nincs menthető rajz.
 There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Nincs `{}` modelltípus (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no net there to measure. Put the probe on a wire or a pin.	Itt nincs mérhető hálózat. Tegye a szondát egy vezetékre vagy kivezetésre.
+There is no net to look at.	Nincs megjeleníthető hálózat.
 There is no netlist for this circuit.	Ehhez az áramkörhöz nincs hálózati lista.
 There is no part kind `{}`	Nincs `{}` alkatrésztípus
 These circuits have changes that are not saved: {}	Ezeknek az áramköröknek mentetlen változtatásaik vannak: {}
+They take the place of the properties as soon as you start one	A tulajdonságok helyére kerülnek, amint elindít egyet
 This board has nothing to draw yet.	Ennek a lapnak még nincs mit kirajzolnia.
 This circuit asks for no analysis (.op, .dc, .ac or .tran).	Ez az áramkör nem kér elemzést (.op, .dc, .ac vagy .tran).
 This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Ez az áramkör nem kér elemzést. Adjon hozzá egy .op, .dc, .ac vagy .tran sort.
@@ -593,6 +634,7 @@ This is not a board.	Ez nem nyomtatott áramköri lap.
 This loosens the check on this board; the rules are in Edit, Design rules.	Ez lazítja az ellenőrzést ezen a lapon; a szabályok a Szerkesztés, Tervezési szabályok alatt találhatók.
 This sheet	Ez a lap
 Title	Cím
+Today, {}	Ma, {}
 Too many layers for the process	Túl sok réteg az eljáráshoz
 Top	Felső
 Top adhesive	Felső ragasztó
@@ -632,6 +674,7 @@ Unknown model	Ismeretlen modell
 Untitled	Névtelen
 Updates	Frissítések
 Use the profile's rules	A profil szabályainak használata
+Used lately	Nemrég használt
 User layer {}	{}. felhasználói réteg
 Value	Érték
 Values	Értékek
@@ -659,9 +702,10 @@ Warning	Figyelmeztetés
 Website	Weboldal
 What Circuito does while it opens.	Mit csinál a Circuito megnyitás közben.
 What a new track does with the copper in its way	Mit csinál egy új sáv az útjában lévő rézzel
-What is around the drawing when a circuit is open.	Mi van a rajz körül, amikor egy áramkör nyitva van.
+What floats over the drawing when a circuit is open.	Ami a rajz felett látszik, amikor egy áramkör nyitva van.
 What is selected	Mi van kijelölve
 What marks each step	Mi jelöli az egyes lépéseket
+What the circuit does	Mit csinál az áramkör
 What turning the wheel away from you does	Mit csinál a görgetőkerék, ha Ön felé nem, hanem Öntől el fordítja
 When the analyses run and how their plots are drawn.	Mikor futnak az elemzések, és hogyan rajzolódnak a grafikonjaik.
 Where to put the manufacturing files	Hova kerüljenek a gyártási fájlok
@@ -676,11 +720,13 @@ Wire	Vezeték
 Wire touches without a junction	A vezeték csomópont nélkül ér hozzá
 Wires	Vezetékek
 With a hop	Ugrással
+Workspace	Munkaterület
 Write a model as `model NAME KIND param=value ...`	Írjon modellt `model NAME KIND param=value ...` alakban
 Write it as `{}`	Írja `{}` alakban
 Write the code again from the drawing	Írja újra a kódot a rajz alapján
 Write the start and stop program of a motor and test it	Írja meg egy motor indító és leállító programját, és tesztelje
 Yes	Igen
+Yesterday, {}	Tegnap, {}
 Your changes are lost if you do not save them.	A módosításai elvesznek, ha nem mentik őket.
 Your own agents over MCP	Saját ügynökei MCP-n keresztül
 Zener diode	Zener-dióda
@@ -695,14 +741,17 @@ Zooms out	Kicsinyít
 `{}` is not a number	`{}` nem szám
 `{}` is not a part name: start with a letter, then letters, digits or _	`{}` nem alkatrésznév: betűvel kezdődjön, utána betűk, számjegyek vagy _ következzenek
 `{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` nem pozíció: írja `@x,y` alakban egész számokkal, majd opcionálisan r90, r180, r270 vagy mirror
+active region	aktív tartomány
 and {} more	és {} további
 and {} more parts	és {} további alkatrész
+cut off	lezárva
 errors	hibák
 no thread to read it	nincs szál, amelyből olvasni lehetne
 notes	jegyzetek
+saturation	telítés
 warnings	figyelmeztetések
 {} changes	{} változtatás
-{} copper layers · {} footprints	{} rézréteg · {} lábnyom
+{} components	{} alkatrész
 {} does not give one net per pin	A(z) {} nem ad egy hálózatot kivezetésenként
 {} errors	{} hiba
 {} files written to {}	{} fájl íródott ide: {}
@@ -712,11 +761,11 @@ warnings	figyelmeztetések
 {} has no value	A(z) {} nem rendelkezik értékkel
 {} in the list	{} a listában
 {} is not an analysis	A(z) {} nem elemzés
+{} iterations	{} iteráció
 {} lines	{} sor
 {} needs {} nets (pins {}) after an optional value, but the line has {}	A(z) {} egy opcionális érték után {} hálózatot igényel (kivezetések: {}), de a sor {} van
+{} nodes	{} csomópont
 {} on disk; they are made again when needed	{} a lemezen; szükség esetén újra készülnek
-{} part	{} alkatrész
-{} parts	{} alkatrész
 {} problems	{} probléma
 {} steps	{} lépés
 {} things are selected.	{} elem van kijelölve.

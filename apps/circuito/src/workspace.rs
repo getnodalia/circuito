@@ -15,14 +15,15 @@ use circuito_sim::AnalysisResult;
 
 use crate::document::{Circuit, Kind};
 use crate::editing::{Gesture, Ghost, Tool};
-use crate::geometry::{self, Bounds, Selection, View};
+use crate::format::short;
+use crate::geometry::{self, Bounds, Insets, Selection, View};
 use crate::i18n::tr;
 use crate::pcbview;
 use crate::plot::{self, Plot};
+use crate::probes::Probes;
 use crate::script::Script;
 use crate::settings::BoardDefaults;
 use crate::sim::{Outcome, Reply, Runner};
-use crate::tasks::Task;
 
 /// The left panel's pages.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -110,7 +111,7 @@ pub struct Open {
     /// Fit the drawing to the canvas the next time its size is known.
     pub fit_pending: bool,
     /// The view that fitted the drawing and the canvas it was for, until the person moves it.
-    fitted: Option<(View, (f32, f32))>,
+    fitted: Option<(View, (f32, f32), Insets)>,
     /// What the last manufacturing files made from this board had to say about it.
     pub export_notes: Vec<String>,
     pub selection: Option<Selection>,
@@ -137,6 +138,8 @@ pub struct Open {
     pub script: Script,
     /// What the pointer is in the middle of on the drawing.
     pub gesture: Gesture,
+    /// Where the oscilloscope's probes are.
+    pub probes: Probes,
     /// What is shown of a board: layers, the lit net, the picked footprint and finding.
     pub pcb: pcbview::State,
     /// The board as it was before each edit, to go back to (boards only).
@@ -210,6 +213,7 @@ impl Open {
             run_pending: false,
             script: Script::new(),
             gesture: Gesture::Idle,
+            probes: Probes::default(),
             pcb: pcbview::State::default(),
             board_history: History::default(),
             airwires: Vec::new(),
@@ -245,12 +249,12 @@ impl Open {
         }
     }
 
-    /// The voltage of every net of the shown sheet but ground, when the chosen result is an
-    /// operating point of the drawing as it is: what to write on the schematic, and where.
+    /// The voltage of every net of the shown sheet but ground, when there is an operating point of
+    /// the drawing as it is: what to write on the schematic, and where.
     pub fn node_voltages(&self) -> Vec<NodeVoltage> {
         let Some(result) = self
-            .result()
-            .filter(|r| r.kind == circuito_sim::Kind::Op && self.derived_rev == self.rev)
+            .result_of(circuito_sim::Kind::Op)
+            .filter(|_| self.derived_rev == self.rev)
         else {
             return Vec::new();
         };
@@ -370,8 +374,10 @@ pub struct Workspace {
     pub ghost: Ghost,
     /// Which of the left panel's pages shows.
     pub side: Side,
-    /// The ribbon tab last opened; read it through [`Task::within`] the open document's kind.
-    pub task: Task,
+    /// The library parts taken lately, the newest first.
+    pub recent_parts: Vec<String>,
+    /// Every signal of the chosen analysis is open in the wide panel, instead of the instruments.
+    pub wide: bool,
     runner: Option<Runner>,
     board_defaults: BoardDefaults,
 }
@@ -395,7 +401,8 @@ impl Workspace {
             tool: Tool::default(),
             ghost: Ghost::default(),
             side: Side::Parts,
-            task: Task::default(),
+            recent_parts: Vec::new(),
+            wide: false,
             board_defaults: BoardDefaults::default(),
             runner,
         }
@@ -406,6 +413,13 @@ impl Workspace {
     pub(crate) fn take_active_for_test(&mut self) -> Open {
         let i = self.active_index().unwrap_or(0);
         self.docs.remove(i)
+    }
+
+    /// Remember that the part `id` was taken from the list.
+    pub fn used(&mut self, id: &str) {
+        self.recent_parts.retain(|p| p != id);
+        self.recent_parts.insert(0, id.to_owned());
+        self.recent_parts.truncate(3);
     }
 
     pub fn docs(&self) -> &[Open] {
@@ -508,7 +522,7 @@ impl Workspace {
     /// Bring up what suits the shown document: its drawing, and the panel that has something to
     /// say about it.
     pub fn show_opened(&mut self) {
-        self.task = Task::default();
+        self.wide = false;
         let (drawing, board, errors) = self.active().map_or((true, false, false), |d| {
             (
                 d.circuit.schematic.is_some(),
@@ -787,13 +801,53 @@ pub fn describe(a: &Analysis) -> String {
     a.to_string()
 }
 
+/// The kind of result an analysis gives.
+pub fn result_kind(a: &Analysis) -> circuito_sim::Kind {
+    use circuito_sim::Kind;
+    match a {
+        Analysis::Op => Kind::Op,
+        Analysis::Dc { .. } => Kind::Dc,
+        Analysis::Ac { .. } => Kind::Ac,
+        Analysis::Tran { .. } => Kind::Tran,
+        Analysis::Noise { .. } => Kind::Noise,
+        Analysis::Tf { .. } => Kind::Tf,
+        Analysis::Pz { .. } => Kind::Pz,
+        Analysis::Sens { .. } => Kind::Sens,
+    }
+}
+
+/// The values of an analysis in the fewest words: how long a transient is, from where to where a
+/// sweep goes.
+pub fn span_text(a: &Analysis) -> String {
+    match a {
+        Analysis::Tran { tstop, .. } => short(*tstop, "s"),
+        Analysis::Ac { fstart, fstop, .. } | Analysis::Noise { fstart, fstop, .. } => {
+            format!("{} – {}", short(*fstart, "Hz"), short(*fstop, "Hz"))
+        }
+        Analysis::Dc {
+            source,
+            start,
+            stop,
+            ..
+        } => {
+            let unit = if source.to_ascii_uppercase().starts_with('I') {
+                "A"
+            } else {
+                "V"
+            };
+            format!("{} – {}", short(*start, unit), short(*stop, unit))
+        }
+        _ => String::new(),
+    }
+}
+
 /// The icon and the name in words of what an analysis works out.
 pub fn analysis_kind(a: &Analysis) -> (&'static str, &'static str) {
     match a {
-        Analysis::Op => ("probe", tr("Operating point")),
-        Analysis::Dc { .. } => ("math-step", tr("DC sweep")),
-        Analysis::Ac { .. } => ("sine-wave", tr("Frequency sweep")),
-        Analysis::Tran { .. } => ("charge-curve", tr("Transient")),
+        Analysis::Op => ("circuit-op-point", tr("Operating point")),
+        Analysis::Dc { .. } => ("circuit-sweep", tr("DC sweep")),
+        Analysis::Ac { .. } => ("circuit-bode", tr("Frequency sweep")),
+        Analysis::Tran { .. } => ("circuit-transient", tr("Transient")),
         Analysis::Noise { .. } => ("waveform", tr("Noise")),
         Analysis::Tf { .. } => ("math-transfer", tr("Transfer function")),
         Analysis::Pz { .. } => ("coordinates", tr("Poles and zeros")),
@@ -828,21 +882,27 @@ impl Open {
             .collect()
     }
 
-    /// Fit the drawing to a canvas of `size` pixels when that is due: the first time it is shown,
+    /// Fit the drawing to what `clear` leaves free of a canvas of `size` pixels when that is due: the first time it is shown,
     /// when asked, and when the canvas changes size while the person has not moved the view.
-    pub fn fit_view(&mut self, size: (f32, f32), bounds: impl FnOnce(&Open) -> Option<Bounds>) {
+    pub fn fit_view(
+        &mut self,
+        size: (f32, f32),
+        clear: Insets,
+        bounds: impl FnOnce(&Open) -> Option<Bounds>,
+    ) {
         let resized = self
             .fitted
-            .is_some_and(|(view, canvas)| view == self.view && canvas != size);
+            .is_some_and(|(view, canvas, was)| view == self.view && (canvas, was) != (size, clear));
         if !(self.fit_pending || resized) {
             return;
         }
         self.fit_pending = false;
         self.fitted = bounds(self).map(|b| {
             // A small canvas spends less of itself on the margin.
-            let margin = (size.0.min(size.1) * 0.12).clamp(8.0, 56.0);
-            self.view = View::fit(b, size, margin);
-            (self.view, size)
+            let free = (size.0 - clear.left - clear.right).min(size.1 - clear.top - clear.bottom);
+            let margin = (free * 0.12).clamp(8.0, 56.0);
+            self.view = View::fit_in(b, size, clear, margin);
+            (self.view, size, clear)
         });
     }
 }
@@ -850,6 +910,15 @@ impl Open {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_last_parts_taken_come_first_and_once() {
+        let mut ws = Workspace::new(None);
+        for id in ["R", "C", "R", "NPN", "L"] {
+            ws.used(id);
+        }
+        assert_eq!(ws.recent_parts, ["L", "NPN", "R"]);
+    }
     use crate::document::Sample;
     use circuito_core::schematic::builder::Builder;
     use std::time::Instant;
@@ -896,7 +965,7 @@ mod tests {
     }
 
     fn shown(doc: &mut Open, size: (f32, f32)) {
-        doc.fit_view(size, |d| {
+        doc.fit_view(size, Insets::default(), |d| {
             geometry::sheet_bounds(&d.library(), d.current_sheet()?)
         });
     }
@@ -969,7 +1038,8 @@ mod tests {
         for a in &all {
             let (icon, name) = analysis_kind(a);
             assert!(
-                nodalia_theme::icons::get(icon).is_some(),
+                nodalia_theme::icons::get(icon).is_some()
+                    || nodalia_theme::icons::drafting::get(icon).is_some(),
                 "{a}: no icon {icon:?}"
             );
             assert!(!name.is_empty() && !name.starts_with('.'), "{a}: {name:?}");
@@ -1002,7 +1072,7 @@ mod tests {
         assert_eq!(ws.active_index(), None);
         ws.step(true);
         ws.close(3);
-        for s in Sample::ALL {
+        for s in Sample::ALL.into_iter().take(3) {
             ws.open(Circuit::sample(s));
         }
         assert_eq!(ws.active_index(), Some(2));

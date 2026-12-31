@@ -1,4 +1,11 @@
 (no net)	(بلا شبكة)
+1 component	مكوّن واحد
+1 error	خطأ واحد
+1 footprint	قالب تغليف واحد
+1 iteration	تكرار واحد
+1 line	سطر واحد
+1 node	عقدة واحدة
+1 warning	تحذير واحد
 A DC sweep needs a voltage source.	يحتاج مسح التيار المستمر إلى مصدر جهد.
 A SPICE deck has no drawing to edit.	ملف SPICE لا يحتوي على رسم لتحريره.
 A coarser grid	شبكة أخشن
@@ -22,12 +29,13 @@ Add a footprint	أضف قالب تغليف
 Add a frequency sweep	إضافة مسح تردد
 Add a transient	إضافة استجابة عابرة
 Add a variant	أضف بديلًا
-Add an analysis	إضافة تحليل
 Add an operating point	إضافة نقطة تشغيل
+All its properties	كل خصائصه
 An empty sheet	ورقة فارغة
 Analog and switching	تناظري وتبديل
 Analyses	التحليلات
 Analyses run on a worker thread, so the window stays responsive.	تعمل التحليلات في خيط منفصل، فتبقى النافذة مستجيبة.
+Analysis to simulate	التحليل المطلوب محاكاته
 Animated	متحرك
 Another part is already called {}	يوجد مكوّن آخر باسم {} بالفعل
 Any angle	أي زاوية
@@ -35,11 +43,11 @@ Appearance	المظهر
 Application	التطبيق
 Apply	تطبيق
 Around	حول
-Arrange	ترتيب
 As drawn	كما هو مرسوم
 As it is made	كما تُصنع
 At 45 degrees	بزاوية 45 درجة
-Back to circuit	العودة إلى الدارة
+Back	رجوع
+Back to the instruments	العودة إلى أجهزة القياس
 Beside each part	بجانب كل قطعة
 Black	أسود
 Blue	أزرق
@@ -65,15 +73,16 @@ Change a variant	تغيير بديل
 Change layer with a via	غيّر الطبقة بثقب توصيل
 Change the board	تغيير اللوحة
 Change the circuit	تغيير الدارة
+Changes apply at once and are kept for next time.	تُطبَّق التغييرات فورًا وتُحفظ.
 Check for updates when Circuito starts	التحقق من التحديثات عند بدء Circuito
 Check for updates…	التحقق من التحديثات…
 Check the rules	فحص القواعد
+Checked	تم الفحص
 Checking…	جارٍ التحقق…
 Checks	الفحوصات
 Circuit	الدارة
 Circuit as code	الدارة ككود
 Circuito's banner while the window gets ready	شعار Circuito أثناء تجهيز النافذة
-Circuits you open appear here.	تظهر هنا الدارات التي تفتحها.
 Circuits, boards, KiCad files and SPICE decks	الدارات واللوحات وملفات KiCad وملفات SPICE
 Class	صنف
 Clear	مسح
@@ -91,6 +100,9 @@ Close, minimise and maximise	إغلاق وتصغير وتكبير
 Coarse	خشن
 Code	الكود
 Comments	التعليقات
+Common emitter	باعث مشترك
+Components	المكوّنات
+Components and circuit	المكوّنات والدارة
 Contrast	التباين
 Copper layers	الطبقات النحاسية
 Copper pours	مناطق النحاس
@@ -131,10 +143,11 @@ Design rules…	قواعد التصميم…
 Diode	ثنائي
 Discard	تجاهل
 Dots	نقاط
-Drag a part from the list on the left, or write the circuit in the code pane.	اسحب مكوّنًا من القائمة على اليسار، أو اكتب الدارة في لوحة الكود.
+Drag a part from the list on the left, or write the circuit as code.	اسحب مكوّنًا من القائمة على اليسار، أو اكتب الدارة ككود.
 Draw	رسم
 Draw a 1 kHz low-pass filter with an op-amp and check its response	ارسم مرشح تمرير منخفض 1 kHz بمضخم عملياتي وتحقق من استجابته
 Draw a circuit	ارسم دارة
+Draw a circuit, check it and see what it does as you change it.	ارسم دارة وافحصها وشاهد ما تفعله وأنت تغيّرها.
 Draw the circuit {}	ارسم الدارة {}
 Draw wires	ارسم الأسلاك
 Draw, check and simulate	ارسم وافحص وحاكِ
@@ -152,6 +165,8 @@ Engineering notes 2	ملاحظات هندسية 2
 Enlarge the via to {} mm	كبّر ثقب التوصيل إلى {} مم
 Error	خطأ
 Every sheet	كل ورقة
+Every signal, in a large panel	كل الإشارات في لوحة كبيرة
+Examples	أمثلة
 Export	تصدير
 Export manufacturing files…	تصدير ملفات التصنيع…
 File	ملف
@@ -162,7 +177,6 @@ Filter commands…	صفِّ الأوامر…
 Filter footprints	صفِّ قوالب التغليف
 Filter nets	صفِّ الشبكات
 Finding	ملاحظة
-Findings	النتائج
 Fine	دقيق
 Fit to window	ملاءمة للنافذة
 Fitted	مُلائَم
@@ -170,12 +184,20 @@ Fix the problems in the code first.	أصلح المشكلات في الكود أ
 Footprint	قالب التغليف
 Footprints	قوالب التغليف
 Forget the recent files	امسح قائمة الملفات الأخيرة
+Frequency	التردد
 Frequency and step	التردد والخطوة
+Frequency response	الاستجابة الترددية
 Frequency sweep	مسح التردد
+From the Engineering suite	من حزمة الهندسة
+From {} to {}	من {} إلى {}
 Fuse	المنصهر
 Gain	الكسب
+Gain and phase	الكسب والطور
 Go	انتقال
 Going on on {}	متابعة على {}
+Good afternoon	طاب مساؤك
+Good evening	مساء الخير
+Good morning	صباح الخير
 Green	أخضر
 Grid	الشبكة
 Grid and zoom	الشبكة والتكبير
@@ -184,7 +206,6 @@ Grid spacing	تباعد الشبكة
 Grid style	نمط الشبكة
 Ground	الأرض
 Heavy	ثقيل
-Hide the results panel	أخفِ لوحة النتائج
 High contrast	تباين عالٍ
 Hole to hole	ثقب إلى ثقب
 Holes too close	الثقوب قريبة جدًا
@@ -203,6 +224,7 @@ In this variant	في هذا البديل
 Inductor	ملف حثّي
 Inner copper {}	النحاس الداخلي {}
 Input nothing drives	مدخل لا يقود أي شيء
+Instruments	أجهزة القياس
 Interface	الواجهة
 Interface size	حجم الواجهة
 Invalid value	قيمة غير صالحة
@@ -225,7 +247,9 @@ Lay the track again round what is in the way	أعد رسم المسار حول �
 Layer	طبقة
 Layers	الطبقات
 Layers, nets and findings	الطبقات والشبكات والملاحظات
+Left panel	اللوحة اليسرى
 Length	الطول
+Level at {}	المستوى عند {}
 Light	فاتح
 Light paper in a dark window, or the other way round	ورق فاتح في نافذة داكنة، أو العكس
 Light weight	خط خفيف
@@ -236,6 +260,7 @@ Line weight	سُمك الخط
 Line {}: {}	السطر {}: {}
 Lines	خطوط
 Lines at the marks of both axes	خطوط عند علامات المحورين
+List	قائمة
 Look	المظهر
 Look at the screen	انظر إلى الشاشة
 Look through the parts and footprints	تصفّح القطع والبصمات
@@ -244,7 +269,6 @@ Lower the rule to {} mm	خفّض القاعدة إلى {} مم
 Main menu	القائمة الرئيسية
 Make the board	إنشاء اللوحة
 Make the board of this circuit with a ground pour and route it	أنشئ لوحة هذه الدارة مع منطقة أرضية ثم وجّهها
-Manufacturing	التصنيع
 Margin	الهامش
 Mask bridge too thin	جسر القناع رفيع جدًا
 Mask sliver	شريحة القناع
@@ -263,7 +287,7 @@ Mirror	مرآة
 Mirror left to right	قلب من اليسار إلى اليمين
 Mirror top to bottom	قلب من الأعلى إلى الأسفل
 Model	النموذج
-Modules	الوحدات
+More tools	أدوات أخرى
 Mouse wheel	عجلة الفأرة
 Move tracks in the way aside	انقل المسارات المعترضة جانبًا
 Movement	الحركة
@@ -271,9 +295,11 @@ Moves other tracks	يحرّك المسارات الأخرى
 N-channel MOSFET	MOSFET بقناة N
 NPN transistor	ترانزستور NPN
 Name	الاسم
+Name or symbol	الاسم أو الرمز
 Navigator	المستكشف
 Net	الشبكة
 Net label	تسمية الشبكة
+Net of probe {}	شبكة المجس {}
 Net tie	ربط الشبكة
 Net tie, two pads	ربط شبكة، وسادتان
 Net with a single pin	شبكة بطرف واحد
@@ -281,6 +307,7 @@ Net with two names	شبكة باسمين
 Net {}	الشبكة {}
 Netlist	قائمة الشبكة
 Nets	الشبكات
+New	جديد
 New board	لوحة جديدة
 New circuit	دارة جديدة
 New net	شبكة جديدة
@@ -291,10 +318,11 @@ Next circuit	الدارة التالية
 Next finding	الملاحظة التالية
 No	لا
 No DC path to ground	لا يوجد مسار تيار مستمر إلى الأرض
+No analysis	لا يوجد تحليل
 No board outline	لا يوجد مخطط لحدود اللوحة
-No circuit	لا توجد دارة
 No circuit is open.	لا توجد دارة مفتوحة.
 No command matches.	لا يوجد أمر مطابق.
+No errors	لا توجد أخطاء
 No findings. The design rules check passed.	لا توجد ملاحظات. اجتاز فحص قواعد التصميم.
 No findings. The rules check passed.	لا توجد ملاحظات. اجتاز الفحص.
 No footprint matches.	لا يوجد قالب تغليف مطابق.
@@ -309,8 +337,10 @@ Noise	ضوضاء
 Noise current	تيار الضوضاء
 Noise voltage	جهد الضوضاء
 Normal	عادي
+Not measured yet. Press Simulate (F5).	لم يُقَس بعد. اضغط «محاكاة» (F5).
 Not run yet. Press Run (F5).	لم يُشغَّل بعد. اضغط تشغيل (F5).
 Note	ملاحظة
+Nothing is measured on this circuit yet. Choose what to look at.	لم يُقَس شيء في هذه الدارة بعد. اختر ما تريد رؤيته.
 Nothing to plot: every signal is hidden.	لا يوجد ما يُرسم: كل الإشارات مخفية.
 Nothing to redo.	لا يوجد ما يمكن إعادته.
 Nothing to undo.	لا يوجد ما يمكن التراجع عنه.
@@ -326,15 +356,15 @@ Open	فتح
 Open a SPICE deck	فتح ملف SPICE
 Open a board to export its manufacturing files.	افتح لوحة لتصدير ملفات تصنيعها.
 Open a circuit	افتح دارة
+Open a netlist	فتح قائمة شبكة
 Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	افتح المخططات وافحصها ثم حاكِها: نقطة التشغيل، والتيار المتردد، والعابر، والمسح المستمر.
 Open on Home	الفتح في الرئيسية
-Open the results when an analysis runs	افتح النتائج عند تشغيل تحليل
 Open…	فتح…
 Operating point	نقطة التشغيل
 Operating point and sweep	نقطة التشغيل والمسح
+Oscilloscope	راسم الإشارة
 Outside the board	خارج اللوحة
 P-channel MOSFET	MOSFET بقناة P
-PCB layout	تخطيط اللوحة المطبوعة
 PNP transistor	ترانزستور PNP
 Package	الغلاف
 Pad	الوسادة
@@ -353,10 +383,10 @@ Part left out of the netlist	مكوّن مستبعد من قائمة الشبك�
 Part of Nodalia · Engineering	جزء من Nodalia · الهندسة
 Part without a value	مكوّن بلا قيمة
 Parts	المكوّنات
-Parts and sheets	القطع والأوراق
 Parts and tracks	القطع والمسارات
 Passive	سلبي
 Paste	لصق
+Peak	الذروة
 Phase	الطور
 Pick a footprint to turn first.	اختر قالب تغليف لتدويره أولًا.
 Pick something to delete first.	اختر شيئًا لحذفه أولًا.
@@ -373,8 +403,8 @@ Place a footprint	ضع قالب تغليف
 Place a ground or supply	ضع أرضًا أو مصدر تغذية
 Place a net label	ضع تسمية شبكة
 Place a no-connect flag	ضع علامة بلا توصيل
+Place the parts, route the tracks and export what the factory needs.	ضع المكوّنات ومرّر المسارات وصدّر ما يحتاجه المصنع.
 Plots	الرسوم
-Plots and checks	المخططات والفحوص
 Polarised capacitor	مكثّف مستقطب
 Pole {}	القطب {}
 Poles and zeros	الأقطاب والأصفار
@@ -386,6 +416,7 @@ Pour to copper	صبّة إلى النحاس
 Pours	الصبّات النحاسية
 Pours are refilled once the board has been edited, never when it opens	تُملأ الصبّات النحاسية من جديد بعد تحرير اللوحة، ولا تُملأ أبدًا عند فتحها
 Pours filled.	مُلئت الصبّات النحاسية.
+Power	القدرة
 Power and ground	التغذية والأرض
 Power input nothing drives	مدخل تغذية لا يقود شيئًا
 Power port	منفذ تغذية
@@ -394,10 +425,12 @@ Preferences	التفضيلات
 Previous	السابق
 Previous circuit	الدارة السابقة
 Previous finding	الملاحظة السابقة
+Probe	مجس
 Program	البرنامج
 Properties	الخصائص
 Purple	بنفسجي
 Push aside	ادفع جانباً
+Put a probe on a net	ضع مجسًا على شبكة
 Quit	إنهاء
 Quit with unsaved changes?	الخروج مع تغييرات غير محفوظة؟
 Quit without saving	الخروج دون حفظ
@@ -407,6 +440,7 @@ Reaches	يصل إلى
 Read and run a netlist	اقرأ قائمة شبكة وشغّلها
 Read what is open	قراءة ما هو مفتوح
 Reading…	جارٍ القراءة…
+Reads SPICE netlists from other programs and runs what they ask for.	يقرأ قوائم شبكة SPICE من برامج أخرى وينفّذ ما تطلبه.
 Ready	جاهز
 Realistic	واقعي
 Recent	الأخيرة
@@ -436,8 +470,8 @@ Resistor 1206	مقاومة 1206
 Resistor divider	مقسّم مقاومات
 Resistors	المقاومات
 Restore	استعادة
+Restore this page	استعادة هذه الصفحة
 Result ready	النتيجة جاهزة
-Results	النتائج
 Rotate	تدوير
 Rotate the other way	أدِر في الاتجاه الآخر
 Rotation	الدوران
@@ -448,9 +482,7 @@ Route the board	توجيه اللوحة
 Route tracks	وجّه المسارات
 Routing	التوجيه
 Rule	القاعدة
-Rules	القواعد
 Rules check	فحص القواعد
-Rules check passed	اجتاز فحص القواعد
 Rules switched off	القواعد المعطّلة
 Run	تشغيل
 Run all	شغّل الكل
@@ -459,7 +491,7 @@ Run the analyses when a circuit opens or changes	شغّل التحليلات ع�
 Run the analysis	شغّل التحليل
 SPICE deck	ملف SPICE
 Sample board	لوحة نموذجية
-Sample deck	ملف نموذجي
+Sample netlist	قائمة شبكة نموذجية
 Save	حفظ
 Save as…	حفظ باسم…
 Save the board	احفظ اللوحة
@@ -471,7 +503,6 @@ Scales text and controls of the whole window	يُكبّر النص وعناصر 
 Schematic	المخطط
 Search commands	البحث في الأوامر
 Search commands…	البحث عن الأوامر…
-Search parts	ابحث في المكوّنات
 Search settings	ابحث في الإعدادات
 Select	تحديد
 Select all	تحديد الكل
@@ -490,8 +521,10 @@ Shove	الدفع
 Show a document	عرض مستند
 Show every layer	أظهر كل الطبقات
 Show the AI assistant	إظهار مساعد الذكاء الاصطناعي
+Show the board	إظهار اللوحة
 Show the code	أظهر الكود
 Show the grid	أظهر الشبكة
+Show the instruments when an analysis runs	إظهار أجهزة القياس عند تشغيل تحليل
 Show the loading banner	إظهار شريط التحميل
 Show the navigator	أظهر المستكشف
 Show the netlist	أظهر قائمة الشبكة
@@ -500,13 +533,13 @@ Show the results panel	أظهر لوحة النتائج
 Show the rules check	أظهر فحص القواعد
 Show the schematic	أظهر المخطط
 Show the simulation	أظهر المحاكاة
-Shows the Results panel as soon as you start an analysis	يُظهر لوحة النتائج بمجرد بدء تحليل
 Side	جانبي
 Signals	الإشارات
 Silkscreen and mask	طباعة الحرير والقناع
 Silkscreen over a pad	طباعة الحرير فوق وسادة
 Silkscreen to pad	طباعة الحرير إلى وسادة
 Silkscreen too thin	طباعة الحرير رفيعة جدًا
+Simulate	محاكاة
 Simulate the circuit and measure it	حاكِ الدارة وقِسها
 Simulate the controller program	حاكِ برنامج المتحكم
 Simulating…	جارٍ المحاكاة…
@@ -517,11 +550,13 @@ Small	صغير
 Snap grid	الشبكة المغناطيسية
 Solder jumper, bridged	وصلة لحام، موصولة
 Solder mask	قناع اللحام
+Solve the operating point	حل نقطة التشغيل
+Solved	تم الحل
 Solved in {} · {} · Newton iterations: {}	حُلّت في {} · {} · تكرارات نيوتن: {}
 Source code	الشفرة المصدرية
 Sources	المصادر
 Standard	قياسي
-Start	البداية
+Start a circuit or pick up where you left off.	ابدأ دارة أو تابع من حيث توقفت.
 Start a track first; a via joins its two layers.	ابدأ مسارًا أولًا؛ يربط ثقب التوصيل طبقتيه.
 Start a track on a pad, a via or a track.	ابدأ مسارًا على وسادة أو ثقب توصيل أو مسار.
 Starting…	جارٍ البدء…
@@ -536,12 +571,14 @@ Straight	مستقيم
 Straight there	مباشرة إلى هناك
 Stronger borders and text for low vision	حدود ونص أقوى لضعاف البصر
 Suggested fixes	الإصلاحات المقترحة
+Sweep	مسح
+Sweep a source	مسح مصدر
+Sweep the frequency	مسح التردد
 Switch	تبديل
 Symbol not in the library	الرمز غير موجود في المكتبة
 Symbols	الرموز
 System	النظام
 Text	نص
-Text beside the sheet	النص بجانب الورقة
 Text size	حجم النص
 That copper belongs to another net.	هذا النحاس يتبع شبكة أخرى.
 That is not a valid name	هذا ليس اسمًا صالحًا
@@ -551,6 +588,7 @@ The assistant that draws, simulates and lays out circuits with you.	المساع
 The board changed while its pours were being filled; fill them again.	تغيّرت اللوحة أثناء ملء صبّاتها النحاسية؛ أعد ملأها.
 The board has no pours to fill.	ليس لدى اللوحة صبّات نحاسية لملئها.
 The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	تُفحص اللوحة وفق هذه الأرقام. تُحفظ في ملفها؛ ولا تحتفظ ملفات KiCad بها.
+The circuit as text	الدارة كنص
 The circuit asks for no analysis.	الدارة لا تطلب أي تحليل.
 The circuit could not be drawn	تعذّر رسم الدارة
 The circuit has too many parts	الدارة تحتوي على مكوّنات كثيرة جدًا
@@ -580,9 +618,12 @@ There is already a part called `{}`	يوجد مكوّن باسم `{}` بالفع
 There is no circuit to simulate.	لا توجد دارة لمحاكاتها.
 There is no drawing to save.	لا يوجد رسم لحفظه.
 There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	لا يوجد نوع نموذج `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no net there to measure. Put the probe on a wire or a pin.	لا توجد شبكة هنا لقياسها. ضع المجس على سلك أو طرف.
+There is no net to look at.	لا توجد شبكة لعرضها.
 There is no netlist for this circuit.	لا توجد قائمة شبكة لهذه الدارة.
 There is no part kind `{}`	لا يوجد نوع مكوّن `{}`
 These circuits have changes that are not saved: {}	لهذه الدارات تغييرات غير محفوظة: {}
+They take the place of the properties as soon as you start one	تحل محل الخصائص بمجرد أن تبدأ تحليلًا
 This board has nothing to draw yet.	هذه اللوحة لا تحتوي على شيء لرسمه بعد.
 This circuit asks for no analysis (.op, .dc, .ac or .tran).	هذه الدارة لا تطلب أي تحليل (.op أو .dc أو .ac أو .tran).
 This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	هذه الدارة لا تطلب أي تحليل. أضف سطر .op أو .dc أو .ac أو .tran.
@@ -593,6 +634,7 @@ This is not a board.	هذا ليس لوحة.
 This loosens the check on this board; the rules are in Edit, Design rules.	هذا يُخفف الفحص على هذه اللوحة؛ القواعد موجودة في تحرير > قواعد التصميم.
 This sheet	هذه الورقة
 Title	العنوان
+Today, {}	اليوم، {}
 Too many layers for the process	طبقات كثيرة جدًا لهذه العملية
 Top	علوي
 Top adhesive	اللاصق العلوي
@@ -632,6 +674,7 @@ Unknown model	نموذج غير معروف
 Untitled	بلا عنوان
 Updates	التحديثات
 Use the profile's rules	استخدم قواعد الملف الشخصي
+Used lately	المستخدمة مؤخرًا
 User layer {}	طبقة المستخدم {}
 Value	القيمة
 Values	القيم
@@ -659,9 +702,10 @@ Warning	تحذير
 Website	الموقع
 What Circuito does while it opens.	ما يفعله Circuito أثناء فتحه.
 What a new track does with the copper in its way	ما يفعله المسار الجديد بالنحاس الموجود في طريقه
-What is around the drawing when a circuit is open.	ما يحيط بالرسم عندما تكون الدارة مفتوحة.
+What floats over the drawing when a circuit is open.	ما يطفو فوق الرسم عندما تكون الدارة مفتوحة.
 What is selected	ما المحدد
 What marks each step	ما يحدد كل خطوة
+What the circuit does	ما تفعله الدارة
 What turning the wheel away from you does	ما تفعله إدارة العجلة بعيداً عنك
 When the analyses run and how their plots are drawn.	متى تعمل التحليلات وكيف تُرسم مخططاتها.
 Where to put the manufacturing files	أين تُوضع ملفات التصنيع
@@ -676,11 +720,13 @@ Wire	السلك
 Wire touches without a junction	السلك يلامس دون نقطة وصل
 Wires	الأسلاك
 With a hop	بقفزة
+Workspace	مساحة عمل
 Write a model as `model NAME KIND param=value ...`	اكتب نموذجًا بالصيغة `model NAME KIND param=value ...`
 Write it as `{}`	اكتبه بالصيغة `{}`
 Write the code again from the drawing	اكتب الكود من جديد من الرسم
 Write the start and stop program of a motor and test it	اكتب برنامج التشغيل والإيقاف لمحرك واختبره
 Yes	نعم
+Yesterday, {}	أمس، {}
 Your changes are lost if you do not save them.	ستفقد تغييراتك إن لم تحفظها.
 Your own agents over MCP	وكلاؤك الخاصون عبر MCP
 Zener diode	ثنائي زينر
@@ -695,14 +741,17 @@ Zooms out	يصغّر
 `{}` is not a number	`{}` ليس رقمًا
 `{}` is not a part name: start with a letter, then letters, digits or _	`{}` ليس اسم مكوّن: ابدأ بحرف، ثم حروف أو أرقام أو _
 `{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` ليس موضعًا: اكتب `@x,y` بأعداد صحيحة، ثم اختياريًا r90 أو r180 أو r270 أو mirror
+active region	المنطقة الفعالة
 and {} more	و{} أخرى
 and {} more parts	و{} مكوّنات أخرى
+cut off	في القطع
 errors	الأخطاء
 no thread to read it	لا يوجد خيط لقراءته
 notes	الملاحظات
+saturation	تشبع
 warnings	التحذيرات
 {} changes	{} تغييرًا
-{} copper layers · {} footprints	{} طبقة نحاسية · {} قالب تغليف
+{} components	{} مكوّن
 {} does not give one net per pin	{} لا يعطي شبكة واحدة لكل طرف
 {} errors	{} خطأ
 {} files written to {}	كُتبت {} ملفات إلى {}
@@ -712,11 +761,11 @@ warnings	التحذيرات
 {} has no value	{} لا يحتوي على قيمة
 {} in the list	{} في القائمة
 {} is not an analysis	{} ليس تحليلًا
+{} iterations	{} تكرار
 {} lines	{} سطر
 {} needs {} nets (pins {}) after an optional value, but the line has {}	يحتاج {} إلى {} شبكات (الأطراف {}) بعد قيمة اختيارية، لكن السطر يحتوي على {}
+{} nodes	{} عقدة
 {} on disk; they are made again when needed	{} على القرص؛ تُنشأ من جديد عند الحاجة
-{} part	{} مكوّن
-{} parts	{} مكوّنات
 {} problems	{} مشكلات
 {} steps	{} خطوات
 {} things are selected.	{} عناصر محددة.
