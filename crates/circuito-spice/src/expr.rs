@@ -591,8 +591,8 @@ fn call(name: &str, a: &[f64]) -> Result<f64, String> {
         "PWR" => two(|x, y| x.abs().powf(y)),
         "PWRS" => two(|x, y| x.abs().powf(y).copysign(x)),
         "LIMIT" => match a {
-            [x, lo, hi] if lo <= hi => Ok(x.max(*lo).min(*hi)),
-            [_, lo, hi] => Err(format!("limit: {lo} is above {hi}")),
+            // PSpice and ngspice take the bounds in either order.
+            [x, a, b] => Ok(x.max(a.min(*b)).min(a.max(*b))),
             _ => Err(format!("limit takes 3 arguments, got {}", a.len())),
         },
         "MIN" => two(f64::min),

@@ -568,7 +568,9 @@ fn call(f: Func, a: &[Dual]) -> Result<Dual, String> {
         Func::Int => Dual::c(v.trunc()),
         Func::Nint => Dual::c(v.round()),
         Func::Limit => {
-            let (lo, hi) = (get(1)?, get(2)?);
+            // PSpice and ngspice take the bounds in either order.
+            let (a, b) = (get(1)?, get(2)?);
+            let (lo, hi) = if a.v <= b.v { (a, b) } else { (b, a) };
             if v < lo.v {
                 lo
             } else if v > hi.v {
