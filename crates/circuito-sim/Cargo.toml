@@ -12,7 +12,7 @@ authors.workspace = true
 circuito-core = { path = "../circuito-core" }
 thiserror.workspace = true
 # The shared numerical engine (dense LU, real and complex), pinned by revision.
-nodalia-numerics = { git = "https://github.com/getnodalia/abaco", rev = "19929a58c9a8ccfcf67b4cb2219c4bed4bbce4dd" }
+nodalia-numerics = { git = "https://github.com/getnodalia/abaco", rev = "2e782093eb50b60c0cc97564ffed462391ee591a" }
 
 [dev-dependencies]
 circuito-spice = { path = "../circuito-spice" }
