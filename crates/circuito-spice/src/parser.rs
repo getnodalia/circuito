@@ -16,6 +16,7 @@ use circuito_core::behav::{self, BKind, Behavior, Expr, Op, VarRef};
 
 use crate::poly;
 use crate::res::{self, ResModel};
+use circuito_core::netlist::MAX_STEP_VALUES;
 use circuito_core::netlist::{
     Analysis, Element, Model, ModelKind, Netlist, NetlistError, Step, Subckt, Sweep,
 };
@@ -317,6 +318,7 @@ fn fixed_temperature(lines: &[Logical]) -> Option<f64> {
         };
         let card = card.to_ascii_lowercase();
         match card.as_str() {
+            ".temp" if args.len() > 1 => return None,
             ".temp" => t = args.first().and_then(|x| parse_value(x).ok()),
             ".options" | ".option" | ".opt" => {
                 if let Some((_, v)) = args
@@ -1926,10 +1928,57 @@ impl Reader {
         Ok(())
     }
 
+    /// `.temp T` sets the temperature. `.temp T1 T2 ...` runs every analysis at each one, as
+    /// PSpice and LTspice do: a step over `TEMP`.
+    fn temp(&mut self, line: usize, toks: &[String]) -> Result<(), ParseError> {
+        if toks.len() < 2 {
+            return err(line, ".temp needs a temperature in degrees Celsius");
+        }
+        let mut values = Vec::new();
+        for t in toks.iter().skip(1) {
+            if values.len() == MAX_STEP_VALUES {
+                return err(
+                    line,
+                    format!(".temp: more than {MAX_STEP_VALUES} temperatures"),
+                );
+            }
+            values.push(self.value(line, ".temp", "temperature", t)?);
+        }
+        if let [one] = values[..] {
+            self.nl.options.insert("TEMP".into(), one);
+            return Ok(());
+        }
+        if self.current.is_some() {
+            return err(
+                line,
+                ".temp with several temperatures is not allowed inside .subckt",
+            );
+        }
+        if self.nl.step.is_some() || self.param_step.is_some() {
+            return err(
+                line,
+                ".temp with several temperatures is a sweep of its own, and the netlist already has a .step card: only one is supported",
+            );
+        }
+        self.element_lines.insert(".TEMP".to_string(), line);
+        self.nl.step = Some(Step {
+            target: "TEMP".to_string(),
+            values,
+            variants: Vec::new(),
+        });
+        Ok(())
+    }
+
     /// `.step [lin|dec|oct] NAME start stop inc` and `.step NAME list v1 v2 ...`.
     fn step(&mut self, line: usize, toks: &[String]) -> Result<(), ParseError> {
         const USAGE: &str =
             ".step: expected `.step [lin|dec|oct] [param] NAME start stop inc` or `.step [param] NAME list v1 v2 ...`";
+        if self.element_lines.contains_key(".TEMP") {
+            return err(
+                line,
+                ".step: the netlist's `.temp` with several temperatures is already a sweep: only one is supported",
+            );
+        }
         if self.nl.step.is_some() || self.param_step.is_some() {
             return err(line, ".step: only one .step card is supported");
         }
@@ -2226,12 +2275,7 @@ impl Reader {
             ".model" => self.model(line, toks),
             ".param" | ".params" => self.param(line, raw),
             ".options" | ".option" | ".opt" => self.options(line, toks),
-            ".temp" => {
-                let t = toks.get(1).ok_or_else(|| ParseError { line, message: ".temp needs a temperature in degrees Celsius".into() })?;
-                let x = self.value(line, ".temp", "temperature", t)?;
-                self.nl.options.insert("TEMP".into(), x);
-                Ok(())
-            }
+            ".temp" => self.temp(line, toks),
             ".op" | ".dc" | ".ac" | ".tran" | ".noise" | ".tf" | ".pz" | ".sens" => {
                 if self.current.is_some() {
                     return err(line, format!("{cmd} is not allowed inside .subckt"));

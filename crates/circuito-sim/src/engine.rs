@@ -715,7 +715,10 @@ impl<'a> Solver<'a> {
             ckt,
             opts,
             ctl,
-            stats: Stats::default(),
+            stats: Stats {
+                warnings: ckt.warnings.clone(),
+                ..Stats::default()
+            },
             asm: Asm::new(ckt.n, ckt.n_store),
             tol_abs,
             eval_error: None,

@@ -267,3 +267,18 @@ fn a_behavioural_source_inside_a_subcircuit_is_remapped_per_instance() {
     assert_close(op(&r.table, "V(ao)"), 6.0, 1e-9, 1e-12, "X1");
     assert_close(op(&r.table, "V(bo)"), 12.0, 1e-9, 1e-12, "X2");
 }
+
+/// PSpice and ngspice take the two bounds of `LIMIT` in either order; vendor models write them
+/// both ways, so reversed bounds must not pick the wrong one.
+#[test]
+fn limit_takes_its_bounds_in_either_order() {
+    let r = run_tight(
+        "l\nV1 in 0 0.5\n.param p={limit(5, 3, -3)}\n\
+         B1 a 0 V=limit(V(in), 3, -3)\nR1 a 0 1k\n\
+         B2 b 0 V=limit(10*V(in), 3, -3)\nR2 b 0 1k\n\
+         B3 c 0 V=p\nR3 c 0 1k\n.op\n",
+    );
+    assert_close(op(&r.table, "V(a)"), 0.5, 1e-12, 1e-12, "inside");
+    assert_close(op(&r.table, "V(b)"), 3.0, 1e-12, 1e-12, "above");
+    assert_close(op(&r.table, "V(c)"), 3.0, 1e-12, 1e-12, "parameter");
+}
