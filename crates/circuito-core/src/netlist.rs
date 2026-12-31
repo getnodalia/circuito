@@ -278,7 +278,8 @@ impl ModelKind {
             ModelKind::Npn | ModelKind::Pnp => &[
                 "IS", "BF", "BR", "NF", "NR", "VAF", "VAR", "RB", "RC", "RE", "CJE", "VJE", "MJE",
                 "CJC", "VJC", "MJC", "FC", "TF", "TR", "IKF", "IKR", "NKF", "ISE", "NE", "ISC",
-                "NC", "XTB", "XTI", "EG", "RBM", "IRB", "XTF", "VTF", "ITF", "XCJC",
+                "NC", "XTB", "XTI", "EG", "RBM", "IRB", "XTF", "VTF", "ITF", "XCJC", "CJS", "VJS",
+                "MJS", "SUBS",
             ],
             ModelKind::Nmos | ModelKind::Pmos => &[
                 "LEVEL", "VTO", "KP", "GAMMA", "PHI", "LAMBDA", "RD", "RS", "CGSO", "CGDO", "CGBO",
@@ -592,6 +593,8 @@ pub enum Element {
         model: String,
         /// Area multiplier.
         area: f64,
+        /// Substrate node, when the card names one; it is at ground otherwise.
+        substrate: Option<NodeId>,
     },
     /// MOSFET `M`, level 1 or 3.
     Mosfet {
@@ -734,7 +737,9 @@ impl Element {
                 }
                 v
             }
-            Element::Bjt { c, b, e, .. } => vec![*c, *b, *e],
+            Element::Bjt {
+                c, b, e, substrate, ..
+            } => [*c, *b, *e].into_iter().chain(*substrate).collect(),
             Element::Mosfet { d, g, s, bulk, .. } => vec![*d, *g, *s, *bulk],
             Element::OpAmp { inp, inn, out, .. } => vec![*inp, *inn, *out],
             Element::Instance { nodes, .. } => nodes.clone(),
@@ -779,10 +784,15 @@ impl Element {
                     }
                 }
             }
-            Element::Bjt { c, b, e, .. } => {
+            Element::Bjt {
+                c, b, e, substrate, ..
+            } => {
                 *c = f(*c);
                 *b = f(*b);
                 *e = f(*e);
+                if let Some(s) = substrate {
+                    *s = f(*s);
+                }
             }
             Element::Mosfet { d, g, s, bulk, .. } => {
                 *d = f(*d);
@@ -2229,8 +2239,13 @@ fn write_element(out: &mut String, e: &Element, nodes: &NodeTable) {
             e,
             model,
             area,
+            substrate,
         } => {
-            let _ = write!(out, "{name} {} {} {} {model}", n(c), n(b), n(e));
+            let _ = write!(out, "{name} {} {} {}", n(c), n(b), n(e));
+            if let Some(s) = substrate {
+                let _ = write!(out, " {}", n(s));
+            }
+            let _ = write!(out, " {model}");
             if *area != 1.0 {
                 let _ = write!(out, " AREA={}", v(*area));
             }

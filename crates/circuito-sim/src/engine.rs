@@ -525,6 +525,7 @@ impl Circuit {
                     kbe,
                     kbc,
                     kbx,
+                    sub,
                     vcrit_f,
                     vcrit_r,
                 } => {
@@ -609,6 +610,13 @@ impl Circuit {
                         let share = p.cjc * (1.0 - p.xcjc);
                         let (q, cap) = depletion(pol * vbx, share, p.vjc, p.mjc, p.fc);
                         asm.store2(ctx, *kbx, (*b, *cx), (pol * q, cap, vbx));
+                    }
+                    if let Some(j) = sub {
+                        let vs = v(x, j.node) - v(x, j.to);
+                        asm.cond(j.node, j.to, ctx.gmin);
+                        // No forward-bias coefficient: a straight line above zero.
+                        let (q, cap) = depletion(j.sign * vs, j.cj, j.vj, j.mj, 0.0);
+                        asm.store2(ctx, j.store, (j.node, j.to), (j.sign * q, cap, vs));
                     }
                 }
                 Dev::M {

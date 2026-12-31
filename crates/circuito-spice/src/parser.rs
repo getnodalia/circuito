@@ -407,6 +407,9 @@ fn canonical_param(kind: ModelKind, key: String) -> String {
         (ModelKind::Npn | ModelKind::Pnp, "MC") => "MJC",
         (ModelKind::Npn | ModelKind::Pnp, "IK") => "IKF",
         (ModelKind::Npn | ModelKind::Pnp, "NK") => "NKF",
+        (ModelKind::Npn | ModelKind::Pnp, "CCS") => "CJS",
+        (ModelKind::Npn | ModelKind::Pnp, "PS") => "VJS",
+        (ModelKind::Npn | ModelKind::Pnp, "MS") => "MJS",
         (ModelKind::D, "CJ0") => "CJO",
         _ => return key,
     };
@@ -1455,7 +1458,6 @@ impl Reader {
                 let model_idx = if pos.len() >= 4 && self.models.get(&pos[3].to_uppercase()).is_some_and(|k| matches!(k, ModelKind::Npn | ModelKind::Pnp)) {
                     3
                 } else if pos.len() >= 5 {
-                    self.warn(line, format!("{name}: the substrate node `{}` is ignored", pos[3]));
                     4
                 } else {
                     3
@@ -1472,7 +1474,11 @@ impl Reader {
                     }
                 }
                 kv_unknown(self, &["AREA"]);
-                self.add(line, Element::Bjt { name, c, b, e, model, area })
+                let substrate = match pos.get(3) {
+                    Some(t) if model_idx == 4 => Some(self.node(line, t)?),
+                    _ => None,
+                };
+                self.add(line, Element::Bjt { name, c, b, e, model, area, substrate })
             }
             'M' => {
                 need(6, "Mname d g s b model [W=..] [L=..]")?;

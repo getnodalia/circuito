@@ -199,7 +199,7 @@ when the result is monotonic in each tolerance.
 
 ## Not implemented
 
-`.disto`; the excess phase `PTF` and the substrate junction `CJS` of the bipolar transistor; the
+`.disto`; the excess phase `PTF` of the bipolar transistor; the
 short-channel terms of MOSFET level 3, level 2 and BSIM; temperature scaling of junction capacitances
 and potentials, and of `VTO` and `PHI` in the MOSFET. Meyer's MOSFET gate capacitances are not charge
 conserving, as in SPICE. Convergence is judged on the solution vector only. Transient output is at the

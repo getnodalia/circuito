@@ -10,6 +10,7 @@ Notes gathered on `next`; they move into `vX.Y.Z.md` when a version is cut.
 - Los transistores bipolares usan el modelo Gummel-Poon completo: alta inyección, fugas, temperatura, resistencia de base y tiempo de tránsito que dependen de la polarización. Antes esos parámetros se ignoraban con un aviso, así que los resultados de modelos de fabricante cambian.
 - Los ficheros de ngspice que preguntan `if $?batchmode` en su `.control` se abren.
 - Los MOSFET cuyo modelo da `TOX` (y los de nivel 3) tienen las capacidades de puerta del canal (modelo de Meyer), que antes faltaban. Las conmutaciones de estos circuitos cambian: ahora tardan lo que deben, como en ngspice.
+- Los transistores bipolares tienen la capacidad de sustrato (`CJS`) y se conecta el nodo de sustrato, que antes se ignoraba.
 - Se aceptan condensadores negativos, que usan algunos modelos de fabricante.
 - Integración Gear de segundo orden (`.options method=gear`), que antes se ignoraba.
 - La simulación de circuitos grandes es mucho más rápida, con un solver disperso propio. Un amplificador de 175 nodos pasa de 7 s a 0,24 s.
@@ -29,6 +30,7 @@ Notes gathered on `next`; they move into `vX.Y.Z.md` when a version is cut.
 - Bipolar transistors use the full Gummel-Poon model: high injection, leakage, temperature, and base resistance and transit time that depend on bias. Those parameters used to be ignored with a warning, so results with vendor models change.
 - ngspice files whose `.control` asks `if $?batchmode` open.
 - MOSFETs whose model gives `TOX` (and level 3 ones) have the gate capacitances of the channel (Meyer's model), which were missing. Switching in those circuits changes: it now takes the time it should, as in ngspice.
+- Bipolar transistors have the substrate capacitance (`CJS`), and the substrate node, which used to be ignored, is connected.
 - Negative capacitances, which some vendor models use, are accepted.
 - Second-order Gear integration (`.options method=gear`), which used to be ignored.
 - Large circuits simulate much faster, with our own sparse solver. A 175-node amplifier goes from 7 s to 0.24 s.

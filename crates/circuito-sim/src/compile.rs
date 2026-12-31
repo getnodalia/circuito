@@ -130,6 +130,8 @@ pub(crate) enum Dev {
         kbc: usize,
         /// The part of the collector capacitance on the external base.
         kbx: usize,
+        /// The substrate junction, when the card names a substrate node or the model has `CJS`.
+        sub: Option<BjtSubstrate>,
         vcrit_f: f64,
         vcrit_r: f64,
     },
@@ -167,6 +169,21 @@ pub(crate) enum Dev {
         vmin: Option<f64>,
         gout: f64,
     },
+}
+
+/// The junction between the substrate and the collector (or, on a lateral transistor, the base):
+/// only its capacitance, with `gmin` across it, as in SPICE.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct BjtSubstrate {
+    pub node: usize,
+    /// The other side: the internal collector or base.
+    pub to: usize,
+    /// The sign that makes a positive junction voltage forward bias.
+    pub sign: f64,
+    pub cj: f64,
+    pub vj: f64,
+    pub mj: f64,
+    pub store: usize,
 }
 
 /// The capacitance of one bulk junction of a MOSFET at zero bias: its floor and its sidewall.
@@ -730,6 +747,7 @@ impl Circuit {
                     e: ee,
                     model,
                     area,
+                    substrate,
                 } => {
                     let m = find_model(&flat, model, &[ModelKind::Npn, ModelKind::Pnp], name)?;
                     let area = check_area(*area, name)?;
@@ -836,6 +854,23 @@ impl Circuit {
                     } else {
                         NONE
                     };
+                    let cjs = nonneg("CJS", 0.0)? * area;
+                    let substrate_junction = if cjs > 0.0 || substrate.is_some() {
+                        // Vertical (to the collector) for an NPN and lateral (to the base) for a
+                        // PNP, unless `SUBS` says.
+                        let side = param(m, "SUBS", pol, |v| v.abs() == 1.0, "1 or -1")?;
+                        Some(BjtSubstrate {
+                            node: substrate.map_or(NONE, nix),
+                            to: if side > 0.0 { cx } else { bx },
+                            sign: pol * side,
+                            cj: cjs,
+                            vj: pos("VJS", 0.75)?,
+                            mj: nonneg("MJS", 0.0)?,
+                            store: b.store(),
+                        })
+                    } else {
+                        None
+                    };
                     Dev::Q {
                         c: c0,
                         cx,
@@ -852,6 +887,7 @@ impl Circuit {
                         kbe,
                         kbc,
                         kbx,
+                        sub: substrate_junction,
                     }
                 }
                 Element::Mosfet {
@@ -1293,11 +1329,15 @@ impl Circuit {
                     ex,
                     b,
                     e,
+                    sub,
                     ..
                 } => {
                     uf.union(m(*c), m(*cx));
                     uf.union(m(*b), m(*bx));
                     uf.union(m(*e), m(*ex));
+                    if let Some(j) = sub {
+                        uf.union(m(j.node), m(j.to));
+                    }
                     uf.union(m(*bx), m(*ex));
                     uf.union(m(*bx), m(*cx));
                 }
