@@ -13,6 +13,7 @@ use crate::error::SimError;
 use crate::linear::Factors;
 use crate::options::{Control, Integration, Options};
 use crate::result::{AnalysisResult, Kind, RunInfo, Signal, Table, Unit, Values};
+use crate::sparse::Pattern;
 
 /// Most samples (points times signals) a result may hold.
 pub const MAX_SAMPLES: usize = 40_000_000;
@@ -553,7 +554,8 @@ fn run_noise(
         ..base
     };
     ckt.assemble(&st.x, &mut lim, &st.sw_on, &lin, &mut s.asm);
-    let (g, c) = (s.asm.g.clone(), s.asm.c.clone());
+    let (pattern, g, c) = Pattern::union(&s.asm.g, &s.asm.c);
+    let order = pattern.minimum_degree();
     let (sources, left_out) = noise_sources(&ckt, &st.x, opts.temp);
     let mut owners: Vec<String> = Vec::new();
     for src in &sources {
@@ -579,7 +581,7 @@ fn run_noise(
             .zip(&c)
             .map(|(&gi, &ci)| Complex64::new(gi, w * ci))
             .collect();
-        let lu = Factors::new(n, data, ctl.careful).map_err(|e| match e {
+        let lu = Factors::assembled(&pattern, data, &order, ctl.careful).map_err(|e| match e {
             nodalia_numerics::NumError::Singular { column } => ckt.singular_error(column),
             other => SimError::Invalid(other.to_string()),
         })?;
@@ -764,8 +766,10 @@ fn run_tf(
         ..base
     };
     ckt.assemble(&st.x, &mut lim, &st.sw_on, &lin, &mut s.asm);
-    let data: Vec<Complex64> = s.asm.g.iter().map(|&gi| Complex64::new(gi, 0.0)).collect();
-    let lu = Factors::new(n, data, ctl.careful).map_err(|e| match e {
+    let (pattern, g, _) = Pattern::union(&s.asm.g, &s.asm.c);
+    let order = pattern.minimum_degree();
+    let data: Vec<Complex64> = g.iter().map(|&gi| Complex64::new(gi, 0.0)).collect();
+    let lu = Factors::assembled(&pattern, data, &order, ctl.careful).map_err(|e| match e {
         nodalia_numerics::NumError::Singular { column } => ckt.singular_error(column),
         other => SimError::Invalid(other.to_string()),
     })?;
@@ -1056,7 +1060,7 @@ fn run_pz(
         ..base
     };
     ckt.assemble(&st.x, &mut lim, &st.sw_on, &lin, &mut s.asm);
-    let (g, c) = (s.asm.g.clone(), s.asm.c.clone());
+    let (g, c) = (s.asm.g.to_dense(), s.asm.c.to_dense());
     let mut warnings = model_warnings(netlist);
     let roots = crate::pz::poles_zeros(&g, &c, n, &stim, out_i)
         .map_err(|e| SimError::Invalid(format!(".pz: {e}")))?;
@@ -1406,7 +1410,8 @@ fn run_ac(
         ..base
     };
     ckt.assemble(&st.x, &mut lim, &st.sw_on, &lin, &mut s.asm);
-    let (g, c) = (s.asm.g.clone(), s.asm.c.clone());
+    let (pattern, g, c) = Pattern::union(&s.asm.g, &s.asm.c);
+    let order = pattern.minimum_degree();
     let n = ckt.n;
     let mut rhs = vec![Complex64::new(0.0, 0.0); n];
     for d in &ckt.devs {
@@ -1443,7 +1448,7 @@ fn run_ac(
             .zip(&c)
             .map(|(&gi, &ci)| Complex64::new(gi, w * ci))
             .collect();
-        let lu = Factors::new(n, data, ctl.careful).map_err(|e| match e {
+        let lu = Factors::assembled(&pattern, data, &order, ctl.careful).map_err(|e| match e {
             nodalia_numerics::NumError::Singular { column } => ckt.singular_error(column),
             other => SimError::Invalid(other.to_string()),
         })?;

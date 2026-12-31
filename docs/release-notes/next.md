@@ -11,6 +11,7 @@ Notes gathered on `next`; they move into `vX.Y.Z.md` when a version is cut.
 - Los ficheros de ngspice que preguntan `if $?batchmode` en su `.control` se abren.
 - Se aceptan condensadores negativos, que usan algunos modelos de fabricante.
 - Integración Gear de segundo orden (`.options method=gear`), que antes se ignoraba.
+- La simulación de circuitos grandes es mucho más rápida, con un solver disperso propio. Un amplificador de 175 nodos pasa de 7 s a 0,24 s.
 - Cuando un análisis no converge, se intenta otra vez con las ecuaciones equilibradas y más iteraciones, y el resultado lo avisa.
 
 ### Correcciones
@@ -28,6 +29,7 @@ Notes gathered on `next`; they move into `vX.Y.Z.md` when a version is cut.
 - ngspice files whose `.control` asks `if $?batchmode` open.
 - Negative capacitances, which some vendor models use, are accepted.
 - Second-order Gear integration (`.options method=gear`), which used to be ignored.
+- Large circuits simulate much faster, with our own sparse solver. A 175-node amplifier goes from 7 s to 0.24 s.
 - An analysis that does not converge is tried again with equilibrated equations and more iterations, and the result says so.
 
 ### Fixes

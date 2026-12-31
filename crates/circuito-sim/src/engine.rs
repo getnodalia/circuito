@@ -22,6 +22,7 @@ use crate::devices::{
 use crate::error::SimError;
 use crate::linear::Factors;
 use crate::options::{Control, Options};
+use crate::sparse::{Pattern, Stamps};
 
 /// Charge (or flux) and its time derivative for one storage slot, at the last accepted point.
 #[derive(Debug, Clone, Copy, Default)]
@@ -114,9 +115,8 @@ impl<'a> Ctx<'a> {
 
 /// The scratch system.
 pub(crate) struct Asm {
-    n: usize,
-    pub g: Vec<f64>,
-    pub c: Vec<f64>,
+    pub g: Stamps,
+    pub c: Stamps,
     pub b: Vec<f64>,
     /// Charge of every storage slot at the linearisation point.
     pub q: Vec<f64>,
@@ -127,9 +127,8 @@ pub(crate) struct Asm {
 impl Asm {
     pub(crate) fn new(n: usize, n_store: usize) -> Asm {
         Asm {
-            n,
-            g: vec![0.0; n * n],
-            c: vec![0.0; n * n],
+            g: Stamps::new(n),
+            c: Stamps::new(n),
             b: vec![0.0; n],
             q: vec![0.0; n_store],
             fail: None,
@@ -137,25 +136,21 @@ impl Asm {
     }
     pub(crate) fn clear(&mut self) {
         self.fail = None;
-        self.g.iter_mut().for_each(|v| *v = 0.0);
-        self.c.iter_mut().for_each(|v| *v = 0.0);
+        self.g.clear();
+        self.c.clear();
         self.b.iter_mut().for_each(|v| *v = 0.0);
         self.q.iter_mut().for_each(|v| *v = 0.0);
     }
     #[inline]
     fn ga(&mut self, r: usize, c: usize, v: f64) {
         if r != NONE && c != NONE {
-            if let Some(e) = self.g.get_mut(r * self.n + c) {
-                *e += v;
-            }
+            self.g.add(r, c, v);
         }
     }
     #[inline]
     fn ca(&mut self, r: usize, c: usize, v: f64) {
         if r != NONE && c != NONE {
-            if let Some(e) = self.c.get_mut(r * self.n + c) {
-                *e += v;
-            }
+            self.c.add(r, c, v);
         }
     }
     #[inline]
@@ -754,6 +749,8 @@ pub(crate) struct Solver<'a> {
     pub stats: Stats,
     pub asm: Asm,
     tol_abs: Vec<f64>,
+    /// The column order of the sparse factorisation, found on the first solve.
+    order: Option<Vec<usize>>,
     /// The last time a behavioural expression could not be evaluated, for the error message.
     pub eval_error: Option<String>,
 }
@@ -774,6 +771,7 @@ impl<'a> Solver<'a> {
             stats: Stats::default(),
             asm: Asm::new(ckt.n, ckt.n_store),
             tol_abs,
+            order: None,
             eval_error: None,
         }
     }
@@ -788,14 +786,16 @@ impl<'a> Solver<'a> {
 
     /// Factor `G + alpha C` from the scratch system and solve against its right-hand side.
     fn solve_system(&mut self, alpha: f64) -> Result<Vec<f64>, SimError> {
-        let n = self.ckt.n;
-        let mut a = self.asm.g.clone();
+        let (pattern, mut a, c) = Pattern::union(&self.asm.g, &self.asm.c);
         if alpha != 0.0 {
-            for (ai, ci) in a.iter_mut().zip(&self.asm.c) {
+            for (ai, ci) in a.iter_mut().zip(&c) {
                 *ai += alpha * ci;
             }
         }
-        let lu = Factors::new(n, a, self.ctl.careful).map_err(|e| self.map_num(e))?;
+        // Any order is correct, so one found for the first assembly serves the whole analysis.
+        let order = self.order.get_or_insert_with(|| pattern.minimum_degree());
+        let lu = Factors::assembled(&pattern, a, order, self.ctl.careful)
+            .map_err(|e| self.map_num(e))?;
         self.stats.factorizations += 1;
         let x = lu.solve(&self.asm.b).map_err(|e| self.map_num(e))?;
         self.check_solution(&x)?;
@@ -1030,7 +1030,7 @@ impl<'a> Solver<'a> {
         };
         self.ckt
             .assemble(&st.x, &mut lim, &st.sw_on, &ctx, &mut self.asm);
-        let lu = Factors::new(self.ckt.n, self.asm.g.clone(), self.ctl.careful).ok()?;
-        Some(lu.rcond_estimate())
+        let lu = Factors::new(self.ckt.n, self.asm.g.to_dense(), self.ctl.careful).ok()?;
+        lu.rcond_estimate()
     }
 }

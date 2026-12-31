@@ -18,7 +18,8 @@ use crate::result::Unit;
 pub(crate) const NONE: usize = usize::MAX;
 /// The model temperature in kelvin (27 degrees Celsius).
 const TNOM_K: f64 = 300.15;
-/// The most unknowns a circuit may have (the matrices are dense).
+/// The most unknowns a circuit may have: `.pz` and the condition estimate of `.op` still build
+/// the matrix densely.
 pub const MAX_UNKNOWNS: usize = 2_500;
 
 /// One resolved device. Node fields are unknown indices (`NONE` for ground).
@@ -1133,7 +1134,7 @@ impl Circuit {
         let n = b.names.len();
         if n > MAX_UNKNOWNS {
             return Err(SimError::TooLarge(format!(
-                "the circuit needs {n} unknowns; the dense solver is limited to {MAX_UNKNOWNS}"
+                "the circuit needs {n} unknowns; the simulator is limited to {MAX_UNKNOWNS}"
             )));
         }
         let nonlinear = devs.iter().any(|d| {

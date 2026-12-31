@@ -24,6 +24,7 @@ mod measure;
 mod options;
 mod pz;
 mod result;
+mod sparse;
 mod stats;
 
 pub use analysis::{
