@@ -10,7 +10,7 @@
 //!   trapezoidal rule), and each storage slot `k` adds `alpha q + beta_k` to its rows, where
 //!   `beta_k` carries the history.
 
-use nodalia_numerics::{Lu, Matrix, NumError};
+use nodalia_numerics::NumError;
 
 use circuito_core::source::Source;
 
@@ -20,6 +20,7 @@ use crate::devices::{
     mos_eval, opamp_transfer, pnj_limit,
 };
 use crate::error::SimError;
+use crate::linear::Factors;
 use crate::options::{Control, Options};
 
 /// Charge (or flux) and its time derivative for one storage slot, at the last accepted point.
@@ -794,8 +795,7 @@ impl<'a> Solver<'a> {
                 *ai += alpha * ci;
             }
         }
-        let m = Matrix::new(n, n, a).map_err(|e| self.map_num(e))?;
-        let lu = Lu::factor(&m).map_err(|e| self.map_num(e))?;
+        let lu = Factors::new(n, a, self.ctl.careful).map_err(|e| self.map_num(e))?;
         self.stats.factorizations += 1;
         let x = lu.solve(&self.asm.b).map_err(|e| self.map_num(e))?;
         self.check_solution(&x)?;
@@ -1030,7 +1030,7 @@ impl<'a> Solver<'a> {
         };
         self.ckt
             .assemble(&st.x, &mut lim, &st.sw_on, &ctx, &mut self.asm);
-        let m = Matrix::new(self.ckt.n, self.ckt.n, self.asm.g.clone()).ok()?;
-        Lu::factor(&m).ok().map(|lu| lu.rcond_estimate())
+        let lu = Factors::new(self.ckt.n, self.asm.g.clone(), self.ctl.careful).ok()?;
+        Some(lu.rcond_estimate())
     }
 }

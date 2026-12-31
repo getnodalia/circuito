@@ -452,9 +452,10 @@ impl Circuit {
                     value,
                     ic,
                 } => {
-                    if !value.is_finite() || *value < 0.0 {
+                    // Negative is allowed, as in SPICE: macromodels use it to shape their phase.
+                    if !value.is_finite() {
                         return Err(SimError::Netlist(format!(
-                            "{name}: the capacitance must be finite and not negative, got {value}"
+                            "{name}: the capacitance must be finite, got {value}"
                         )));
                     }
                     let ubr = if uic {

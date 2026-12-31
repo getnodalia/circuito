@@ -761,14 +761,11 @@ mod scopes {
 }
 
 #[test]
-fn a_single_quoted_expression_means_the_braced_one_and_method_gear_is_named_not_obeyed() {
+fn a_single_quoted_expression_means_the_braced_one_and_method_gear_is_kept() {
     let p = parse("t\n.param vcc=5\nV1 a 0 'vcc/2'\nR1 a b '2*1k'\n.options method=gear\n.op\n")
         .unwrap();
-    assert!(
-        p.warnings.iter().any(|w| w.message.contains("GEAR")),
-        "{:?}",
-        p.warnings
-    );
+    assert_eq!(p.netlist.options.get("METHOD"), Some(&2.0));
+    assert!(p.warnings.is_empty(), "{:?}", p.warnings);
     let flat = p.netlist.flatten().unwrap();
     match flat.element("R1") {
         Some(Element::Resistor { value, .. }) => assert_eq!(*value, 2000.0),

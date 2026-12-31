@@ -17,6 +17,10 @@ pub enum Integration {
     Trapezoidal,
     /// Backward Euler (first order, strongly damped) throughout.
     BackwardEuler,
+    /// Gear's second-order backward differentiation formula, with variable steps; backward
+    /// Euler for the first step and after every source breakpoint. It damps the fast modes that
+    /// the trapezoidal rule leaves ringing, which some vendor macromodels need to run at all.
+    Gear,
 }
 
 /// Solver tolerances and limits. The names follow the SPICE `.options` cards.
@@ -41,7 +45,7 @@ pub struct Options {
     pub trtol: f64,
     /// Absolute charge tolerance, coulombs or webers (`CHGTOL`, 1e-14).
     pub chgtol: f64,
-    /// The integration method (`METHOD`: 0 trapezoidal, 1 backward Euler).
+    /// The integration method (`METHOD`: 0 trapezoidal, 1 backward Euler, 2 Gear).
     pub method: Integration,
     /// The most time points a transient run may store (default 2,000,000).
     pub max_points: usize,
@@ -106,9 +110,11 @@ impl Options {
                 Integration::Trapezoidal
             } else if v == 1.0 {
                 Integration::BackwardEuler
+            } else if v == 2.0 {
+                Integration::Gear
             } else {
                 return Err(SimError::Invalid(format!(
-                    "METHOD must be 0 (trapezoidal) or 1 (backward Euler), got {v}"
+                    "METHOD must be 0 (trapezoidal), 1 (backward Euler) or 2 (Gear), got {v}"
                 )));
             };
         }
@@ -181,6 +187,8 @@ fn whole(v: f64, name: &str) -> Result<usize, SimError> {
 pub struct Control {
     cancel: Option<Arc<AtomicBool>>,
     progress: Option<Arc<dyn Fn(f64) + Send + Sync>>,
+    /// Set for the second attempt at an analysis that did not converge.
+    pub(crate) careful: bool,
 }
 
 impl fmt::Debug for Control {
@@ -213,12 +221,21 @@ impl Control {
         self
     }
 
+    /// The same hooks, for the careful second attempt.
+    pub(crate) fn careful(&self) -> Control {
+        Control {
+            careful: true,
+            ..self.clone()
+        }
+    }
+
     /// The same hooks for run `index` of `total` runs: progress is squeezed into that run's
     /// share of the whole, so a bar over several runs advances once instead of restarting.
     pub(crate) fn slice(&self, index: usize, total: usize) -> Control {
         let total = total.max(1) as f64;
         let base = index as f64;
         Control {
+            careful: self.careful,
             cancel: self.cancel.clone(),
             progress: self.progress.clone().map(|p| {
                 let f: Arc<dyn Fn(f64) + Send + Sync> =

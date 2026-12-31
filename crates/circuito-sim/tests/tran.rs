@@ -102,6 +102,75 @@ fn fixed_step_trapezoidal_is_second_order_and_backward_euler_first_order() {
 }
 
 #[test]
+fn gear_is_second_order_and_is_what_method_gear_selects() {
+    // The same RC discharge: the variable-step BDF2 formula must quarter the error with h.
+    let (r, c): (f64, f64) = (1e3, 1e-6);
+    let tau = r * c;
+    let err = |tmax: f64| {
+        let text = format!(
+            "rc\nR1 a 0 {r}\nC1 a 0 {c} IC=1\n.tran {tmax} {} 0 {tmax} UIC\n",
+            6.0 * tau
+        );
+        let options = Options {
+            reltol: 0.5,
+            method: Integration::Gear,
+            ..Options::default()
+        };
+        let res = run_with(&text, &options).unwrap();
+        assert!(
+            res.info
+                .integration
+                .as_deref()
+                .unwrap_or("")
+                .contains("Gear"),
+            "{:?}",
+            res.info.integration
+        );
+        max_error(&res.table, "V(a)", 0.0, |t| (-t / tau).exp())
+    };
+    let (a, b, c4) = (err(tau / 20.0), err(tau / 40.0), err(tau / 80.0));
+    assert!(a / b > 3.2 && a / b < 4.8, "{a:e} {b:e} {}", a / b);
+    assert!(b / c4 > 3.2 && b / c4 < 4.8, "{b:e} {c4:e} {}", b / c4);
+    let n = parse("t\nR1 a 0 1\n.options method=gear\n.op\n");
+    assert_eq!(Options::from_netlist(&n).unwrap().method, Integration::Gear);
+}
+
+/// A lightly damped LC tank over many cycles: BDF2 damps less than backward Euler, so it keeps
+/// the oscillation, and the adaptive step holds the amplitude to the analytic envelope.
+#[test]
+fn gear_keeps_an_oscillation_that_backward_euler_would_damp_away() {
+    let (l, c): (f64, f64) = (1e-3, 1e-6);
+    let w = 1.0 / (l * c).sqrt();
+    let period = std::f64::consts::TAU / w;
+    let text = format!(
+        "lc\nL1 a 0 {l}\nC1 a 0 {c} IC=1\n.tran {} {} 0 {} UIC\n",
+        period / 100.0,
+        10.0 * period,
+        period / 200.0
+    );
+    let peak = |method: Integration| {
+        let res = run_with(
+            &text,
+            &Options {
+                method,
+                ..Options::default()
+            },
+        )
+        .unwrap();
+        let v = col(&res.table, "V(a)");
+        res.table
+            .axis
+            .iter()
+            .zip(v)
+            .filter(|(t, _)| **t > 9.0 * period)
+            .fold(0.0f64, |m, (_, x)| m.max(x.abs()))
+    };
+    let (gear, be) = (peak(Integration::Gear), peak(Integration::BackwardEuler));
+    assert!(gear > 0.98 && gear <= 1.001, "Gear: {gear}");
+    assert!(be < 0.5, "backward Euler: {be}");
+}
+
+#[test]
 fn rl_step_current_rises_exponentially() {
     let (r, l) = (50.0, 10e-3);
     let tau = l / r;
