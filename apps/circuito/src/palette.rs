@@ -12,7 +12,7 @@ use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::for_egui::color;
 
 use crate::canvas;
-use crate::widgets::field;
+use crate::widgets::{field, icon};
 
 const COLUMNS: usize = 3;
 const GAP: f32 = 2.0;
@@ -37,20 +37,25 @@ pub fn show(ui: &mut Ui, look: &Look, ws: &mut Workspace, filter: &mut String, z
     }
     field(look).show(ui, |ui| {
         ui.spacing_mut().interact_size.y = 16.0;
-        ui.add(
-            egui::TextEdit::singleline(filter)
-                .frame(egui::Frame::NONE)
-                .font(eng::body())
-                .hint_text(tr("Search parts"))
-                .align(egui::Align2::LEFT_CENTER)
-                .desired_width(f32::INFINITY),
-        );
+        ui.spacing_mut().item_spacing.x = 8.0;
+        ui.horizontal(|ui| {
+            icon(ui, "search", 15.0, color(p.text_tertiary));
+            ui.add(
+                egui::TextEdit::singleline(filter)
+                    .frame(egui::Frame::NONE)
+                    .font(eng::body())
+                    .hint_text(tr("Name or symbol"))
+                    .align(egui::Align2::LEFT_CENTER)
+                    .desired_width(f32::INFINITY),
+            );
+        });
     });
-    ui.add_space(6.0);
+    ui.add_space(8.0);
     let needle = filter.trim().to_lowercase();
     egui::ScrollArea::vertical()
         .id_salt("palette-scroll")
-        .auto_shrink([false, false])
+        .auto_shrink([false, true])
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
         .show(ui, |ui| {
             let mut any = false;
             for group in parts::GROUPS {
@@ -63,21 +68,17 @@ pub fn show(ui: &mut Ui, look: &Look, ws: &mut Workspace, filter: &mut String, z
                     continue;
                 }
                 any = true;
-                eng::panel_header(ui, look, group.label(), |_| {});
+                heading(ui, look, group.label());
                 tiles(ui, &entries, |ui, size, entry| {
                     let active = ws.tool == Tool::Part(entry.id.to_owned());
-                    let r = tile(
-                        ui,
-                        look,
-                        size,
-                        entry.label(),
-                        active,
-                        |painter, rect, ink| {
-                            canvas::thumbnail(painter, rect, entry.id, ink, zigzag);
-                        },
-                    );
+                    let r = tile(ui, look, size, entry.label(), active, |painter, rect| {
+                        canvas::tile(painter, look, rect, entry.id, zigzag);
+                    });
                     if r.clicked() {
                         ws.tool = Tool::Part(entry.id.to_owned());
+                    }
+                    if r.clicked() || r.drag_started() {
+                        ws.used(entry.id);
                     }
                     r.dnd_set_drag_payload(Payload::Part(entry.id));
                 });
@@ -94,18 +95,32 @@ pub fn show(ui: &mut Ui, look: &Look, ws: &mut Workspace, filter: &mut String, z
                 .collect();
             if !ports.is_empty() {
                 any = true;
-                eng::panel_header(ui, look, tr("Power and ground"), |_| {});
+                heading(ui, look, tr("Power and ground"));
                 tiles(ui, &ports, |ui, size, name| {
                     let active = ws.tool == Tool::Power((*name).to_owned());
                     let label = parts::power_label(name);
-                    let r = tile(ui, look, size, &label, active, |painter, rect, _| {
-                        canvas::thumbnail_power(painter, rect, name, color(p.status_warning_fg));
+                    let r = tile(ui, look, size, &label, active, |painter, rect| {
+                        canvas::thumbnail_power(painter, rect, name, color(p.accent_default));
                     });
                     if r.clicked() {
                         ws.tool = Tool::Power((*name).to_owned());
                     }
                     r.dnd_set_drag_payload(Payload::Power((*name).to_owned()));
                 });
+            }
+            if needle.is_empty() && !ws.recent_parts.is_empty() {
+                ui.add_space(6.0);
+                heading(ui, look, tr("Used lately"));
+                let mut again = None;
+                for id in &ws.recent_parts {
+                    let active = matches!(&ws.tool, Tool::Part(t) if t == id);
+                    if recent(ui, look, id, active, zigzag) {
+                        again = Some(id.clone());
+                    }
+                }
+                if let Some(id) = again {
+                    ws.tool = Tool::Part(id);
+                }
             }
             if !any {
                 ui.label(
@@ -115,6 +130,50 @@ pub fn show(ui: &mut Ui, look: &Look, ws: &mut Workspace, filter: &mut String, z
                 );
             }
         });
+}
+
+/// The name of a run of parts, with a line to the end of the panel.
+fn heading(ui: &mut Ui, look: &Look, text: &str) {
+    let p = &look.palette;
+    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 24.0), Sense::hover());
+    let said = ui.painter().text(
+        rect.left_center() + vec2(4.0, 0.0),
+        egui::Align2::LEFT_CENTER,
+        text,
+        egui::FontId::new(12.5, egui::FontFamily::Name(eng::MEDIUM.into())),
+        color(p.text_secondary),
+    );
+    let line = Rect::from_min_max(
+        egui::pos2(said.right() + 10.0, rect.center().y),
+        egui::pos2(rect.right() - 4.0, rect.center().y + 1.0),
+    );
+    ui.painter().rect_filled(line, 0.0, color(p.border_subtle));
+}
+
+/// A part that was used lately, in one row. Whether it was asked for again.
+fn recent(ui: &mut Ui, look: &Look, id: &str, active: bool, zigzag: bool) -> bool {
+    let p = &look.palette;
+    let name = parts::name_of(id).unwrap_or(id);
+    let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::click());
+    if active || response.hovered() {
+        let fill = if active {
+            p.accent_subtle
+        } else {
+            p.control_bg_hover
+        };
+        ui.painter().rect_filled(rect, 7.0, color(fill));
+    }
+    let picture = Rect::from_min_size(rect.min + vec2(4.0, 3.0), vec2(26.0, 22.0));
+    canvas::tile(&ui.painter_at(picture), look, picture, id, zigzag);
+    ui.painter_at(rect).text(
+        rect.left_center() + vec2(38.0, 0.0),
+        egui::Align2::LEFT_CENTER,
+        name,
+        eng::body(),
+        color(p.text_primary),
+    );
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+    response.clicked()
 }
 
 /// Lay `entries` out in rows of [`COLUMNS`] tiles as wide as the panel lets them be.
@@ -160,7 +219,7 @@ fn tile(
     size: Vec2,
     label: &str,
     active: bool,
-    symbol: impl FnOnce(&egui::Painter, Rect, Color32),
+    symbol: impl FnOnce(&egui::Painter, Rect),
 ) -> egui::Response {
     let p = &look.palette;
     let (rect, response) = ui.allocate_exact_size(size, Sense::click_and_drag());
@@ -183,7 +242,7 @@ fn tile(
         rect.min + vec2(6.0, 5.0),
         vec2(rect.width() - 12.0, SYMBOL_H),
     );
-    symbol(&ui.painter_at(top), top, ink);
+    symbol(&ui.painter_at(top), top);
     // The name takes up to two lines and is centred; what does not fit is in the tooltip.
     let mut job = LayoutJob::simple(
         label.to_owned(),

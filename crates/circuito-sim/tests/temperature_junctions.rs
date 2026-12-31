@@ -17,9 +17,16 @@ fn mosfet_currents_follow_the_threshold_and_surface_potential() {
                 .model MN NMOS(VTO=0.8 KP=100u PHI=0.65 GAMMA=0.5)\n.op\n";
     let pmos = "n\nVD d 0 -3\nVG g 0 -2\nVB b 0 1\nM1 d g 0 b MP W=10u L=1u\n\
                 .model MP PMOS(VTO=-0.8 KP=40u PHI=0.65 GAMMA=0.5)\n.op\n";
+    let level3 = "n\nVD d 0 3\nVG g 0 2\nVB b 0 -1\nM1 d g 0 b MN W=10u L=1u\n\
+                  .model MN NMOS(LEVEL=3 VTO=0.8 KP=100u PHI=0.65 GAMMA=0.5 ETA=0.2 THETA=0.1)\n.op\n";
     for (name, net, want) in [
         ("nmos", nmos, [-5.597_768e-4, -4.616_176e-4, -3.913_767e-4]),
         ("pmos", pmos, [2.155_708e-4, 1.846_470e-4, 1.649_567e-4]),
+        (
+            "level 3",
+            level3,
+            [-2.853_310e-3, -2.080_017e-3, -1.492_311e-3],
+        ),
     ] {
         for (temp, want) in [-40.0, 27.0, 125.0].into_iter().zip(want) {
             let got = op(&at(net, temp).table, "I(VD)");
@@ -57,6 +64,28 @@ fn junction_capacitances_follow_the_temperature() {
             "base-collector",
             "VA a 0 DC -3 AC 1\nQ1 a 0 0 QM\n.model QM NPN(CJC=2p VJC=0.6 MJC=0.3 IS=1e-30)",
             [7.036_240, 9.110_469, 15.277_644],
+        ),
+        (
+            "substrate",
+            "VA a 0 DC -3 AC 1\nQ1 0 0 0 a QM\n.model QM NPN(CJS=2p VJS=0.7 MJS=0.4 IS=1e-30)",
+            [0.994_033, 1.027_516, 1.038_823],
+        ),
+        (
+            "MOS CBD",
+            "VA a 0 DC 3 AC 1\nM1 a 0 0 0 MN\n.model MN NMOS(VTO=5 CBD=2p PB=0.8 MJ=0.5 IS=1e-30)",
+            [0.887_399, 0.917_663, 0.938_852],
+        ),
+        (
+            "MOS CJSW",
+            "VA a 0 DC 3 AC 1\nM1 a 0 0 0 MN W=10u L=1u PD=100u\n\
+             .model MN NMOS(VTO=5 CJSW=1n PB=0.8 MJSW=0.33 IS=1e-30)",
+            [0.058_532, 0.059_799, 0.060_793],
+        ),
+        (
+            "MOS CJ",
+            "VA a 0 DC 3 AC 1\nM1 a 0 0 0 MN W=10u L=1u AD=1e-9\n\
+             .model MN NMOS(VTO=5 CJ=1m PB=0.8 MJ=0.5 IS=1e-30)",
+            [0.443_699, 0.458_831, 0.469_426],
         ),
     ];
     for (name, body, want) in cases {

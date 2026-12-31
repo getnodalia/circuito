@@ -11,7 +11,7 @@ use circuito_app::format::eng;
 use circuito_app::geometry::{Selection, View};
 use circuito_app::i18n::{tr, trf};
 use circuito_app::plot;
-use circuito_app::region::{pair, shown};
+use circuito_app::region::shown;
 use circuito_app::settings::Settings;
 use circuito_app::workspace::{describe, short_names, Open, RunState, Workspace};
 use circuito_erc::Severity;
@@ -79,7 +79,7 @@ pub fn navigator(ui: &mut Ui, look: &Look, ws: &mut Workspace, zigzag: bool) {
     ui.set_clip_rect(ui.clip_rect().intersect(bounds));
     egui::ScrollArea::vertical()
         .id_salt("navigator-scroll")
-        .auto_shrink([false, false])
+        .auto_shrink([false, true])
         .show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             if let Some(schematic) = &doc.circuit.schematic {
@@ -93,7 +93,7 @@ pub fn navigator(ui: &mut Ui, look: &Look, ws: &mut Workspace, zigzag: bool) {
                         &TreeRow {
                             depth: 0,
                             expanded: Some(i == doc.sheet),
-                            icon: "schematic",
+                            icon: "file",
                             label: &sheet.name,
                             selected: i == doc.sheet,
                             muted: false,
@@ -241,7 +241,7 @@ pub fn rules(ui: &mut Ui, look: &Look, ws: &mut Workspace, cmds: &mut Vec<Cmd>) 
     }
     egui::ScrollArea::vertical()
         .id_salt("rules-scroll")
-        .auto_shrink([false, false])
+        .auto_shrink([false, true])
         .show_rows(ui, 44.0, report.violations.len(), |ui, range| {
             for i in range {
                 let Some(v) = report.violations.get(i) else {
@@ -442,7 +442,7 @@ pub fn simulation(
                 result.kind,
                 circuito_sim::Kind::Op | circuito_sim::Kind::Tf | circuito_sim::Kind::Sens
             ) {
-                operating_point(ui, look, &result);
+                values(ui, look, &result);
             } else {
                 let signals = plot::signals(&result);
                 let hidden = doc.hidden.clone();
@@ -454,7 +454,7 @@ pub fn simulation(
                     let h = (ui.available_height() - footer_height(ui)).max(60.0);
                     ui.allocate_ui_with_layout(vec2(plot_w, h), top_down(), |ui| {
                         if let Some(plot) = &plot {
-                            plotview::show(ui, look, plot, settings);
+                            plotview::show(ui, look, plot, settings, "wide");
                         }
                     });
                     ui.allocate_ui_with_layout(vec2(side, h), top_down(), |ui| {
@@ -546,7 +546,28 @@ fn signal_row(ui: &mut Ui, look: &Look, name: &str, slot: usize, shown: bool) ->
     response
 }
 
-fn operating_point(ui: &mut Ui, look: &Look, result: &circuito_sim::AnalysisResult) {
+/// The first `most` values of a result, one under another.
+pub fn operating_point(
+    ui: &mut Ui,
+    look: &Look,
+    result: &circuito_sim::AnalysisResult,
+    most: usize,
+) {
+    let rows = plot::operating_point(result);
+    ui.scope(|ui| {
+        ui.spacing_mut().item_spacing.y = 0.0;
+        for (i, (name, v, u)) in rows.iter().take(most).enumerate() {
+            result_row(ui, look, name, &eng(*v, unit_text(*u)), i % 2 == 0);
+        }
+        if rows.len() > most {
+            ui.add_space(4.0);
+            let more = rows.len() - most;
+            ui.label(caption(look, trf("and {} more", &[&more.to_string()])));
+        }
+    });
+}
+
+fn values(ui: &mut Ui, look: &Look, result: &circuito_sim::AnalysisResult) {
     let rows = plot::operating_point(result);
     let is = |want: Unit| move |r: &&(String, f64, Unit)| r.2 == want;
     let groups: [(&str, Vec<_>); 3] = [
@@ -634,7 +655,7 @@ fn result_row(ui: &mut Ui, look: &Look, name: &str, value: &str, tinted: bool) {
 }
 
 /// The poles, then the zeros, of a `.pz` result: position in rad/s and the frequency it means.
-fn pole_zero_list(ui: &mut Ui, look: &Look, result: &circuito_sim::AnalysisResult) {
+pub fn pole_zero_list(ui: &mut Ui, look: &Look, result: &circuito_sim::AnalysisResult) {
     let table = &result.table;
     let col = |name: &str, i: usize| table.signal(name).and_then(|s| s.real(i)).unwrap_or(0.0);
     if table.axis.is_empty() {
@@ -735,6 +756,79 @@ pub struct StatusInfo {
     pub busy: bool,
     pub lost: bool,
     pub hover: Option<(f32, f32)>,
+    /// The open circuit has a text form.
+    pub code: bool,
+}
+
+/// How the circuit is doing, in a word and the colour of the word.
+fn doing(look: &Look, doc: &Open, info: StatusInfo) -> (&'static str, Color32) {
+    let p = &look.palette;
+    if info.lost {
+        return (
+            tr("The simulation engine stopped"),
+            color(p.status_danger_fg),
+        );
+    }
+    if doc.is_board() {
+        return if doc.drc_busy {
+            (tr("Checking…"), color(p.accent_text))
+        } else {
+            (tr("Checked"), color(p.text_primary))
+        };
+    }
+    if info.busy {
+        (tr("Simulating…"), color(p.accent_text))
+    } else if doc.result().is_some() {
+        (tr("Solved"), color(p.text_primary))
+    } else if matches!(doc.runs.get(doc.analysis), Some(RunState::Failed(_))) {
+        (tr("Simulation failed"), color(p.status_danger_fg))
+    } else {
+        (tr("Ready"), color(p.text_primary))
+    }
+}
+
+/// What the document is made of: "8 components, 5 nodes, 10 iterations".
+fn made_of(doc: &Open) -> String {
+    let counted = |n: usize, one: &'static str, many: &'static str| {
+        if n == 1 {
+            tr(one).to_owned()
+        } else {
+            trf(many, &[&n.to_string()])
+        }
+    };
+    if let Some(board) = &doc.circuit.board {
+        let mut said = vec![counted(
+            board.footprints.len(),
+            "1 footprint",
+            "{} footprints",
+        )];
+        if !doc.airwires.is_empty() {
+            said.push(trf("{} to route", &[&doc.airwires.len().to_string()]));
+        }
+        return said.join(", ");
+    }
+    let mut said = Vec::new();
+    match &doc.circuit.schematic {
+        Some(s) => {
+            let parts: usize = s.sheets.iter().map(|sh| sh.parts.len()).sum();
+            said.push(counted(parts, "1 component", "{} components"));
+        }
+        None => said.push(counted(
+            doc.circuit.netlist_lines.len(),
+            "1 line",
+            "{} lines",
+        )),
+    }
+    if let Some(netlist) = &doc.circuit.netlist {
+        // The first node is the ground every voltage is measured from.
+        let nodes = netlist.nodes.len().saturating_sub(1);
+        said.push(counted(nodes, "1 node", "{} nodes"));
+    }
+    if let Some(result) = doc.result() {
+        let n = result.info.newton_iterations;
+        said.push(counted(n, "1 iteration", "{} iterations"));
+    }
+    said.join(", ")
 }
 
 pub fn status(
@@ -745,115 +839,106 @@ pub fn status(
     info: StatusInfo,
     cmds: &mut Vec<Cmd>,
 ) {
-    let StatusInfo { busy, lost, hover } = info;
     let p = &look.palette;
+    let Some(doc) = doc else {
+        return;
+    };
     eng_ui::status_bar(
         ui,
         |ui| {
-            let Some(doc) = doc else {
-                ui.label(RichText::new(tr("No circuit")).color(color(p.text_secondary)));
-                return;
-            };
-            if let Some(board) = &doc.circuit.board {
-                eng_ui::status_value(
-                    ui,
-                    look,
-                    &trf("{} footprints", &[&board.footprints.len().to_string()]),
-                );
-            } else if let Some(s) = &doc.circuit.schematic {
-                let parts: usize = s.sheets.iter().map(|sh| sh.parts.len()).sum();
-                let text = if parts == 1 {
-                    trf("{} part", &["1"])
-                } else {
-                    trf("{} parts", &[&parts.to_string()])
-                };
-                eng_ui::status_value(ui, look, &text);
-            } else {
-                eng_ui::status_value(
-                    ui,
-                    look,
-                    &trf("{} lines", &[&doc.circuit.netlist_lines.len().to_string()]),
-                );
-            }
-            let (e, w, _) = doc.counts();
-            let checked = doc.circuit.report.is_some() || doc.circuit.drc.is_some();
-            if checked {
-                ui.label(RichText::new("·").color(color(p.text_tertiary)));
-            }
-            if !checked {
-                // A SPICE deck has no drawing for the rules check to read.
-            } else if e > 0 {
-                ui.label(
-                    RichText::new(trf("{} errors", &[&e.to_string()]))
-                        .color(color(p.status_danger_fg)),
-                );
-            } else if w > 0 {
-                ui.label(
-                    RichText::new(trf("{} warnings", &[&w.to_string()]))
-                        .color(color(p.status_warning_fg)),
-                );
-            } else {
-                ui.label(RichText::new(tr("Rules check passed")).color(color(p.status_success_fg)));
-            }
-            if doc.circuit.board.is_some() {
-                return;
-            }
-            ui.label(RichText::new("·").color(color(p.text_tertiary)));
-            if lost {
-                ui.label(
-                    RichText::new(tr("The simulation engine stopped"))
-                        .color(color(p.status_danger_fg)),
-                );
-            } else if busy {
-                ui.label(RichText::new(tr("Simulating…")).color(color(p.accent_text)));
-            } else if doc.result().is_some() {
-                ui.label(RichText::new(tr("Result ready")).color(color(p.status_success_fg)));
-            } else if matches!(doc.runs.get(doc.analysis), Some(RunState::Failed(_))) {
-                ui.label(RichText::new(tr("Simulation failed")).color(color(p.status_danger_fg)));
-            } else {
-                ui.label(RichText::new(tr("Ready")).color(color(p.text_secondary)));
-            }
+            let (word, ink) = doing(look, doc, info);
+            ui.label(
+                RichText::new(word)
+                    .font(egui::FontId::new(
+                        13.0,
+                        egui::FontFamily::Name(eng_ui::SEMIBOLD.into()),
+                    ))
+                    .color(ink),
+            );
+            ui.add_space(4.0);
+            ui.add(
+                egui::Label::new(RichText::new(made_of(doc)).color(color(p.text_secondary)))
+                    .truncate(),
+            );
         },
         |ui| {
+            ui.spacing_mut().item_spacing.x = 2.0;
+            let board = doc.is_board();
+            for (cmd, icon, on, shown) in [
+                (
+                    Cmd::ToggleProperties,
+                    "properties",
+                    settings.show_properties,
+                    !board,
+                ),
+                (
+                    Cmd::ToggleBottomPanel,
+                    "panel-right",
+                    settings.show_results && !settings.show_properties,
+                    true,
+                ),
+                (
+                    Cmd::ToggleScript,
+                    "code",
+                    settings.show_script && settings.show_navigator,
+                    info.code,
+                ),
+                (
+                    Cmd::ToggleNavigator,
+                    "sidebar",
+                    settings.show_navigator,
+                    true,
+                ),
+            ] {
+                if shown
+                    && eng_ui::status_toggle(ui, look, icon, &crate::frame::hint(cmd), on)
+                        .on_hover_text(crate::frame::hint(cmd))
+                        .clicked()
+                {
+                    cmds.push(cmd);
+                }
+            }
+            if !board && doc.circuit.schematic.is_none() {
+                return;
+            }
+            divider(ui, look);
+            let whole = if board { 10.0 } else { View::default().zoom };
+            let percent = (doc.view.zoom / whole * 100.0).round().clamp(0.0, 99_999.0);
+            crate::frame::zoom(ui, look, percent as u32, cmds);
+            divider(ui, look);
             if eng_ui::status_toggle(ui, look, "grid", tr("Show the grid"), settings.show_grid)
+                .on_hover_text(tr("Show the grid"))
                 .clicked()
             {
                 cmds.push(Cmd::ToggleGrid);
             }
-            if let Some(doc) = doc {
-                if doc.circuit.board.is_some() {
-                    eng_ui::status_value(
-                        ui,
-                        look,
-                        &format!("{:.0}%", doc.view.zoom / 10.0 * 100.0),
-                    );
-                } else if doc.circuit.schematic.is_some() {
-                    eng_ui::status_value(
-                        ui,
-                        look,
-                        &format!("{:.0}%", doc.view.zoom / View::default().zoom * 100.0),
-                    );
-                }
-            }
-            if let Some((x, y)) = hover {
+            if let Some((x, y)) = info.hover {
                 // A grid unit is 1.27 mm (0.05 inch); a board's coordinates are millimetres.
-                let k = if doc.is_some_and(|d| d.circuit.board.is_some()) {
-                    1.0
-                } else {
-                    1.27
-                };
-                eng_ui::status_value(
-                    ui,
-                    look,
-                    &format!(
-                        "{} mm",
-                        pair(
-                            &shown(&format!("{:.2}", x * k)),
-                            &shown(&format!("{:.2}", y * k))
+                let k = if board { 1.0 } else { 1.27 };
+                divider(ui, look);
+                ui.spacing_mut().item_spacing.x = 6.0;
+                for (name, at) in [("Y", y * k), ("X", x * k)] {
+                    let text = shown(&format!("{at:.1}"));
+                    ui.add_sized(
+                        vec2(44.0, 18.0),
+                        egui::Label::new(
+                            RichText::new(text)
+                                .font(eng_ui::value_font())
+                                .color(color(p.text_primary)),
                         )
-                    ),
-                );
+                        .selectable(false),
+                    );
+                    ui.label(RichText::new(name).color(color(p.text_tertiary)));
+                }
             }
         },
     );
+}
+
+fn divider(ui: &mut Ui, look: &Look) {
+    ui.add_space(6.0);
+    let (r, _) = ui.allocate_exact_size(vec2(1.0, 18.0), Sense::hover());
+    ui.painter()
+        .rect_filled(r, 0.0, color(look.palette.border_subtle));
+    ui.add_space(6.0);
 }

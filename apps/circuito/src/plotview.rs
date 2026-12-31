@@ -42,7 +42,8 @@ fn chart_of(plot: &Plot, panel: &Panel, last: bool, settings: &Settings) -> Char
 }
 
 /// Draw `plot` in the room `ui` has. Each panel's zoom is kept between frames.
-pub fn show(ui: &mut Ui, look: &Look, plot: &Plot, settings: &Settings) {
+/// `place` tells apart two plots that are open at once.
+pub fn show(ui: &mut Ui, look: &Look, plot: &Plot, settings: &Settings, place: &str) {
     let rect = ui.available_rect_before_wrap();
     ui.allocate_rect(rect, Sense::hover());
     if plot.panels.is_empty() {
@@ -55,7 +56,7 @@ pub fn show(ui: &mut Ui, look: &Look, plot: &Plot, settings: &Settings) {
         );
         return;
     }
-    let key = Id::unique("circuito-plot-views");
+    let key = Id::unique(("circuito-plot-views", place));
     let mut views: Vec<ChartView> = ui.data(|d| d.get_temp(key)).unwrap_or_default();
     views.resize(plot.panels.len(), ChartView::default());
     let n = plot.panels.len() as f32;
@@ -68,7 +69,13 @@ pub fn show(ui: &mut Ui, look: &Look, plot: &Plot, settings: &Settings) {
         let last = i + 1 == plot.panels.len();
         let chart = chart_of(plot, panel, last, settings);
         ui.scope_builder(UiBuilder::new().max_rect(r), |ui| {
-            chart::show(ui, look, &chart, view, Id::unique(("circuito-plot", i)));
+            chart::show(
+                ui,
+                look,
+                &chart,
+                view,
+                Id::unique(("circuito-plot", place, i)),
+            );
         });
     }
     ui.data_mut(|d| d.insert_temp(key, views));

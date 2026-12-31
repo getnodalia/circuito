@@ -39,14 +39,93 @@ pub fn go_to(ctx: &egui::Context, page: &str) {
     ctx.data_mut(|d| d.insert_temp(state_id(), state));
 }
 
-/// Draw Preferences in the room `ui` has. True when a setting changed.
+/// What came of drawing Preferences.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Answer {
+    pub changed: bool,
+    pub closed: bool,
+}
+
+/// The whole window: one size for every page, smaller only when the app's own window is.
+fn size(room: egui::Vec2) -> egui::Vec2 {
+    vec2(
+        (room.x - 60.0).clamp(520.0, 1020.0),
+        (room.y - 60.0).clamp(280.0, 720.0),
+    )
+}
+
+/// Whether the page has choices to put back as they came.
+fn resets(page: &str) -> bool {
+    !matches!(page, "language" | "assistant" | "updates" | "")
+}
+
+/// Puts the choices of a page back as they came. What they are about, such as the recent files,
+/// stays.
+fn reset(page: &str, s: &mut Settings) {
+    let new = Settings::default();
+    match page {
+        "appearance" => {
+            s.appearance = new.appearance;
+            s.high_contrast = new.high_contrast;
+            s.ui_scale = new.ui_scale;
+            s.reduced_motion = new.reduced_motion;
+            s.native_window_controls = new.native_window_controls;
+        }
+        "startup" => {
+            s.start_on_home = new.start_on_home;
+            s.loading_banner = new.loading_banner;
+            s.banner_stay = new.banner_stay;
+        }
+        "panels" => {
+            s.show_navigator = new.show_navigator;
+            s.show_properties = new.show_properties;
+            s.show_results = new.show_results;
+            s.show_script = new.show_script;
+        }
+        "schematic" => {
+            s.resistor = new.resistor;
+            s.hop_wires = new.hop_wires;
+            s.wire_weight = new.wire_weight;
+            s.junction_size = new.junction_size;
+            s.show_references = new.show_references;
+            s.show_values = new.show_values;
+            s.drawing_text = new.drawing_text;
+            s.paper = new.paper;
+        }
+        "canvas" => {
+            s.show_grid = new.show_grid;
+            s.grid_spacing = new.grid_spacing;
+            s.grid_style = new.grid_style;
+            s.zoom_speed = new.zoom_speed;
+            s.zoom_inverted = new.zoom_inverted;
+        }
+        "board" => {
+            s.board = new.board;
+            s.auto_fill = new.auto_fill;
+        }
+        "simulation" => {
+            s.trace_weight = new.trace_weight;
+            s.plot_grid = new.plot_grid;
+            s.auto_run = new.auto_run;
+            s.open_results_on_run = new.open_results_on_run;
+        }
+        "files" => {
+            s.recent_limit = new.recent_limit;
+            s.sanitize();
+            s.recent_thumbnails = new.recent_thumbnails;
+        }
+        _ => {}
+    }
+}
+
+/// Draw the Preferences window's inside; the overlay opens it with the suite's frame.
 pub fn show(
     ui: &mut Ui,
     look: &Look,
     s: &mut Settings,
     thumbs: &mut Thumbs,
     assistant: &mut Option<nodalia_assistant::Assistant>,
-) -> bool {
+) -> Answer {
     let interface = tr("Interface");
     let design = tr("Design");
     let program = tr("Program");
@@ -71,7 +150,7 @@ pub fn show(
             "panel-right",
             tr("Panels"),
             interface,
-            tr("What is around the drawing when a circuit is open."),
+            tr("What floats over the drawing when a circuit is open."),
         ),
         page(
             "language",
@@ -82,7 +161,7 @@ pub fn show(
         ),
         page(
             "schematic",
-            "schematic",
+            "module-schematic",
             tr("Schematic"),
             design,
             tr("How a circuit is drawn. The sample above the settings follows them."),
@@ -96,14 +175,14 @@ pub fn show(
         ),
         page(
             "board",
-            "pcb-board",
+            "module-board",
             tr("Board"),
             design,
             tr("How a board looks and how its tracks are laid. Applies to open boards too."),
         ),
         page(
             "simulation",
-            "waveform",
+            "signal-scope",
             tr("Simulation"),
             design,
             tr("When the analyses run and how their plots are drawn."),
@@ -136,8 +215,24 @@ pub fn show(
         search: tr("Search settings"),
         no_match: tr("No setting matches"),
     };
+    if state.page.is_empty() {
+        state.page = "appearance".to_owned();
+    }
+    let open = state.page.clone();
+    let restore = if state.query.is_empty() && resets(&open) {
+        tr("Restore this page")
+    } else {
+        ""
+    };
+    let words = prefs::Window {
+        title: tr("Preferences"),
+        note: tr("Changes apply at once and are kept for next time."),
+        reset: restore,
+        close_id: Id::unique(("prefs", "close")),
+        size: size(ui.ctx().content_rect().size()),
+    };
     let mut changed = false;
-    prefs::show(ui, look, &pages, &mut state, &labels, |ui, cx, page| {
+    let draw = |ui: &mut Ui, cx: &Cx, page: &str| {
         changed |= match page {
             "appearance" => appearance(ui, cx, s),
             "startup" => startup(ui, cx, s),
@@ -159,9 +254,17 @@ pub fn show(
                 &mut s.check_updates,
             ),
         };
-    });
+    };
+    let answer = prefs::window(ui, look, &words, &pages, &mut state, &labels, draw);
+    if answer.reset {
+        reset(&open, s);
+        changed = true;
+    }
     ui.data_mut(|d| d.insert_temp(id, state));
-    changed
+    Answer {
+        changed,
+        closed: answer.closed,
+    }
 }
 
 /// Put the chosen one of `values` in `slot`. True when there was a choice.
@@ -324,22 +427,22 @@ fn startup(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
 
 fn panels(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
     let (left, right) = (pics::panel(Side::Left), pics::panel(Side::Right));
-    let bottom = pics::panel(Side::Bottom);
+    let instruments = pics::panel(Side::Right);
     let tiles = [
         (
-            Card::new(tr("Navigator"), &left).note(tr("Parts and sheets")),
+            Card::new(tr("Left panel"), &left).note(tr("Components and circuit")),
             s.show_navigator,
+        ),
+        (
+            Card::new(tr("Instruments"), &instruments).note(tr("What the circuit does")),
+            s.show_results,
         ),
         (
             Card::new(tr("Properties"), &right).note(tr("What is selected")),
             s.show_properties,
         ),
         (
-            Card::new(tr("Results"), &bottom).note(tr("Plots and checks")),
-            s.show_results,
-        ),
-        (
-            Card::new(tr("Netlist"), &code_pane).note(tr("Text beside the sheet")),
+            Card::new(tr("Code"), &code_pane).note(tr("The circuit as text")),
             s.show_script,
         ),
     ];
@@ -351,8 +454,8 @@ fn panels(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
     );
     let flag = match picked {
         Some(0) => &mut s.show_navigator,
-        Some(1) => &mut s.show_properties,
-        Some(2) => &mut s.show_results,
+        Some(1) => &mut s.show_results,
+        Some(2) => &mut s.show_properties,
         Some(3) => &mut s.show_script,
         _ => return false,
     };
@@ -683,8 +786,8 @@ fn simulation(ui: &mut Ui, cx: &Cx, s: &mut Settings) -> bool {
         );
         changed |= cx.switch(
             ui,
-            tr("Open the results when an analysis runs"),
-            tr("Shows the Results panel as soon as you start an analysis"),
+            tr("Show the instruments when an analysis runs"),
+            tr("They take the place of the properties as soon as you start one"),
             &mut s.open_results_on_run,
         );
     });
@@ -754,11 +857,11 @@ fn weights<'a, F: Fn(&Paint)>(drawn: &'a [F; 3]) -> [Card<'a>; 3] {
 
 fn code_pane(p: &Paint) {
     p.rect(16.0, 8.0, 88.0, 8.0, 2.5, p.soft());
-    p.rect(16.0, 19.0, 46.0, 41.0, 2.5, p.faint());
-    p.rect(65.0, 19.0, 39.0, 41.0, 2.5, p.accent());
+    p.rect(58.0, 19.0, 46.0, 41.0, 2.5, p.faint());
+    p.rect(16.0, 19.0, 39.0, 41.0, 2.5, p.accent());
     let ink = drawing_ink(p);
     for (y, w) in [(27.0, 24.0), (34.0, 29.0), (41.0, 18.0), (48.0, 26.0)] {
-        p.rect(70.0, y, w, 2.4, 1.2, ink);
+        p.rect(21.0, y, w, 2.4, 1.2, ink);
     }
 }
 
@@ -1115,7 +1218,7 @@ mod tests {
                 let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
                     go_to(ui.ctx(), id);
                     let changed = show(ui, &look, &mut s, &mut thumbs, &mut assistant);
-                    assert!(!changed, "{id}");
+                    assert!(!changed.changed, "{id}");
                 });
                 assert!(out.shapes.len() > 20, "{id}");
                 out.textures_delta.clear();

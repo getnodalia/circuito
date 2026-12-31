@@ -198,9 +198,14 @@ pub struct Settings {
     pub open_results_on_run: bool,
     /// How many recent files are remembered (3 to 20).
     pub recent_limit: usize,
+    /// Home lists the recent files in rows instead of pictures.
+    pub recent_rows: bool,
     /// Home shows a picture of each recent file.
     pub recent_thumbnails: bool,
     pub show_navigator: bool,
+    /// The properties of what is selected, instead of the instruments. The older name was on by
+    /// default, when the panel had a place of its own.
+    #[serde(rename = "properties_page")]
     pub show_properties: bool,
     pub show_results: bool,
     /// The circuit's text form beside the drawing.
@@ -233,7 +238,7 @@ impl Default for Settings {
             show_grid: true,
             grid_spacing: GridSpacing::Normal,
             grid_style: GridStyle::Dots,
-            resistor: ResistorSymbol::Box,
+            resistor: ResistorSymbol::Zigzag,
             paper: Paper::Theme,
             wire_weight: Weight::Normal,
             junction_size: Weight::Normal,
@@ -247,11 +252,12 @@ impl Default for Settings {
             board: BoardDefaults::default(),
             open_results_on_run: true,
             recent_limit: MAX_RECENT,
+            recent_rows: false,
             recent_thumbnails: true,
             show_navigator: true,
-            show_properties: true,
+            show_properties: false,
             show_results: true,
-            show_script: true,
+            show_script: false,
             start_on_home: true,
             loading_banner: true,
             banner_stay: 0,

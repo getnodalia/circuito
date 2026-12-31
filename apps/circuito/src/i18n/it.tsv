@@ -1,4 +1,11 @@
 (no net)	(nessuna net)
+1 component	1 componente
+1 error	1 errore
+1 footprint	1 footprint
+1 iteration	1 iterazione
+1 line	1 riga
+1 node	1 nodo
+1 warning	1 avviso
 A DC sweep needs a voltage source.	Un'analisi in corrente continua richiede una sorgente di tensione.
 A SPICE deck has no drawing to edit.	Un file SPICE non ha un disegno da modificare.
 A coarser grid	Una griglia più larga
@@ -22,12 +29,13 @@ Add a footprint	Aggiungi un footprint
 Add a frequency sweep	Aggiungi una scansione di frequenza
 Add a transient	Aggiungi un transitorio
 Add a variant	Aggiungi una variante
-Add an analysis	Aggiungi un'analisi
 Add an operating point	Aggiungi un punto di lavoro
+All its properties	Tutte le sue proprietà
 An empty sheet	Un foglio vuoto
 Analog and switching	Analogico e commutazione
 Analyses	Analisi
 Analyses run on a worker thread, so the window stays responsive.	Le analisi vengono eseguite su un thread di lavoro, così la finestra resta reattiva.
+Analysis to simulate	Analisi da simulare
 Animated	Animato
 Another part is already called {}	Un altro componente si chiama già {}
 Any angle	Angolo qualsiasi
@@ -35,15 +43,15 @@ Appearance	Aspetto
 Application	Applicazione
 Apply	Applica
 Around	Intorno
-Arrange	Disponi
 As drawn	Come disegnato
 As it is made	Come viene realizzato
 At 45 degrees	A 45 gradi
-Back to circuit	Torna al circuito
+Back	Indietro
+Back to the instruments	Torna agli strumenti
 Beside each part	Accanto a ogni componente
 Black	Nero
 Blue	Blu
-Board	Bacheca
+Board	Scheda
 Board colour	Colore della scheda
 Board edge	Bordo della scheda
 Boards open as	Le schede si aprono come
@@ -65,15 +73,16 @@ Change a variant	Cambia una variante
 Change layer with a via	Cambia layer con una via
 Change the board	Modifica la scheda
 Change the circuit	Modifica il circuito
+Changes apply at once and are kept for next time.	Le modifiche si applicano subito e restano salvate.
 Check for updates when Circuito starts	Verifica aggiornamenti all'avvio di Circuito
 Check for updates…	Cerca aggiornamenti…
 Check the rules	Controlla le regole
+Checked	Verificata
 Checking…	Verifica in corso…
 Checks	Verifiche
 Circuit	Circuito
 Circuit as code	Circuito come codice
 Circuito's banner while the window gets ready	Banner di Circuito mentre la finestra si prepara
-Circuits you open appear here.	I circuiti che apri compaiono qui.
 Circuits, boards, KiCad files and SPICE decks	Circuiti, schede, file KiCad e netlist SPICE
 Class	Classe
 Clear	Cancella
@@ -91,6 +100,9 @@ Close, minimise and maximise	Chiudi, riduci a icona e ingrandisci
 Coarse	Grossolana
 Code	Codice
 Comments	Commenti
+Common emitter	Emettitore comune
+Components	Componenti
+Components and circuit	Componenti e circuito
 Contrast	Contrasto
 Copper layers	Layer di rame
 Copper pours	Riempimenti in rame
@@ -131,10 +143,11 @@ Design rules…	Regole di progetto…
 Diode	Diodo
 Discard	Scarta
 Dots	Punti
-Drag a part from the list on the left, or write the circuit in the code pane.	Trascina un componente dall'elenco a sinistra, oppure scrivi il circuito nel pannello del codice.
+Drag a part from the list on the left, or write the circuit as code.	Trascina un componente dall’elenco a sinistra o scrivi il circuito come codice.
 Draw	Disegna
 Draw a 1 kHz low-pass filter with an op-amp and check its response	Disegna un filtro passa-basso da 1 kHz con un amplificatore operazionale e verifica la sua risposta
 Draw a circuit	Disegna un circuito
+Draw a circuit, check it and see what it does as you change it.	Disegna un circuito, verificalo e guarda cosa fa mentre lo modifichi.
 Draw the circuit {}	Disegna il circuito {}
 Draw wires	Disegna fili
 Draw, check and simulate	Disegna, verifica e simula
@@ -152,6 +165,8 @@ Engineering notes 2	Note di ingegneria 2
 Enlarge the via to {} mm	Ingrandisci la via a {} mm
 Error	Errore
 Every sheet	Ogni foglio
+Every signal, in a large panel	Tutti i segnali, in un pannello grande
+Examples	Esempi
 Export	Esporta
 Export manufacturing files…	Esporta i file di fabbricazione…
 File	File
@@ -162,7 +177,6 @@ Filter commands…	Filtra comandi…
 Filter footprints	Filtra footprint
 Filter nets	Filtra net
 Finding	Rilevamento
-Findings	Risultati
 Fine	Fine
 Fit to window	Adatta alla finestra
 Fitted	Adattato
@@ -170,12 +184,20 @@ Fix the problems in the code first.	Correggi prima i problemi nel codice.
 Footprint	Footprint
 Footprints	Footprint
 Forget the recent files	Dimentica i file recenti
+Frequency	Frequenza
 Frequency and step	Frequenza e passo
+Frequency response	Risposta in frequenza
 Frequency sweep	Scansione di frequenza
+From the Engineering suite	Dalla suite Ingegneria
+From {} to {}	Da {} a {}
 Fuse	Fusibile
 Gain	Gain
+Gain and phase	Guadagno e fase
 Go	Vai
 Going on on {}	Continua su {}
+Good afternoon	Buon pomeriggio
+Good evening	Buonasera
+Good morning	Buongiorno
 Green	Verde
 Grid	Griglia
 Grid and zoom	Griglia e zoom
@@ -184,7 +206,6 @@ Grid spacing	Spaziatura griglia
 Grid style	Stile della griglia
 Ground	Massa
 Heavy	Pesante
-Hide the results panel	Nascondi il pannello dei risultati
 High contrast	Contrasto elevato
 Hole to hole	Foro a foro
 Holes too close	Fori troppo vicini
@@ -203,6 +224,7 @@ In this variant	In questa variante
 Inductor	Induttore
 Inner copper {}	Rame interno {}
 Input nothing drives	Ingresso che nessuna sorgente pilota
+Instruments	Strumenti
 Interface	Interfaccia
 Interface size	Dimensione dell'interfaccia
 Invalid value	Valore non valido
@@ -225,7 +247,9 @@ Lay the track again round what is in the way	Ricalcola la pista aggirando ciò c
 Layer	Livello
 Layers	Layer
 Layers, nets and findings	Layer, net e rilevamenti
+Left panel	Pannello sinistro
 Length	Lunghezza
+Level at {}	Livello a {}
 Light	Chiaro
 Light paper in a dark window, or the other way round	Carta chiara in una finestra scura, o viceversa
 Light weight	Linea sottile
@@ -236,6 +260,7 @@ Line weight	Spessore della linea
 Line {}: {}	Riga {}: {}
 Lines	Linee
 Lines at the marks of both axes	Linee sui segni di entrambi gli assi
+List	Elenco
 Look	Aspetto
 Look at the screen	Guarda lo schermo
 Look through the parts and footprints	Sfoglia componenti e footprint
@@ -244,7 +269,6 @@ Lower the rule to {} mm	Abbassa la regola a {} mm
 Main menu	Menu principale
 Make the board	Crea la scheda
 Make the board of this circuit with a ground pour and route it	Crea la scheda di questo circuito con un riempimento di massa e tracciala
-Manufacturing	Produzione
 Margin	Margine
 Mask bridge too thin	Ponte di maschera troppo sottile
 Mask sliver	Scheggia di maschera
@@ -263,7 +287,7 @@ Mirror	Specchio
 Mirror left to right	Specchia da sinistra a destra
 Mirror top to bottom	Specchia dall'alto in basso
 Model	Modello
-Modules	Moduli
+More tools	Altri strumenti
 Mouse wheel	Rotella del mouse
 Move tracks in the way aside	Sposta da parte le piste che ostacolano
 Movement	Movimento
@@ -271,9 +295,11 @@ Moves other tracks	Sposta le altre piste
 N-channel MOSFET	MOSFET a canale N
 NPN transistor	Transistor NPN
 Name	Nome
+Name or symbol	Nome o simbolo
 Navigator	Navigatore
 Net	Net
 Net label	Etichetta di net
+Net of probe {}	Net della sonda {}
 Net tie	Collegamento di net
 Net tie, two pads	Collegamento di net, due pad
 Net with a single pin	Net con un solo pin
@@ -281,6 +307,7 @@ Net with two names	Net con due nomi
 Net {}	Net {}
 Netlist	Netlist
 Nets	Net
+New	Nuovo
 New board	Nuova scheda
 New circuit	Nuovo circuito
 New net	Nuova net
@@ -291,10 +318,11 @@ Next circuit	Circuito successivo
 Next finding	Rilevamento successivo
 No	No
 No DC path to ground	Nessun percorso DC verso massa
+No analysis	Nessuna analisi
 No board outline	Nessun contorno della scheda
-No circuit	Nessun circuito
 No circuit is open.	Nessun circuito è aperto.
 No command matches.	Nessun comando corrisponde.
+No errors	Nessun errore
 No findings. The design rules check passed.	Nessun rilevamento. La verifica delle regole di progetto è superata.
 No findings. The rules check passed.	Nessun rilevamento. La verifica delle regole è superata.
 No footprint matches.	Nessun footprint corrisponde.
@@ -309,8 +337,10 @@ Noise	Rumore
 Noise current	Corrente di rumore
 Noise voltage	Tensione di rumore
 Normal	Normale
+Not measured yet. Press Simulate (F5).	Non ancora misurato. Premi Simula (F5).
 Not run yet. Press Run (F5).	Non ancora eseguito. Premi Esegui (F5).
 Note	Nota
+Nothing is measured on this circuit yet. Choose what to look at.	Su questo circuito non è ancora misurato nulla. Scegli cosa vuoi vedere.
 Nothing to plot: every signal is hidden.	Niente da tracciare: tutti i segnali sono nascosti.
 Nothing to redo.	Niente da ripetere.
 Nothing to undo.	Niente da annullare.
@@ -326,15 +356,15 @@ Open	Apri
 Open a SPICE deck	Apri un file SPICE
 Open a board to export its manufacturing files.	Apri una scheda per esportarne i file di fabbricazione.
 Open a circuit	Apri un circuito
+Open a netlist	Apri una netlist
 Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	Apri e verifica gli schemi, poi simulali: punto di lavoro, AC, transitorio e scansioni DC.
 Open on Home	Apri in Inizio
-Open the results when an analysis runs	Mostra i risultati quando parte un'analisi
 Open…	Apri…
 Operating point	Punto di lavoro
 Operating point and sweep	Punto di lavoro e scansione
+Oscilloscope	Oscilloscopio
 Outside the board	Fuori dalla scheda
 P-channel MOSFET	MOSFET a canale P
-PCB layout	Layout PCB
 PNP transistor	Transistor PNP
 Package	Package
 Pad	Pad
@@ -353,10 +383,10 @@ Part left out of the netlist	Parte esclusa dalla netlist
 Part of Nodalia · Engineering	Parte di Nodalia · Engineering
 Part without a value	Componente senza valore
 Parts	Componenti
-Parts and sheets	Componenti e fogli
 Parts and tracks	Componenti e piste
 Passive	Passivo
 Paste	Incolla
+Peak	Picco
 Phase	Fase
 Pick a footprint to turn first.	Scegli prima un footprint da ruotare.
 Pick something to delete first.	Scegli prima qualcosa da eliminare.
@@ -373,8 +403,8 @@ Place a footprint	Posiziona un footprint
 Place a ground or supply	Posiziona una massa o un'alimentazione
 Place a net label	Posiziona un'etichetta di net
 Place a no-connect flag	Posiziona un contrassegno di non collegamento
+Place the parts, route the tracks and export what the factory needs.	Posiziona i componenti, traccia le piste ed esporta ciò che serve alla fabbrica.
 Plots	Grafici
-Plots and checks	Grafici e verifiche
 Polarised capacitor	Condensatore polarizzato
 Pole {}	Polo {}
 Poles and zeros	Poli e zeri
@@ -386,6 +416,7 @@ Pour to copper	Riempimento sul rame
 Pours	Riempimenti
 Pours are refilled once the board has been edited, never when it opens	I riempimenti vengono ricalcolati dopo una modifica alla scheda, mai all'apertura
 Pours filled.	Riempimenti completati.
+Power	Alimentazione
 Power and ground	Alimentazione e massa
 Power input nothing drives	Ingresso di alimentazione che nessuna sorgente pilota
 Power port	Porta di alimentazione
@@ -394,10 +425,12 @@ Preferences	Preferenze
 Previous	Precedente
 Previous circuit	Circuito precedente
 Previous finding	Rilevamento precedente
+Probe	Sonda
 Program	Programma
 Properties	Proprietà
 Purple	Viola
 Push aside	Sposta di lato
+Put a probe on a net	Metti una sonda su una net
 Quit	Esci
 Quit with unsaved changes?	Uscire con modifiche non salvate?
 Quit without saving	Esci senza salvare
@@ -407,6 +440,7 @@ Reaches	Raggiunge
 Read and run a netlist	Leggi ed esegui una netlist
 Read what is open	Leggi ciò che è aperto
 Reading…	Lettura in corso…
+Reads SPICE netlists from other programs and runs what they ask for.	Legge le netlist SPICE di altri programmi ed esegue ciò che chiedono.
 Ready	Pronto
 Realistic	Realistico
 Recent	Recenti
@@ -436,8 +470,8 @@ Resistor 1206	Resistore 1206
 Resistor divider	Partitore resistivo
 Resistors	Resistori
 Restore	Ripristina
+Restore this page	Ripristina questa pagina
 Result ready	Risultato pronto
-Results	Risultati
 Rotate	Ruota
 Rotate the other way	Ruota nell'altro senso
 Rotation	Rotazione
@@ -448,9 +482,7 @@ Route the board	Instrada la scheda
 Route tracks	Instrada le piste
 Routing	Instradamento
 Rule	Regola
-Rules	Regole
 Rules check	Verifica delle regole
-Rules check passed	Verifica delle regole superata
 Rules switched off	Regole disattivate
 Run	Esegui
 Run all	Esegui tutto
@@ -459,7 +491,7 @@ Run the analyses when a circuit opens or changes	Esegui le analisi quando si apr
 Run the analysis	Esegui l'analisi
 SPICE deck	Deck SPICE
 Sample board	Scheda di esempio
-Sample deck	Deck di esempio
+Sample netlist	Netlist di esempio
 Save	Salva
 Save as…	Salva con nome…
 Save the board	Salva la scheda
@@ -471,7 +503,6 @@ Scales text and controls of the whole window	Scala testo e controlli di tutta la
 Schematic	Schema
 Search commands	Cerca comandi
 Search commands…	Cerca comandi…
-Search parts	Cerca componenti
 Search settings	Cerca impostazioni
 Select	Seleziona
 Select all	Seleziona tutto
@@ -490,8 +521,10 @@ Shove	Spingi
 Show a document	Mostra un documento
 Show every layer	Mostra ogni layer
 Show the AI assistant	Mostra l'assistente IA
+Show the board	Mostra la scheda
 Show the code	Mostra il codice
 Show the grid	Mostra la griglia
+Show the instruments when an analysis runs	Mostra gli strumenti quando si esegue un’analisi
 Show the loading banner	Mostra il banner di caricamento
 Show the navigator	Mostra il navigatore
 Show the netlist	Mostra la netlist
@@ -500,13 +533,13 @@ Show the results panel	Mostra il pannello dei risultati
 Show the rules check	Mostra la verifica delle regole
 Show the schematic	Mostra lo schema
 Show the simulation	Mostra la simulazione
-Shows the Results panel as soon as you start an analysis	Mostra il pannello Risultati non appena inizi un'analisi
 Side	Lato
 Signals	Segnali
 Silkscreen and mask	Serigrafia e maschera
 Silkscreen over a pad	Serigrafia sopra un pad
 Silkscreen to pad	Serigrafia verso il pad
 Silkscreen too thin	Serigrafia troppo sottile
+Simulate	Simula
 Simulate the circuit and measure it	Simula il circuito e misuralo
 Simulate the controller program	Simula il programma del controllore
 Simulating…	Simulazione in corso…
@@ -517,11 +550,13 @@ Small	Piccola
 Snap grid	Griglia di aggancio
 Solder jumper, bridged	Ponticello di saldatura, collegato
 Solder mask	Maschera di saldatura
+Solve the operating point	Risolvi il punto di lavoro
+Solved	Risolto
 Solved in {} · {} · Newton iterations: {}	Risolto in {} · {} · iterazioni di Newton: {}
 Source code	Codice sorgente
 Sources	Sorgenti
 Standard	Standard
-Start	Inizio
+Start a circuit or pick up where you left off.	Inizia un circuito o riprendi da dove avevi lasciato.
 Start a track first; a via joins its two layers.	Avvia prima una pista; una via unisce i suoi due layer.
 Start a track on a pad, a via or a track.	Avvia una pista su un pad, una via o una pista.
 Starting…	Avvio in corso…
@@ -536,12 +571,14 @@ Straight	Non associato
 Straight there	Dritto là
 Stronger borders and text for low vision	Bordi e testo più marcati per la vista ridotta
 Suggested fixes	Correzioni suggerite
+Sweep	Sweep
+Sweep a source	Sweep di una sorgente
+Sweep the frequency	Sweep in frequenza
 Switch	Cambia
 Symbol not in the library	Simbolo non presente nella libreria
 Symbols	Simboli
 System	Sistema
 Text	Testo
-Text beside the sheet	Testo accanto al foglio
 Text size	Dimensione del testo
 That copper belongs to another net.	Quel rame appartiene a un'altra net.
 That is not a valid name	Non è un nome valido
@@ -551,6 +588,7 @@ The assistant that draws, simulates and lays out circuits with you.	L'assistente
 The board changed while its pours were being filled; fill them again.	La scheda è cambiata mentre si riempivano i riempimenti; riempili di nuovo.
 The board has no pours to fill.	La scheda non ha riempimenti da riempire.
 The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	La scheda viene verificata con questi valori. Sono conservati nel suo file; i file KiCad non li contengono.
+The circuit as text	Il circuito come testo
 The circuit asks for no analysis.	Il circuito non richiede analisi.
 The circuit could not be drawn	Impossibile disegnare il circuito
 The circuit has too many parts	Il circuito ha troppi componenti
@@ -580,9 +618,12 @@ There is already a part called `{}`	Esiste già un componente chiamato `{}`
 There is no circuit to simulate.	Non c'è alcun circuito da simulare.
 There is no drawing to save.	Non c'è alcun disegno da salvare.
 There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	Non esiste un tipo di modello `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no net there to measure. Put the probe on a wire or a pin.	Qui non c’è nessuna net da misurare. Metti la sonda su un filo o su un pin.
+There is no net to look at.	Non c’è nessuna net da mostrare.
 There is no netlist for this circuit.	Non c'è alcuna netlist per questo circuito.
 There is no part kind `{}`	Non esiste un tipo di componente `{}`
 These circuits have changes that are not saved: {}	Questi circuiti hanno modifiche non salvate: {}
+They take the place of the properties as soon as you start one	Prendono il posto delle proprietà appena ne avvii una
 This board has nothing to draw yet.	Questa scheda non ha ancora nulla da disegnare.
 This circuit asks for no analysis (.op, .dc, .ac or .tran).	Il circuito non richiede analisi (.op, .dc, .ac o .tran).
 This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	Il circuito non richiede analisi. Aggiungi una riga .op, .dc, .ac o .tran.
@@ -593,6 +634,7 @@ This is not a board.	Questa non è una scheda.
 This loosens the check on this board; the rules are in Edit, Design rules.	Questo allenta il controllo su questa scheda; le regole sono in Modifica, Regole di progetto.
 This sheet	Questo foglio
 Title	Titolo
+Today, {}	Oggi, {}
 Too many layers for the process	Troppi layer per il processo
 Top	Superiore
 Top adhesive	Adesivo superiore
@@ -632,6 +674,7 @@ Unknown model	Modello sconosciuto
 Untitled	Senza titolo
 Updates	Aggiornamenti
 Use the profile's rules	Usa le regole del profilo
+Used lately	Usati di recente
 User layer {}	Layer utente {}
 Value	Valore
 Values	Valori
@@ -659,9 +702,10 @@ Warning	Avviso
 Website	Sito web
 What Circuito does while it opens.	Cosa fa Circuito durante l'apertura.
 What a new track does with the copper in its way	Cosa fa una nuova pista con il rame sul suo percorso
-What is around the drawing when a circuit is open.	Cosa c'è intorno al disegno quando un circuito è aperto.
+What floats over the drawing when a circuit is open.	Ciò che sta sopra il disegno quando un circuito è aperto.
 What is selected	Cosa è selezionato
 What marks each step	Cosa contrassegna ogni passo
+What the circuit does	Cosa fa il circuito
 What turning the wheel away from you does	Cosa fa girare la rotella allontanandola da te
 When the analyses run and how their plots are drawn.	Quando vengono eseguite le analisi e come vengono tracciati i grafici.
 Where to put the manufacturing files	Dove collocare i file di fabbricazione
@@ -676,11 +720,13 @@ Wire	Filo
 Wire touches without a junction	Filo che tocca senza giunzione
 Wires	Fili
 With a hop	Con un salto
+Workspace	Spazio di lavoro
 Write a model as `model NAME KIND param=value ...`	Scrivi un modello come `model NOME TIPO param=valore ...`
 Write it as `{}`	Scrivilo come `{}`
 Write the code again from the drawing	Riscrivi il codice a partire dal disegno
 Write the start and stop program of a motor and test it	Scrivi il programma di avvio e arresto di un motore e collaudalo
 Yes	Sì
+Yesterday, {}	Ieri, {}
 Your changes are lost if you do not save them.	Le modifiche andranno perse se non le salvi.
 Your own agents over MCP	I tuoi agenti tramite MCP
 Zener diode	Diodo Zener
@@ -695,14 +741,17 @@ Zooms out	Riduce
 `{}` is not a number	`{}` non è un numero
 `{}` is not a part name: start with a letter, then letters, digits or _	`{}` non è un nome di componente: inizia con una lettera, poi lettere, cifre o _
 `{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` non è una posizione: scrivi `@x,y` con numeri interi, poi facoltativamente r90, r180, r270 o mirror
+active region	zona attiva
 and {} more	e altri {}
 and {} more parts	e altri {} componenti
+cut off	interdetto
 errors	errori
 no thread to read it	nessun thread per leggerlo
 notes	note
+saturation	saturazione
 warnings	avvisi
 {} changes	{} modifiche
-{} copper layers · {} footprints	{} layer di rame · {} footprint
+{} components	{} componenti
 {} does not give one net per pin	{} non fornisce una net per pin
 {} errors	{} errori
 {} files written to {}	{} file scritti in {}
@@ -712,11 +761,11 @@ warnings	avvisi
 {} has no value	{} non ha un valore
 {} in the list	{} nell'elenco
 {} is not an analysis	{} non è un'analisi
+{} iterations	{} iterazioni
 {} lines	{} righe
 {} needs {} nets (pins {}) after an optional value, but the line has {}	{} richiede {} net (pin {}) dopo un valore facoltativo, ma la riga ne ha {}
+{} nodes	{} nodi
 {} on disk; they are made again when needed	{} su disco; vengono ricreati quando servono
-{} part	{} componente
-{} parts	{} componenti
 {} problems	{} problemi
 {} steps	{} passi
 {} things are selected.	{} elementi selezionati.

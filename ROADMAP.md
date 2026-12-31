@@ -15,6 +15,7 @@ functional, validated (against analytic or published references), production-mat
 | Gerber and Excellon output | Experimental: round-trips through our own readers; not opened in an external CAM viewer |
 | CLI: `sim`, `erc`, `netlist` | Functional on Linux |
 | CLI: `drc`, `gerber` | Functional on Linux; the sample board is DRC-clean, its Gerber files were read back by our own reader only |
+| egui app: instruments beside the schematic (two-probe oscilloscope, frequency response, operating point) | Functional; measurements unit-tested on known waves, no triggers or cursors |
 | egui app: open, view, rules check, simulate, plots | Partially functional; checked by hand under a virtual display on Linux only |
 | Circuit code (`.circ`): text to drawing and back | Functional; round-trips and simulates like the drawn circuit in tests, random text never panics |
 | Schematic editor: place, wire, move, rotate, mirror, edit, copy/paste, undo, save | Partially functional; the editing steps are unit-tested, the mouse interactions were checked by hand under a virtual display on Linux only; one sheet at a time |

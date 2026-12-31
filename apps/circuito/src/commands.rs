@@ -68,6 +68,7 @@ pub enum Cmd {
     ToolLabel,
     ToolPower,
     ToolNoConnect,
+    ToolProbe,
     ToolRoute,
     ToolPlace,
     RouteVia,
@@ -83,6 +84,7 @@ pub enum Cmd {
     ToggleGrid,
     ShowSchematic,
     ShowNetlist,
+    ShowBoard,
     ToggleScript,
     ToggleNavigator,
     ToggleProperties,
@@ -93,6 +95,9 @@ pub enum Cmd {
     Run,
     RunAll,
     Stop,
+    SolveOp,
+    SolveAc,
+    SolveDc,
     AddOp,
     AddDc,
     AddAc,
@@ -125,7 +130,7 @@ const CMD_SHIFT: Modifiers = Modifiers {
 };
 
 impl Cmd {
-    pub const ALL: [Cmd; 63] = [
+    pub const ALL: [Cmd; 68] = [
         Cmd::New,
         Cmd::Open,
         Cmd::Save,
@@ -150,6 +155,7 @@ impl Cmd {
         Cmd::ToolLabel,
         Cmd::ToolPower,
         Cmd::ToolNoConnect,
+        Cmd::ToolProbe,
         Cmd::ToolRoute,
         Cmd::ToolPlace,
         Cmd::RouteVia,
@@ -165,6 +171,7 @@ impl Cmd {
         Cmd::ToggleGrid,
         Cmd::ShowSchematic,
         Cmd::ShowNetlist,
+        Cmd::ShowBoard,
         Cmd::ToggleScript,
         Cmd::ToggleNavigator,
         Cmd::ToggleProperties,
@@ -175,6 +182,9 @@ impl Cmd {
         Cmd::Run,
         Cmd::RunAll,
         Cmd::Stop,
+        Cmd::SolveOp,
+        Cmd::SolveAc,
+        Cmd::SolveDc,
         Cmd::AddOp,
         Cmd::AddDc,
         Cmd::AddAc,
@@ -216,6 +226,7 @@ impl Cmd {
             Cmd::ToolLabel => "draw.label",
             Cmd::ToolPower => "draw.power",
             Cmd::ToolNoConnect => "draw.no_connect",
+            Cmd::ToolProbe => "draw.probe",
             Cmd::ToolRoute => "draw.route",
             Cmd::ToolPlace => "draw.place",
             Cmd::RouteVia => "draw.via",
@@ -234,6 +245,7 @@ impl Cmd {
             Cmd::ToggleGrid => "view.grid",
             Cmd::ShowSchematic => "view.schematic",
             Cmd::ShowNetlist => "view.netlist",
+            Cmd::ShowBoard => "view.board",
             Cmd::ToggleNavigator => "view.navigator",
             Cmd::ToggleProperties => "view.properties",
             Cmd::ToggleBottomPanel => "view.bottom_panel",
@@ -243,6 +255,9 @@ impl Cmd {
             Cmd::Run => "sim.run",
             Cmd::RunAll => "sim.run_all",
             Cmd::Stop => "sim.stop",
+            Cmd::SolveOp => "sim.solve_op",
+            Cmd::SolveAc => "sim.solve_ac",
+            Cmd::SolveDc => "sim.solve_dc",
             Cmd::AddOp => "sim.add_op",
             Cmd::AddDc => "sim.add_dc",
             Cmd::AddAc => "sim.add_ac",
@@ -289,6 +304,7 @@ impl Cmd {
             Cmd::ToolLabel => "Place a net label",
             Cmd::ToolPower => "Place a ground or supply",
             Cmd::ToolNoConnect => "Place a no-connect flag",
+            Cmd::ToolProbe => "Put a probe on a net",
             Cmd::ToolRoute => "Route tracks",
             Cmd::ToolPlace => "Place a footprint",
             Cmd::RouteVia => "Change layer with a via",
@@ -307,6 +323,7 @@ impl Cmd {
             Cmd::ToggleGrid => "Show the grid",
             Cmd::ShowSchematic => "Show the schematic",
             Cmd::ShowNetlist => "Show the netlist",
+            Cmd::ShowBoard => "Show the board",
             Cmd::ToggleNavigator => "Show the navigator",
             Cmd::ToggleProperties => "Show the properties",
             Cmd::ToggleBottomPanel => "Show the results panel",
@@ -316,6 +333,9 @@ impl Cmd {
             Cmd::Run => "Run the analysis",
             Cmd::RunAll => "Run every analysis",
             Cmd::Stop => "Stop the simulation",
+            Cmd::SolveOp => "Solve the operating point",
+            Cmd::SolveAc => "Sweep the frequency",
+            Cmd::SolveDc => "Sweep a source",
             Cmd::AddOp => "Add an operating point",
             Cmd::AddDc => "Add a DC sweep",
             Cmd::AddAc => "Add a frequency sweep",
@@ -359,6 +379,7 @@ impl Cmd {
             | Cmd::ToolLabel
             | Cmd::ToolPower
             | Cmd::ToolNoConnect
+            | Cmd::ToolProbe
             | Cmd::ToolRoute
             | Cmd::ToolPlace
             | Cmd::RouteVia
@@ -373,6 +394,7 @@ impl Cmd {
             | Cmd::ToggleGrid
             | Cmd::ShowSchematic
             | Cmd::ShowNetlist
+            | Cmd::ShowBoard
             | Cmd::ToggleScript
             | Cmd::ToggleNavigator
             | Cmd::ToggleProperties
@@ -383,6 +405,9 @@ impl Cmd {
             Cmd::Run
             | Cmd::RunAll
             | Cmd::Stop
+            | Cmd::SolveOp
+            | Cmd::SolveAc
+            | Cmd::SolveDc
             | Cmd::AddOp
             | Cmd::AddDc
             | Cmd::AddAc
@@ -426,6 +451,7 @@ impl Cmd {
             Cmd::ToolLabel => s(NONE, Key::L),
             Cmd::ToolPower => s(NONE, Key::P),
             Cmd::ToolNoConnect => s(NONE, Key::Q),
+            Cmd::ToolProbe => s(NONE, Key::M),
             Cmd::ToolRoute => s(NONE, Key::T),
             Cmd::ToolPlace => s(SHIFT, Key::P),
             Cmd::RouteVia => s(SHIFT, Key::V),
@@ -452,6 +478,7 @@ impl Cmd {
             Cmd::RunAll => s(SHIFT, Key::F5),
             Cmd::Stop | Cmd::ExportManufacturing | Cmd::DesignRules => None,
             Cmd::AddOp | Cmd::AddDc | Cmd::AddAc | Cmd::AddTran => None,
+            Cmd::SolveOp | Cmd::SolveAc | Cmd::SolveDc | Cmd::ShowBoard => None,
             Cmd::NextProblem => s(NONE, Key::F8),
             Cmd::PreviousProblem => s(SHIFT, Key::F8),
             Cmd::NextDocument => s(CMD, Key::Tab),
@@ -491,10 +518,11 @@ impl Cmd {
             Cmd::MirrorHorizontal => "flip",
             Cmd::MirrorVertical => "flip-vertical",
             Cmd::ToolSelect => "select",
-            Cmd::ToolWire => "wire-trace",
-            Cmd::ToolLabel => "net-label",
+            Cmd::ToolWire => "circuit-wire",
+            Cmd::ToolLabel => "circuit-net-label",
             Cmd::ToolPower => "ground",
             Cmd::ToolNoConnect => "no-connect",
+            Cmd::ToolProbe => "circuit-probe",
             Cmd::ToolRoute => "route-trace",
             Cmd::ToolPlace => "footprint",
             Cmd::RouteVia => "via",
@@ -511,21 +539,22 @@ impl Cmd {
             Cmd::ZoomIn => "zoom",
             Cmd::ZoomOut => "zoom-out",
             Cmd::ToggleGrid => "grid",
-            Cmd::ShowSchematic => "schematic",
-            Cmd::ShowNetlist => "file-text",
+            Cmd::ShowSchematic => "module-schematic",
+            Cmd::ShowNetlist => "module-spice",
+            Cmd::ShowBoard => "module-board",
             Cmd::ToggleNavigator => "navigator",
             Cmd::ToggleProperties => "properties",
             Cmd::ToggleBottomPanel => "panel-bottom",
             Cmd::ToggleAssistant => "sparkle",
-            Cmd::ShowProblems => "shield-check",
-            Cmd::ShowSimulation => "sine-wave",
+            Cmd::ShowProblems => "circuit-rules",
+            Cmd::ShowSimulation => "signal-scope",
             Cmd::Run => "run",
             Cmd::RunAll => "fast-forward",
             Cmd::Stop => "stop",
-            Cmd::AddOp => "probe",
-            Cmd::AddDc => "math-step",
-            Cmd::AddAc => "sine-wave",
-            Cmd::AddTran => "charge-curve",
+            Cmd::SolveOp | Cmd::AddOp => "circuit-op-point",
+            Cmd::SolveDc | Cmd::AddDc => "circuit-sweep",
+            Cmd::SolveAc | Cmd::AddAc => "circuit-bode",
+            Cmd::AddTran => "circuit-transient",
             Cmd::NextProblem => "arrow-down",
             Cmd::PreviousProblem => "arrow-up",
             Cmd::NextDocument => "chevron-right",
@@ -668,8 +697,11 @@ mod tests {
     fn every_icon_exists_in_ndl() {
         for c in Cmd::ALL {
             if let Some(icon) = c.icon() {
+                use nodalia_theme::icons;
                 assert!(
-                    nodalia_theme::icons::get(icon).is_some(),
+                    icons::get(icon).is_some()
+                        || icons::suite::get(icon).is_some()
+                        || icons::drafting::get(icon).is_some(),
                     "{c:?}: no NDL icon called {icon}"
                 );
             }
@@ -679,6 +711,6 @@ mod tests {
     #[test]
     fn the_command_list_is_complete() {
         // Adding a command without listing it in ALL would leave it with no menu entry.
-        assert_eq!(Cmd::ALL.len(), 63);
+        assert_eq!(Cmd::ALL.len(), 68);
     }
 }

@@ -9,7 +9,7 @@
 
 use circuito_app::boardlook;
 use circuito_app::commands::Cmd;
-use circuito_app::geometry::View;
+use circuito_app::geometry::{Insets, View};
 use circuito_app::i18n::{tr, trf};
 use circuito_app::pcbview::{self, BoardTool, Item, Prim, Role, Scene, State};
 use circuito_app::settings::Settings;
@@ -20,10 +20,8 @@ use circuito_pcb::edit::Target;
 use circuito_pcb::geom::Point;
 use circuito_pcb::layer::Layer;
 use egui::epaint::{Mesh, Vertex};
-use egui::{
-    pos2, vec2, Align2, Color32, PointerButton, Pos2, Rect, Sense, Shape, Stroke, TextureId, Ui,
-};
-use nodalia_theme::engineering::{self as eng, layout, Look};
+use egui::{pos2, Align2, Color32, PointerButton, Pos2, Rect, Sense, Shape, Stroke, TextureId, Ui};
+use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::for_egui::color;
 
 use crate::drawing;
@@ -65,19 +63,19 @@ fn dim(c: Color32, by: f32) -> Color32 {
 }
 
 /// Draw `doc`'s board in the room `ui` has.
-pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings) -> Out {
+pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings, clear: Insets) -> Out {
     let p = &look.palette;
     let mut out = Out::default();
     let rect = ui.available_rect_before_wrap();
     let response = ui.allocate_rect(rect, Sense::click_and_drag());
     let painter = ui.painter_at(rect);
-    painter.rect_filled(rect, layout::ISLAND_RADIUS, drawing::sheet(look));
+    painter.rect_filled(rect, 0.0, drawing::sheet(look));
     let size = (rect.width().max(1.0), rect.height().max(1.0));
     let (Some(scene), Some(board)) = (doc.circuit.scene.clone(), doc.circuit.board.clone()) else {
         return out;
     };
 
-    doc.fit_view(size, |_| scene.bounds);
+    doc.fit_view(size, clear, |_| scene.bounds);
     let tool = doc.pcb.tool;
     // Where a press began, read against the view as it was before this frame moved it.
     let before = Frame {
@@ -194,26 +192,6 @@ pub fn show(ui: &mut Ui, look: &Look, doc: &mut Open, settings: &Settings) -> Ou
     draw_route(&painter, look, &frame, doc, hover_world, slack_nm);
     draw_place(&painter, look, &frame, doc, hover_world);
     draw_findings(&painter, look, &frame, rect, doc);
-
-    let said = painter.layout_no_wrap(
-        trf(
-            "{} copper layers · {} footprints",
-            &[
-                &board.copper_layers.to_string(),
-                &board.footprints.len().to_string(),
-            ],
-        ),
-        eng::caption(),
-        color(p.text_secondary),
-    );
-    // On a plate of its own, so it reads over the board too.
-    let plate = Rect::from_min_size(
-        rect.right_top() + vec2(-said.size().x - 32.0, 12.0),
-        said.size() + vec2(20.0, 10.0),
-    );
-    painter.rect_filled(plate, plate.height() / 2.0, color(p.surface_panel));
-    painter.galley(plate.min + vec2(10.0, 5.0), said, color(p.text_secondary));
-    crate::canvas::view_bar(ui, look, rect, &mut out.commands);
 
     if let Some(world) = hover_world {
         if let Some(text) = describe(&scene, &board, doc, world, slack) {

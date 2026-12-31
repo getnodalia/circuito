@@ -3,6 +3,7 @@
 //! of a plot's axes.
 
 use crate::region::shown;
+use circuito_core::library::Device;
 
 /// The SI prefix for a power of ten that is a multiple of three.
 fn prefix(exp3: i32) -> &'static str {
@@ -62,6 +63,20 @@ pub fn eng(value: f64, unit: &str) -> String {
         Some((m, p)) => format!("{} {p}{unit}", shown(&m)).trim_end().to_string(),
         None => "—".to_string(),
     }
+}
+
+/// [`eng`] without the zeros that say nothing: `100 mV` and not `100.0 mV`.
+pub fn short(value: f64, unit: &str) -> String {
+    let text = eng(value, unit);
+    let Some((n, u)) = text.split_once(' ') else {
+        return text;
+    };
+    let n = if n.contains(['.', ',']) {
+        n.trim_end_matches('0').trim_end_matches(['.', ','])
+    } else {
+        n
+    };
+    format!("{n} {u}").trim_end().to_owned()
 }
 
 /// An axis label: the number and its prefix without a unit (`1k`, `100µ`, `0`).
@@ -145,6 +160,70 @@ pub fn log_ticks(lo: f64, hi: f64) -> Vec<LogTick> {
     out
 }
 
+/// What the value of a part is measured in, for those whose value is one quantity.
+pub fn unit_of(device: Device) -> Option<&'static str> {
+    Some(match device {
+        Device::Resistor | Device::Potentiometer | Device::Fuse => "Ω",
+        Device::Capacitor => "F",
+        Device::Inductor => "H",
+        Device::VSource => "V",
+        Device::ISource => "A",
+        _ => return None,
+    })
+}
+
+/// `SIN(0 100m 1k) AC 1` as a person says it: `100 mV, 1 kHz`. Only when it says it all: a sine
+/// that is delayed, damped or on a constant stays as it was written.
+fn plain_sine(text: &str, unit: &str) -> Option<String> {
+    let start = text.get(..4).filter(|s| s.eq_ignore_ascii_case("SIN("))?;
+    let inside = text.get(start.len()..)?.split(')').next()?;
+    let mut numbers = inside
+        .split([' ', ','])
+        .filter(|s| !s.is_empty())
+        .map(circuito_core::parse_value);
+    let (offset, volts, hertz) = (numbers.next()?, numbers.next()?, numbers.next()?);
+    if numbers.next().is_some() || offset.ok()? != 0.0 {
+        return None;
+    }
+    let (volts, hertz) = (volts.ok()?, hertz.ok()?);
+    Some(format!("{}, {}", short(volts, unit), short(hertz, "Hz")))
+}
+
+/// A part's value with its unit, as it is written on a drawing: `47k` of a resistor is `47 kΩ`.
+/// The digits stay as they were typed, and what is not a plain number is left as it is.
+pub fn with_unit(value: &str, device: Device) -> String {
+    let Some(unit) = unit_of(device) else {
+        return value.to_owned();
+    };
+    let text = value.trim();
+    if let Some(sine) = plain_sine(text, unit) {
+        return sine;
+    }
+    let digits = text
+        .find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | '+' | '-')))
+        .unwrap_or(text.len());
+    let (Some(number), Some(rest)) = (text.get(..digits), text.get(digits..)) else {
+        return value.to_owned();
+    };
+    let scale = match rest {
+        "" => "",
+        "T" | "t" => "T",
+        "G" | "g" => "G",
+        "M" | "m" => "m",
+        "K" | "k" => "k",
+        "U" | "u" | "µ" | "μ" => "µ",
+        "N" | "n" => "n",
+        "P" | "p" => "p",
+        "F" | "f" => "f",
+        _ if rest.eq_ignore_ascii_case("meg") => "M",
+        _ => return value.to_owned(),
+    };
+    if number.parse::<f64>().is_err() {
+        return value.to_owned();
+    }
+    format!("{} {scale}{unit}", crate::region::shown(number))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -222,5 +301,27 @@ mod tests {
         // Many decades: only the powers of ten.
         let wide = log_ticks(1e-9, 1e9);
         assert!(wide.iter().all(|t| t.major));
+    }
+
+    #[test]
+    fn a_plain_value_gets_its_unit_and_anything_else_stays() {
+        for (value, device, want) in [
+            ("47k", Device::Resistor, "47 kΩ"),
+            ("470", Device::Resistor, "470 Ω"),
+            ("1meg", Device::Resistor, "1 MΩ"),
+            ("5m", Device::Resistor, "5 mΩ"),
+            ("10u", Device::Capacitor, "10 µF"),
+            ("12", Device::VSource, "12 V"),
+            ("SIN(0 100m 1k) AC 1", Device::VSource, "100 mV, 1 kHz"),
+            ("SIN(0.7 5m 1k)", Device::VSource, "SIN(0.7 5m 1k)"),
+            ("SIN(0 1 1k 1m)", Device::VSource, "SIN(0 1 1k 1m)"),
+            ("PULSE(0 1 0)", Device::VSource, "PULSE(0 1 0)"),
+            ("{Rload}", Device::Resistor, "{Rload}"),
+            ("10uF", Device::Capacitor, "10uF"),
+            ("", Device::Resistor, ""),
+            ("2N3904", Device::Npn, "2N3904"),
+        ] {
+            assert_eq!(with_unit(value, device), want);
+        }
     }
 }

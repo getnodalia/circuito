@@ -17,8 +17,7 @@ use circuito_app::i18n::{self, tr, trf, Lang};
 use circuito_app::pcbview::BoardTool;
 use circuito_app::settings::{Appearance, Settings};
 use circuito_app::sim::Runner;
-use circuito_app::tasks::Task;
-use circuito_app::workspace::{Bottom, RunError, Tab, Which, Workspace};
+use circuito_app::workspace::{result_kind, Bottom, RunError, Tab, Which, Workspace};
 use circuito_core::edit::Clip;
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::for_egui::Appearance as NdlAppearance;
@@ -124,6 +123,10 @@ pub struct App {
     pub home: bool,
     /// The module whose page Home shows (`None` is the first page).
     pub home_page: Option<Module>,
+    /// What Home keeps between frames.
+    pub start: crate::home::State,
+    /// What the instruments keep between frames.
+    pub bench: crate::bench::Bench,
     pub toasts: Vec<Toast>,
     /// Files being read.
     pub loading: usize,
@@ -202,6 +205,8 @@ impl App {
             overlay: Overlay::None,
             home: false,
             home_page: None,
+            start: crate::home::State::new(),
+            bench: crate::bench::Bench::default(),
             toasts: Vec::new(),
             loading: 0,
             hover: None,
@@ -685,6 +690,7 @@ impl App {
             doc.circuit.sample = None;
         }
         self.settings.remember(&path);
+        crate::home::note(&path);
         self.save_settings();
         if left_out == 0 {
             self.toast(trf("Saved {}", &[&name]));
@@ -855,6 +861,7 @@ impl App {
             Target::New => {
                 self.ws.open(circuit);
                 self.settings.remember(&path);
+                crate::home::note(&path);
                 self.save_settings();
                 self.opened();
             }
@@ -876,6 +883,7 @@ impl App {
     fn run_analyses(&mut self, which: Which) {
         if self.settings.open_results_on_run {
             self.settings.show_results = true;
+            self.settings.show_properties = false;
         }
         self.ws.bottom = Bottom::Simulation;
         match self.ws.run(which) {
@@ -990,7 +998,8 @@ impl App {
             | Cmd::ToolWire
             | Cmd::ToolLabel
             | Cmd::ToolPower
-            | Cmd::ToolNoConnect => {}
+            | Cmd::ToolNoConnect
+            | Cmd::ToolProbe => {}
             _ => return false,
         }
         if let Some(text) = say {
@@ -1032,6 +1041,10 @@ impl App {
 
     fn show_results(&mut self, bottom: Bottom) {
         self.settings.show_results = true;
+        self.settings.show_properties = false;
+        if bottom == Bottom::Rules {
+            self.ws.wide = false;
+        }
         self.ws.bottom = bottom;
         self.save_settings();
     }
@@ -1075,13 +1088,62 @@ impl App {
         }
     }
 
-    pub fn run(&mut self, cmd: Cmd) {
-        if let Some(task) = Task::opened_by(cmd) {
-            self.ws.task = task;
-            if task != Task::Netlist && self.ws.tab() == Tab::Netlist {
-                self.ws.tab = Tab::Schematic;
+    /// Run the analysis of `kind`, asking the circuit for it first when it has none.
+    fn solve(&mut self, add: Cmd, kind: circuito_sim::Kind) {
+        let place = |app: &App| {
+            app.ws.active().and_then(|d| {
+                let all = d.circuit.analyses();
+                let of = |a: &circuito_core::netlist::Analysis| result_kind(a) == kind;
+                // The chosen one first: a circuit can ask for two of the same.
+                if all.get(d.analysis).is_some_and(of) {
+                    return Some(d.analysis);
+                }
+                all.iter().position(of)
+            })
+        };
+        if place(self).is_none() {
+            self.add_analysis(add);
+        }
+        if let Some(i) = place(self) {
+            self.ws.choose_analysis(i);
+            self.run_analyses(Which::Chosen);
+        }
+    }
+
+    /// Show the workspace `tab`: the open document when it has one, else the last one opened that
+    /// does, else what Home offers to start one.
+    fn show_workspace(&mut self, tab: Tab) {
+        let has = |d: &circuito_app::workspace::Open| match tab {
+            Tab::Schematic => d.circuit.schematic.is_some(),
+            Tab::Board => d.is_board(),
+            Tab::Netlist => !d.is_board(),
+        };
+        let found = if self.ws.active().is_some_and(has) {
+            self.ws.active_index()
+        } else {
+            self.ws.docs().iter().rposition(has)
+        };
+        match found {
+            Some(i) => {
+                if self.ws.active_index() != Some(i) {
+                    self.ws.activate(i);
+                    self.ws.show_opened();
+                }
+                self.ws.tab = tab;
+                self.home = false;
+            }
+            None => {
+                self.home_page = Some(match tab {
+                    Tab::Schematic => Module::Schematic,
+                    Tab::Board => Module::Board,
+                    Tab::Netlist => Module::Spice,
+                });
+                self.home = true;
             }
         }
+    }
+
+    pub fn run(&mut self, cmd: Cmd) {
         if self.board_command(cmd) {
             return;
         }
@@ -1186,6 +1248,10 @@ impl App {
             Cmd::ToolLabel => self.use_tool(Tool::Label),
             Cmd::ToolPower => self.use_tool(Tool::Power("GND".to_owned())),
             Cmd::ToolNoConnect => self.use_tool(Tool::NoConnect),
+            Cmd::ToolProbe => self.use_tool(Tool::Probe),
+            Cmd::SolveOp => self.solve(Cmd::AddOp, circuito_sim::Kind::Op),
+            Cmd::SolveAc => self.solve(Cmd::AddAc, circuito_sim::Kind::Ac),
+            Cmd::SolveDc => self.solve(Cmd::AddDc, circuito_sim::Kind::Dc),
             // Only a board has tracks to route.
             Cmd::ToolRoute
             | Cmd::ToolPlace
@@ -1195,7 +1261,12 @@ impl App {
             | Cmd::RouteWalkAngle
             | Cmd::RouteShove => {}
             Cmd::DesignRules => self.open_design_rules(),
-            Cmd::ToggleScript => self.toggle(|s| &mut s.show_script),
+            Cmd::ToggleScript => {
+                let on = !(self.settings.show_script && self.settings.show_navigator);
+                self.settings.show_script = on;
+                self.settings.show_navigator |= on;
+                self.save_settings();
+            }
             Cmd::Home => self.home = true,
             Cmd::FitView => {
                 if let Some(doc) = self.ws.active_mut() {
@@ -1205,24 +1276,26 @@ impl App {
             Cmd::ZoomIn => self.zoom(1.25),
             Cmd::ZoomOut => self.zoom(0.8),
             Cmd::ToggleGrid => self.toggle(|s| &mut s.show_grid),
-            Cmd::ShowSchematic => {
-                if self
-                    .ws
-                    .active()
-                    .is_some_and(|d| d.circuit.schematic.is_some())
-                {
-                    self.ws.tab = Tab::Schematic;
-                    self.home = false;
+            Cmd::ShowSchematic => self.show_workspace(Tab::Schematic),
+            Cmd::ShowBoard => self.show_workspace(Tab::Board),
+            Cmd::ShowNetlist => self.show_workspace(Tab::Netlist),
+            Cmd::ToggleNavigator => self.toggle(|s| &mut s.show_navigator),
+            Cmd::ToggleProperties => {
+                self.ws.wide = false;
+                self.toggle(|s| &mut s.show_properties);
+            }
+            Cmd::ToggleAssistant => self.toggle_assistant(),
+            Cmd::ToggleBottomPanel => {
+                // The properties are in the same place: asking for the instruments puts them away.
+                if self.settings.show_properties || self.ws.wide {
+                    self.settings.show_properties = false;
+                    self.ws.wide = false;
+                    self.settings.show_results = true;
+                    self.save_settings();
+                } else {
+                    self.toggle(|s| &mut s.show_results);
                 }
             }
-            Cmd::ShowNetlist => {
-                self.ws.tab = Tab::Netlist;
-                self.home = false;
-            }
-            Cmd::ToggleNavigator => self.toggle(|s| &mut s.show_navigator),
-            Cmd::ToggleProperties => self.toggle(|s| &mut s.show_properties),
-            Cmd::ToggleAssistant => self.toggle_assistant(),
-            Cmd::ToggleBottomPanel => self.toggle(|s| &mut s.show_results),
             Cmd::ShowProblems => self.show_results(Bottom::Rules),
             Cmd::ShowSimulation => self.show_results(Bottom::Simulation),
             Cmd::Run => self.run_analyses(Which::Chosen),
@@ -1308,6 +1381,7 @@ impl App {
         if doc.refresh() {
             again = true;
         }
+        doc.follow_probes();
         let run = auto_run && doc.run_pending && !holding && doc.script.typed_at.is_none();
         if run {
             doc.run_pending = false;
@@ -1425,12 +1499,6 @@ impl App {
 
 /// How far each further paste lands from the one before, in grid units.
 const PASTE_STEP: i32 = 4;
-
-/// A folder's name for a path, for the status bar and Home.
-pub fn folder_of(path: &Path) -> String {
-    path.parent()
-        .map_or_else(String::new, |p| p.display().to_string())
-}
 
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {

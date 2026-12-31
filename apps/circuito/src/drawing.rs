@@ -26,15 +26,9 @@ pub fn paper<'a>(look: &'a Look, s: &Settings) -> Cow<'a, Look> {
     )))
 }
 
-/// The sheet itself. On a light theme it is paper white, as the panels are; on a dark one it is
-/// the darkest surface, so the drawing stands out.
+/// The sheet itself: the window's own surface, so the panels float on it.
 pub fn sheet(look: &Look) -> Color32 {
-    let p = &look.palette;
-    if light(look) {
-        color(p.surface_panel)
-    } else {
-        color(p.surface_sunken)
-    }
+    color(look.palette.surface_window)
 }
 
 /// The marks of the grid: faint, and still there on white paper.
@@ -61,10 +55,15 @@ pub fn junction_radius(s: &Settings, zoom: f32) -> f32 {
     ((zoom * 0.2).clamp(2.0, 5.0) * s.junction_size.factor()).max(line_width(s, zoom))
 }
 
-/// The face of references, values and names.
+/// The face of values and names.
 pub fn font(s: &Settings, zoom: f32) -> FontId {
-    let size = (zoom * 0.8).clamp(8.0, 15.0) * f32::from(s.drawing_text) / 100.0;
-    FontId::new(size, FontFamily::Monospace)
+    let size = (zoom * 0.95).clamp(8.0, 15.0) * f32::from(s.drawing_text) / 100.0;
+    FontId::new(size, FontFamily::Proportional)
+}
+
+/// The face of references, a little heavier than the values beside them.
+pub fn strong(s: &Settings, zoom: f32) -> FontId {
+    FontId::new(font(s, zoom).size, FontFamily::Name(eng::SEMIBOLD.into()))
 }
 
 /// Draw the marks of a grid whose lines cross at every one of `xs` and `ys` (points of the

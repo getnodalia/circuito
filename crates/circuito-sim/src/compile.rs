@@ -20,7 +20,8 @@ use crate::result::Unit;
 pub(crate) const NONE: usize = usize::MAX;
 /// The model temperature in kelvin (27 degrees Celsius).
 const TNOM_K: f64 = T_NOMINAL;
-/// The most unknowns a circuit may have (the matrices are dense).
+/// The most unknowns a circuit may have: `.pz` and the condition estimate of `.op` still build
+/// the matrix densely.
 pub const MAX_UNKNOWNS: usize = 2_500;
 
 /// One resolved device. Node fields are unknown indices (`NONE` for ground).
@@ -124,12 +125,15 @@ pub(crate) enum Dev {
         b: usize,
         e: usize,
         rc_g: f64,
-        rb_g: f64,
         re_g: f64,
         p: BjtP,
         pol: f64,
         kbe: usize,
         kbc: usize,
+        /// The part of the collector capacitance on the external base.
+        kbx: usize,
+        /// The substrate junction, when the card names a substrate node or the model has `CJS`.
+        sub: Option<BjtSubstrate>,
         vcrit_f: f64,
         vcrit_r: f64,
     },
@@ -148,7 +152,15 @@ pub(crate) enum Dev {
         vcrit: f64,
         p: MosP,
         pol: f64,
+        /// The overlap capacitances, which do not depend on the voltage.
         caps: Vec<(usize, usize, f64, usize)>,
+        /// The whole gate oxide capacitance and the slots of its shares to the source, the drain
+        /// and the bulk, when the card gives (or level 3 assumes) an oxide thickness.
+        channel: Option<(f64, [usize; 3])>,
+        junctions: Vec<MosJunction>,
+        /// Built-in potential, bottom and sidewall grading and forward-bias coefficient of the
+        /// junctions.
+        grading: [f64; 4],
     },
     U {
         inp: usize,
@@ -159,6 +171,31 @@ pub(crate) enum Dev {
         vmin: Option<f64>,
         gout: f64,
     },
+}
+
+/// The junction between the substrate and the collector (or, on a lateral transistor, the base):
+/// only its capacitance, with `gmin` across it, as in SPICE.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct BjtSubstrate {
+    pub node: usize,
+    /// The other side: the internal collector or base.
+    pub to: usize,
+    /// The sign that makes a positive junction voltage forward bias.
+    pub sign: f64,
+    pub cj: f64,
+    pub vj: f64,
+    pub mj: f64,
+    pub store: usize,
+}
+
+/// The capacitance of one bulk junction of a MOSFET at zero bias: its floor and its sidewall.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct MosJunction {
+    /// The diffusion (internal drain or source).
+    pub node: usize,
+    pub bottom: f64,
+    pub side: f64,
+    pub store: usize,
 }
 
 /// How an output signal is computed from the solution vector.
@@ -314,6 +351,8 @@ fn find_model<'a>(
     }
 }
 
+/// Saturation-current temperature scaling (SPICE2): exponential in the band-gap term and a power
+/// law with `xti`, at `temp_c` against the 27 degree reference.
 /// A junction potential at the simulation temperature, with the factors on the capacitances of
 /// each grading coefficient. When the law leaves no positive potential the nominal one is kept, and
 /// said once.
@@ -338,8 +377,6 @@ fn junction<const N: usize>(
     }
 }
 
-/// Saturation-current temperature scaling (SPICE2): exponential in the band-gap term and a power
-/// law with `xti`, at `temp_c` against the 27 degree reference.
 fn is_at_temp(is: f64, n: f64, xti: f64, temp_c: f64) -> f64 {
     let t = temp_c + 273.15;
     let ratio = t / TNOM_K;
@@ -465,9 +502,10 @@ impl Circuit {
                     value,
                     ic,
                 } => {
-                    if !value.is_finite() || *value < 0.0 {
+                    // Negative is allowed, as in SPICE: macromodels use it to shape their phase.
+                    if !value.is_finite() {
                         return Err(SimError::Netlist(format!(
-                            "{name}: the capacitance must be finite and not negative, got {value}"
+                            "{name}: the capacitance must be finite, got {value}"
                         )));
                     }
                     let ubr = if uic {
@@ -740,6 +778,7 @@ impl Circuit {
                     e: ee,
                     model,
                     area,
+                    substrate,
                 } => {
                     let m = find_model(&flat, model, &[ModelKind::Npn, ModelKind::Pnp], name)?;
                     let area = check_area(*area, name)?;
@@ -752,6 +791,28 @@ impl Circuit {
                     let vaf = nonneg("VAF", 0.0)?;
                     let var = nonneg("VAR", 0.0)?;
                     let fc = param(m, "FC", 0.5, |v| (0.0..1.0).contains(&v), "in [0, 1)")?;
+                    // How the saturation currents and the betas move with temperature.
+                    let ratio = (opts.temp + 273.15) / TNOM_K;
+                    let xtb = param(m, "XTB", 0.0, f64::is_finite, "finite")?;
+                    let xti = param(m, "XTI", 3.0, f64::is_finite, "finite")?;
+                    let gap = pos("EG", 1.11)?;
+                    let factlog = (ratio - 1.0) * gap / vt + xti * ratio.ln();
+                    let beta_factor = ratio.powf(xtb);
+                    let leak = |key: &str, n: f64| -> Result<f64, SimError> {
+                        Ok(nonneg(key, 0.0)? * (factlog / n).exp() / beta_factor * area)
+                    };
+                    let ne = pos("NE", 1.5)?;
+                    let nc = pos("NC", 2.0)?;
+                    let knee = |key: &str| -> Result<f64, SimError> {
+                        let i = nonneg(key, 0.0)? * area;
+                        Ok(if i > 0.0 { 1.0 / i } else { 0.0 })
+                    };
+                    let rb = nonneg("RB", 0.0)? / area;
+                    let rbm = match m.params.get("RBM") {
+                        Some(_) if rb > 0.0 => nonneg("RBM", 0.0)? / area,
+                        _ => rb,
+                    };
+                    let vtf = nonneg("VTF", 0.0)?;
                     let mje = nonneg("MJE", 0.33)?;
                     let what = format!("model {}: VJE", m.name);
                     let (vje, [cje_t]) =
@@ -761,9 +822,9 @@ impl Circuit {
                     let (vjc, [cjc_t]) =
                         junction(&mut warnings, &what, pos("VJC", 0.75)?, [mjc], opts.temp);
                     let p = BjtP {
-                        is: is_at_temp(is, 1.0, 3.0, opts.temp) * area,
-                        bf: pos("BF", 100.0)?,
-                        br: pos("BR", 1.0)?,
+                        is: is * factlog.exp() * area,
+                        bf: pos("BF", 100.0)? * beta_factor,
+                        br: pos("BR", 1.0)? * beta_factor,
                         nf,
                         nr,
                         inv_vaf: if vaf > 0.0 { 1.0 / vaf } else { 0.0 },
@@ -778,9 +839,28 @@ impl Circuit {
                         fc,
                         tf: nonneg("TF", 0.0)?,
                         tr: nonneg("TR", 0.0)?,
+                        inv_ikf: knee("IKF")?,
+                        inv_ikr: knee("IKR")?,
+                        nkf: param(m, "NKF", 0.5, |v| v > 0.0 && v <= 1.0, "in (0, 1]")?,
+                        ise: leak("ISE", ne)?,
+                        ne,
+                        isc: leak("ISC", nc)?,
+                        nc,
+                        rb,
+                        rbm,
+                        irb: nonneg("IRB", 0.0)? * area,
+                        xtf: nonneg("XTF", 0.0)?,
+                        itf: nonneg("ITF", 0.0)? * area,
+                        inv_vtf: if vtf > 0.0 { 1.0 / (1.44 * vtf) } else { 0.0 },
+                        xcjc: param(m, "XCJC", 1.0, |v| (0.0..=1.0).contains(&v), "in [0, 1]")?,
                     };
+                    if ![p.is, p.bf, p.br, p.ise, p.isc]
+                        .iter()
+                        .all(|v| v.is_finite())
+                    {
+                        return Err(bad(m, format!("its currents overflow at {} C", opts.temp)));
+                    }
                     let rc = nonneg("RC", 0.0)? / area;
-                    let rb = nonneg("RB", 0.0)? / area;
                     let re = nonneg("RE", 0.0)? / area;
                     let (c0, b0, e0) = (nix(*c), nix(*bb), nix(*ee));
                     let cx = if rc > 0.0 {
@@ -803,10 +883,36 @@ impl Circuit {
                     } else {
                         NONE
                     };
-                    let kbc = if p.cjc > 0.0 || p.tr > 0.0 {
+                    let kbc = if p.cjc * p.xcjc > 0.0 || p.tr > 0.0 {
                         b.store()
                     } else {
                         NONE
+                    };
+                    let kbx = if p.cjc * (1.0 - p.xcjc) > 0.0 {
+                        b.store()
+                    } else {
+                        NONE
+                    };
+                    let cjs = nonneg("CJS", 0.0)? * area;
+                    let substrate_junction = if cjs > 0.0 || substrate.is_some() {
+                        // Vertical (to the collector) for an NPN and lateral (to the base) for a
+                        // PNP, unless `SUBS` says.
+                        let side = param(m, "SUBS", pol, |v| v.abs() == 1.0, "1 or -1")?;
+                        let mj = nonneg("MJS", 0.0)?;
+                        let what = format!("model {}: VJS", m.name);
+                        let (vj, [cj_t]) =
+                            junction(&mut warnings, &what, pos("VJS", 0.75)?, [mj], opts.temp);
+                        Some(BjtSubstrate {
+                            node: substrate.map_or(NONE, nix),
+                            to: if side > 0.0 { cx } else { bx },
+                            sign: pol * side,
+                            cj: cjs * cj_t,
+                            vj,
+                            mj,
+                            store: b.store(),
+                        })
+                    } else {
+                        None
                     };
                     Dev::Q {
                         c: c0,
@@ -816,7 +922,6 @@ impl Circuit {
                         b: b0,
                         e: e0,
                         rc_g: if rc > 0.0 { 1.0 / rc } else { 0.0 },
-                        rb_g: if rb > 0.0 { 1.0 / rb } else { 0.0 },
                         re_g: if re > 0.0 { 1.0 / re } else { 0.0 },
                         vcrit_f: vcrit(nf * vt, p.is),
                         vcrit_r: vcrit(nr * vt, p.is),
@@ -824,6 +929,8 @@ impl Circuit {
                         pol,
                         kbe,
                         kbc,
+                        kbx,
+                        sub: substrate_junction,
                     }
                 }
                 Element::Mosfet {
@@ -835,15 +942,28 @@ impl Circuit {
                     model,
                     w,
                     l,
+                    geometry,
                 } => {
                     let m = find_model(&flat, model, &[ModelKind::Nmos, ModelKind::Pmos], name)?;
                     let pol = if m.kind == ModelKind::Nmos { 1.0 } else { -1.0 };
                     let level = m.get("LEVEL", 1.0);
-                    if level != 1.0 {
+                    let level3 = level == 3.0;
+                    if level != 1.0 && !level3 {
                         return Err(bad(
                             m,
-                            format!("only LEVEL 1 is implemented, got LEVEL {level}"),
+                            format!("only LEVEL 1 and 3 are implemented, got LEVEL {level}"),
                         ));
+                    }
+                    if level3 {
+                        // Ignoring one of these would give a plausible but wrong current.
+                        for key in ["NSUB", "XJ", "VMAX", "NFS", "DELTA"] {
+                            if m.get(key, 0.0) != 0.0 {
+                                return Err(bad(
+                                    m,
+                                    format!("level 3 {key} (a short-channel or process effect) is not implemented"),
+                                ));
+                            }
+                        }
                     }
                     let wv = match w {
                         Some(v) => *v,
@@ -858,8 +978,39 @@ impl Circuit {
                             "{name}: W and L must be positive, got W={wv} L={lv}"
                         )));
                     }
-                    let kp = param(m, "KP", 2e-5, |v| v > 0.0, "positive")?;
+                    let ld = param(m, "LD", 0.0, |v| v >= 0.0, "not negative")?;
+                    let leff = lv - 2.0 * ld;
+                    if leff <= 0.0 {
+                        return Err(SimError::Netlist(format!(
+                            "{name}: the lateral diffusion LD={ld} leaves no channel of L={lv}"
+                        )));
+                    }
+                    let mult = geometry.m;
+                    // The oxide gives KP when the card does not, and scales ETA.
+                    let tox = match m.params.get("TOX") {
+                        Some(_) => Some(param(m, "TOX", 1e-7, |v| v > 0.0, "positive")?),
+                        None => level3.then_some(1e-7),
+                    };
+                    let cox = tox.map(|t| 3.9 * 8.854_214_871e-12 / t);
+                    let kp_default = match cox {
+                        Some(cox) => {
+                            let u0 = m.get("U0", m.get("UO", 600.0));
+                            u0 * 1e-4 * cox
+                        }
+                        None => 2e-5,
+                    };
+                    let kp = param(m, "KP", kp_default, |v| v > 0.0, "positive")?;
                     let t_ratio = (opts.temp + 273.15) / TNOM_K;
+                    let (theta, sigma) = match cox {
+                        Some(cox) if level3 => {
+                            let eta = param(m, "ETA", 0.0, |v| v >= 0.0, "not negative")?;
+                            (
+                                param(m, "THETA", 0.0, |v| v >= 0.0, "not negative")?,
+                                eta * 8.15e-22 / (cox * leff.powi(3)),
+                            )
+                        }
+                        _ => (0.0, 0.0),
+                    };
                     let gamma = param(m, "GAMMA", 0.0, |v| v >= 0.0, "not negative")?;
                     let phi_nom = param(m, "PHI", 0.6, |v| v > 0.0, "positive")?;
                     let what = format!("model {}: PHI", m.name);
@@ -871,16 +1022,25 @@ impl Circuit {
                         + 0.5 * (pol * gap_fall + phi - phi_nom);
                     let p = MosP {
                         vto,
-                        beta: kp * wv / lv * t_ratio.powf(-1.5),
+                        beta: mult * kp * wv / leff * t_ratio.powf(-1.5),
                         gamma,
                         phi,
-                        lambda: param(m, "LAMBDA", 0.0, |v| v >= 0.0, "not negative")?,
+                        lambda: if level3 {
+                            0.0
+                        } else {
+                            param(m, "LAMBDA", 0.0, |v| v >= 0.0, "not negative")?
+                        },
+                        theta,
+                        sigma,
+                        level3,
                     };
-                    let rd = param(m, "RD", 0.0, |v| v >= 0.0, "not negative")?;
-                    let rs = param(m, "RS", 0.0, |v| v >= 0.0, "not negative")?;
+                    // Series resistance: RD and RS, or the sheet resistance times the squares.
+                    let rsh = param(m, "RSH", 0.0, |v| v >= 0.0, "not negative")?;
+                    let rd = param(m, "RD", rsh * geometry.nrd, |v| v >= 0.0, "not negative")?;
+                    let rs = param(m, "RS", rsh * geometry.nrs, |v| v >= 0.0, "not negative")?;
                     // The bulk junctions: the body diode of a part with its bulk on its source.
                     let isat = param(m, "IS", 1e-14, |v| v >= 0.0, "not negative")?;
-                    let isat = is_at_temp(isat, 1.0, 0.0, opts.temp);
+                    let isat = mult * is_at_temp(isat, 1.0, 0.0, opts.temp);
                     let (d0, g0, s0, b0) = (nix(*d), nix(*g), nix(*s), nix(*bulk));
                     let dx = if rd > 0.0 {
                         b.internal(format!("the internal drain of {name}"))
@@ -894,19 +1054,56 @@ impl Circuit {
                     };
                     let cgso = param(m, "CGSO", 0.0, |v| v >= 0.0, "not negative")? * wv;
                     let cgdo = param(m, "CGDO", 0.0, |v| v >= 0.0, "not negative")? * wv;
-                    let cgbo = param(m, "CGBO", 0.0, |v| v >= 0.0, "not negative")? * lv;
-                    let cbd = param(m, "CBD", 0.0, |v| v >= 0.0, "not negative")?;
-                    let cbs = param(m, "CBS", 0.0, |v| v >= 0.0, "not negative")?;
+                    let cgbo = param(m, "CGBO", 0.0, |v| v >= 0.0, "not negative")? * leff;
                     let mut caps = Vec::new();
-                    for (a, bb, c) in [
-                        (g0, sx, cgso),
-                        (g0, dx, cgdo),
-                        (g0, b0, cgbo),
-                        (b0, dx, cbd),
-                        (b0, sx, cbs),
-                    ] {
+                    for (a, bb, c) in [(g0, sx, cgso), (g0, dx, cgdo), (g0, b0, cgbo)] {
                         if c > 0.0 {
-                            caps.push((a, bb, c, b.store()));
+                            caps.push((a, bb, mult * c, b.store()));
+                        }
+                    }
+                    let oxide = cox.map_or(0.0, |cox| cox * wv * leff * mult);
+                    let channel = (oxide > 0.0).then(|| (oxide, [b.store(), b.store(), b.store()]));
+                    // CBD and CBS when given, else the floor area times CJ; the sidewall adds.
+                    let cj = param(m, "CJ", 0.0, |v| v >= 0.0, "not negative")?;
+                    let cjsw = param(m, "CJSW", 0.0, |v| v >= 0.0, "not negative")?;
+                    let cbd = param(m, "CBD", cj * geometry.ad, |v| v >= 0.0, "not negative")?;
+                    let cbs = param(
+                        m,
+                        "CBS",
+                        cj * geometry.source_area,
+                        |v| v >= 0.0,
+                        "not negative",
+                    )?;
+                    let below_one = |v: f64| (0.0..1.0).contains(&v);
+                    let mj = param(m, "MJ", 0.5, below_one, "from 0 to below 1")?;
+                    let mjsw = param(
+                        m,
+                        "MJSW",
+                        if level3 { 0.33 } else { 0.5 },
+                        below_one,
+                        "from 0 to below 1",
+                    )?;
+                    let what = format!("model {}: PB", m.name);
+                    let pb = param(m, "PB", 0.8, |v| v > 0.0, "positive")?;
+                    let (pb, [floor_t, side_t]) =
+                        junction(&mut warnings, &what, pb, [mj, mjsw], opts.temp);
+                    let grading = [
+                        pb,
+                        mj,
+                        mjsw,
+                        param(m, "FC", 0.5, below_one, "from 0 to below 1")?,
+                    ];
+                    let mut junctions = Vec::new();
+                    for (node, bottom, side) in
+                        [(dx, cbd, cjsw * geometry.pd), (sx, cbs, cjsw * geometry.ps)]
+                    {
+                        if bottom > 0.0 || side > 0.0 {
+                            junctions.push(MosJunction {
+                                node,
+                                bottom: mult * bottom * floor_t,
+                                side: mult * side * side_t,
+                                store: b.store(),
+                            });
                         }
                     }
                     Dev::M {
@@ -916,14 +1113,17 @@ impl Circuit {
                         sx,
                         s: s0,
                         b: b0,
-                        rd_g: if rd > 0.0 { 1.0 / rd } else { 0.0 },
+                        rd_g: if rd > 0.0 { mult / rd } else { 0.0 },
                         isat,
                         vt,
                         vcrit: vcrit(vt, isat),
-                        rs_g: if rs > 0.0 { 1.0 / rs } else { 0.0 },
+                        rs_g: if rs > 0.0 { mult / rs } else { 0.0 },
                         p,
                         pol,
                         caps,
+                        channel,
+                        junctions,
+                        grading,
                     }
                 }
                 Element::OpAmp {
@@ -1034,7 +1234,7 @@ impl Circuit {
         let n = b.names.len();
         if n > MAX_UNKNOWNS {
             return Err(SimError::TooLarge(format!(
-                "the circuit needs {n} unknowns; the dense solver is limited to {MAX_UNKNOWNS}"
+                "the circuit needs {n} unknowns; the simulator is limited to {MAX_UNKNOWNS}"
             )));
         }
         let nonlinear = devs.iter().any(|d| {
@@ -1188,11 +1388,15 @@ impl Circuit {
                     ex,
                     b,
                     e,
+                    sub,
                     ..
                 } => {
                     uf.union(m(*c), m(*cx));
                     uf.union(m(*b), m(*bx));
                     uf.union(m(*e), m(*ex));
+                    if let Some(j) = sub {
+                        uf.union(m(j.node), m(j.to));
+                    }
                     uf.union(m(*bx), m(*ex));
                     uf.union(m(*bx), m(*cx));
                 }

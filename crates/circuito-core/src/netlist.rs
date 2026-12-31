@@ -277,11 +277,14 @@ impl ModelKind {
             ModelKind::D => &["IS", "RS", "N", "TT", "CJO", "VJ", "M", "FC", "BV", "IBV"],
             ModelKind::Npn | ModelKind::Pnp => &[
                 "IS", "BF", "BR", "NF", "NR", "VAF", "VAR", "RB", "RC", "RE", "CJE", "VJE", "MJE",
-                "CJC", "VJC", "MJC", "FC", "TF", "TR",
+                "CJC", "VJC", "MJC", "FC", "TF", "TR", "IKF", "IKR", "NKF", "ISE", "NE", "ISC",
+                "NC", "XTB", "XTI", "EG", "RBM", "IRB", "XTF", "VTF", "ITF", "XCJC", "CJS", "VJS",
+                "MJS", "SUBS",
             ],
             ModelKind::Nmos | ModelKind::Pmos => &[
                 "LEVEL", "VTO", "KP", "GAMMA", "PHI", "LAMBDA", "RD", "RS", "CGSO", "CGDO", "CGBO",
-                "CBD", "CBS", "W", "L", "IS",
+                "CBD", "CBS", "W", "L", "IS", "LD", "RSH", "CJ", "CJSW", "MJ", "MJSW", "PB", "FC",
+                "TOX", "U0", "UO",
             ],
             ModelKind::Sw => &["VT", "VH", "RON", "ROFF"],
             ModelKind::VSwitch => &["VON", "VOFF", "RON", "ROFF"],
@@ -335,11 +338,76 @@ impl Model {
     #[must_use]
     pub fn unknown_params(&self) -> Vec<String> {
         let known = self.kind.known_params();
+        // Level 3 reads more; the short-channel ones are listed so that they reach the check
+        // that refuses them.
+        let level_3: &[&str] = match self.kind {
+            ModelKind::Nmos | ModelKind::Pmos if self.get("LEVEL", 1.0) == 3.0 => &[
+                "THETA", "ETA", "KAPPA", "NSUB", "XJ", "VMAX", "NFS", "DELTA",
+            ],
+            _ => &[],
+        };
         self.params
             .keys()
-            .filter(|k| !known.contains(&k.as_str()))
+            .filter(|k| !known.contains(&k.as_str()) && !level_3.contains(&k.as_str()))
             .cloned()
             .collect()
+    }
+}
+
+/// The rest of a MOSFET card: the parallel multiplier `M`, the drain and source diffusion areas
+/// and perimeters, and their squares of sheet resistance.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct MosGeometry {
+    /// Devices in parallel.
+    pub m: f64,
+    /// Drain area in square metres.
+    pub ad: f64,
+    /// Source area in square metres.
+    #[serde(rename = "as")]
+    pub source_area: f64,
+    /// Drain perimeter in metres.
+    pub pd: f64,
+    /// Source perimeter in metres.
+    pub ps: f64,
+    /// Squares of the drain diffusion.
+    pub nrd: f64,
+    /// Squares of the source diffusion.
+    pub nrs: f64,
+}
+
+impl Default for MosGeometry {
+    fn default() -> Self {
+        MosGeometry {
+            m: 1.0,
+            ad: 0.0,
+            source_area: 0.0,
+            pd: 0.0,
+            ps: 0.0,
+            nrd: 1.0,
+            nrs: 1.0,
+        }
+    }
+}
+
+impl MosGeometry {
+    /// The card's `key=value` pairs that are not the defaults.
+    #[must_use]
+    pub fn given(&self) -> Vec<(&'static str, f64)> {
+        let d = MosGeometry::default();
+        [
+            ("M", self.m, d.m),
+            ("AD", self.ad, d.ad),
+            ("AS", self.source_area, d.source_area),
+            ("PD", self.pd, d.pd),
+            ("PS", self.ps, d.ps),
+            ("NRD", self.nrd, d.nrd),
+            ("NRS", self.nrs, d.nrs),
+        ]
+        .into_iter()
+        .filter(|(_, v, default)| v != default)
+        .map(|(k, v, _)| (k, v))
+        .collect()
     }
 }
 
@@ -525,8 +593,10 @@ pub enum Element {
         model: String,
         /// Area multiplier.
         area: f64,
+        /// Substrate node, when the card names one; it is at ground otherwise.
+        substrate: Option<NodeId>,
     },
-    /// MOSFET `M`, level 1.
+    /// MOSFET `M`, level 1 or 3.
     Mosfet {
         /// Name.
         name: String,
@@ -544,6 +614,8 @@ pub enum Element {
         w: Option<f64>,
         /// Channel length in metres, if given on the card.
         l: Option<f64>,
+        /// How many in parallel and the diffusion geometry.
+        geometry: MosGeometry,
     },
     /// Op-amp macro-model `U`: inputs `inp`, `inn`, output `out` (model kind `OPAMP`).
     OpAmp {
@@ -665,7 +737,9 @@ impl Element {
                 }
                 v
             }
-            Element::Bjt { c, b, e, .. } => vec![*c, *b, *e],
+            Element::Bjt {
+                c, b, e, substrate, ..
+            } => [*c, *b, *e].into_iter().chain(*substrate).collect(),
             Element::Mosfet { d, g, s, bulk, .. } => vec![*d, *g, *s, *bulk],
             Element::OpAmp { inp, inn, out, .. } => vec![*inp, *inn, *out],
             Element::Instance { nodes, .. } => nodes.clone(),
@@ -710,10 +784,15 @@ impl Element {
                     }
                 }
             }
-            Element::Bjt { c, b, e, .. } => {
+            Element::Bjt {
+                c, b, e, substrate, ..
+            } => {
                 *c = f(*c);
                 *b = f(*b);
                 *e = f(*e);
+                if let Some(s) = substrate {
+                    *s = f(*s);
+                }
             }
             Element::Mosfet { d, g, s, bulk, .. } => {
                 *d = f(*d);
@@ -1952,8 +2031,24 @@ fn validate_elements(
                     return Err(bad(name, "AREA must be positive"));
                 }
             }
-            Element::Mosfet { model, w, l, .. } => {
+            Element::Mosfet {
+                model,
+                w,
+                l,
+                geometry,
+                ..
+            } => {
                 check_model(models, name, model, &[ModelKind::Nmos, ModelKind::Pmos])?;
+                if !(geometry.m.is_finite() && geometry.m > 0.0) {
+                    return Err(bad(name, "M must be positive"));
+                }
+                if geometry
+                    .given()
+                    .iter()
+                    .any(|(_, v)| !v.is_finite() || *v < 0.0)
+                {
+                    return Err(bad(name, "the diffusion geometry must not be negative"));
+                }
                 for (what, v) in [("W", w), ("L", l)] {
                     if let Some(x) = v {
                         if !x.is_finite() || *x <= 0.0 {
@@ -2144,8 +2239,13 @@ fn write_element(out: &mut String, e: &Element, nodes: &NodeTable) {
             e,
             model,
             area,
+            substrate,
         } => {
-            let _ = write!(out, "{name} {} {} {} {model}", n(c), n(b), n(e));
+            let _ = write!(out, "{name} {} {} {}", n(c), n(b), n(e));
+            if let Some(s) = substrate {
+                let _ = write!(out, " {}", n(s));
+            }
+            let _ = write!(out, " {model}");
             if *area != 1.0 {
                 let _ = write!(out, " AREA={}", v(*area));
             }
@@ -2160,6 +2260,7 @@ fn write_element(out: &mut String, e: &Element, nodes: &NodeTable) {
             model,
             w,
             l,
+            geometry,
         } => {
             let _ = write!(out, "{name} {} {} {} {} {model}", n(d), n(g), n(s), n(bulk));
             if let Some(w) = w {
@@ -2167,6 +2268,9 @@ fn write_element(out: &mut String, e: &Element, nodes: &NodeTable) {
             }
             if let Some(l) = l {
                 let _ = write!(out, " L={}", v(*l));
+            }
+            for (key, value) in geometry.given() {
+                let _ = write!(out, " {key}={}", v(value));
             }
             Ok(())
         }

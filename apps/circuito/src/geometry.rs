@@ -286,6 +286,15 @@ pub fn centre_of(schematic: &Schematic, sel: Selection) -> Option<(f32, f32)> {
     }
 }
 
+/// How much of each side of a canvas the islands floating on it cover, in pixels.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Insets {
+    pub left: f32,
+    pub right: f32,
+    pub top: f32,
+    pub bottom: f32,
+}
+
 /// Pan and zoom: `centre` is the grid point in the middle of the canvas, `zoom` is pixels per grid
 /// unit.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -329,6 +338,20 @@ impl View {
             zoom: zoom_x.min(zoom_y),
         }
         .clamped()
+    }
+
+    /// [`View::fit`] in what `clear` leaves free of the canvas, under the islands that float on it.
+    pub fn fit_in(bounds: Bounds, size: (f32, f32), clear: Insets, margin: f32) -> View {
+        let free = (
+            (size.0 - clear.left - clear.right).max(1.0),
+            (size.1 - clear.top - clear.bottom).max(1.0),
+        );
+        let view = View::fit(bounds, free, margin);
+        // The middle of what is free is this far from the middle of the canvas.
+        view.panned((
+            (clear.left - clear.right) / 2.0,
+            (clear.top - clear.bottom) / 2.0,
+        ))
     }
 
     /// Where a grid point is on the canvas (pixels from the canvas's top-left corner).
@@ -449,6 +472,43 @@ mod tests {
         let moved = v.panned((30.0, -10.0));
         let q = moved.to_screen((5.0, 5.0), size);
         assert!(close((q.0 - p.0, q.1 - p.1), (30.0, -10.0)));
+    }
+
+    #[test]
+    fn a_drawing_fits_between_the_islands_and_not_under_them() {
+        let b = Bounds {
+            min: (-20.0, -10.0),
+            max: (40.0, 30.0),
+        };
+        let size = (1200.0, 800.0);
+        let clear = Insets {
+            left: 280.0,
+            right: 410.0,
+            top: 60.0,
+            bottom: 10.0,
+        };
+        let v = View::fit_in(b, size, clear, 20.0);
+        let (from, to) = (
+            v.to_screen((-20.0, -10.0), size),
+            v.to_screen((40.0, 30.0), size),
+        );
+        assert!(
+            from.0 >= 300.0 - 1e-3 && to.0 <= 770.0 + 1e-3,
+            "{from:?} {to:?}"
+        );
+        assert!(
+            from.1 >= 80.0 - 1e-3 && to.1 <= 770.0 + 1e-3,
+            "{from:?} {to:?}"
+        );
+        // As much room on one side as on the other.
+        assert!((from.0 - 280.0 - (790.0 - to.0)).abs() < 1e-2);
+        // Islands that cover the whole canvas still leave a view to draw with.
+        let none = Insets {
+            left: 900.0,
+            right: 900.0,
+            ..clear
+        };
+        assert!(View::fit_in(b, size, none, 20.0).zoom > 0.0);
     }
 
     #[test]

@@ -38,8 +38,8 @@ fn read_only(ui: &mut Ui, look: &Look, text: &str) {
 }
 
 fn centred(ui: &mut Ui, look: &Look, text: &str) {
-    let rect = ui.available_rect_before_wrap();
-    ui.allocate_rect(rect, Sense::hover());
+    let room = ui.available_size_before_wrap();
+    let (rect, _) = ui.allocate_exact_size(vec2(room.x, room.y.min(56.0)), Sense::hover());
     ui.painter().text(
         rect.center(),
         Align2::CENTER_CENTER,
@@ -105,7 +105,7 @@ fn layers(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
     });
     egui::ScrollArea::vertical()
         .id_salt("board-layers")
-        .auto_shrink([false, false])
+        .auto_shrink([false, true])
         .show(ui, |ui| {
             editing_controls(ui, look, doc, board);
             ui.add_space(6.0);
@@ -286,7 +286,7 @@ fn nets(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) -> Option<Strin
     let mut picked: Option<NetId> = None;
     egui::ScrollArea::vertical()
         .id_salt("board-nets")
-        .auto_shrink([false, false])
+        .auto_shrink([false, true])
         .show_rows(ui, layout::TREE_ROW, shown.len(), |ui, range| {
             for i in range {
                 let Some(id) = shown.get(i).copied() else {
@@ -384,7 +384,7 @@ fn parts(ui: &mut Ui, look: &Look, doc: &mut Open, board: &Board) {
     let mut picked: Option<usize> = None;
     egui::ScrollArea::vertical()
         .id_salt("board-parts")
-        .auto_shrink([false, false])
+        .auto_shrink([false, true])
         .show_rows(ui, layout::TREE_ROW, shown.len(), |ui, range| {
             for k in range {
                 let Some(i) = shown.get(k).copied() else {
@@ -454,7 +454,7 @@ pub fn inspector(ui: &mut Ui, look: &Look, doc: &Open, asked: &mut Asked) {
     };
     egui::ScrollArea::vertical()
         .id_salt("board-properties")
-        .auto_shrink([false, false])
+        .auto_shrink([false, true])
         .show(ui, |ui| {
             if let Some(f) = doc.pcb.footprint.and_then(|i| board.footprints.get(i)) {
                 eng_ui::panel_header(ui, look, tr("Footprint"), |_| {});
@@ -856,7 +856,7 @@ pub fn rules(ui: &mut Ui, look: &Look, ws: &mut Workspace, cmds: &mut Vec<Cmd>) 
     }
     egui::ScrollArea::vertical()
         .id_salt("board-rules-scroll")
-        .auto_shrink([false, false])
+        .auto_shrink([false, true])
         .show_rows(ui, 44.0, report.violations.len(), |ui, range| {
             for i in range {
                 let Some(v) = report.violations.get(i) else {

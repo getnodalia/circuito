@@ -10,23 +10,29 @@
 //!   trapezoidal rule), and each storage slot `k` adds `alpha q + beta_k` to its rows, where
 //!   `beta_k` carries the history.
 
-use nodalia_numerics::{Lu, Matrix, NumError};
+use nodalia_numerics::NumError;
 
 use circuito_core::source::Source;
 
 use crate::compile::{Circuit, Dev, NONE};
 use crate::devices::{
-    bjt_eval, bjt_q_bc, bjt_q_be, diode_iv, diode_q, exp_lim, fet_limit, mos_eval, opamp_transfer,
-    pnj_limit,
+    bjt_eval, bjt_q_bc, bjt_q_be, bjt_rbb, depletion, diode_iv, diode_q, exp_lim, fet_limit, meyer,
+    mos_eval, mos_onset, opamp_transfer, pnj_limit,
 };
 use crate::error::SimError;
+use crate::linear::Factors;
 use crate::options::{Control, Options};
+use crate::sparse::{Pattern, Stamps};
 
 /// Charge (or flux) and its time derivative for one storage slot, at the last accepted point.
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct Store {
     pub q: f64,
     pub qdot: f64,
+    /// The voltage and capacitance of an element whose charge is summed step by step (see
+    /// `Asm::store_path`).
+    pub v: f64,
+    pub cap: f64,
 }
 
 /// The mutable state of a run.
@@ -73,6 +79,8 @@ pub(crate) struct Ctx<'a> {
     pub mode: Mode,
     pub alpha: f64,
     pub beta: &'a [f64],
+    /// The state at the last accepted time point; empty outside the time loop.
+    pub prev: &'a [Store],
     pub t: f64,
     /// Source scale for source stepping.
     pub scale: f64,
@@ -96,6 +104,7 @@ impl<'a> Ctx<'a> {
             mode: Mode::Dc,
             alpha: 0.0,
             beta: &[],
+            prev: &[],
             t: 0.0,
             scale: 1.0,
             gshunt: 0.0,
@@ -113,12 +122,13 @@ impl<'a> Ctx<'a> {
 
 /// The scratch system.
 pub(crate) struct Asm {
-    n: usize,
-    pub g: Vec<f64>,
-    pub c: Vec<f64>,
+    pub g: Stamps,
+    pub c: Stamps,
     pub b: Vec<f64>,
     /// Charge of every storage slot at the linearisation point.
     pub q: Vec<f64>,
+    /// Voltage and capacitance of the slots filled by `store_path`.
+    pub path: Vec<(f64, f64)>,
     /// Set when an expression could not be evaluated at the point being linearised.
     pub fail: Option<String>,
 }
@@ -126,35 +136,32 @@ pub(crate) struct Asm {
 impl Asm {
     pub(crate) fn new(n: usize, n_store: usize) -> Asm {
         Asm {
-            n,
-            g: vec![0.0; n * n],
-            c: vec![0.0; n * n],
+            g: Stamps::new(n),
+            c: Stamps::new(n),
             b: vec![0.0; n],
             q: vec![0.0; n_store],
+            path: vec![(0.0, 0.0); n_store],
             fail: None,
         }
     }
     pub(crate) fn clear(&mut self) {
         self.fail = None;
-        self.g.iter_mut().for_each(|v| *v = 0.0);
-        self.c.iter_mut().for_each(|v| *v = 0.0);
+        self.g.clear();
+        self.c.clear();
         self.b.iter_mut().for_each(|v| *v = 0.0);
         self.q.iter_mut().for_each(|v| *v = 0.0);
+        self.path.iter_mut().for_each(|v| *v = (0.0, 0.0));
     }
     #[inline]
     fn ga(&mut self, r: usize, c: usize, v: f64) {
         if r != NONE && c != NONE {
-            if let Some(e) = self.g.get_mut(r * self.n + c) {
-                *e += v;
-            }
+            self.g.add(r, c, v);
         }
     }
     #[inline]
     fn ca(&mut self, r: usize, c: usize, v: f64) {
         if r != NONE && c != NONE {
-            if let Some(e) = self.c.get_mut(r * self.n + c) {
-                *e += v;
-            }
+            self.c.add(r, c, v);
         }
     }
     #[inline]
@@ -182,6 +189,50 @@ impl Asm {
             self.ga(r, c, d);
         }
         self.ba(r, -ieq);
+    }
+    /// Like [`Asm::store2`], for a charge that also depends on the voltage `v1` from `c` to `d`
+    /// with `dq/dv1 = cross`.
+    fn store_cross(
+        &mut self,
+        ctx: &Ctx,
+        k: usize,
+        (a, b): (usize, usize),
+        (q0, cap, v0): (f64, f64, f64),
+        (c, d): (usize, usize),
+        (cross, v1): (f64, f64),
+    ) {
+        if k == NONE {
+            return;
+        }
+        if let Some(slot) = self.q.get_mut(k) {
+            *slot = q0;
+        }
+        for (row, sign) in [(a, 1.0), (b, -1.0)] {
+            self.ca(row, a, sign * cap);
+            self.ca(row, b, -sign * cap);
+            self.ca(row, c, sign * cross);
+            self.ca(row, d, -sign * cross);
+        }
+        let adj = ctx.alpha * (q0 - cap * v0 - cross * v1) + ctx.beta_of(k);
+        self.ba(a, -adj);
+        self.ba(b, adj);
+    }
+    /// A capacitance `cap` between `a` and `b`, at voltage `v0`, that depends on more than that
+    /// voltage, so there is no charge to differentiate: the charge is summed along the path, with
+    /// the mean of the capacitances at the two ends of each step (as SPICE does for Meyer's).
+    /// Newton's matrix leaves out the change of the capacitance with the voltages.
+    fn store_path(&mut self, ctx: &Ctx, k: usize, pair: (usize, usize), (cap, v0): (f64, f64)) {
+        let (q, mean) = match ctx.prev.get(k) {
+            Some(p) => {
+                let mean = 0.5 * (cap + p.cap);
+                (p.q + mean * (v0 - p.v), mean)
+            }
+            None => (cap * v0, cap),
+        };
+        if let Some(slot) = self.path.get_mut(k) {
+            *slot = (v0, cap);
+        }
+        self.store2(ctx, k, pair, (q, mean, v0));
     }
     /// A two-terminal storage element between `a` and `b` holding charge `q0` at voltage `v0`
     /// with incremental capacitance `cap`.
@@ -468,20 +519,18 @@ impl Circuit {
                     b,
                     e,
                     rc_g,
-                    rb_g,
                     re_g,
                     p,
                     pol,
                     kbe,
                     kbc,
+                    kbx,
+                    sub,
                     vcrit_f,
                     vcrit_r,
                 } => {
                     if *rc_g > 0.0 {
                         asm.cond(*c, *cx, *rc_g);
-                    }
-                    if *rb_g > 0.0 {
-                        asm.cond(*b, *bx, *rb_g);
                     }
                     if *re_g > 0.0 {
                         asm.cond(*e, *ex, *re_g);
@@ -505,6 +554,11 @@ impl Circuit {
                         l[1] = vbc_l;
                     }
                     let ev = bjt_eval(p, vbe_l, vbc_l);
+                    // Evaluated at the point being linearised, as SPICE does: its derivative is
+                    // left out of the matrix.
+                    if p.rb > 0.0 {
+                        asm.cond(*b, *bx, 1.0 / bjt_rbb(p, &ev));
+                    }
                     let ic_eq = pol * (ev.ic - ev.gc_be * vbe_l - ev.gc_bc * vbc_l);
                     let ib_eq = pol * (ev.ib - ev.gb_be * vbe_l - ev.gb_bc * vbc_l);
                     asm.row(
@@ -537,12 +591,32 @@ impl Circuit {
                     asm.cond(*bx, *ex, ctx.gmin);
                     asm.cond(*bx, *cx, ctx.gmin);
                     if *kbe != NONE {
-                        let (q, cap) = bjt_q_be(p, vbe_l);
-                        asm.store2(ctx, *kbe, (*bx, *ex), (pol * q, cap, pol * vbe_l));
+                        let (q, cap, cross) = bjt_q_be(p, vbe_l, vbc_l, &ev);
+                        asm.store_cross(
+                            ctx,
+                            *kbe,
+                            (*bx, *ex),
+                            (pol * q, cap, pol * vbe_l),
+                            (*bx, *cx),
+                            (cross, pol * vbc_l),
+                        );
                     }
                     if *kbc != NONE {
-                        let (q, cap) = bjt_q_bc(p, vbc_l);
+                        let (q, cap) = bjt_q_bc(p, vbc_l, &ev);
                         asm.store2(ctx, *kbc, (*bx, *cx), (pol * q, cap, pol * vbc_l));
+                    }
+                    if *kbx != NONE {
+                        let vbx = v(x, *b) - v(x, *cx);
+                        let share = p.cjc * (1.0 - p.xcjc);
+                        let (q, cap) = depletion(pol * vbx, share, p.vjc, p.mjc, p.fc);
+                        asm.store2(ctx, *kbx, (*b, *cx), (pol * q, cap, vbx));
+                    }
+                    if let Some(j) = sub {
+                        let vs = v(x, j.node) - v(x, j.to);
+                        asm.cond(j.node, j.to, ctx.gmin);
+                        // No forward-bias coefficient: a straight line above zero.
+                        let (q, cap) = depletion(j.sign * vs, j.cj, j.vj, j.mj, 0.0);
+                        asm.store2(ctx, j.store, (j.node, j.to), (j.sign * q, cap, vs));
                     }
                 }
                 Dev::M {
@@ -560,6 +634,9 @@ impl Circuit {
                     p,
                     pol,
                     caps,
+                    channel,
+                    junctions,
+                    grading: [pb, mj, mjsw, fc],
                 } => {
                     if *rd_g > 0.0 {
                         asm.cond(*d, *dx, *rd_g);
@@ -627,6 +704,39 @@ impl Circuit {
                     for &(a, bb, cap, k) in caps {
                         let vc = v(x, a) - v(x, bb);
                         asm.store2(ctx, k, (a, bb), (cap * vc, cap, vc));
+                    }
+                    if let Some((oxide, [ks, kd, kb])) = channel {
+                        // With the channel running backwards the drain is the source.
+                        let (vg, vd, vb) = if vds_l >= 0.0 {
+                            (vgs_l, vds_l, vbs)
+                        } else {
+                            (vgs_l - vds_l, -vds_l, vbs - vds_l)
+                        };
+                        let (vth, vdsat) = mos_onset(p, vg, vd, vb);
+                        let (near, far, bulk) = meyer(vg - vth, vd, vdsat, p.phi);
+                        let (to_s, to_d) = if vds_l >= 0.0 {
+                            (near, far)
+                        } else {
+                            (far, near)
+                        };
+                        for (k, other, share, volts) in [
+                            (*ks, *sx, to_s, vgs_l),
+                            (*kd, *dx, to_d, vgs_l - vds_l),
+                            (*kb, *b, bulk, vgs_l - vbs),
+                        ] {
+                            asm.store_path(ctx, k, (*g, other), (oxide * share, pol * volts));
+                        }
+                    }
+                    for j in junctions {
+                        let vj = pol * (v(x, *b) - v(x, j.node));
+                        let (q_bottom, c_bottom) = depletion(vj, j.bottom, *pb, *mj, *fc);
+                        let (q_side, c_side) = depletion(vj, j.side, *pb, *mjsw, *fc);
+                        asm.store2(
+                            ctx,
+                            j.store,
+                            (*b, j.node),
+                            (pol * (q_bottom + q_side), c_bottom + c_side, pol * vj),
+                        );
                     }
                 }
                 Dev::U {
@@ -698,6 +808,8 @@ pub(crate) struct Solver<'a> {
     pub stats: Stats,
     pub asm: Asm,
     tol_abs: Vec<f64>,
+    /// The column order of the sparse factorisation, found on the first solve.
+    order: Option<Vec<usize>>,
     /// The last time a behavioural expression could not be evaluated, for the error message.
     pub eval_error: Option<String>,
 }
@@ -721,6 +833,7 @@ impl<'a> Solver<'a> {
             },
             asm: Asm::new(ckt.n, ckt.n_store),
             tol_abs,
+            order: None,
             eval_error: None,
         }
     }
@@ -735,15 +848,16 @@ impl<'a> Solver<'a> {
 
     /// Factor `G + alpha C` from the scratch system and solve against its right-hand side.
     fn solve_system(&mut self, alpha: f64) -> Result<Vec<f64>, SimError> {
-        let n = self.ckt.n;
-        let mut a = self.asm.g.clone();
+        let (pattern, mut a, c) = Pattern::union(&self.asm.g, &self.asm.c);
         if alpha != 0.0 {
-            for (ai, ci) in a.iter_mut().zip(&self.asm.c) {
+            for (ai, ci) in a.iter_mut().zip(&c) {
                 *ai += alpha * ci;
             }
         }
-        let m = Matrix::new(n, n, a).map_err(|e| self.map_num(e))?;
-        let lu = Lu::factor(&m).map_err(|e| self.map_num(e))?;
+        // Any order is correct, so one found for the first assembly serves the whole analysis.
+        let order = self.order.get_or_insert_with(|| pattern.minimum_degree());
+        let lu = Factors::assembled(&pattern, a, order, self.ctl.careful)
+            .map_err(|e| self.map_num(e))?;
         self.stats.factorizations += 1;
         let x = lu.solve(&self.asm.b).map_err(|e| self.map_num(e))?;
         self.check_solution(&x)?;
@@ -978,7 +1092,7 @@ impl<'a> Solver<'a> {
         };
         self.ckt
             .assemble(&st.x, &mut lim, &st.sw_on, &ctx, &mut self.asm);
-        let m = Matrix::new(self.ckt.n, self.ckt.n, self.asm.g.clone()).ok()?;
-        Lu::factor(&m).ok().map(|lu| lu.rcond_estimate())
+        let lu = Factors::new(self.ckt.n, self.asm.g.to_dense(), self.ctl.careful).ok()?;
+        lu.rcond_estimate()
     }
 }

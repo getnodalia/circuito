@@ -199,13 +199,13 @@ when the result is monotonic in each tolerance.
 
 ## Not implemented
 
-`.sens`, `.pz`, `.disto`, the Gummel-Poon extras (high
-injection, Kirk effect), Meyer gate capacitances and bulk junction diodes in the MOSFET, temperature
-scaling of capacitances and junction potentials. Convergence is judged on the solution vector only.
-Transient output is at the solver's own accepted time points, not resampled to `tstep`. Not compared
-against another simulator's output; the references are analytic solutions and the model equations
-of Nagel (SPICE2, ERL-M520), Vladimirescu (*The SPICE Book*), Kundert (*The Designer's Guide to
-SPICE and Spectre*) and Shichman-Hodges (1968).
+`.disto`; the excess phase `PTF` of the bipolar transistor; the
+short-channel terms of MOSFET level 3, level 2 and BSIM; a `TNOM` other than 27 degrees. Meyer's MOSFET gate capacitances are not charge
+conserving, as in SPICE. Convergence is judged on the solution vector only. Transient output is at the
+solver's own accepted time points, not resampled to `tstep`. The references are analytic solutions,
+the model equations of Nagel (SPICE2, ERL-M520), Vladimirescu (*The SPICE Book*), Kundert (*The
+Designer's Guide to SPICE and Spectre*), Shichman-Hodges (1968) and Meyer (1971), and, where a test
+says so, numbers from ngspice 42.
 
 ## Dependency note
 

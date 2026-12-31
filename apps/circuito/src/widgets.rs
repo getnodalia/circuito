@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Small pieces drawn with the NDL palette: icons, icon buttons and the text buttons of dialogs.
 
-use egui::{vec2, Color32, CornerRadius, Response, Sense, Stroke, Ui};
+use egui::{vec2, Color32, CornerRadius, Rect, Response, Sense, Stroke, Ui};
 use nodalia_theme::engineering::Look;
 use nodalia_theme::for_egui::color;
 use nodalia_theme::icons;
@@ -15,13 +15,42 @@ pub fn creator(look: &Look) -> nodalia_theme::creator::Look {
         .medium_family(egui::FontFamily::Name(MEDIUM.into()))
 }
 
+/// Whether `name` is one of the tools drawn as the drafting ones are.
+pub fn drafted(name: &str) -> bool {
+    name.starts_with("circuit-") || name.starts_with("signal-")
+}
+
+/// Paints the icon called `name`: a tool of electronics or a signal as the drafting tools are
+/// drawn, and anything else as the system's icon with its node in `accent`.
+pub fn paint_icon(
+    painter: &egui::Painter,
+    look: &Look,
+    rect: Rect,
+    name: &str,
+    ink: Color32,
+    accent: Color32,
+) {
+    if drafted(name)
+        && nodalia_theme::engineering::paint_drafting(painter, rect.expand(1.0), look, name)
+    {
+        return;
+    }
+    if let Some(i) = icons::get(name) {
+        icons::suite::paint_color_tool(painter, rect, i, ink, accent);
+    } else if let Some(drawing) = icons::suite::get(name) {
+        icons::suite::paint_color_drawing(painter, rect, drawing, ink, accent);
+    }
+}
+
 /// Paint an NDL icon in a square of `size` points: its suite drawing with the node in the accent,
 /// like the title bar's.
 pub fn icon(ui: &mut Ui, name: &str, size: f32, ink: Color32) -> Response {
     let (rect, response) = ui.allocate_exact_size(vec2(size, size), Sense::hover());
+    let accent = ui.visuals().selection.stroke.color;
     if let Some(i) = icons::get(name) {
-        let accent = ui.visuals().selection.stroke.color;
         icons::suite::paint_tool(ui.painter(), rect, i, ink, accent);
+    } else if let Some(drawing) = icons::suite::get(name) {
+        icons::suite::paint_color_drawing(ui.painter(), rect, drawing, ink, accent);
     }
     response
 }
@@ -61,36 +90,15 @@ pub fn icon_button(
     } else {
         color(p.text_secondary)
     };
-    if let Some(i) = icons::get(name) {
-        let inset = (rect.width() * 0.24).round();
-        // A disabled button is all in its faint ink.
-        let accent = if enabled {
-            color(p.accent_default)
-        } else {
-            ink
-        };
-        icons::suite::paint_color_tool(ui.painter(), rect.shrink(inset), i, ink, accent);
-    }
+    let inset = (rect.width() * 0.24).round();
+    // A disabled button is all in its faint ink.
+    let accent = if enabled {
+        color(p.accent_default)
+    } else {
+        ink
+    };
+    paint_icon(ui.painter(), look, rect.shrink(inset), name, ink, accent);
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
-    response.on_hover_text(label)
-}
-
-/// The switch of a panel: the icon in full ink while the panel shows and faint while it does not.
-/// It has no fill, so a row of panels that are all open does not shout.
-pub fn panel_switch(ui: &mut Ui, look: &Look, name: &str, label: &str, on: bool) -> Response {
-    let p = &look.palette;
-    let (rect, response) = ui.allocate_exact_size(vec2(28.0, 26.0), Sense::click());
-    if response.hovered() || response.has_focus() {
-        ui.painter()
-            .rect_filled(rect, CornerRadius::same(7), color(p.control_bg_hover));
-    }
-    let ink = color(if on { p.text_primary } else { p.text_disabled });
-    if let Some(i) = icons::get(name) {
-        let at = egui::Rect::from_center_size(rect.center(), vec2(16.0, 16.0));
-        let accent = if on { color(p.accent_default) } else { ink };
-        icons::suite::paint_color_tool(ui.painter(), at, i, ink, accent);
-    }
-    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, label));
     response.on_hover_text(label)
 }
 
@@ -127,11 +135,8 @@ pub fn action_button(ui: &mut Ui, look: &Look, name: &str, label: &str) -> Respo
             egui::StrokeKind::Outside,
         );
     }
-    if let Some(i) = icons::get(name) {
-        let at =
-            egui::Rect::from_center_size(rect.left_center() + vec2(18.0, 0.0), vec2(14.0, 14.0));
-        icons::suite::paint_color_tool(ui.painter(), at, i, ink, ink);
-    }
+    let at = Rect::from_center_size(rect.left_center() + vec2(18.0, 0.0), vec2(14.0, 14.0));
+    paint_icon(ui.painter(), look, at, name, ink, ink);
     let at = rect.left_center() + vec2(30.0, -galley.size().y / 2.0);
     ui.painter().galley(at, galley, ink);
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
@@ -140,3 +145,12 @@ pub fn action_button(ui: &mut Ui, look: &Look, name: &str, label: &str) -> Respo
 
 /// The frame of a text field: the engineering suite's.
 pub use nodalia_theme::engineering::field;
+
+/// Whether `name` is in one of the sets [`paint_icon`] draws from.
+#[cfg(test)]
+pub fn has_icon(name: &str) -> bool {
+    if drafted(name) {
+        return nodalia_theme::icons::drafting::get(name).is_some();
+    }
+    nodalia_theme::icons::suite::get(name).is_some() || nodalia_theme::icons::get(name).is_some()
+}

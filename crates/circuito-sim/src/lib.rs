@@ -19,10 +19,12 @@ pub mod devices;
 mod engine;
 mod error;
 mod fourier;
+mod linear;
 mod measure;
 mod options;
 mod pz;
 mod result;
+mod sparse;
 mod stats;
 
 pub use analysis::{

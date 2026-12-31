@@ -28,7 +28,7 @@ what does not exist yet; planned features are never described as existing.
 | `crates/circuito-pcb` | Board model, design rules check, Gerber RS-274X/X2 and Excellon output |
 | `crates/circuito-kicad` | KiCad files: the S-expression reader and the `.kicad_pcb` importer (experimental) |
 | `apps/circuito-cli` | Headless `circuito` command: `sim`, `erc`, `netlist`, `drc`, `gerber`, `import-kicad` |
-| `apps/circuito` | The egui app (`circuito-app`): a library of testable logic (documents, findings, plots, settings, i18n, and `agent/`: the tools of the assistant and MCP) and the windows in the binary (`assistant.rs` is the chat, its picture of the window and Preferences page) |
+| `apps/circuito` | The egui app (`circuito-app`): a library of testable logic (documents, findings, plots, measurements (`measure`, `scope`, `operating`), settings, i18n, and `agent/`: the tools of the assistant and MCP) and the windows in the binary (`assistant.rs` is the chat, its picture of the window and Preferences page) |
 
 Dependencies point down: engines never use egui, eframe or winit, and no engine blocks on I/O it
 was not asked to do. Anything a headless client (the CLI, a script, another Nodalia app) also needs
@@ -77,7 +77,7 @@ fonts or network.
 ## NDL
 
 `nodalia-theme` from getnodalia/nodalia-design, pinned by `rev` with the `egui` and `engineering`
-features (and `creator` for the About page). It supplies the palette, islands, ribbon, panels,
+features (and `creator` for the About page). It supplies the palette, islands, mode selector, Home, Preferences, panels,
 fields, window controls, icons and About. Never copy NDL into this repository; a missing component
 goes to nodalia-design through its own pull request first. NDL window controls are drawn on Linux
 only (unless the person picks the system's own); macOS keeps native controls

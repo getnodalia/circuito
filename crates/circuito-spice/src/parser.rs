@@ -16,9 +16,9 @@ use circuito_core::behav::{self, BKind, Behavior, Expr, Op, VarRef};
 
 use crate::poly;
 use crate::res::{self, ResModel};
-use circuito_core::netlist::MAX_STEP_VALUES;
 use circuito_core::netlist::{
-    Analysis, Element, Model, ModelKind, Netlist, NetlistError, Step, Subckt, Sweep,
+    Analysis, Element, Model, ModelKind, MosGeometry, Netlist, NetlistError, Step, Subckt, Sweep,
+    MAX_STEP_VALUES,
 };
 use circuito_core::source::Source;
 use circuito_core::value::parse_value;
@@ -104,11 +104,16 @@ fn logical_lines(text: &str) -> Result<(String, Vec<Logical>), ParseError> {
         if trimmed.starts_with('*') || trimmed.is_empty() {
             continue;
         }
-        // Inline comments: `;` anywhere, `$` at the start of a token.
+        // Inline comments: `;` anywhere, `$` at the start of a token (but `$?name` and `$&name`
+        // are variables of a `.control` script).
         let mut cut = raw.len();
         let mut prev_ws = true;
         for (k, c) in raw.char_indices() {
-            if c == ';' || (c == '$' && prev_ws) {
+            let variable = || {
+                raw.get(k + 1..)
+                    .is_some_and(|rest| rest.starts_with(['?', '&']))
+            };
+            if c == ';' || (c == '$' && prev_ws && !variable()) {
                 cut = k;
                 break;
             }
@@ -375,6 +380,22 @@ fn port_name(port: &str) -> &str {
     }
 }
 
+/// The `LEVEL`s the simulator has equations for: 1, and 3 for MOSFETs.
+fn supported_level(kind: ModelKind, level: f64) -> bool {
+    level == 1.0 || (level == 3.0 && matches!(kind, ModelKind::Nmos | ModelKind::Pmos))
+}
+
+fn unsupported_level(name: &str, kind: ModelKind, level: f64) -> String {
+    let have = match kind {
+        ModelKind::Nmos | ModelKind::Pmos => "levels 1 and 3",
+        _ => "level 1",
+    };
+    format!(
+        ".model {name}: only {have} of the {} model is supported (LEVEL={level})",
+        kind.keyword()
+    )
+}
+
 /// The older SPICE names of some model parameters, as PSpice still writes them.
 fn canonical_param(kind: ModelKind, key: String) -> String {
     let new = match (kind, key.as_str()) {
@@ -384,6 +405,11 @@ fn canonical_param(kind: ModelKind, key: String) -> String {
         (ModelKind::Npn | ModelKind::Pnp, "ME") => "MJE",
         (ModelKind::Npn | ModelKind::Pnp, "PC") => "VJC",
         (ModelKind::Npn | ModelKind::Pnp, "MC") => "MJC",
+        (ModelKind::Npn | ModelKind::Pnp, "IK") => "IKF",
+        (ModelKind::Npn | ModelKind::Pnp, "NK") => "NKF",
+        (ModelKind::Npn | ModelKind::Pnp, "CCS") => "CJS",
+        (ModelKind::Npn | ModelKind::Pnp, "PS") => "VJS",
+        (ModelKind::Npn | ModelKind::Pnp, "MS") => "MJS",
         (ModelKind::D, "CJ0") => "CJO",
         _ => return key,
     };
@@ -491,6 +517,16 @@ struct Reader {
 struct Control {
     line: usize,
     ignored: Vec<String>,
+    /// Inside `if $?batchmode`.
+    batch_if: Option<BatchIf>,
+}
+
+/// Where an `if $?batchmode ... else ... end` stands.
+enum BatchIf {
+    /// The branch that runs in batch mode, which is how a netlist is read here.
+    Then,
+    /// The branch for interactive runs, with the number of blocks open inside it.
+    Else(usize),
 }
 
 /// Commands of an ngspice `.control` script that only show, save or set up output: dropping them
@@ -1422,7 +1458,6 @@ impl Reader {
                 let model_idx = if pos.len() >= 4 && self.models.get(&pos[3].to_uppercase()).is_some_and(|k| matches!(k, ModelKind::Npn | ModelKind::Pnp)) {
                     3
                 } else if pos.len() >= 5 {
-                    self.warn(line, format!("{name}: the substrate node `{}` is ignored", pos[3]));
                     4
                 } else {
                     3
@@ -1439,22 +1474,35 @@ impl Reader {
                     }
                 }
                 kv_unknown(self, &["AREA"]);
-                self.add(line, Element::Bjt { name, c, b, e, model, area })
+                let substrate = match pos.get(3) {
+                    Some(t) if model_idx == 4 => Some(self.node(line, t)?),
+                    _ => None,
+                };
+                self.add(line, Element::Bjt { name, c, b, e, model, area, substrate })
             }
             'M' => {
                 need(6, "Mname d g s b model [W=..] [L=..]")?;
                 let n = [self.node(line, &toks[1])?, self.node(line, &toks[2])?, self.node(line, &toks[3])?, self.node(line, &toks[4])?];
                 let model = toks[5].clone();
                 let (mut w, mut l) = (None, None);
+                let mut geometry = MosGeometry::default();
                 for (k, v) in &kvs {
-                    match k.as_str() {
-                        "W" => w = Some(self.value(line, &name, "W", v)?),
-                        "L" => l = Some(self.value(line, &name, "L", v)?),
-                        _ => {}
-                    }
+                    let field = match k.as_str() {
+                        "W" => w.insert(0.0),
+                        "L" => l.insert(0.0),
+                        "M" => &mut geometry.m,
+                        "AD" => &mut geometry.ad,
+                        "AS" => &mut geometry.source_area,
+                        "PD" => &mut geometry.pd,
+                        "PS" => &mut geometry.ps,
+                        "NRD" => &mut geometry.nrd,
+                        "NRS" => &mut geometry.nrs,
+                        _ => continue,
+                    };
+                    *field = self.value(line, &name, k, v)?;
                 }
-                kv_unknown(self, &["W", "L"]);
-                self.add(line, Element::Mosfet { name, d: n[0], g: n[1], s: n[2], bulk: n[3], model, w, l })
+                kv_unknown(self, &["W", "L", "M", "AD", "AS", "PD", "PS", "NRD", "NRS"]);
+                self.add(line, Element::Mosfet { name, d: n[0], g: n[1], s: n[2], bulk: n[3], model, w, l, geometry })
             }
             'U' => {
                 need(5, "Uname in+ in- out model")?;
@@ -1550,12 +1598,8 @@ impl Reader {
                 if let Some((k, v)) = split_kv(t) {
                     if k == "LEVEL" {
                         if let Ok(level) = parse_value(v) {
-                            if level != 1.0 {
-                                return err(
-                                    line,
-                                    format!(".model {name}: only level 1 of the {} model is supported (LEVEL={level})",
-                                        kind.keyword()),
-                                );
+                            if !supported_level(kind, level) {
+                                return err(line, unsupported_level(&name, kind, level));
                             }
                         }
                     }
@@ -1588,14 +1632,19 @@ impl Reader {
             ModelKind::Nmos | ModelKind::Pmos | ModelKind::Npn | ModelKind::Pnp | ModelKind::D
         ) {
             if let Some(level) = m.params.get("LEVEL") {
-                if *level != 1.0 {
-                    return err(
-                        line,
-                        format!(".model {name}: only level 1 of the {} model is supported (LEVEL={level})",
-                            kind.keyword()),
-                    );
+                if !supported_level(kind, *level) {
+                    return err(line, unsupported_level(&name, kind, *level));
                 }
             }
+        }
+        if matches!(kind, ModelKind::Nmos | ModelKind::Pmos)
+            && m.get("LEVEL", 1.0) == 3.0
+            && m.params.contains_key("LAMBDA")
+        {
+            self.warn(
+                line,
+                format!(".model {name}: level 3 does not use LAMBDA, as in SPICE"),
+            );
         }
         for k in m.unknown_params() {
             self.warn(
@@ -2185,10 +2234,7 @@ impl Reader {
         for t in &toks[1..] {
             match split_kv(t) {
                 Some((k, v)) if k == "METHOD" && v.eq_ignore_ascii_case("gear") => {
-                    self.warn(
-                        line,
-                        ".options METHOD=GEAR: Gear integration is not available; the trapezoidal rule is used",
-                    );
+                    self.nl.options.insert(k, 2.0);
                 }
                 Some((k, v)) if k == "METHOD" && v.to_ascii_lowercase().starts_with("trap") => {
                     self.nl.options.insert(k, 0.0);
@@ -2213,8 +2259,48 @@ impl Reader {
             return Ok(());
         };
         let word = first.to_lowercase();
+        if word != ".endc" {
+            if let Some(c) = self.control.as_mut() {
+                match c.batch_if.as_mut() {
+                    // The interactive branch is skipped up to the `end` of the `if`.
+                    Some(BatchIf::Else(depth)) => {
+                        if ["if", "while", "dowhile", "repeat", "foreach"].contains(&word.as_str())
+                        {
+                            *depth += 1;
+                        } else if word == "end" {
+                            match depth.checked_sub(1) {
+                                Some(d) => *depth = d,
+                                None => c.batch_if = None,
+                            }
+                        }
+                        return Ok(());
+                    }
+                    Some(BatchIf::Then) if word == "else" => {
+                        c.batch_if = Some(BatchIf::Else(0));
+                        return Ok(());
+                    }
+                    Some(BatchIf::Then) if word == "end" => {
+                        c.batch_if = None;
+                        return Ok(());
+                    }
+                    None if word == "if"
+                        && toks.len() == 2
+                        && toks
+                            .get(1)
+                            .is_some_and(|t| t.eq_ignore_ascii_case("$?batchmode")) =>
+                    {
+                        c.batch_if = Some(BatchIf::Then);
+                        return Ok(());
+                    }
+                    _ => {}
+                }
+            }
+        }
         if word == ".endc" {
             if let Some(c) = self.control.take() {
+                if c.batch_if.is_some() {
+                    return err(line, "`if $?batchmode` is never closed with `end`");
+                }
                 if !c.ignored.is_empty() {
                     let mut names = c.ignored;
                     names.sort();
@@ -2347,6 +2433,7 @@ impl Reader {
                     return err(line, ".control is not allowed inside .subckt");
                 }
                 self.control = Some(Control {
+                    batch_if: None,
                     line,
                     ignored: Vec::new(),
                 });

@@ -1,20 +1,25 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The analyses: `.op`, `.dc`, `.ac` and `.tran`.
 
-use nodalia_numerics::{Complex64, Lu, Matrix};
+use nodalia_numerics::Complex64;
 
 use circuito_core::netlist::{Analysis, Netlist, Sweep};
 use circuito_core::value::format_value;
 
 use crate::compile::{Circuit, Dev, Sig, NONE};
-use crate::devices::diode_iv;
+use crate::devices::{bjt_eval, bjt_rbb, diode_iv};
 use crate::engine::{v, Ctx, Mode, Solver, State, Stats};
 use crate::error::SimError;
+use crate::linear::Factors;
 use crate::options::{Control, Integration, Options};
 use crate::result::{AnalysisResult, Kind, RunInfo, Signal, Table, Unit, Values};
+use crate::sparse::Pattern;
 
 /// Most samples (points times signals) a result may hold.
 pub const MAX_SAMPLES: usize = 40_000_000;
+
+/// Newton iterations per time point in the second attempt at a failed analysis.
+const CAREFUL_ITL4: usize = 100;
 
 const ENGINE: &str = concat!("circuito-sim ", env!("CARGO_PKG_VERSION"));
 
@@ -31,6 +36,37 @@ pub fn simulate(
 ) -> Result<AnalysisResult, SimError> {
     options.validate()?;
     analysis.validate()?;
+    match attempt(netlist, analysis, options, control) {
+        // A hard circuit can defeat the plain pivoting or the iteration limit: try once more,
+        // carefully, and keep the first error if that fails too.
+        Err(first @ (SimError::StepTooSmall { .. } | SimError::NoConvergence { .. })) => {
+            // ngspice never allows fewer than this per time point, whatever ITL4 says.
+            let patient = Options {
+                itl4: options.itl4.max(CAREFUL_ITL4),
+                ..options.clone()
+            };
+            match attempt(netlist, analysis, &patient, &control.careful()) {
+                Ok(mut result) => {
+                    result.info.warnings.push(format!(
+                        "solved with equilibrated equations and at least {CAREFUL_ITL4} iterations per time point, after a first attempt failed: {first}"
+                    ));
+                    Ok(result)
+                }
+                Err(SimError::Cancelled) => Err(SimError::Cancelled),
+                Err(_) => Err(first),
+            }
+        }
+        done => done,
+    }
+}
+
+/// One attempt at an analysis.
+fn attempt(
+    netlist: &Netlist,
+    analysis: &Analysis,
+    options: &Options,
+    control: &Control,
+) -> Result<AnalysisResult, SimError> {
     match analysis {
         Analysis::Op => run_op(netlist, options, control),
         Analysis::Dc {
@@ -414,12 +450,18 @@ fn noise_sources(ckt: &Circuit, x: &[f64], temp_c: f64) -> (Vec<NoiseSource>, Ve
                 e,
                 ex,
                 rc_g,
-                rb_g,
                 re_g,
+                p,
+                pol,
                 ..
             } => {
                 thermal(&mut out, *c, *cx, *rc_g, name);
-                thermal(&mut out, *b, *bx, *rb_g, name);
+                if p.rb > 0.0 {
+                    // The base resistance at this operating point.
+                    let at = |i: &usize| x.get(*i).copied().unwrap_or(0.0);
+                    let ev = bjt_eval(p, pol * (at(bx) - at(ex)), pol * (at(bx) - at(cx)));
+                    thermal(&mut out, *b, *bx, 1.0 / bjt_rbb(p, &ev), name);
+                }
                 thermal(&mut out, *e, *ex, *re_g, name);
                 left_out.push(name.to_string());
             }
@@ -512,7 +554,8 @@ fn run_noise(
         ..base
     };
     ckt.assemble(&st.x, &mut lim, &st.sw_on, &lin, &mut s.asm);
-    let (g, c) = (s.asm.g.clone(), s.asm.c.clone());
+    let (pattern, g, c) = Pattern::union(&s.asm.g, &s.asm.c);
+    let order = pattern.minimum_degree();
     let (sources, left_out) = noise_sources(&ckt, &st.x, opts.temp);
     let mut owners: Vec<String> = Vec::new();
     for src in &sources {
@@ -538,8 +581,7 @@ fn run_noise(
             .zip(&c)
             .map(|(&gi, &ci)| Complex64::new(gi, w * ci))
             .collect();
-        let m = Matrix::new(n, n, data).map_err(|e| SimError::Invalid(e.to_string()))?;
-        let lu = Lu::factor(&m).map_err(|e| match e {
+        let lu = Factors::assembled(&pattern, data, &order, ctl.careful).map_err(|e| match e {
             nodalia_numerics::NumError::Singular { column } => ckt.singular_error(column),
             other => SimError::Invalid(other.to_string()),
         })?;
@@ -724,9 +766,10 @@ fn run_tf(
         ..base
     };
     ckt.assemble(&st.x, &mut lim, &st.sw_on, &lin, &mut s.asm);
-    let data: Vec<Complex64> = s.asm.g.iter().map(|&gi| Complex64::new(gi, 0.0)).collect();
-    let m = Matrix::new(n, n, data).map_err(|e| SimError::Invalid(e.to_string()))?;
-    let lu = Lu::factor(&m).map_err(|e| match e {
+    let (pattern, g, _) = Pattern::union(&s.asm.g, &s.asm.c);
+    let order = pattern.minimum_degree();
+    let data: Vec<Complex64> = g.iter().map(|&gi| Complex64::new(gi, 0.0)).collect();
+    let lu = Factors::assembled(&pattern, data, &order, ctl.careful).map_err(|e| match e {
         nodalia_numerics::NumError::Singular { column } => ckt.singular_error(column),
         other => SimError::Invalid(other.to_string()),
     })?;
@@ -1017,7 +1060,7 @@ fn run_pz(
         ..base
     };
     ckt.assemble(&st.x, &mut lim, &st.sw_on, &lin, &mut s.asm);
-    let (g, c) = (s.asm.g.clone(), s.asm.c.clone());
+    let (g, c) = (s.asm.g.to_dense(), s.asm.c.to_dense());
     let mut warnings = model_warnings(netlist);
     let roots = crate::pz::poles_zeros(&g, &c, n, &stim, out_i)
         .map_err(|e| SimError::Invalid(format!(".pz: {e}")))?;
@@ -1200,8 +1243,10 @@ impl Circuit {
         };
         let mut lim = st.lim.clone();
         self.assemble(&st.x, &mut lim, &st.sw_on, &ctx, &mut s.asm);
-        for (slot, q) in st.store.iter_mut().zip(&s.asm.q) {
+        for ((slot, q), (volts, cap)) in st.store.iter_mut().zip(&s.asm.q).zip(&s.asm.path) {
             slot.q = *q;
+            slot.v = *volts;
+            slot.cap = *cap;
         }
     }
 }
@@ -1367,7 +1412,8 @@ fn run_ac(
         ..base
     };
     ckt.assemble(&st.x, &mut lim, &st.sw_on, &lin, &mut s.asm);
-    let (g, c) = (s.asm.g.clone(), s.asm.c.clone());
+    let (pattern, g, c) = Pattern::union(&s.asm.g, &s.asm.c);
+    let order = pattern.minimum_degree();
     let n = ckt.n;
     let mut rhs = vec![Complex64::new(0.0, 0.0); n];
     for d in &ckt.devs {
@@ -1404,8 +1450,7 @@ fn run_ac(
             .zip(&c)
             .map(|(&gi, &ci)| Complex64::new(gi, w * ci))
             .collect();
-        let m = Matrix::new(n, n, data).map_err(|e| SimError::Invalid(e.to_string()))?;
-        let lu = Lu::factor(&m).map_err(|e| match e {
+        let lu = Factors::assembled(&pattern, data, &order, ctl.careful).map_err(|e| match e {
             nodalia_numerics::NumError::Singular { column } => ckt.singular_error(column),
             other => SimError::Invalid(other.to_string()),
         })?;
@@ -1600,10 +1645,22 @@ fn run_tran(
             }
         }
         let be = restart || opts.method == Integration::BackwardEuler;
-        let alpha = if be { 1.0 / h } else { 2.0 / h };
-        for (bk, sk) in beta.iter_mut().zip(&st.store) {
+        let gear = !be && opts.method == Integration::Gear && nh >= 2;
+        // The previous step, which the two-step formula needs.
+        let h1 = times[0] - times[1];
+        let alpha = if be {
+            1.0 / h
+        } else if gear {
+            (2.0 * h + h1) / (h * (h + h1))
+        } else {
+            2.0 / h
+        };
+        for (k, (bk, sk)) in beta.iter_mut().zip(&st.store).enumerate() {
             *bk = if be {
                 -sk.q / h
+            } else if gear {
+                let older = qh.get(k).map_or(sk.q, |q| q[1]);
+                -(h + h1) / (h * h1) * sk.q + h / (h1 * (h + h1)) * older
             } else {
                 -(2.0 / h) * sk.q - sk.qdot
             };
@@ -1611,6 +1668,7 @@ fn run_tran(
         let mut ctx = Ctx {
             alpha,
             beta: &beta,
+            prev: &st.store,
             t: t_new,
             ..tran_base
         };
@@ -1723,7 +1781,11 @@ fn run_tran(
                     let d2a = (dd1(p1, p0) - dd1(p2, p1)) / (times[0] - times[2]);
                     let d2b = (dd1(p0, pn) - dd1(p1, p0)) / (t_new - times[1]);
                     let d3 = (d2b - d2a) / (t_new - times[2]);
-                    h * h * h * d3.abs() / 2.0
+                    if gear {
+                        h * h * (h + h1) * (h + h1) / (2.0 * h + h1) * d3.abs()
+                    } else {
+                        h * h * h * d3.abs() / 2.0
+                    }
                 };
                 if lte > 0.0 && lte.is_finite() {
                     ratio = ratio.min((opts.trtol * tol / lte).powf(order_exp));
@@ -1783,6 +1845,9 @@ fn run_tran(
             "trapezoidal (backward Euler for the first step and after breakpoints)"
         }
         Integration::BackwardEuler => "backward Euler",
+        Integration::Gear => {
+            "Gear, second order (backward Euler for the first step and after breakpoints)"
+        }
     };
     let info = make_info(
         opts,

@@ -1,4 +1,11 @@
 (no net)	(ნეტის გარეშე)
+1 component	1 კომპონენტი
+1 error	1 შეცდომა
+1 footprint	1 ფუტპრინტი
+1 iteration	1 იტერაცია
+1 line	1 ხაზი
+1 node	1 კვანძი
+1 warning	1 გაფრთხილება
 A DC sweep needs a voltage source.	DC-ს სკანირებას ძაბვის წყარო სჭირდება.
 A SPICE deck has no drawing to edit.	SPICE ფაილს რედაქტირებადი ნახაზი არ აქვს.
 A coarser grid	უფრო უხშირი ბადე
@@ -22,12 +29,13 @@ Add a footprint	ფუტპრინტის დამატება
 Add a frequency sweep	სიხშირის სკანირების დამატება
 Add a transient	გარდამავალი პროცესის დამატება
 Add a variant	ვარიანტის დამატება
-Add an analysis	ანალიზის დამატება
 Add an operating point	სამუშაო წერტილის დამატება
+All its properties	მისი ყველა თვისება
 An empty sheet	ცარიელი ფურცელი
 Analog and switching	ანალოგური და კომუტაციური
 Analyses	ანალიზები
 Analyses run on a worker thread, so the window stays responsive.	ანალიზები სამუშაო ძაფზე სრულდება, ამიტომ ფანჯარა რეაგირებას არ წყვეტს.
+Analysis to simulate	სასიმულაციო ანალიზი
 Animated	ანიმირებული
 Another part is already called {}	სხვა კომპონენტს უკვე ჰქვია {}
 Any angle	ნებისმიერი კუთხე
@@ -35,15 +43,15 @@ Appearance	გარეგნობა
 Application	აპლიკაცია
 Apply	გამოყენება
 Around	გარშემო
-Arrange	დალაგება
 As drawn	როგორც იხაზება
 As it is made	როგორც იწარმოება
 At 45 degrees	45 გრადუსით
-Back to circuit	უკან წრედზე
+Back	უკან
+Back to the instruments	ხელსაწყოებზე დაბრუნება
 Beside each part	ყოველი ნაწილის გვერდით
 Black	შავი
 Blue	ლურჯი
-Board	დაფა
+Board	პლატა
 Board colour	დაფის ფერი
 Board edge	დაფის კიდე
 Boards open as	დაფები იხსნება როგორც
@@ -65,15 +73,16 @@ Change a variant	ვარიანტის შეცვლა
 Change layer with a via	ფენის შეცვლა გადასასვლელით
 Change the board	დაფის შეცვლა
 Change the circuit	წრედის შეცვლა
+Changes apply at once and are kept for next time.	ცვლილებები მაშინვე მოქმედებს და ინახება.
 Check for updates when Circuito starts	შემოწმება განახლებებზე Circuito-ს გაშვებისას
 Check for updates…	განახლებების შემოწმება…
 Check the rules	წესების შემოწმება
+Checked	შემოწმებულია
 Checking…	მოწმდება…
 Checks	შემოწმებები
 Circuit	წრედი
 Circuit as code	წრედი როგორც კოდი
 Circuito's banner while the window gets ready	Circuito-ს ბანერი, სანამ ფანჯარა მზადდება
-Circuits you open appear here.	აქ ჩანს თქვენს მიერ გახსნილი წრედები.
 Circuits, boards, KiCad files and SPICE decks	წრედები, დაფები, KiCad ფაილები და SPICE ფაილები
 Class	კლასი
 Clear	გასუფთავება
@@ -91,6 +100,9 @@ Close, minimise and maximise	დახურვა, მინიმიზაც�
 Coarse	უხეში
 Code	კოდი
 Comments	კომენტარები
+Common emitter	საერთო ემიტერი
+Components	კომპონენტები
+Components and circuit	კომპონენტები და წრედი
 Contrast	კონტრასტი
 Copper layers	სპილენძის ფენები
 Copper pours	სპილენძის სივრცეები
@@ -131,10 +143,11 @@ Design rules…	დიზაინის წესები…
 Diode	დიოდი
 Discard	უარყოფა
 Dots	წერტილები
-Drag a part from the list on the left, or write the circuit in the code pane.	გადაიტანეთ კომპონენტი მარცხენა სიიდან ან დაწერეთ წრედი კოდის პანელში.
+Drag a part from the list on the left, or write the circuit as code.	გადმოათრიეთ კომპონენტი მარცხენა სიიდან ან დაწერეთ წრედი კოდის სახით.
 Draw	ხატვა
 Draw a 1 kHz low-pass filter with an op-amp and check its response	დახაზეთ 1 kHz-იანი დაბალსიხშირული ფილტრი ოპერაციული გამაძლიერებლით და შეამოწმეთ მისი რეაქცია
 Draw a circuit	წრედის დახატვა
+Draw a circuit, check it and see what it does as you change it.	დახაზეთ წრედი, შეამოწმეთ და ნახეთ, რას აკეთებს ცვლილებისას.
 Draw the circuit {}	წრედის {} დახატვა
 Draw wires	სადენების დახაზვა
 Draw, check and simulate	დახაზვა, შემოწმება და სიმულაცია
@@ -152,6 +165,8 @@ Engineering notes 2	საინჟინრო შენიშვნები 2
 Enlarge the via to {} mm	გადასასვლელის გადიდება {} მმ-მდე
 Error	შეცდომა
 Every sheet	ყველა ფურცელი
+Every signal, in a large panel	ყველა სიგნალი დიდ პანელში
+Examples	მაგალითები
 Export	ექსპორტი
 Export manufacturing files…	წარმოების ფაილების ექსპორტი…
 File	ფაილი
@@ -162,7 +177,6 @@ Filter commands…	ბრძანებების გაფილტვრა
 Filter footprints	ფუტპრინტების გაფილტვრა
 Filter nets	ნეტების გაფილტვრა
 Finding	აღმოჩენა
-Findings	შედეგები
 Fine	წვრილი
 Fit to window	ფანჯარაში მორგება
 Fitted	მორგებული
@@ -170,12 +184,20 @@ Fix the problems in the code first.	ჯერ გაასწორეთ პრ
 Footprint	ფუტპრინტი
 Footprints	ფუტპრინტები
 Forget the recent files	ბოლო ფაილების დავიწყება
+Frequency	სიხშირე
 Frequency and step	სიხშირე და ნაბიჯი
+Frequency response	სიხშირული მახასიათებელი
 Frequency sweep	სიხშირის სკანირება
+From the Engineering suite	ინჟინერიის პაკეტიდან
+From {} to {}	{}-დან {}-მდე
 Fuse	დამცავი
 Gain	Gain
+Gain and phase	გაძლიერება და ფაზა
 Go	წინ
 Going on on {}	{}-ზე გრძელდება
+Good afternoon	შუადღე მშვიდობისა
+Good evening	საღამო მშვიდობისა
+Good morning	დილა მშვიდობისა
 Green	მწვანე
 Grid	ბადე
 Grid and zoom	ბადე და მასშტაბი
@@ -184,7 +206,6 @@ Grid spacing	ბადის ბიჯი
 Grid style	ბადის სტილი
 Ground	მიწა
 Heavy	მძიმე
-Hide the results panel	შედეგების პანელის დამალვა
 High contrast	მაღალი კონტრასტი
 Hole to hole	ხვრელიდან ხვრელამდე
 Holes too close	ხვრელები ძალიან ახლოსაა
@@ -203,6 +224,7 @@ In this variant	ამ ვარიანტში
 Inductor	ინდუქტორი
 Inner copper {}	შიდა სპილენძი {}
 Input nothing drives	შესასვლელი, რომელსაც არაფერი მართავს
+Instruments	ხელსაწყოები
 Interface	ინტერფეისი
 Interface size	ინტერფეისის ზომა
 Invalid value	არასწორი მნიშვნელობა
@@ -225,7 +247,9 @@ Lay the track again round what is in the way	ხელახლა გაავ�
 Layer	ფენა
 Layers	ფენები
 Layers, nets and findings	ფენები, ნეტები და აღმოჩენები
+Left panel	მარცხენა პანელი
 Length	სიგრძე
+Level at {}	დონე {}-ზე
 Light	ნათელი
 Light paper in a dark window, or the other way round	ღია ქაღალდი მუქ ფანჯარაში, ან პირიქით
 Light weight	თხელი ხაზი
@@ -236,6 +260,7 @@ Line weight	ხაზის სისქე
 Line {}: {}	სტრიქონი {}: {}
 Lines	ხაზები
 Lines at the marks of both axes	ხაზები ორივე ღერძის ნიშნებზე
+List	სია
 Look	იერსახე
 Look at the screen	შეხედეთ ეკრანს
 Look through the parts and footprints	ნაწილებისა და კვალების დათვალიერება
@@ -244,7 +269,6 @@ Lower the rule to {} mm	წესი დაწიეთ {} მმ-მდე
 Main menu	მთავარი მენიუ
 Make the board	დაფის შექმნა
 Make the board of this circuit with a ground pour and route it	შექმენით ამ წრედის დაფა მიწის სივრცით და გაიყვანეთ ბილიკები
-Manufacturing	წარმოება
 Margin	ზღვარი
 Mask bridge too thin	ნიღბის ხიდი ძალიან თხელია
 Mask sliver	ნიღბის ნამსხვრევი
@@ -263,7 +287,7 @@ Mirror	სარკისებური ასახვა
 Mirror left to right	მარცხნიდან მარჯვნივ არეკვლა
 Mirror top to bottom	ზემოდან ქვემოთ არეკვლა
 Model	მოდელი
-Modules	მოდულები
+More tools	სხვა ხელსაწყოები
 Mouse wheel	მაუსის ბორბალი
 Move tracks in the way aside	დაბრკოლებად მდგარი ბილიკების გვერდზე გადატანა
 Movement	მოძრაობა
@@ -271,9 +295,11 @@ Moves other tracks	სხვა ბილიკებს გადააად�
 N-channel MOSFET	N-არხიანი MOSFET
 NPN transistor	NPN ტრანზისტორი
 Name	სახელი
+Name or symbol	სახელი ან სიმბოლო
 Navigator	ნავიგატორი
 Net	ნეტი
 Net label	ნეტის ეტიკეტი
+Net of probe {}	ზონდის {} ნეტი
 Net tie	ნეტის შემაკავშირებელი
 Net tie, two pads	ნეტის შემაკავშირებელი, ორი პადი
 Net with a single pin	ნეტი ერთი ქინძისთავით
@@ -281,6 +307,7 @@ Net with two names	ნეტი ორი სახელით
 Net {}	ნეტი {}
 Netlist	ნეტლისტი
 Nets	ნეტები
+New	ახალი
 New board	ახალი დაფა
 New circuit	ახალი წრედი
 New net	ახალი ნეტი
@@ -291,10 +318,11 @@ Next circuit	შემდეგი წრედი
 Next finding	შემდეგი აღმოჩენა
 No	არა
 No DC path to ground	DC გზა მიწამდე არ არსებობს
+No analysis	ანალიზი არ არის
 No board outline	დაფის კონტური არ არის
-No circuit	წრედი არ არის
 No circuit is open.	ღია წრედი არ არის.
 No command matches.	შესაბამისი ბრძანება არ არის.
+No errors	შეცდომები არ არის
 No findings. The design rules check passed.	აღმოჩენები არ არის. დიზაინის წესების შემოწმება გავიდა.
 No findings. The rules check passed.	აღმოჩენები არ არის. წესების შემოწმება გავიდა.
 No footprint matches.	ფუტპრინტი არ ემთხვევა.
@@ -309,8 +337,10 @@ Noise	ხმაური
 Noise current	ხმაურის დენი
 Noise voltage	ხმაურის ძაბვა
 Normal	ჩვეულებრივი
+Not measured yet. Press Simulate (F5).	ჯერ არ არის გაზომილი. დააჭირეთ სიმულაციას (F5).
 Not run yet. Press Run (F5).	ჯერ არ გაშვებულა. დააჭირეთ გაშვებას (F5).
 Note	შენიშვნა
+Nothing is measured on this circuit yet. Choose what to look at.	ამ წრედში ჯერ არაფერია გაზომილი. აირჩიეთ, რისი ნახვა გსურთ.
 Nothing to plot: every signal is hidden.	გრაფიკისთვის არაფერია: ყველა სიგნალი დამალულია.
 Nothing to redo.	გასამეორებელი არაფერია.
 Nothing to undo.	გასაუქმებელი არაფერია.
@@ -326,15 +356,15 @@ Open	ღია
 Open a SPICE deck	SPICE ფაილის გახსნა
 Open a board to export its manufacturing files.	ფაბრიკაციის ფაილების ექსპორტისთვის გახსენით დაფა.
 Open a circuit	წრედის გახსნა
+Open a netlist	ნეტლისტის გახსნა
 Open and check schematics, then simulate them: operating point, AC, transient and DC sweeps.	გახსენით და შეამოწმეთ სქემები, შემდეგ გაუშვით სიმულაცია: სამუშაო წერტილი, AC, გარდამავალი და DC სკანირება.
 Open on Home	მთავარზე გახსნა
-Open the results when an analysis runs	ანალიზის გაშვებისას შედეგების გახსნა
 Open…	გახსნა…
 Operating point	სამუშაო წერტილი
 Operating point and sweep	სამუშაო წერტილი და სკანირება
+Oscilloscope	ოსცილოსკოპი
 Outside the board	დაფის გარეთ
 P-channel MOSFET	P-არხიანი MOSFET
-PCB layout	PCB განლაგება
 PNP transistor	PNP ტრანზისტორი
 Package	პაკეტი
 Pad	პადი
@@ -353,10 +383,10 @@ Part left out of the netlist	ნეტლისტიდან ამოღე�
 Part of Nodalia · Engineering	Nodalia · Engineering-ის ნაწილი
 Part without a value	მნიშვნელობის გარეშე კომპონენტი
 Parts	კომპონენტები
-Parts and sheets	ნაწილები და ფურცლები
 Parts and tracks	ნაწილები და ბილიკები
 Passive	პასიური
 Paste	ჩასმა
+Peak	პიკი
 Phase	ფაზა
 Pick a footprint to turn first.	ჯერ ამოირჩიეთ ფუტპრინტი მოსაბრუნებლად.
 Pick something to delete first.	ჯერ ამოირჩიეთ რამე წასაშლელად.
@@ -373,8 +403,8 @@ Place a footprint	ფუტპრინტის განთავსება
 Place a ground or supply	მიწის ან კვების განთავსება
 Place a net label	ნეტის ეტიკეტის განთავსება
 Place a no-connect flag	არაშეერთების ნიშნის განთავსება
+Place the parts, route the tracks and export what the factory needs.	განალაგეთ კომპონენტები, გაიყვანეთ ბილიკები და გაიტანეთ ის, რაც ქარხანას სჭირდება.
 Plots	გრაფიკები
-Plots and checks	გრაფიკები და შემოწმებები
 Polarised capacitor	პოლარიზებული კონდენსატორი
 Pole {}	პოლუსი {}
 Poles and zeros	პოლუსები და ნულები
@@ -386,6 +416,7 @@ Pour to copper	შევსება სპილენძამდე
 Pours	შევსებები
 Pours are refilled once the board has been edited, never when it opens	შევსებები ხელახლა ივსება დაფის რედაქტირების შემდეგ და არასდროს გახსნისას
 Pours filled.	შევსებები შევსებულია.
+Power	კვება
 Power and ground	კვება და მიწა
 Power input nothing drives	კვების შესასვლელი, რომელსაც არაფერი მართავს
 Power port	კვების პორტი
@@ -394,10 +425,12 @@ Preferences	პარამეტრები
 Previous	წინა
 Previous circuit	წინა წრედი
 Previous finding	წინა აღმოჩენა
+Probe	ზონდი
 Program	პროგრამა
 Properties	თვისებები
 Purple	იისფერი
 Push aside	გვერდზე გადაწევა
+Put a probe on a net	ზონდის დადება ნეტზე
 Quit	გასვლა
 Quit with unsaved changes?	გავიდეთ შეუნახავი ცვლილებებით?
 Quit without saving	გასვლა შენახვის გარეშე
@@ -407,6 +440,7 @@ Reaches	აღწევს
 Read and run a netlist	წაიკითხეთ და გაუშვით ნეტლისტი
 Read what is open	ღიის წაკითხვა
 Reading…	იკითხება…
+Reads SPICE netlists from other programs and runs what they ask for.	კითხულობს სხვა პროგრამების SPICE ნეტლისტებს და უშვებს იმას, რასაც ითხოვენ.
 Ready	მზადაა
 Realistic	რეალისტური
 Recent	ბოლოდროინდელი
@@ -436,8 +470,8 @@ Resistor 1206	რეზისტორი 1206
 Resistor divider	ძაბვის გამყოფი
 Resistors	რეზისტორები
 Restore	აღდგენა
+Restore this page	ამ გვერდის აღდგენა
 Result ready	შედეგი მზადაა
-Results	შედეგები
 Rotate	შემობრუნება
 Rotate the other way	მეორე მიმართულებით მობრუნება
 Rotation	შემობრუნება
@@ -448,9 +482,7 @@ Route the board	დაფის გაყვანა
 Route tracks	ბილიკების გავლება
 Routing	მარშრუტიზაცია
 Rule	წესი
-Rules	წესები
 Rules check	წესების შემოწმება
-Rules check passed	წესების შემოწმება გავიდა
 Rules switched off	წესები გამორთულია
 Run	გაშვება
 Run all	ყველას გაშვება
@@ -459,7 +491,7 @@ Run the analyses when a circuit opens or changes	ანალიზების 
 Run the analysis	ანალიზის გაშვება
 SPICE deck	SPICE ფაილი
 Sample board	ნიმუში დაფა
-Sample deck	ნიმუში ფაილი
+Sample netlist	ნეტლისტის ნიმუში
 Save	შენახვა
 Save as…	შენახვა როგორც…
 Save the board	დაფის შენახვა
@@ -471,7 +503,6 @@ Scales text and controls of the whole window	მთელი ფანჯრი�
 Schematic	სქემა
 Search commands	ბრძანებების ძიება
 Search commands…	ბრძანებების ძიება…
-Search parts	კომპონენტების ძიება
 Search settings	პარამეტრების ძიება
 Select	მონიშვნა
 Select all	ყველას არჩევა
@@ -490,8 +521,10 @@ Shove	გასწორება
 Show a document	დოკუმენტის ჩვენება
 Show every layer	ყველა ფენის ჩვენება
 Show the AI assistant	AI ასისტენტის ჩვენება
+Show the board	პლატის ჩვენება
 Show the code	კოდის ჩვენება
 Show the grid	ბადის ჩვენება
+Show the instruments when an analysis runs	ხელსაწყოების ჩვენება ანალიზის გაშვებისას
 Show the loading banner	ჩატვირთვის ბანერის ჩვენება
 Show the navigator	ნავიგატორის ჩვენება
 Show the netlist	ნეტლისტის ჩვენება
@@ -500,13 +533,13 @@ Show the results panel	შედეგების პანელის ჩვ�
 Show the rules check	წესების შემოწმების ჩვენება
 Show the schematic	სქემის ჩვენება
 Show the simulation	სიმულაციის ჩვენება
-Shows the Results panel as soon as you start an analysis	შედეგების პანელი იხსნება ანალიზის დაწყებისთანავე
 Side	მხარე
 Signals	სიგნალები
 Silkscreen and mask	სილკსკრინი და ნიღაბი
 Silkscreen over a pad	სილკსკრინი პადზე
 Silkscreen to pad	სილკსკრინი პადამდე
 Silkscreen too thin	სილკსკრინი ძალიან თხელია
+Simulate	სიმულაცია
 Simulate the circuit and measure it	წრედის სიმულაცია და გაზომვა
 Simulate the controller program	კონტროლერის პროგრამის სიმულაცია
 Simulating…	მიმდინარეობს სიმულაცია…
@@ -517,11 +550,13 @@ Small	პატარა
 Snap grid	ბადეზე მიმაგრება
 Solder jumper, bridged	შედუღების ჯამპერი, შეერთებული
 Solder mask	შედუღების ნიღაბი
+Solve the operating point	სამუშაო წერტილის ამოხსნა
+Solved	ამოხსნილია
 Solved in {} · {} · Newton iterations: {}	ამოხსნილია {} · {} · ნიუტონის იტერაციები: {}
 Source code	საწყისი კოდი
 Sources	წყაროები
 Standard	სტანდარტული
-Start	დასაწყისი
+Start a circuit or pick up where you left off.	დაიწყეთ წრედი ან განაგრძეთ იქიდან, სადაც შეჩერდით.
 Start a track first; a via joins its two layers.	ჯერ დაიწყეთ ბილიკი; გადასასვლელი აერთებს მის ორ ფენას.
 Start a track on a pad, a via or a track.	დაიწყეთ ბილიკი პადზე, გადასასვლელზე ან ბილიკზე.
 Starting…	იწყება…
@@ -536,12 +571,14 @@ Straight	სწორი
 Straight there	პირდაპირ იქ
 Stronger borders and text for low vision	უფრო ძლიერი საზღვრები და ტექსტი დაბალი ხედვისთვის
 Suggested fixes	შემოთავაზებული შესწორებები
+Sweep	სვლა
+Sweep a source	წყაროს სვლა
+Sweep the frequency	სიხშირის სვლა
 Switch	გადამრთველი
 Symbol not in the library	სიმბოლო ბიბლიოთეკაში არ არის
 Symbols	სიმბოლოები
 System	სისტემა
 Text	ტექსტი
-Text beside the sheet	ტექსტი ფურცლის გვერდით
 Text size	ტექსტის ზომა
 That copper belongs to another net.	ეს სპილენძი სხვა ნეტს ეკუთვნის.
 That is not a valid name	ეს არასწორი სახელია
@@ -551,6 +588,7 @@ The assistant that draws, simulates and lays out circuits with you.	ასის
 The board changed while its pours were being filled; fill them again.	დაფა შეიცვალა შევსებების შევსებისას; ხელახლა შეავსეთ.
 The board has no pours to fill.	დაფას შესავსები შევსებები არ აქვს.
 The board is checked against these numbers. They are kept in its file; KiCad files do not hold them.	დაფა ამ რიცხვებით მოწმდება. ისინი მის ფაილში ინახება; KiCad-ის ფაილები მათ არ ინახავენ.
+The circuit as text	წრედი ტექსტის სახით
 The circuit asks for no analysis.	წრედს ანალიზი არ სჭირდება.
 The circuit could not be drawn	წრედის დახაზვა ვერ მოხერხდა
 The circuit has too many parts	წრედს ძალიან ბევრი კომპონენტი აქვს
@@ -580,9 +618,12 @@ There is already a part called `{}`	`{}` სახელის კომპო�
 There is no circuit to simulate.	სიმულაციისთვის წრედი არ არის.
 There is no drawing to save.	შესანახი ნახაზი არ არის.
 There is no model kind `{}` (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)	მოდელის ტიპი `{}` არ არსებობს (D, NPN, PNP, NMOS, PMOS, SW, OPAMP)
+There is no net there to measure. Put the probe on a wire or a pin.	აქ გასაზომი ნეტი არ არის. დადეთ ზონდი სადენზე ან გამომყვანზე.
+There is no net to look at.	საჩვენებელი ნეტი არ არის.
 There is no netlist for this circuit.	ამ წრედისთვის ნეტლისტი არ არის.
 There is no part kind `{}`	კომპონენტის ტიპი `{}` არ არსებობს
 These circuits have changes that are not saved: {}	ამ წრედებს შეუნახავი ცვლილებები აქვთ: {}
+They take the place of the properties as soon as you start one	თვისებების ადგილს იკავებენ, როგორც კი ანალიზს დაიწყებთ
 This board has nothing to draw yet.	ამ დაფას ჯერ ასახაზი არაფერი აქვს.
 This circuit asks for no analysis (.op, .dc, .ac or .tran).	ეს წრედი ანალიზს არ ითხოვს (.op, .dc, .ac ან .tran).
 This circuit asks for no analysis. Add a .op, .dc, .ac or .tran line.	ეს წრედი ანალიზს არ ითხოვს. დაამატეთ .op, .dc, .ac ან .tran სტრიქონი.
@@ -593,6 +634,7 @@ This is not a board.	ეს დაფა არ არის.
 This loosens the check on this board; the rules are in Edit, Design rules.	ეს ამ დაფაზე შემოწმებას ასუსტებს; წესები Edit, Design rules-ში.
 This sheet	ეს ფურცელი
 Title	სათაური
+Today, {}	დღეს, {}
 Too many layers for the process	პროცესისთვის ძალიან ბევრი ფენა
 Top	ზემოთ
 Top adhesive	ზედა წებო
@@ -632,6 +674,7 @@ Unknown model	უცნობი მოდელი
 Untitled	უსათაურო
 Updates	განახლებები
 Use the profile's rules	გამოიყენეთ პროფილის წესები
+Used lately	ბოლოს გამოყენებული
 User layer {}	მომხმარებლის ფენა {}
 Value	მნიშვნელობა
 Values	მნიშვნელობები
@@ -659,9 +702,10 @@ Warning	გაფრთხილება
 Website	ვებსაიტი
 What Circuito does while it opens.	რას აკეთებს Circuito გახსნისას.
 What a new track does with the copper in its way	რას აკეთებს ახალი ბილიკი მისი გზაზე არსებულ სპილენძთან
-What is around the drawing when a circuit is open.	რა არის ხატვის გარშემო, როცა წრედი ღიაა.
+What floats over the drawing when a circuit is open.	რა ჩანს ნახაზის თავზე, როცა წრედი გახსნილია.
 What is selected	რა არის მონიშნული
 What marks each step	რა ნიშნავს ყოველ ნაბიჯს
+What the circuit does	რას აკეთებს წრედი
 What turning the wheel away from you does	რას აკეთებს ბორბლის თქვენგან მოშორებით ტრიალი
 When the analyses run and how their plots are drawn.	როდის სრულდება ანალიზები და როგორ იხატება მათი გრაფიკები.
 Where to put the manufacturing files	სად განთავსდეს წარმოების ფაილები
@@ -676,11 +720,13 @@ Wire	სადენი
 Wire touches without a junction	სადენი შეეხება კვანძის გარეშე
 Wires	სადენები
 With a hop	ხტომით
+Workspace	სამუშაო სივრცე
 Write a model as `model NAME KIND param=value ...`	ჩაწერეთ მოდელი როგორც `model NAME KIND param=value ...`
 Write it as `{}`	ჩაწერეთ როგორც `{}`
 Write the code again from the drawing	კოდი ხელახლა ჩაწერეთ ნახაზიდან
 Write the start and stop program of a motor and test it	დაწერეთ ძრავის ჩართვისა და გამორთვის პროგრამა და გამოსცადეთ
 Yes	დიახ
+Yesterday, {}	გუშინ, {}
 Your changes are lost if you do not save them.	თუ არ შეინახავთ, ცვლილებები დაიკარგება.
 Your own agents over MCP	თქვენი საკუთარი აგენტები MCP-ით
 Zener diode	ზენერის დიოდი
@@ -695,14 +741,17 @@ Zooms out	ამცირებს
 `{}` is not a number	`{}` რიცხვი არ არის
 `{}` is not a part name: start with a letter, then letters, digits or _	`{}` კომპონენტის სახელი არ არის: დაიწყეთ ასოთი, შემდეგ ასოები, ციფრები ან _
 `{}` is not a position: write `@x,y` with whole numbers, then optionally r90, r180, r270 or mirror	`{}` პოზიცია არ არის: ჩაწერეთ `@x,y` მთელი რიცხვებით, შემდეგ არასავალდებულოდ r90, r180, r270 ან mirror
+active region	აქტიური უბანი
 and {} more	და კიდევ {}
 and {} more parts	და კიდევ {} კომპონენტი
+cut off	ჩაკეტილი
 errors	შეცდომები
 no thread to read it	წაკითხვის თემა არ არის
 notes	შენიშვნები
+saturation	გაჯერება
 warnings	გაფრთხილებები
 {} changes	{} ცვლილება
-{} copper layers · {} footprints	{} სპილენძის ფენა · {} ფუტპრინტი
+{} components	{} კომპონენტი
 {} does not give one net per pin	{} არ იძლევა ერთ ნეტს თითო ქინძისთავზე
 {} errors	{} შეცდომა
 {} files written to {}	{} ფაილი ჩაიწერა {}-ში
@@ -712,11 +761,11 @@ warnings	გაფრთხილებები
 {} has no value	{} არ აქვს მნიშვნელობა
 {} in the list	{} სიაში
 {} is not an analysis	{} არ არის ანალიზი
+{} iterations	{} იტერაცია
 {} lines	{} ხაზი
 {} needs {} nets (pins {}) after an optional value, but the line has {}	{} ოპციური მნიშვნელობის შემდეგ {} ნეტს (ქინძისთავები {}) მოითხოვს, მაგრამ ხაზში {} აქვს
+{} nodes	{} კვანძი
 {} on disk; they are made again when needed	{} დისკზე; საჭიროებისას ხელახლა იქმნება
-{} part	{} კომპონენტი
-{} parts	{} კომპონენტი
 {} problems	{} პრობლემა
 {} steps	{} ნაბიჯი
 {} things are selected.	{} ობიექტი მონიშნულია.

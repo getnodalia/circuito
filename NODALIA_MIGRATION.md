@@ -29,7 +29,7 @@ None.
 
 ## Reusable Nodalia components
 
-- `nodalia-theme` (egui, `engineering` feature) from nodalia-design: palette, islands, ribbon,
+- `nodalia-theme` (egui, `engineering` feature) from nodalia-design: palette, islands, mode selector, Home, Preferences,
   properties panel, window controls, icons, About page. Circuito's accent is `Accent::Circuito`.
 - `nodalia-update`: the in-app update check.
 

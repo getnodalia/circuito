@@ -19,6 +19,7 @@
 
 mod app;
 mod assistant;
+mod bench;
 mod boardcanvas;
 mod boardpaint;
 mod boardpanels;
@@ -26,6 +27,7 @@ mod canvas;
 mod chrome;
 mod codepane;
 mod drawing;
+mod frame;
 mod home;
 mod inspector;
 #[cfg(target_os = "linux")]
@@ -36,9 +38,10 @@ mod palette;
 mod panels;
 mod plotview;
 mod prefs;
+mod quick;
 mod recent_thumbs;
-mod ribbon;
 mod splash;
+mod tools;
 mod tree;
 mod ui;
 mod updates;
