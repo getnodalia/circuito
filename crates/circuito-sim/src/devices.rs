@@ -414,10 +414,8 @@ fn level3_current(p: &MosP, vov: f64, vds: f64, fbody: f64) -> (f64, f64, f64, f
     )
 }
 
-/// Drain current and derivatives for a MOSFET with `vds >= 0` (Shichman-Hodges, or level 3).
-/// Returns (id, gm = did/dvgs, gds = did/dvds, gmbs = did/dvbs).
-#[must_use]
-pub fn mos_forward(p: &MosP, vgs: f64, vds: f64, vbs: f64) -> (f64, f64, f64, f64) {
+/// The threshold voltage at `vds` and `vbs`, with the square root of the body effect and its slope.
+fn threshold(p: &MosP, vds: f64, vbs: f64) -> (f64, f64, f64) {
     // Threshold with body effect: vth = vto + gamma (sqrt(phi - vbs) - sqrt(phi)). The square root
     // is continued by its tangent line once the bulk is forward biased past phi/2, so the model
     // stays defined, continuous and differentiable there (it is not physical in that region).
@@ -436,6 +434,60 @@ pub fn mos_forward(p: &MosP, vgs: f64, vds: f64, vbs: f64) -> (f64, f64, f64, f6
         }
     };
     let vth = p.vto + p.gamma * (sarg - p.phi.sqrt()) - p.sigma * vds;
+    (vth, sarg, dsarg)
+}
+
+/// The threshold and saturation voltages of the channel at `vds >= 0` and `vbs`, which the gate
+/// capacitances need. `vgs` only matters for the saturation voltage.
+#[must_use]
+pub fn mos_onset(p: &MosP, vgs: f64, vds: f64, vbs: f64) -> (f64, f64) {
+    let (vth, sarg, _) = threshold(p, vds, vbs);
+    let slope = if p.level3 {
+        1.0 + p.gamma / (4.0 * sarg)
+    } else {
+        1.0
+    };
+    (vth, (vgs - vth).max(0.0) / slope)
+}
+
+/// The gate capacitances of the channel as fractions of the whole oxide capacitance, to the
+/// source, the drain and the bulk, for `vds >= 0` and `vgst = vgs - vth` (J. E. Meyer, "MOS
+/// models and circuit simulation", RCA Review 32, 1971, with the passage from depletion to
+/// inversion of SPICE3: the bulk share falls to nothing at the threshold while the source share
+/// grows from `vgst = -phi/2`, and the saturation voltage is taken as at least 25 mV so that the
+/// split between source and drain stays defined at the threshold).
+#[must_use]
+pub fn meyer(vgst: f64, vds: f64, vdsat: f64, phi: f64) -> (f64, f64, f64) {
+    if vgst <= -phi {
+        return (0.0, 0.0, 1.0);
+    }
+    if vgst <= -0.5 * phi {
+        return (0.0, 0.0, -vgst / phi);
+    }
+    let (on, bulk) = if vgst <= 0.0 {
+        (2.0 / 3.0 * (1.0 + 2.0 * vgst / phi), -vgst / phi)
+    } else {
+        (2.0 / 3.0, 0.0)
+    };
+    let vdsat = vdsat.max(0.025);
+    if vds >= vdsat {
+        return (on, 0.0, bulk);
+    }
+    let span = 2.0 * vdsat - vds;
+    let source = (vdsat - vds) / span;
+    let drain = vdsat / span;
+    (
+        on * (1.0 - source * source),
+        on * (1.0 - drain * drain),
+        bulk,
+    )
+}
+
+/// Drain current and derivatives for a MOSFET with `vds >= 0` (Shichman-Hodges, or level 3).
+/// Returns (id, gm = did/dvgs, gds = did/dvds, gmbs = did/dvbs).
+#[must_use]
+pub fn mos_forward(p: &MosP, vgs: f64, vds: f64, vbs: f64) -> (f64, f64, f64, f64) {
+    let (vth, sarg, dsarg) = threshold(p, vds, vbs);
     let eta = -p.gamma * dsarg;
     let vov = vgs - vth;
     if vov <= 0.0 {

@@ -9,6 +9,7 @@ Notes gathered on `next`; they move into `vX.Y.Z.md` when a version is cut.
 - La simulación lee MOSFET de nivel 3 (sin los efectos de canal corto), con el multiplicador `M`, la difusión lateral `LD` y las resistencias y capacidades de drenador y fuente. El TLC555 de Texas Instruments ya se simula.
 - Los transistores bipolares usan el modelo Gummel-Poon completo: alta inyección, fugas, temperatura, resistencia de base y tiempo de tránsito que dependen de la polarización. Antes esos parámetros se ignoraban con un aviso, así que los resultados de modelos de fabricante cambian.
 - Los ficheros de ngspice que preguntan `if $?batchmode` en su `.control` se abren.
+- Los MOSFET cuyo modelo da `TOX` (y los de nivel 3) tienen las capacidades de puerta del canal (modelo de Meyer), que antes faltaban. Las conmutaciones de estos circuitos cambian: ahora tardan lo que deben, como en ngspice.
 - Se aceptan condensadores negativos, que usan algunos modelos de fabricante.
 - Integración Gear de segundo orden (`.options method=gear`), que antes se ignoraba.
 - La simulación de circuitos grandes es mucho más rápida, con un solver disperso propio. Un amplificador de 175 nodos pasa de 7 s a 0,24 s.
@@ -27,6 +28,7 @@ Notes gathered on `next`; they move into `vX.Y.Z.md` when a version is cut.
 - The simulator reads level 3 MOSFETs (without short-channel effects), with the multiplier `M`, the lateral diffusion `LD` and the drain and source resistances and capacitances. Texas Instruments' TLC555 now simulates.
 - Bipolar transistors use the full Gummel-Poon model: high injection, leakage, temperature, and base resistance and transit time that depend on bias. Those parameters used to be ignored with a warning, so results with vendor models change.
 - ngspice files whose `.control` asks `if $?batchmode` open.
+- MOSFETs whose model gives `TOX` (and level 3 ones) have the gate capacitances of the channel (Meyer's model), which were missing. Switching in those circuits changes: it now takes the time it should, as in ngspice.
 - Negative capacitances, which some vendor models use, are accepted.
 - Second-order Gear integration (`.options method=gear`), which used to be ignored.
 - Large circuits simulate much faster, with our own sparse solver. A 175-node amplifier goes from 7 s to 0.24 s.

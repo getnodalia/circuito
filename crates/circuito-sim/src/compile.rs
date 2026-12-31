@@ -150,6 +150,9 @@ pub(crate) enum Dev {
         pol: f64,
         /// The overlap capacitances, which do not depend on the voltage.
         caps: Vec<(usize, usize, f64, usize)>,
+        /// The whole gate oxide capacitance and the slots of its shares to the source, the drain
+        /// and the bulk, when the card gives (or level 3 assumes) an oxide thickness.
+        channel: Option<(f64, [usize; 3])>,
         junctions: Vec<MosJunction>,
         /// Built-in potential, bottom and sidewall grading and forward-bias coefficient of the
         /// junctions.
@@ -970,6 +973,8 @@ impl Circuit {
                             caps.push((a, bb, mult * c, b.store()));
                         }
                     }
+                    let oxide = cox.map_or(0.0, |cox| cox * wv * leff * mult);
+                    let channel = (oxide > 0.0).then(|| (oxide, [b.store(), b.store(), b.store()]));
                     // CBD and CBS when given, else the floor area times CJ; the sidewall adds.
                     let cj = param(m, "CJ", 0.0, |v| v >= 0.0, "not negative")?;
                     let cjsw = param(m, "CJSW", 0.0, |v| v >= 0.0, "not negative")?;
@@ -1022,6 +1027,7 @@ impl Circuit {
                         p,
                         pol,
                         caps,
+                        channel,
                         junctions,
                         grading,
                     }

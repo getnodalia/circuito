@@ -1243,8 +1243,10 @@ impl Circuit {
         };
         let mut lim = st.lim.clone();
         self.assemble(&st.x, &mut lim, &st.sw_on, &ctx, &mut s.asm);
-        for (slot, q) in st.store.iter_mut().zip(&s.asm.q) {
+        for ((slot, q), (volts, cap)) in st.store.iter_mut().zip(&s.asm.q).zip(&s.asm.path) {
             slot.q = *q;
+            slot.v = *volts;
+            slot.cap = *cap;
         }
     }
 }
@@ -1666,6 +1668,7 @@ fn run_tran(
         let mut ctx = Ctx {
             alpha,
             beta: &beta,
+            prev: &st.store,
             t: t_new,
             ..tran_base
         };

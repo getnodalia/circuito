@@ -1631,19 +1631,14 @@ impl Reader {
                 }
             }
         }
-        if matches!(kind, ModelKind::Nmos | ModelKind::Pmos) {
-            if m.get("LEVEL", 1.0) == 3.0 && m.params.contains_key("LAMBDA") {
-                self.warn(
-                    line,
-                    format!(".model {name}: level 3 does not use LAMBDA, as in SPICE"),
-                );
-            }
-            if m.params.contains_key("TOX") {
-                self.warn(
-                    line,
-                    format!(".model {name}: the gate oxide capacitance that TOX implies is not modelled; only the overlap and junction capacitances are"),
-                );
-            }
+        if matches!(kind, ModelKind::Nmos | ModelKind::Pmos)
+            && m.get("LEVEL", 1.0) == 3.0
+            && m.params.contains_key("LAMBDA")
+        {
+            self.warn(
+                line,
+                format!(".model {name}: level 3 does not use LAMBDA, as in SPICE"),
+            );
         }
         for k in m.unknown_params() {
             self.warn(

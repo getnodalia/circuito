@@ -16,8 +16,8 @@ use circuito_core::source::Source;
 
 use crate::compile::{Circuit, Dev, NONE};
 use crate::devices::{
-    bjt_eval, bjt_q_bc, bjt_q_be, bjt_rbb, depletion, diode_iv, diode_q, exp_lim, fet_limit,
-    mos_eval, opamp_transfer, pnj_limit,
+    bjt_eval, bjt_q_bc, bjt_q_be, bjt_rbb, depletion, diode_iv, diode_q, exp_lim, fet_limit, meyer,
+    mos_eval, mos_onset, opamp_transfer, pnj_limit,
 };
 use crate::error::SimError;
 use crate::linear::Factors;
@@ -29,6 +29,10 @@ use crate::sparse::{Pattern, Stamps};
 pub(crate) struct Store {
     pub q: f64,
     pub qdot: f64,
+    /// The voltage and capacitance of an element whose charge is summed step by step (see
+    /// `Asm::store_path`).
+    pub v: f64,
+    pub cap: f64,
 }
 
 /// The mutable state of a run.
@@ -75,6 +79,8 @@ pub(crate) struct Ctx<'a> {
     pub mode: Mode,
     pub alpha: f64,
     pub beta: &'a [f64],
+    /// The state at the last accepted time point; empty outside the time loop.
+    pub prev: &'a [Store],
     pub t: f64,
     /// Source scale for source stepping.
     pub scale: f64,
@@ -98,6 +104,7 @@ impl<'a> Ctx<'a> {
             mode: Mode::Dc,
             alpha: 0.0,
             beta: &[],
+            prev: &[],
             t: 0.0,
             scale: 1.0,
             gshunt: 0.0,
@@ -120,6 +127,8 @@ pub(crate) struct Asm {
     pub b: Vec<f64>,
     /// Charge of every storage slot at the linearisation point.
     pub q: Vec<f64>,
+    /// Voltage and capacitance of the slots filled by `store_path`.
+    pub path: Vec<(f64, f64)>,
     /// Set when an expression could not be evaluated at the point being linearised.
     pub fail: Option<String>,
 }
@@ -131,6 +140,7 @@ impl Asm {
             c: Stamps::new(n),
             b: vec![0.0; n],
             q: vec![0.0; n_store],
+            path: vec![(0.0, 0.0); n_store],
             fail: None,
         }
     }
@@ -140,6 +150,7 @@ impl Asm {
         self.c.clear();
         self.b.iter_mut().for_each(|v| *v = 0.0);
         self.q.iter_mut().for_each(|v| *v = 0.0);
+        self.path.iter_mut().for_each(|v| *v = (0.0, 0.0));
     }
     #[inline]
     fn ga(&mut self, r: usize, c: usize, v: f64) {
@@ -205,6 +216,23 @@ impl Asm {
         let adj = ctx.alpha * (q0 - cap * v0 - cross * v1) + ctx.beta_of(k);
         self.ba(a, -adj);
         self.ba(b, adj);
+    }
+    /// A capacitance `cap` between `a` and `b`, at voltage `v0`, that depends on more than that
+    /// voltage, so there is no charge to differentiate: the charge is summed along the path, with
+    /// the mean of the capacitances at the two ends of each step (as SPICE does for Meyer's).
+    /// Newton's matrix leaves out the change of the capacitance with the voltages.
+    fn store_path(&mut self, ctx: &Ctx, k: usize, pair: (usize, usize), (cap, v0): (f64, f64)) {
+        let (q, mean) = match ctx.prev.get(k) {
+            Some(p) => {
+                let mean = 0.5 * (cap + p.cap);
+                (p.q + mean * (v0 - p.v), mean)
+            }
+            None => (cap * v0, cap),
+        };
+        if let Some(slot) = self.path.get_mut(k) {
+            *slot = (v0, cap);
+        }
+        self.store2(ctx, k, pair, (q, mean, v0));
     }
     /// A two-terminal storage element between `a` and `b` holding charge `q0` at voltage `v0`
     /// with incremental capacitance `cap`.
@@ -598,6 +626,7 @@ impl Circuit {
                     p,
                     pol,
                     caps,
+                    channel,
                     junctions,
                     grading: [pb, mj, mjsw, fc],
                 } => {
@@ -667,6 +696,28 @@ impl Circuit {
                     for &(a, bb, cap, k) in caps {
                         let vc = v(x, a) - v(x, bb);
                         asm.store2(ctx, k, (a, bb), (cap * vc, cap, vc));
+                    }
+                    if let Some((oxide, [ks, kd, kb])) = channel {
+                        // With the channel running backwards the drain is the source.
+                        let (vg, vd, vb) = if vds_l >= 0.0 {
+                            (vgs_l, vds_l, vbs)
+                        } else {
+                            (vgs_l - vds_l, -vds_l, vbs - vds_l)
+                        };
+                        let (vth, vdsat) = mos_onset(p, vg, vd, vb);
+                        let (near, far, bulk) = meyer(vg - vth, vd, vdsat, p.phi);
+                        let (to_s, to_d) = if vds_l >= 0.0 {
+                            (near, far)
+                        } else {
+                            (far, near)
+                        };
+                        for (k, other, share, volts) in [
+                            (*ks, *sx, to_s, vgs_l),
+                            (*kd, *dx, to_d, vgs_l - vds_l),
+                            (*kb, *b, bulk, vgs_l - vbs),
+                        ] {
+                            asm.store_path(ctx, k, (*g, other), (oxide * share, pol * volts));
+                        }
                     }
                     for j in junctions {
                         let vj = pol * (v(x, *b) - v(x, j.node));
