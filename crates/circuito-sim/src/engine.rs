@@ -16,8 +16,8 @@ use circuito_core::source::Source;
 
 use crate::compile::{Circuit, Dev, NONE};
 use crate::devices::{
-    bjt_eval, bjt_q_bc, bjt_q_be, diode_iv, diode_q, exp_lim, fet_limit, mos_eval, opamp_transfer,
-    pnj_limit,
+    bjt_eval, bjt_q_bc, bjt_q_be, depletion, diode_iv, diode_q, exp_lim, fet_limit, mos_eval,
+    opamp_transfer, pnj_limit,
 };
 use crate::error::SimError;
 use crate::options::{Control, Options};
@@ -560,6 +560,8 @@ impl Circuit {
                     p,
                     pol,
                     caps,
+                    junctions,
+                    grading: [pb, mj, mjsw, fc],
                 } => {
                     if *rd_g > 0.0 {
                         asm.cond(*d, *dx, *rd_g);
@@ -627,6 +629,17 @@ impl Circuit {
                     for &(a, bb, cap, k) in caps {
                         let vc = v(x, a) - v(x, bb);
                         asm.store2(ctx, k, (a, bb), (cap * vc, cap, vc));
+                    }
+                    for j in junctions {
+                        let vj = pol * (v(x, *b) - v(x, j.node));
+                        let (q_bottom, c_bottom) = depletion(vj, j.bottom, *pb, *mj, *fc);
+                        let (q_side, c_side) = depletion(vj, j.side, *pb, *mjsw, *fc);
+                        asm.store2(
+                            ctx,
+                            j.store,
+                            (*b, j.node),
+                            (pol * (q_bottom + q_side), c_bottom + c_side, pol * vj),
+                        );
                     }
                 }
                 Dev::U {

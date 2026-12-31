@@ -8,7 +8,7 @@
 //! reported as an [`ExtractIssue`]; the rest of the schematic still extracts.
 
 use circuito_core::library::{Device, Library, PartDef};
-use circuito_core::netlist::{Element, Model, Netlist, NodeId};
+use circuito_core::netlist::{Element, Model, MosGeometry, Netlist, NodeId};
 use circuito_core::schematic::{resolve_nets, NetResolution, PinRef, Schematic, SchematicError};
 use circuito_core::source::Source;
 use circuito_core::value::parse_value;
@@ -449,6 +449,7 @@ fn convert(
                     model,
                     w,
                     l,
+                    geometry: MosGeometry::default(),
                 },
             )
         }

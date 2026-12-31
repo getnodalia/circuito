@@ -285,3 +285,24 @@ fn a_transistor_of_an_ako_model_takes_an_area() {
         "V(b)",
     );
 }
+
+/// PSpice and ngspice take the two bounds of `LIMIT` in either order; vendor models write
+/// `LIMIT(x, value, 0)` to keep a value that may be positive.
+#[test]
+fn limit_takes_its_bounds_in_either_order() {
+    let r = run(
+        "limit\n.param P={LIMIT(0.5,1,0)} Q={LIMIT(2,1,0)} S={LIMIT(-1,1,0)}\n\
+         V1 in 0 0.5\nE1 a 0 value={LIMIT(V(in),1,0)}\nE2 b 0 value={LIMIT(4*V(in),1,0)}\n\
+         E3 c 0 value={LIMIT(-V(in),1,0)}\nV2 p 0 {P}\nV3 q 0 {Q}\nV4 s 0 {S}\n.op\n",
+    );
+    for (node, want) in [
+        ("V(a)", 0.5),
+        ("V(b)", 1.0),
+        ("V(c)", 0.0),
+        ("V(p)", 0.5),
+        ("V(q)", 1.0),
+        ("V(s)", 0.0),
+    ] {
+        assert_close(op(&r.table, node), want, 1e-9, 1e-12, node);
+    }
+}

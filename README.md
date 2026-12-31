@@ -76,7 +76,7 @@ drawing and the code changes, edit the code and the drawing changes.
   Applying a text to a drawing keeps what you placed. See [`docs/script.md`](docs/script.md).
 - **A circuit simulator** (`circuito-sim`): modified nodal analysis with Newton–Raphson, gmin and
   source stepping; DC operating point, AC small-signal and transient analysis. Models: R, C, L,
-  mutual inductors, independent and controlled sources, diode, BJT, MOSFET level 1, switch and
+  mutual inductors, independent and controlled sources, diode, BJT, MOSFET levels 1 and 3, switch and
   op-amp. Analyses run on a worker thread with progress and cancel, and the results are plotted
   with engineering units. `.step` repeats an analysis over a list or a sweep of one resistor,
   capacitor, inductor, source value or the temperature and draws a family of curves; `.noise`

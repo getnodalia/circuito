@@ -146,7 +146,12 @@ pub(crate) enum Dev {
         vcrit: f64,
         p: MosP,
         pol: f64,
+        /// The overlap capacitances, which do not depend on the voltage.
         caps: Vec<(usize, usize, f64, usize)>,
+        junctions: Vec<MosJunction>,
+        /// Built-in potential, bottom and sidewall grading and forward-bias coefficient of the
+        /// junctions.
+        grading: [f64; 4],
     },
     U {
         inp: usize,
@@ -157,6 +162,16 @@ pub(crate) enum Dev {
         vmin: Option<f64>,
         gout: f64,
     },
+}
+
+/// The capacitance of one bulk junction of a MOSFET at zero bias: its floor and its sidewall.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct MosJunction {
+    /// The diffusion (internal drain or source).
+    pub node: usize,
+    pub bottom: f64,
+    pub side: f64,
+    pub store: usize,
 }
 
 /// How an output signal is computed from the solution vector.
@@ -796,15 +811,28 @@ impl Circuit {
                     model,
                     w,
                     l,
+                    geometry,
                 } => {
                     let m = find_model(&flat, model, &[ModelKind::Nmos, ModelKind::Pmos], name)?;
                     let pol = if m.kind == ModelKind::Nmos { 1.0 } else { -1.0 };
                     let level = m.get("LEVEL", 1.0);
-                    if level != 1.0 {
+                    let level3 = level == 3.0;
+                    if level != 1.0 && !level3 {
                         return Err(bad(
                             m,
-                            format!("only LEVEL 1 is implemented, got LEVEL {level}"),
+                            format!("only LEVEL 1 and 3 are implemented, got LEVEL {level}"),
                         ));
+                    }
+                    if level3 {
+                        // Ignoring one of these would give a plausible but wrong current.
+                        for key in ["NSUB", "XJ", "VMAX", "NFS", "DELTA"] {
+                            if m.get(key, 0.0) != 0.0 {
+                                return Err(bad(
+                                    m,
+                                    format!("level 3 {key} (a short-channel or process effect) is not implemented"),
+                                ));
+                            }
+                        }
                     }
                     let wv = match w {
                         Some(v) => *v,
@@ -819,20 +847,60 @@ impl Circuit {
                             "{name}: W and L must be positive, got W={wv} L={lv}"
                         )));
                     }
-                    let kp = param(m, "KP", 2e-5, |v| v > 0.0, "positive")?;
+                    let ld = param(m, "LD", 0.0, |v| v >= 0.0, "not negative")?;
+                    let leff = lv - 2.0 * ld;
+                    if leff <= 0.0 {
+                        return Err(SimError::Netlist(format!(
+                            "{name}: the lateral diffusion LD={ld} leaves no channel of L={lv}"
+                        )));
+                    }
+                    let mult = geometry.m;
+                    // The oxide gives KP when the card does not, and scales ETA.
+                    let tox = match m.params.get("TOX") {
+                        Some(_) => Some(param(m, "TOX", 1e-7, |v| v > 0.0, "positive")?),
+                        None => level3.then_some(1e-7),
+                    };
+                    let cox = tox.map(|t| 3.9 * 8.854_214_871e-12 / t);
+                    let kp_default = match cox {
+                        Some(cox) => {
+                            let u0 = m.get("U0", m.get("UO", 600.0));
+                            u0 * 1e-4 * cox
+                        }
+                        None => 2e-5,
+                    };
+                    let kp = param(m, "KP", kp_default, |v| v > 0.0, "positive")?;
                     let t_ratio = (opts.temp + 273.15) / TNOM_K;
+                    let (theta, sigma) = match cox {
+                        Some(cox) if level3 => {
+                            let eta = param(m, "ETA", 0.0, |v| v >= 0.0, "not negative")?;
+                            (
+                                param(m, "THETA", 0.0, |v| v >= 0.0, "not negative")?,
+                                eta * 8.15e-22 / (cox * leff.powi(3)),
+                            )
+                        }
+                        _ => (0.0, 0.0),
+                    };
                     let p = MosP {
                         vto: pol * param(m, "VTO", 0.0, |_| true, "finite")?,
-                        beta: kp * wv / lv * t_ratio.powf(-1.5),
+                        beta: mult * kp * wv / leff * t_ratio.powf(-1.5),
                         gamma: param(m, "GAMMA", 0.0, |v| v >= 0.0, "not negative")?,
                         phi: param(m, "PHI", 0.6, |v| v > 0.0, "positive")?,
-                        lambda: param(m, "LAMBDA", 0.0, |v| v >= 0.0, "not negative")?,
+                        lambda: if level3 {
+                            0.0
+                        } else {
+                            param(m, "LAMBDA", 0.0, |v| v >= 0.0, "not negative")?
+                        },
+                        theta,
+                        sigma,
+                        level3,
                     };
-                    let rd = param(m, "RD", 0.0, |v| v >= 0.0, "not negative")?;
-                    let rs = param(m, "RS", 0.0, |v| v >= 0.0, "not negative")?;
+                    // Series resistance: RD and RS, or the sheet resistance times the squares.
+                    let rsh = param(m, "RSH", 0.0, |v| v >= 0.0, "not negative")?;
+                    let rd = param(m, "RD", rsh * geometry.nrd, |v| v >= 0.0, "not negative")?;
+                    let rs = param(m, "RS", rsh * geometry.nrs, |v| v >= 0.0, "not negative")?;
                     // The bulk junctions: the body diode of a part with its bulk on its source.
                     let isat = param(m, "IS", 1e-14, |v| v >= 0.0, "not negative")?;
-                    let isat = is_at_temp(isat, 1.0, 0.0, opts.temp);
+                    let isat = mult * is_at_temp(isat, 1.0, 0.0, opts.temp);
                     let (d0, g0, s0, b0) = (nix(*d), nix(*g), nix(*s), nix(*bulk));
                     let dx = if rd > 0.0 {
                         b.internal(format!("the internal drain of {name}"))
@@ -846,19 +914,48 @@ impl Circuit {
                     };
                     let cgso = param(m, "CGSO", 0.0, |v| v >= 0.0, "not negative")? * wv;
                     let cgdo = param(m, "CGDO", 0.0, |v| v >= 0.0, "not negative")? * wv;
-                    let cgbo = param(m, "CGBO", 0.0, |v| v >= 0.0, "not negative")? * lv;
-                    let cbd = param(m, "CBD", 0.0, |v| v >= 0.0, "not negative")?;
-                    let cbs = param(m, "CBS", 0.0, |v| v >= 0.0, "not negative")?;
+                    let cgbo = param(m, "CGBO", 0.0, |v| v >= 0.0, "not negative")? * leff;
                     let mut caps = Vec::new();
-                    for (a, bb, c) in [
-                        (g0, sx, cgso),
-                        (g0, dx, cgdo),
-                        (g0, b0, cgbo),
-                        (b0, dx, cbd),
-                        (b0, sx, cbs),
-                    ] {
+                    for (a, bb, c) in [(g0, sx, cgso), (g0, dx, cgdo), (g0, b0, cgbo)] {
                         if c > 0.0 {
-                            caps.push((a, bb, c, b.store()));
+                            caps.push((a, bb, mult * c, b.store()));
+                        }
+                    }
+                    // CBD and CBS when given, else the floor area times CJ; the sidewall adds.
+                    let cj = param(m, "CJ", 0.0, |v| v >= 0.0, "not negative")?;
+                    let cjsw = param(m, "CJSW", 0.0, |v| v >= 0.0, "not negative")?;
+                    let cbd = param(m, "CBD", cj * geometry.ad, |v| v >= 0.0, "not negative")?;
+                    let cbs = param(
+                        m,
+                        "CBS",
+                        cj * geometry.source_area,
+                        |v| v >= 0.0,
+                        "not negative",
+                    )?;
+                    let below_one = |v: f64| (0.0..1.0).contains(&v);
+                    let grading = [
+                        param(m, "PB", 0.8, |v| v > 0.0, "positive")?,
+                        param(m, "MJ", 0.5, below_one, "from 0 to below 1")?,
+                        param(
+                            m,
+                            "MJSW",
+                            if level3 { 0.33 } else { 0.5 },
+                            below_one,
+                            "from 0 to below 1",
+                        )?,
+                        param(m, "FC", 0.5, below_one, "from 0 to below 1")?,
+                    ];
+                    let mut junctions = Vec::new();
+                    for (node, bottom, side) in
+                        [(dx, cbd, cjsw * geometry.pd), (sx, cbs, cjsw * geometry.ps)]
+                    {
+                        if bottom > 0.0 || side > 0.0 {
+                            junctions.push(MosJunction {
+                                node,
+                                bottom: mult * bottom,
+                                side: mult * side,
+                                store: b.store(),
+                            });
                         }
                     }
                     Dev::M {
@@ -868,14 +965,16 @@ impl Circuit {
                         sx,
                         s: s0,
                         b: b0,
-                        rd_g: if rd > 0.0 { 1.0 / rd } else { 0.0 },
+                        rd_g: if rd > 0.0 { mult / rd } else { 0.0 },
                         isat,
                         vt,
                         vcrit: vcrit(vt, isat),
-                        rs_g: if rs > 0.0 { 1.0 / rs } else { 0.0 },
+                        rs_g: if rs > 0.0 { mult / rs } else { 0.0 },
                         p,
                         pol,
                         caps,
+                        junctions,
+                        grading,
                     }
                 }
                 Element::OpAmp {

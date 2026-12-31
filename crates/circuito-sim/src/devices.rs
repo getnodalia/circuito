@@ -274,7 +274,7 @@ pub fn bjt_q_bc(p: &BjtP, vbc: f64) -> (f64, f64) {
     )
 }
 
-/// MOSFET level 1 parameters (for an N-channel; P-channel flips signs outside).
+/// MOSFET level 1 and 3 parameters (for an N-channel; P-channel flips signs outside).
 #[derive(Debug, Clone, Copy)]
 pub struct MosP {
     /// Zero-bias threshold voltage (already polarity-adjusted: positive for enhancement).
@@ -285,11 +285,41 @@ pub struct MosP {
     pub gamma: f64,
     /// Surface potential (V).
     pub phi: f64,
-    /// Channel-length modulation (1/V).
+    /// Channel-length modulation (1/V); level 1 only.
     pub lambda: f64,
+    /// Mobility degradation with the gate overdrive (1/V); level 3 only.
+    pub theta: f64,
+    /// Threshold lowering per volt of `vds` (static feedback); level 3 only.
+    pub sigma: f64,
+    /// Level 3 equations instead of level 1.
+    pub level3: bool,
 }
 
-/// Drain current and derivatives for a MOSFET with `vds >= 0` (Shichman-Hodges).
+/// The level 3 channel current, without its short-channel terms (A. Vladimirescu and S. Liu,
+/// "The simulation of MOS integrated circuits using SPICE2", UCB/ERL M80/7, 1980): the bulk
+/// charge is linearised with `fbody` and the mobility falls with the overdrive `vov`.
+/// Returns (id, did/dvov, did/dvds at constant vov, did/dfbody).
+fn level3_current(p: &MosP, vov: f64, vds: f64, fbody: f64) -> (f64, f64, f64, f64) {
+    let mobility = 1.0 / (1.0 + p.theta * vov);
+    let slope = 1.0 + fbody;
+    // f is the current over beta before the mobility factor.
+    let (f, f_vov, f_vds, f_body) = if vds < vov / slope {
+        let f = (vov - 0.5 * slope * vds) * vds;
+        (f, vds, vov - slope * vds, -0.5 * vds * vds)
+    } else {
+        let f = 0.5 * vov * vov / slope;
+        (f, vov / slope, 0.0, -f / slope)
+    };
+    let id = p.beta * mobility * f;
+    (
+        id,
+        p.beta * mobility * (f_vov - p.theta * mobility * f),
+        p.beta * mobility * f_vds,
+        p.beta * mobility * f_body,
+    )
+}
+
+/// Drain current and derivatives for a MOSFET with `vds >= 0` (Shichman-Hodges, or level 3).
 /// Returns (id, gm = did/dvgs, gds = did/dvds, gmbs = did/dvbs).
 #[must_use]
 pub fn mos_forward(p: &MosP, vgs: f64, vds: f64, vbs: f64) -> (f64, f64, f64, f64) {
@@ -310,11 +340,17 @@ pub fn mos_forward(p: &MosP, vgs: f64, vds: f64, vbs: f64) -> (f64, f64, f64, f6
             (1e-2, 0.0)
         }
     };
-    let vth = p.vto + p.gamma * (sarg - p.phi.sqrt());
+    let vth = p.vto + p.gamma * (sarg - p.phi.sqrt()) - p.sigma * vds;
     let eta = -p.gamma * dsarg;
     let vov = vgs - vth;
     if vov <= 0.0 {
         return (0.0, 0.0, 0.0, 0.0);
+    }
+    if p.level3 {
+        let fbody = p.gamma / (4.0 * sarg);
+        let dfbody = -fbody * dsarg / sarg;
+        let (id, gm, gds, g_body) = level3_current(p, vov, vds, fbody);
+        return (id, gm, gds + p.sigma * gm, gm * eta + g_body * dfbody);
     }
     let clm = 1.0 + p.lambda * vds;
     let (id, gm, gds) = if vds < vov {
@@ -388,6 +424,43 @@ mod tests {
             bv: None,
             ibv: 1e-3,
             vt: thermal_voltage(27.0),
+        }
+    }
+
+    #[test]
+    fn level_3_derivatives_match_numeric() {
+        let p = MosP {
+            vto: 0.8,
+            beta: 2e-3,
+            gamma: 0.4,
+            phi: 0.65,
+            lambda: 0.0,
+            theta: 0.18,
+            sigma: 0.05,
+            level3: true,
+        };
+        // Triode, saturation, reverse operation and a forward-biased bulk.
+        for (vgs, vds, vbs) in [
+            (3.0, 0.3, -1.0),
+            (2.0, 4.0, -0.5),
+            (3.0, -0.4, -1.0),
+            (2.5, -3.0, -2.0),
+            (2.0, 1.0, 0.5),
+        ] {
+            let (_, gm, gds, gmbs) = mos_eval(&p, vgs, vds, vbs);
+            let h = 1e-6;
+            let id = |a: f64, b: f64, c: f64| mos_eval(&p, a, b, c).0;
+            let numeric = [
+                (id(vgs + h, vds, vbs) - id(vgs - h, vds, vbs)) / (2.0 * h),
+                (id(vgs, vds + h, vbs) - id(vgs, vds - h, vbs)) / (2.0 * h),
+                (id(vgs, vds, vbs + h) - id(vgs, vds, vbs - h)) / (2.0 * h),
+            ];
+            for (got, want) in [gm, gds, gmbs].into_iter().zip(numeric) {
+                assert!(
+                    (got - want).abs() <= 1e-6 * want.abs() + 1e-12,
+                    "{vgs},{vds},{vbs}: {got} vs {want}"
+                );
+            }
         }
     }
 
@@ -537,6 +610,9 @@ mod tests {
             gamma: 0.0,
             phi: 0.6,
             lambda: 0.0,
+            theta: 0.0,
+            sigma: 0.0,
+            level3: false,
         }
     }
 

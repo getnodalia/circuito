@@ -184,8 +184,8 @@ fn errors_carry_line_numbers_and_say_what_to_do() {
     assert!(e.contains("voltage source"), "{e}");
     let e = fail("t\nK1 L1 L2 0.5\n");
     assert!(e.contains("L1"), "{e}");
-    let e = fail("t\n.model M NMOS(LEVEL=3)\n");
-    assert!(e.contains("level 1"), "{e}");
+    let e = fail("t\n.model M NMOS(LEVEL=2)\n");
+    assert!(e.contains("levels 1 and 3"), "{e}");
     let e = fail("t\nX1 a b SUB\n");
     assert!(e.contains("SUB"), "{e}");
     let e = fail("t\n.subckt S a b\n.subckt T c\n");
@@ -548,7 +548,10 @@ fn a_model_of_another_level_is_refused_not_simulated_as_level_one() {
         let e = parse(&format!("t\n{model}\nV1 a 0 1\nR1 a 0 1k\n.op\n"))
             .unwrap_err()
             .to_string();
-        assert!(e.contains("only level 1"), "{model}: {e}");
+        assert!(
+            e.contains("only level 1") || e.contains("only levels 1 and 3"),
+            "{model}: {e}"
+        );
     }
     // Level 1, written or implied, is fine.
     parse("t\n.model Q1 NPN LEVEL=1 BF=100\nV1 a 0 1\nR1 a 0 1k\n.op\n").unwrap();
@@ -778,7 +781,10 @@ fn a_single_quoted_expression_means_the_braced_one_and_method_gear_is_named_not_
 #[test]
 fn a_bsim_model_is_refused_for_its_level_not_for_its_version_string() {
     let e = fail("t\n.model N1 NMOS (LEVEL=14 VERSION=4.3.0 TNOM=27)\n.op\n");
-    assert!(e.contains("level 1") && e.contains("LEVEL=14"), "{e}");
+    assert!(
+        e.contains("levels 1 and 3") && e.contains("LEVEL=14"),
+        "{e}"
+    );
 }
 
 /// A script that only picks ngspice's matrix solver changes nothing here; one that sets a
@@ -789,4 +795,28 @@ fn a_control_script_may_pick_the_matrix_solver() {
     assert_eq!(parse(text).unwrap().netlist.analyses.len(), 1);
     let e = parse("t\nV1 a 0 1\nR1 a 0 1k\n.control\noption reltol=0.1\nop\n.endc\n").unwrap_err();
     assert!(e.message.contains("option"), "{}", e.message);
+}
+
+/// Scripts that run the circuit only when not in batch mode (`if $?batchmode ... else run ...
+/// end`) are common in ngspice example files. Circuito is batch mode, so the first branch is the
+/// one that counts.
+#[test]
+fn a_control_script_that_asks_for_batch_mode_takes_that_branch() {
+    let base = "t\nV1 a 0 1\nR1 a 0 1k\n.tran 1u 1m\n";
+    let text = format!(
+        "{base}.control\nif $?batchmode\nelse\n  run\n  foreach v a\n    alter R1 = 2k\n  end\n  plot v(a)\nend\n.endc\n"
+    );
+    assert_eq!(parse(&text).unwrap().netlist.analyses.len(), 1);
+    // What runs in batch mode is read like any other command, and a change to the circuit there
+    // is still refused.
+    let text = format!("{base}.control\nif $?batchmode\nalter R1 = 2k\nend\n.endc\n");
+    assert!(parse(&text).unwrap_err().to_string().contains("alter"));
+    // Any other condition is refused, and so is one that is never closed.
+    let text = format!("{base}.control\nif x > 1\nend\n.endc\n");
+    assert!(parse(&text).unwrap_err().to_string().contains("`if`"));
+    let text = format!("{base}.control\nif $?batchmode\nelse\nrun\n.endc\n");
+    assert!(parse(&text)
+        .unwrap_err()
+        .to_string()
+        .contains("never closed"));
 }
