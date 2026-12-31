@@ -9,7 +9,9 @@ use circuito_core::behav::{BKind, Expr, Func, Op, VarRef};
 use circuito_core::netlist::{Element, Model, ModelKind, Netlist, NodeId};
 use circuito_core::source::Source;
 
-use crate::devices::{thermal_voltage, vcrit, BjtP, DiodeP, MosP};
+use crate::devices::{
+    junction_at_temp, silicon_band_gap, thermal_voltage, vcrit, BjtP, DiodeP, MosP, T_NOMINAL,
+};
 use crate::error::SimError;
 use crate::options::Options;
 use crate::result::Unit;
@@ -17,7 +19,7 @@ use crate::result::Unit;
 /// The index used for ground: it has no unknown.
 pub(crate) const NONE: usize = usize::MAX;
 /// The model temperature in kelvin (27 degrees Celsius).
-const TNOM_K: f64 = 300.15;
+const TNOM_K: f64 = T_NOMINAL;
 /// The most unknowns a circuit may have: `.pz` and the condition estimate of `.op` still build
 /// the matrix densely.
 pub const MAX_UNKNOWNS: usize = 2_500;
@@ -222,6 +224,8 @@ pub(crate) struct Circuit {
     pub n: usize,
     /// Number of storage slots (charges and fluxes).
     pub n_store: usize,
+    /// What the simulation should say about how the circuit was read.
+    pub warnings: Vec<String>,
     /// Description of each unknown, for error messages.
     pub names: Vec<String>,
     /// True for unknowns that are currents (tolerance `abstol`) rather than voltages.
@@ -349,6 +353,30 @@ fn find_model<'a>(
 
 /// Saturation-current temperature scaling (SPICE2): exponential in the band-gap term and a power
 /// law with `xti`, at `temp_c` against the 27 degree reference.
+/// A junction potential at the simulation temperature, with the factors on the capacitances of
+/// each grading coefficient. When the law leaves no positive potential the nominal one is kept, and
+/// said once.
+fn junction<const N: usize>(
+    warnings: &mut Vec<String>,
+    what: &str,
+    potential: f64,
+    gradings: [f64; N],
+    temp_c: f64,
+) -> (f64, [f64; N]) {
+    match junction_at_temp(potential, temp_c) {
+        Some(j) => (j.potential, gradings.map(|m| j.capacitance_factor(m))),
+        None => {
+            let note = format!(
+                "{what}={potential}: SPICE's temperature law leaves no positive potential at {temp_c} C, so its value and capacitances at 27 C are used"
+            );
+            if !warnings.contains(&note) {
+                warnings.push(note);
+            }
+            (potential, [1.0; N])
+        }
+    }
+}
+
 fn is_at_temp(is: f64, n: f64, xti: f64, temp_c: f64) -> f64 {
     let t = temp_c + 273.15;
     let ratio = t / TNOM_K;
@@ -404,6 +432,7 @@ impl Circuit {
             n_store: 0,
         };
         let mut node_plain = Vec::new();
+        let mut warnings = Vec::new();
         for i in 1..=n_user {
             let name = flat.nodes.name(NodeId(i as u32)).to_string();
             b.names.push(format!("node {name}"));
@@ -706,12 +735,14 @@ impl Circuit {
                         None
                     };
                     let ibv = param(m, "IBV", 1e-3, |v| v > 0.0, "positive")?;
+                    let what = format!("model {}: VJ", m.name);
+                    let (vj, [cj_t]) = junction(&mut warnings, &what, vj, [mg], opts.temp);
                     let p = DiodeP {
                         is: is_at_temp(is, n_em, 3.0, opts.temp) * area,
                         n: n_em,
                         rs: rs / area,
                         tt,
-                        cjo: cjo * area,
+                        cjo: cjo * area * cj_t,
                         vj,
                         m: mg,
                         fc,
@@ -782,6 +813,14 @@ impl Circuit {
                         _ => rb,
                     };
                     let vtf = nonneg("VTF", 0.0)?;
+                    let mje = nonneg("MJE", 0.33)?;
+                    let what = format!("model {}: VJE", m.name);
+                    let (vje, [cje_t]) =
+                        junction(&mut warnings, &what, pos("VJE", 0.75)?, [mje], opts.temp);
+                    let mjc = nonneg("MJC", 0.33)?;
+                    let what = format!("model {}: VJC", m.name);
+                    let (vjc, [cjc_t]) =
+                        junction(&mut warnings, &what, pos("VJC", 0.75)?, [mjc], opts.temp);
                     let p = BjtP {
                         is: is * factlog.exp() * area,
                         bf: pos("BF", 100.0)? * beta_factor,
@@ -791,12 +830,12 @@ impl Circuit {
                         inv_vaf: if vaf > 0.0 { 1.0 / vaf } else { 0.0 },
                         inv_var: if var > 0.0 { 1.0 / var } else { 0.0 },
                         vt,
-                        cje: nonneg("CJE", 0.0)? * area,
-                        vje: pos("VJE", 0.75)?,
-                        mje: nonneg("MJE", 0.33)?,
-                        cjc: nonneg("CJC", 0.0)? * area,
-                        vjc: pos("VJC", 0.75)?,
-                        mjc: nonneg("MJC", 0.33)?,
+                        cje: nonneg("CJE", 0.0)? * area * cje_t,
+                        vje,
+                        mje,
+                        cjc: nonneg("CJC", 0.0)? * area * cjc_t,
+                        vjc,
+                        mjc,
                         fc,
                         tf: nonneg("TF", 0.0)?,
                         tr: nonneg("TR", 0.0)?,
@@ -859,13 +898,17 @@ impl Circuit {
                         // Vertical (to the collector) for an NPN and lateral (to the base) for a
                         // PNP, unless `SUBS` says.
                         let side = param(m, "SUBS", pol, |v| v.abs() == 1.0, "1 or -1")?;
+                        let mj = nonneg("MJS", 0.0)?;
+                        let what = format!("model {}: VJS", m.name);
+                        let (vj, [cj_t]) =
+                            junction(&mut warnings, &what, pos("VJS", 0.75)?, [mj], opts.temp);
                         Some(BjtSubstrate {
                             node: substrate.map_or(NONE, nix),
                             to: if side > 0.0 { cx } else { bx },
                             sign: pol * side,
-                            cj: cjs,
-                            vj: pos("VJS", 0.75)?,
-                            mj: nonneg("MJS", 0.0)?,
+                            cj: cjs * cj_t,
+                            vj,
+                            mj,
                             store: b.store(),
                         })
                     } else {
@@ -968,11 +1011,20 @@ impl Circuit {
                         }
                         _ => (0.0, 0.0),
                     };
+                    let gamma = param(m, "GAMMA", 0.0, |v| v >= 0.0, "not negative")?;
+                    let phi_nom = param(m, "PHI", 0.6, |v| v > 0.0, "positive")?;
+                    let what = format!("model {}: PHI", m.name);
+                    let (phi, []) = junction(&mut warnings, &what, phi_nom, [], opts.temp);
+                    // The threshold moves with the band gap and the surface potential.
+                    let gap_fall = silicon_band_gap(TNOM_K) - silicon_band_gap(opts.temp + 273.15);
+                    let vto = pol * param(m, "VTO", 0.0, |_| true, "finite")?
+                        + gamma * (phi.sqrt() - phi_nom.sqrt())
+                        + 0.5 * (pol * gap_fall + phi - phi_nom);
                     let p = MosP {
-                        vto: pol * param(m, "VTO", 0.0, |_| true, "finite")?,
+                        vto,
                         beta: mult * kp * wv / leff * t_ratio.powf(-1.5),
-                        gamma: param(m, "GAMMA", 0.0, |v| v >= 0.0, "not negative")?,
-                        phi: param(m, "PHI", 0.6, |v| v > 0.0, "positive")?,
+                        gamma,
+                        phi,
                         lambda: if level3 {
                             0.0
                         } else {
@@ -1023,16 +1075,22 @@ impl Circuit {
                         "not negative",
                     )?;
                     let below_one = |v: f64| (0.0..1.0).contains(&v);
+                    let mj = param(m, "MJ", 0.5, below_one, "from 0 to below 1")?;
+                    let mjsw = param(
+                        m,
+                        "MJSW",
+                        if level3 { 0.33 } else { 0.5 },
+                        below_one,
+                        "from 0 to below 1",
+                    )?;
+                    let what = format!("model {}: PB", m.name);
+                    let pb = param(m, "PB", 0.8, |v| v > 0.0, "positive")?;
+                    let (pb, [floor_t, side_t]) =
+                        junction(&mut warnings, &what, pb, [mj, mjsw], opts.temp);
                     let grading = [
-                        param(m, "PB", 0.8, |v| v > 0.0, "positive")?,
-                        param(m, "MJ", 0.5, below_one, "from 0 to below 1")?,
-                        param(
-                            m,
-                            "MJSW",
-                            if level3 { 0.33 } else { 0.5 },
-                            below_one,
-                            "from 0 to below 1",
-                        )?,
+                        pb,
+                        mj,
+                        mjsw,
                         param(m, "FC", 0.5, below_one, "from 0 to below 1")?,
                     ];
                     let mut junctions = Vec::new();
@@ -1042,8 +1100,8 @@ impl Circuit {
                         if bottom > 0.0 || side > 0.0 {
                             junctions.push(MosJunction {
                                 node,
-                                bottom: mult * bottom,
-                                side: mult * side,
+                                bottom: mult * bottom * floor_t,
+                                side: mult * side * side_t,
                                 store: b.store(),
                             });
                         }
@@ -1220,6 +1278,7 @@ impl Circuit {
             resistive,
             n,
             n_store: b.n_store,
+            warnings,
             names: b.names,
             is_current: b.is_current,
             node_plain,

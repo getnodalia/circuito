@@ -200,8 +200,7 @@ when the result is monotonic in each tolerance.
 ## Not implemented
 
 `.disto`; the excess phase `PTF` of the bipolar transistor; the
-short-channel terms of MOSFET level 3, level 2 and BSIM; temperature scaling of junction capacitances
-and potentials, and of `VTO` and `PHI` in the MOSFET. Meyer's MOSFET gate capacitances are not charge
+short-channel terms of MOSFET level 3, level 2 and BSIM; a `TNOM` other than 27 degrees. Meyer's MOSFET gate capacitances are not charge
 conserving, as in SPICE. Convergence is judged on the solution vector only. Transient output is at the
 solver's own accepted time points, not resampled to `tstep`. The references are analytic solutions,
 the model equations of Nagel (SPICE2, ERL-M520), Vladimirescu (*The SPICE Book*), Kundert (*The

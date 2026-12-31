@@ -16,6 +16,57 @@ pub fn thermal_voltage(temp_c: f64) -> f64 {
     K_OVER_Q * (temp_c + 273.15)
 }
 
+/// The nominal temperature of the model parameters, and the reference of SPICE's junction law, K.
+pub const T_NOMINAL: f64 = 300.15;
+
+/// The band gap of silicon at `t` kelvin, eV (SPICE2).
+#[must_use]
+pub fn silicon_band_gap(t: f64) -> f64 {
+    1.16 - 7.02e-4 * t * t / (t + 1108.0)
+}
+
+/// A junction potential (`VJ`, `PB`, `PHI`) moved from the nominal temperature, and what that does
+/// to the capacitances on the junction.
+#[derive(Debug, Clone, Copy)]
+pub struct JunctionAtTemp {
+    /// The potential at the new temperature.
+    pub potential: f64,
+    /// Kelvin above the nominal temperature.
+    rise: f64,
+    /// The relative change of the potential from the one extrapolated to 0 K, before and after.
+    before: f64,
+    after: f64,
+}
+
+impl JunctionAtTemp {
+    /// The factor on a zero-bias capacitance with grading coefficient `m`.
+    #[must_use]
+    pub fn capacitance_factor(&self, m: f64) -> f64 {
+        (1.0 + m * (4e-4 * self.rise - self.after)) / (1.0 - m * self.before)
+    }
+}
+
+/// SPICE2's temperature law for a junction potential (L. Nagel, ERL-M520, 1975). `None` when it
+/// leaves no positive potential, which happens to a low one (a Schottky diode's) when hot.
+#[must_use]
+pub fn junction_at_temp(potential: f64, temp_c: f64) -> Option<JunctionAtTemp> {
+    let t = temp_c + 273.15;
+    let ratio = t / T_NOMINAL;
+    // The part of a junction potential that does not scale with temperature.
+    let offset = |t: f64| {
+        let ratio = t / T_NOMINAL;
+        silicon_band_gap(t) - 1.115_087_7 * ratio - 3.0 * K_OVER_Q * t * ratio.ln()
+    };
+    let base = potential - offset(T_NOMINAL);
+    let moved = ratio * base + offset(t);
+    (base > 0.0 && moved > 0.0).then_some(JunctionAtTemp {
+        potential: moved,
+        rise: t - T_NOMINAL,
+        before: (potential - base) / base,
+        after: (moved - base) / base,
+    })
+}
+
 /// `exp(x)` that continues linearly above `X_MAX` so it never overflows and stays monotone with a
 /// continuous derivative. Returns (value, derivative).
 #[must_use]
