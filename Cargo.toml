@@ -20,6 +20,7 @@ eframe = { version = "0.37", default-features = false, features = ["accesskit", 
 egui = "0.37"
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "72971eb707c52d8ee30e0658f11269bb4a4eeef3", features = ["egui"] }
 # The AI assistant: the chat, the providers and the MCP door, shared by the suite.
+nodalia-cloud-ui = { git = "https://github.com/getnodalia/nodalia-design", rev = "268888c7e0d7b21922feac9e083f64dff336e489" }
 nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["egui"] }
 # Files opened from the file manager: the command line, the macOS open-documents Apple event and
 # the hand-over to the Circuito already running.

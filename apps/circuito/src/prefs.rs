@@ -739,6 +739,7 @@ fn files(ui: &mut Ui, cx: &Cx, s: &mut Settings, thumbs: &mut Thumbs) -> bool {
             thumbs.clear();
         }
     });
+    nodalia_cloud_ui::preferences(ui, "circuito", i18n::code());
     changed
 }
 
